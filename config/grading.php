@@ -1,0 +1,53 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Cấu hình tính điểm và phân tích học tập
+|--------------------------------------------------------------------------
+| Công thức theo Thông tư 22/2021/TT-BGDĐT. CHƯA KIỂM CHỨNG, chưa được thầy duyệt (Mốc 2).
+| Các giá trị thập phân để dạng chuỗi nhằm tránh sai số số thực (float);
+| lớp GradeCalculator sẽ tính bằng số thập phân chính xác.
+*/
+
+return [
+
+    // Hệ số từng loại điểm: TX = thường xuyên, GK = giữa kỳ, CK = cuối kỳ
+    'weights' => [
+        'TX' => 1,
+        'GK' => 2,
+        'CK' => 3,
+    ],
+
+    // Số lần điểm TX mỗi học kỳ, tính theo số tiết cả năm của môn.
+    // Duyệt từ trên xuống, gặp dòng đầu tiên có số tiết <= max_periods thì dùng count.
+    // max_periods = null nghĩa là không giới hạn trên.
+    'regular_count_by_periods' => [
+        ['max_periods' => 35, 'count' => 2],
+        ['max_periods' => 70, 'count' => 3],
+        ['max_periods' => null, 'count' => 4],
+    ],
+
+    // Thang điểm
+    'scale' => [
+        'min' => '0',
+        'max' => '10',
+    ],
+
+    // Làm tròn: số chữ số thập phân và kiểu làm tròn (8,375 thành 8,4)
+    'decimals' => 1,
+    'rounding' => 'half_up',
+
+    // ĐTB cả năm = (HK1 x 1 + HK2 x 2) / 3
+    'year_weights' => [
+        'semester_1' => 1,
+        'semester_2' => 2,
+    ],
+
+    // Ngưỡng phân tích và cảnh báo. GIÁ TRỊ TẠM, chờ thầy duyệt.
+    'analysis' => [
+        'decline_threshold' => '0.5',  // giảm từ mức này trở lên được coi là "môn giảm"
+        'pass_score' => '5.0',         // ngưỡng đạt của môn (cần xác nhận)
+        'near_pass_margin' => '0.5',   // trong khoảng này so với ngưỡng đạt là "gần ngưỡng"
+    ],
+
+];
