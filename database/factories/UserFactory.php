@@ -2,44 +2,48 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
+use App\Models\School;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
-/**
- * @extends Factory<User>
- */
+/** @extends Factory<User> */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    /** Băm một lần dùng chung để nạp hàng nghìn tài khoản mẫu không bị chậm. Chỉ dùng cho dữ liệu mẫu. */
+    protected static ?string $password = null;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
+            'school_id' => School::factory(),
+            'username' => 'U' . fake()->unique()->numerify('######'),
             'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'role' => Role::Student,
+            'full_name' => fake()->name(),
+            'must_change_password' => true,
+            'is_active' => true,
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
-    public function unverified(): static
+    public function admin(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(['role' => Role::Admin]);
+    }
+
+    public function teacher(): static
+    {
+        return $this->state(['role' => Role::Teacher]);
+    }
+
+    public function student(): static
+    {
+        return $this->state(['role' => Role::Student]);
+    }
+
+    public function guardian(): static
+    {
+        return $this->state(['role' => Role::Guardian]);
     }
 }
