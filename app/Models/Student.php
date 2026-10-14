@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\StudentStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Student extends Model
 {
@@ -26,7 +28,10 @@ class Student extends Model
 
     protected function casts(): array
     {
-        return ['date_of_birth' => 'date'];
+        return [
+            'date_of_birth' => 'date',
+            'status' => StudentStatus::class,
+        ];
     }
 
     public function school(): BelongsTo
@@ -42,5 +47,15 @@ class Student extends Model
     public function parentUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'parent_user_id');
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class, 'student_id');
+    }
+
+    public function classStudents(): HasMany
+    {
+        return $this->hasMany(ClassStudent::class, 'student_id');
     }
 }
