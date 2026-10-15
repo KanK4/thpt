@@ -1,0 +1,18 @@
+/* Trang đăng nhập và trang chủ tạm. Dùng biến màu của student.css (tải trước). */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:32px;box-shadow:var(--shadow);animation:up .5s both}
+.auth-brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.auth-card h1{margin:20px 0 4px;font-size:1.75rem;line-height:1.25}
+.auth-card form{display:grid;gap:8px;margin-top:20px}
+.auth-card label{font-size:.875rem;font-weight:600;margin-top:8px}
+.auth-card input{font:inherit;color:var(--text);background:var(--chip);border:2px solid transparent;border-radius:14px;padding:12px 16px;min-height:48px;transition:border-color .2s,background .2s}
+.auth-card input:hover{background:var(--chip-h)}
+.auth-card input:focus{border-color:var(--primary);background:var(--surface)}
+.auth-card input[aria-invalid="true"]{border-color:var(--red)}
+.form-error{display:flex;gap:10px;align-items:flex-start;color:var(--red);background:var(--red-bg);border-radius:14px;padding:12px 14px;font-size:.9375rem}
+.btn-primary{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--primary);color:var(--surface);font:inherit;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--primary);border-radius:12px;color:var(--primary);font-weight:600;transition:background .2s,color .2s}
+.btn-ghost:hover{background:var(--primary);color:var(--surface)}
+.auth-card .note{margin-top:20px}
