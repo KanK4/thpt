@@ -11,6 +11,7 @@ use App\Models\Semester;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\TeachingAssignment;
+use App\Services\Grading\GradeCalculator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,7 @@ class ScoreSeeder extends Seeder
     private function seed(): void
     {
         mt_srand(2027);
+        $calculator = GradeCalculator::fromConfig();
 
         $school = School::firstOrFail();
         $subjects = Subject::with('levels')->get();
@@ -91,7 +93,7 @@ class ScoreSeeder extends Seeder
                     }
 
                     $mean = $ability + $bias[$subject->id] + $drift * $t - ($isCurrent ? $decline[$subject->id] : 0.0);
-                    $count = $this->regularCount($subject->levels->first()->periods_per_year);
+                    $count = $calculator->regularCount($subject->levels->first()->periods_per_year);
 
                     for ($seq = 1; $seq <= $count; $seq++) {
                         $scores[] = $this->row($school->id, $studentId, $subject->id, $semester->id, ScoreType::Regular, $seq,
@@ -122,21 +124,6 @@ class ScoreSeeder extends Seeder
         foreach (array_chunk($comments, 1000) as $chunk) {
             DB::table('comment_results')->insert($chunk);
         }
-    }
-
-    /**
-     * Số cột điểm thường xuyên theo số tiết cả năm, đọc từ config/grading.php.
-     * Tạm đặt ở Seeder; GradeCalculator (giai đoạn 2) sẽ là nơi duy nhất giữ quy tắc này.
-     */
-    private function regularCount(int $periods): int
-    {
-        foreach (config('grading.regular_count_by_periods') as $rule) {
-            if ($rule['max_periods'] === null || $periods <= $rule['max_periods']) {
-                return $rule['count'];
-            }
-        }
-
-        return 2;
     }
 
     /** Khoảng ngày sinh điểm: [TX từ, TX đến, GK từ, GK đến, CK từ, CK đến]. */
