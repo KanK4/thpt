@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/student.css') }}">
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+<script src="{{ asset('js/password-toggle.js') }}" defer></script>
 </head>
 <body>
 @include('partials.icons')

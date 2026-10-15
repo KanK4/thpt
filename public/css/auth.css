@@ -1,18 +1,44 @@
-/* Trang đăng nhập và trang chủ tạm. Dùng biến màu của student.css (tải trước). */
-.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
-.auth-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:32px;box-shadow:var(--shadow);animation:up .5s both}
+/* Trang đăng nhập, đổi mật khẩu và trang chủ tạm. Dùng biến màu của student.css (tải trước). */
+body{margin:0;padding:0;min-height:100dvh}
+
+/* Wrapper ngoài cùng: cao đúng một màn hình, căn thẻ ra giữa, không tự sinh thanh cuộn */
+.auth{--field-border:color-mix(in srgb,var(--muted) 40%,var(--surface));min-height:100vh;min-height:100dvh;box-sizing:border-box;width:100%;max-width:none;margin:0;grid-column:1/-1;display:grid;place-items:center;padding:12px}
+.auth-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px 32px;box-shadow:var(--shadow);animation:up .5s both}
 .auth-brand{display:flex;align-items:center;gap:10px;font-weight:700}
-.auth-card h1{margin:20px 0 4px;font-size:1.75rem;line-height:1.25}
-.auth-card form{display:grid;gap:8px;margin-top:20px}
-.auth-card label{font-size:.875rem;font-weight:600;margin-top:8px}
-.auth-card input{font:inherit;color:var(--text);background:var(--chip);border:2px solid transparent;border-radius:14px;padding:12px 16px;min-height:48px;transition:border-color .2s,background .2s}
+.auth-card h1{margin:16px 0 4px;font-size:1.75rem;line-height:1.25}
+.auth-card form{display:grid;gap:8px;margin-top:16px}
+.auth-card label{font-size:.875rem;font-weight:600;margin-top:4px}
+
+/* Ô nhập: luôn có viền xám; khi focus chỉ còn MỘT viền xanh (không dùng outline mặc định) */
+.auth-card input{font:inherit;color:var(--text);background:var(--chip);border:1.5px solid var(--field-border);border-radius:14px;padding:12px 16px;min-height:48px;transition:border-color .2s,background .2s,box-shadow .2s}
 .auth-card input:hover{background:var(--chip-h)}
-.auth-card input:focus{border-color:var(--primary);background:var(--surface)}
+.auth-card input:focus-visible{outline:none;border-color:var(--primary);background:var(--surface);box-shadow:0 0 0 1px var(--primary)}
 .auth-card input[aria-invalid="true"]{border-color:var(--red)}
+.auth-card input[aria-invalid="true"]:focus-visible{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+
+/* Ô mật khẩu: chừa chỗ bên phải cho nút con mắt; ẩn nút mắt/xóa gốc của Edge để không bị hai icon */
+.password-field{position:relative;display:grid}
+.password-field input{padding-right:56px}
+.password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
+.toggle-password{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
+.toggle-password:hover{color:var(--text);background:var(--chip-h)}
+.toggle-password[aria-pressed="false"] .eye-off,.toggle-password[aria-pressed="true"] .eye-on{display:none}
+
 .form-error{display:flex;gap:10px;align-items:flex-start;color:var(--red);background:var(--red-bg);border-radius:14px;padding:12px 14px;font-size:.9375rem}
+.form-error .i{flex-shrink:0;margin-top:2px}
+.form-error ul{margin:0;padding-left:18px}
+
 .btn-primary{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--primary);color:var(--surface);font:inherit;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .btn-primary:active{transform:scale(.98)}
+.btn-link{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none}
+.btn-outline{width:100%;min-height:48px;border:1.5px solid var(--field-border);border-radius:14px;background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.btn-outline:hover{background:var(--chip);border-color:var(--muted)}
 .btn-ghost{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid var(--primary);border-radius:12px;color:var(--primary);font-weight:600;transition:background .2s,color .2s}
 .btn-ghost:hover{background:var(--primary);color:var(--surface)}
-.auth-card .note{margin-top:20px}
+
+/* Khối nút ở cuối thẻ (trang chào và trang đổi mật khẩu dùng chung) */
+.auth-actions{display:grid;gap:12px;margin-top:16px}
+.auth-actions .btn-primary,.auth-actions .btn-outline{margin-top:0}
+.auth-actions form{margin-top:0}
+.auth-card .note{margin-top:16px}

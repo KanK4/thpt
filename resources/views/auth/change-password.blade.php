@@ -27,24 +27,41 @@
         </div>
       @endif
 
-      <label for="current_password">Mật khẩu hiện tại</label>
-      <input id="current_password" name="current_password" type="password" autocomplete="current-password" required autofocus @error('current_password') aria-invalid="true" aria-describedby="password-error" @enderror>
+      @include('partials.password-field', [
+        'id' => 'current_password',
+        'label' => 'Mật khẩu hiện tại',
+        'autocomplete' => 'current-password',
+        'autofocus' => true,
+        'invalid' => $errors->has('current_password'),
+        'describedby' => $errors->has('current_password') ? 'password-error' : null,
+      ])
 
-      <label for="password">Mật khẩu mới</label>
-      <input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ config('security.min_password_length') }}" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+      @include('partials.password-field', [
+        'id' => 'password',
+        'label' => 'Mật khẩu mới',
+        'autocomplete' => 'new-password',
+        'minlength' => config('security.min_password_length'),
+        'invalid' => $errors->has('password'),
+        'describedby' => $errors->has('password') ? 'password-error' : null,
+      ])
 
-      <label for="password_confirmation">Nhập lại mật khẩu mới</label>
-      <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+      @include('partials.password-field', [
+        'id' => 'password_confirmation',
+        'label' => 'Nhập lại mật khẩu mới',
+        'autocomplete' => 'new-password',
+      ])
 
       <button class="btn-primary" type="submit">Đổi mật khẩu</button>
     </form>
 
     <p class="note">Mật khẩu mới dài tối thiểu {{ config('security.min_password_length') }} ký tự và phải khác mật khẩu hiện tại.</p>
 
-    <form method="POST" action="{{ route('logout') }}">
-      @csrf
-      <button class="link-button" type="submit">Đăng xuất</button>
-    </form>
+    <div class="auth-actions">
+      <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button class="btn-outline" type="submit">Đăng xuất</button>
+      </form>
+    </div>
   </div>
 </main>
 @endsection

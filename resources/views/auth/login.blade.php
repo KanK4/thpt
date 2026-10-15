@@ -21,8 +21,12 @@
       <label for="username">Tên đăng nhập</label>
       <input id="username" name="username" type="text" value="{{ old('username') }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus @if ($errors->any()) aria-invalid="true" aria-describedby="login-error" @endif>
 
-      <label for="password">Mật khẩu</label>
-      <input id="password" name="password" type="password" autocomplete="current-password" required @if ($errors->any()) aria-describedby="login-error" @endif>
+      @include('partials.password-field', [
+        'id' => 'password',
+        'label' => 'Mật khẩu',
+        'autocomplete' => 'current-password',
+        'describedby' => $errors->any() ? 'login-error' : null,
+      ])
 
       <button class="btn-primary" type="submit">Đăng nhập</button>
     </form>
