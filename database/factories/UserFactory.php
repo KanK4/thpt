@@ -46,4 +46,8 @@ class UserFactory extends Factory
     {
         return $this->state(['role' => Role::Guardian]);
     }
+        public function passwordChanged(): static
+    {
+        return $this->state(['must_change_password' => false]);
+    }
 }

@@ -13,7 +13,7 @@ class LoginTest extends TestCase
 
     private function user(array $attributes = []): User
     {
-        return User::factory()->create(array_merge(['username' => 'HS001', 'password' => 'mat-khau-dung'], $attributes));
+                return User::factory()->passwordChanged()->create(array_merge(['username' => 'HS001', 'password' => 'mat-khau-dung'], $attributes));
     }
 
     private function login(string $username, string $password)
