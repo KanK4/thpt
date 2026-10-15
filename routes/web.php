@@ -7,7 +7,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRole;
-use App\Services\Dashboard\DemoDashboardData;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -36,8 +35,3 @@ Route::middleware('auth')->group(function () {
             ->name('student.dashboard');
     });
 });
-
-// TẠM: xem thử giao diện Tổng quan bằng dữ liệu mẫu, chưa phân quyền. Sẽ bỏ ở bước kế tiếp.
-Route::get('/demo/tong-quan', function (DemoDashboardData $data) {
-    return view('student.dashboard', ['d' => $data->get()]);
-})->name('demo.dashboard');

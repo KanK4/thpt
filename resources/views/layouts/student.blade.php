@@ -12,8 +12,9 @@
 <body>
 @php
     // Mục menu: [tên hiển thị, icon, tên route (null = chưa làm)]
+    // Route 'student.dashboard' cần hồ sơ học sinh ($student do controller truyền vào view).
     $menu = [
-        ['Tổng quan', 'home', 'demo.dashboard'],
+        ['Tổng quan', 'home', 'student.dashboard'],
         ['Thời khóa biểu', 'cal', null],
         ['Điểm học tập', 'book', null],
         ['Phân tích', 'chart', null],
@@ -33,7 +34,7 @@
   <div class="brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span><div><b>THPT ABC</b><small>Cổng học tập</small></div></div>
   <ul>
     @foreach ($menu as [$label, $icon, $route])
-      <li><a href="{{ $route ? route($route) : '#' }}" @if ($route && request()->routeIs($route)) aria-current="page" @endif><svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span class="lbl">{{ $label }}</span></a></li>
+      <li><a href="{{ $route ? route($route, $student) : '#' }}" @if ($route && request()->routeIs($route)) aria-current="page" @endif><svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span class="lbl">{{ $label }}</span></a></li>
     @endforeach
     {{-- Đăng xuất: giai đoạn 1 đổi thành form POST --}}
     <li class="out"><a href="#"><svg class="i" aria-hidden="true"><use href="#out"/></svg><span class="lbl">Đăng xuất</span></a></li>
