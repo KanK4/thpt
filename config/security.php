@@ -15,4 +15,7 @@ return [
     // Thời gian khóa tạm (phút)
     'lock_minutes' => 15,
 
+    // Độ dài tối thiểu của mật khẩu mới khi đổi mật khẩu
+    'min_password_length' => 8,
+
 ];
