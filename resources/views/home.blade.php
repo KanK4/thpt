@@ -10,8 +10,8 @@
     <p class="muted">Vai trò: {{ $user->role->label() }}. Giao diện riêng cho vai trò này đang được xây dựng.</p>
 
     <div class="auth-actions">
-      @if ($user->hasRole(\App\Enums\Role::Student, \App\Enums\Role::Guardian))
-        <a class="btn-primary btn-link" href="{{ route('demo.dashboard') }}">Xem trang Tổng quan (dữ liệu mẫu)</a>
+      @if ($student)
+        <a class="btn-primary btn-link" href="{{ route('student.dashboard', $student) }}">Xem trang Tổng quan (dữ liệu mẫu)</a>
       @endif
 
       <form method="POST" action="{{ route('logout') }}">
