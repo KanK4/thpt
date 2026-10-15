@@ -7,11 +7,20 @@ use Illuminate\Database\Seeder;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seeder dữ liệu mẫu sẽ được gọi ở đây khi viết xong
-     * (SchoolSeeder, AcademicSeeder, ...). Hiện chưa nạp gì.
+     * Nạp DỮ LIỆU MẪU. Chỉ chạy sau migrate:fresh (nạp lần 2 trên CSDL đã có dữ liệu sẽ bị trùng khóa).
      */
     public function run(): void
     {
-        //
+        if (app()->isProduction()) {
+            $this->command->error('Không chạy seeder dữ liệu mẫu trên môi trường production.');
+
+            return;
+        }
+
+        $this->call([
+            AcademicSeeder::class,
+            PeopleSeeder::class,
+            ScoreSeeder::class,
+        ]);
     }
 }
