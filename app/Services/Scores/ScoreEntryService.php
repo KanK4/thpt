@@ -2,6 +2,7 @@
 
 namespace App\Services\Scores;
 
+use App\Enums\ScoreAuditAction;
 use App\Enums\ScoreStatus;
 use App\Enums\ScoreType;
 use App\Enums\SubjectType;
@@ -27,12 +28,6 @@ use Illuminate\Validation\ValidationException;
  */
 final class ScoreEntryService
 {
-    private const ACTION_CREATED = 'created';
-
-    private const ACTION_UPDATED = 'updated';
-
-    private const ACTION_DELETED = 'deleted';
-
     /**
      * Tạo ô điểm mới (nháp) hoặc sửa giá trị của ô đã có.
      * Ném AuthorizationException nếu không có quyền, ValidationException nếu sai nghiệp vụ.
@@ -66,7 +61,7 @@ final class ScoreEntryService
 
             $this->assertValidSlot($student, $subject, $semester, $type, $seq);
 
-            // Giá trị đã được FormRequest giới hạn tối đa 2 chữ số thập phân, nên chỉ chuẩn hóa định dạng ở đây.
+            // Giá trị đã được FormRequest giới hạn tối đa 1 chữ số thập phân, nên ở đây chỉ chuẩn hóa về dạng decimal(4,2).
             $value = number_format((float) $value, 2, '.', '');
 
             return $score === null
@@ -81,7 +76,7 @@ final class ScoreEntryService
         DB::transaction(function () use ($actor, $score): void {
             Gate::forUser($actor)->authorize('delete', $score);
 
-            $this->log($actor, $score, self::ACTION_DELETED, $score->value, null, $score->status, null);
+            $this->log($actor, $score, ScoreAuditAction::Deleted, $score->value, null, $score->status, null);
 
             $score->delete();
         });
@@ -109,7 +104,7 @@ final class ScoreEntryService
             'entered_by' => $actor->id,
         ]);
 
-        $this->log($actor, $score, self::ACTION_CREATED, null, $score->value, null, $score->status);
+        $this->log($actor, $score, ScoreAuditAction::Created, null, $score->value, null, $score->status);
 
         return $score;
     }
@@ -124,7 +119,7 @@ final class ScoreEntryService
 
         $score->update(['value' => $value, 'entered_by' => $actor->id]);
 
-        $this->log($actor, $score, self::ACTION_UPDATED, $oldValue, $score->value, $score->status, $score->status);
+        $this->log($actor, $score, ScoreAuditAction::Updated, $oldValue, $score->value, $score->status, $score->status);
 
         return $score;
     }
@@ -175,7 +170,7 @@ final class ScoreEntryService
     private function log(
         User $actor,
         Score $score,
-        string $action,
+        ScoreAuditAction $action,
         ?string $oldValue,
         ?string $newValue,
         ?ScoreStatus $oldStatus,
@@ -186,7 +181,7 @@ final class ScoreEntryService
             'student_id' => $score->student_id,
             'subject_id' => $score->subject_id,
             'semester_id' => $score->semester_id,
-            'action' => $action,
+            'action' => $action->value,
             'old_value' => $oldValue,
             'new_value' => $newValue,
             'old_status' => $oldStatus?->value,
