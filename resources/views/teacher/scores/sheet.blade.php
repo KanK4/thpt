@@ -1,0 +1,186 @@
+@extends('layouts.teacher')
+
+@section('title', 'Bảng điểm '.$sheet->assignment->schoolClass->name.' · '.$sheet->assignment->subject->name)
+
+@section('content')
+@php
+    $assignment = $sheet->assignment;
+    $class = $assignment->schoolClass;
+    $subject = $assignment->subject;
+    $editable = $sheet->isEditable();
+
+    // Điểm hiển thị dấu phẩy, bỏ số 0 thừa: "8.00" -> "8", "8.50" -> "8,5".
+    $fmt = static fn (?string $value): string => $value === null
+        ? ''
+        : rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',');
+
+    $columns = [];
+    if ($sheet->scorable) {
+        for ($i = 1; $i <= $sheet->regularColumns; $i++) {
+            $columns[] = ['type' => \App\Enums\ScoreType::Regular, 'seq' => $i, 'label' => 'TX'.$i];
+        }
+        $columns[] = ['type' => \App\Enums\ScoreType::Midterm, 'seq' => 1, 'label' => 'GK'];
+        $columns[] = ['type' => \App\Enums\ScoreType::Final, 'seq' => 1, 'label' => 'CK'];
+    }
+@endphp
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-top-bar">
+    <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">&larr; Danh sách lớp và môn</a>
+    <span class="tch-meta-pill">Sổ điểm điện tử · Môn <strong>{{ $subject->name }}</strong></span>
+  </div>
+
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
+      <div>
+        <h1 class="h3 fw-bold mb-1">Lớp {{ $class->name }} · {{ $subject->name }}</h1>
+        <div class="tch-meta-list">
+          <span class="tch-meta-pill">Học kỳ <strong>{{ $sheet->semester->number }}</strong></span>
+          <span class="tch-meta-pill">Sĩ số <strong>{{ $sheet->students->count() }}</strong> học sinh</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+      <ul class="nav nav-pills gap-1 mb-0">
+        @foreach ($semesters as $item)
+          <li class="nav-item">
+            <a class="nav-link @if ($item->id === $sheet->semester->id) active @endif"
+               href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $item->id]) }}"
+               @if ($item->id === $sheet->semester->id) aria-current="page" @endif>
+              Học kỳ {{ $item->number }}@if ($item->isLocked()) (đã khóa)@endif
+            </a>
+          </li>
+        @endforeach
+      </ul>
+    </nav>
+  </div>
+</div>
+
+@if (! $sheet->scorable)
+  <div class="alert alert-info tch-alert" role="status">
+    Môn này không nhập điểm số (môn nhận xét hoặc không có ở khối {{ $class->grade_level }}).
+  </div>
+@elseif ($sheet->semester->isLocked())
+  <div class="alert alert-warning tch-alert" role="status">
+    Học kỳ này đã khóa điểm, bạn chỉ xem được, không sửa được.
+  </div>
+@else
+  <div class="tch-hint" role="note">
+    <div>
+      <p class="mb-1">
+        Nhập điểm từ <strong>0 đến 10</strong>, tối đa 1 chữ số thập phân (ví dụ <strong>8,5</strong>), rồi bấm <strong>"Lưu"</strong> hoặc phím <span class="tch-kbd">Enter</span>. Dùng phím <span class="tch-kbd">Tab</span> để chuyển nhanh.
+      </p>
+      <p class="mb-0">
+        Ô có biểu tượng
+        <svg class="score-lock" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
+        <strong>khóa</strong> là điểm đã công bố, chỉ xem. Chỉ sửa và xóa được điểm nháp.
+      </p>
+    </div>
+
+    <div class="tch-legend" aria-label="Chú giải trạng thái ô điểm">
+      <span class="tch-legend-item">
+        <span class="tch-legend-swatch tch-legend-empty" aria-hidden="true">—</span>
+        <span>Chưa nhập</span>
+      </span>
+      <span class="tch-legend-item">
+        <span class="tch-legend-swatch tch-legend-draft" aria-hidden="true">8,5</span>
+        <span>Điểm nháp</span>
+      </span>
+      <span class="tch-legend-item">
+        <span class="tch-legend-swatch tch-legend-locked" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 16 16" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
+        </span>
+        <span>Đã công bố</span>
+      </span>
+    </div>
+  </div>
+@endif
+
+@if ($sheet->students->isEmpty())
+  <div class="tch-card text-center py-5"><p class="mb-0 text-secondary">Lớp này chưa có học sinh trong học kỳ này.</p></div>
+@elseif (! $sheet->scorable)
+  {{-- Không có cột điểm để hiển thị --}}
+@else
+  <div class="tch-card tch-card-flush">
+    <div class="table-responsive">
+      <table class="table table-hover score-table mb-0"
+             aria-label="Bảng điểm lớp {{ $class->name }} môn {{ $subject->name }} học kỳ {{ $sheet->semester->number }}">
+        <thead>
+          <tr>
+            <th scope="col" class="text-start">Học sinh</th>
+            @foreach ($columns as $col)
+              <th scope="col" data-col="{{ $col['label'] }}" title="Điểm {{ $col['type']->label() }}">
+                <div class="score-col-header">
+                  <span class="score-col-badge">{{ $col['label'] }}</span>
+                </div>
+              </th>
+            @endforeach
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($sheet->students as $student)
+            <tr>
+              <th scope="row">
+                <div class="score-student-wrap">
+                  <span class="score-code">{{ $student->student_code }}</span>
+                  <span class="score-name">{{ $student->full_name }}</span>
+                </div>
+              </th>
+
+              @foreach ($columns as $col)
+                @php
+                    $score = $sheet->score($student->id, $col['type'], $col['seq']);
+                    $isDraft = $score === null || $score->status === \App\Enums\ScoreStatus::Draft;
+                    $cellName = 'điểm '.$col['type']->label().($col['type'] === \App\Enums\ScoreType::Regular ? ' '.$col['seq'] : '').' của '.$student->full_name;
+                @endphp
+                <td>
+                  @if ($editable && $isDraft)
+                    <div class="score-cell">
+                      <div class="score-capsule">
+                        <form class="score-form" method="POST" action="{{ route('teacher.scores.store', $assignment) }}">
+                          @csrf
+                          <input type="hidden" name="student_id" value="{{ $student->id }}">
+                          <input type="hidden" name="subject_id" value="{{ $subject->id }}">
+                          <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
+                          <input type="hidden" name="type" value="{{ $col['type']->value }}">
+                          <input type="hidden" name="seq" value="{{ $col['seq'] }}">
+                          <input class="form-control form-control-sm score-input" type="text" inputmode="decimal"
+                                 autocomplete="off" name="value" value="{{ $fmt($score?->value) }}"
+                                 placeholder="—" aria-label="Nhập {{ $cellName }}">
+                          <button class="btn btn-sm btn-outline-primary score-save-btn" type="submit" aria-label="Lưu {{ $cellName }}">Lưu</button>
+                        </form>
+
+                        @if ($score)
+                          <form class="score-form" method="POST" action="{{ route('teacher.scores.destroy', [$assignment, $score]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-sm score-delete" type="submit" aria-label="Xóa {{ $cellName }}">Xóa</button>
+                          </form>
+                        @endif
+                      </div>
+                    </div>
+                  @elseif ($score)
+                    <div class="score-cell">
+                      <span class="score-locked">
+                        {{ $fmt($score->value) }}
+                        @if ($score->status === \App\Enums\ScoreStatus::Published)
+                          <svg class="score-lock" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
+                        @endif
+                        <span class="visually-hidden">({{ $score->status->label() }})</span>
+                      </span>
+                    </div>
+                  @else
+                    <div class="score-cell"><span class="score-empty-readonly" aria-label="Chưa có điểm">–</span></div>
+                  @endif
+                </td>
+              @endforeach
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+@endif
+@endsection
