@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: 15/11/2026 (sau khi viết `TeacherScoreController` và route nhập điểm, giữa Thẻ 2; hai file này chưa commit). Cập nhật file này khi xong một đợt việc (khoảng 4 đến 5 commit), khi cuộc chat đã dài (hỏi đáp nhiều) hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ viết ra bản `BOI_CANH.md` và `TIEN_DO.md` mới, không cần nhắc. Sau đó commit và tải lại lên kho kiến thức của dự án Claude, kèm các file code đã đổi (xem danh sách ở `BOI_CANH.md` mục 10).
+Cập nhật lần cuối: **15/11/2026 lúc 11:03 (giờ Việt Nam)**, trạng thái kho sau commit `2e5b121` (giữa Thẻ 2, sắp làm bước 3). Nếu `git --no-pager log --oneline -3` đã có commit mới hơn `2e5b121` thì bản này đã cũ. Mỗi lần viết lại, Claude phải BÁO TRƯỚC để người dùng cho biết giờ Việt Nam, rồi ghi ngày giờ và mã commit gần nhất vào dòng này. Cập nhật file này khi xong một đợt việc (khoảng 4 đến 5 commit), khi cuộc chat đã dài (hỏi đáp nhiều) hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ đề xuất viết lại `BOI_CANH.md` và `TIEN_DO.md`, không cần người dùng nhắc. Sau đó commit và tải lại lên kho kiến thức của dự án Claude, kèm các file code đã đổi (xem danh sách ở `BOI_CANH.md` mục 10).
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -27,6 +27,9 @@ Cập nhật lần cuối: 15/11/2026 (sau khi viết `TeacherScoreController` v
 21. `12dd3a7` `TeachingAssignmentPolicy` (quyền mở trang nhập điểm theo phân công: đúng giáo viên, cùng trường, lớp thuộc năm học hiện tại; admin, học sinh, phụ huynh không mở được); `TeachingAssignmentPolicyTest` (5 test qua).
 22. `86b9a70` `ScoreSheet` + `ScoreSheetService` (`app/Services/Scores`): dựng bảng nhập điểm theo lớp và môn (học sinh xếp theo mã, số cột TX theo số tiết, ô chưa có điểm là null, không lấy điểm học kỳ hoặc môn khác, từ chối khi học kỳ đã khóa, môn nhận xét, môn không có ở khối, học kỳ khác năm học của lớp); `ScoreSheetServiceTest` (8 test qua).
 
+23. `1140dee` `TeacherScoreController` (`index`, `show`, `store`, `destroy`) và nhóm route `giao-vien/nhap-diem` trong `routes/web.php` (4 route `teacher.scores.*`, đã thấy đủ trong `php artisan route:list --name=teacher`). Chưa có view, chưa có test HTTP.
+- `2e5b121` Cập nhật `BOI_CANH` và `TIEN_DO` sau mốc 23 (commit tài liệu, không tính vào số thứ tự).
+
 Toàn bộ bộ test: **104 test qua (245 assertion)**, đã chạy thật ngày 13/11/2026. Từ đó đến nay chưa thêm test nào.
 
 (Thứ tự mốc 20 và 21 ở bản trước ghi ngược so với log; đã sửa theo `git log` ngày 15/11/2026.)
@@ -34,13 +37,13 @@ Toàn bộ bộ test: **104 test qua (245 assertion)**, đã chạy thật ngày
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp (vai trò + từng hồ sơ), trang Tổng quan có bảo vệ. Admin và giáo viên chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
 
-## Thẻ 2 - Nhập điểm của giáo viên: ĐANG LÀM (commit 16 đến 22 đã xong; bước 1 và 2 đã viết, chưa commit)
+## Thẻ 2 - Nhập điểm của giáo viên: ĐANG LÀM (commit 16 đến 23 đã xong; bước 1 và 2 đã commit nhưng chưa có view và chưa có test HTTP)
 Đã xong phần quyền và nghiệp vụ (Policy, Service, FormRequest, chọn học kỳ, dựng bảng điểm; đều có test).
 
-**Đã viết ngày 15/11/2026, CHƯA commit (người dùng chưa chạy test nào cho phần này):**
+**Đã viết và commit ngày 15/11/2026 (`1140dee`); chưa chạy HTTP, chưa có test cho phần này:**
 - Bước 1: `app/Http/Controllers/TeacherScoreController.php` (`index`, `show`, `store`, `destroy`; mô tả chi tiết ở `BOI_CANH.md` mục 6).
 - Bước 2: `routes/web.php` có nhóm `giao-vien/nhap-diem` (4 route `teacher.scores.*`). Đã chạy `php artisan route:list --name=teacher` và thấy đủ 4 route đúng tên, đúng controller. Điều này chưa chứng minh `can:view,assignment` hoạt động hay controller chạy được.
-- Lệnh commit gợi ý (hai file, một dòng `git add`): `git add app/Http/Controllers/TeacherScoreController.php routes/web.php`, rồi `git commit -m "Them TeacherScoreController va route nhap diem cua giao vien (chua co giao dien)"`.
+- Bước 1 và 2 cùng nằm trong commit `1140dee`.
 
 **Còn lại, mỗi bước một commit:**
 3. Layout giáo viên và hai view `teacher.scores.index`, `teacher.scores.sheet` bằng Bootstrap 5 (cùng bảng màu và font của dự án): mỗi ô điểm là một form nhỏ, không JavaScript; điểm hiển thị bằng dấu phẩy; có nút xóa cho điểm nháp; hiển thị `status` flash và lỗi; chọn học kỳ; học kỳ khóa hoặc môn nhận xét thì chỉ xem; Đăng xuất là form POST.
@@ -58,7 +61,7 @@ Toàn bộ bộ test: **104 test qua (245 assertion)**, đã chạy thật ngày
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
 
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
-Tải lên Project knowledge các file ở `BOI_CANH.md` mục 10 (17 mục, chia ba nhóm), để AI đọc sẵn thay vì xin từng lượt. Nhóm 1 (cốt lõi của Thẻ 2) gồm: `routes/web.php`, `TeacherScoreController.php`, `ScoreEntryService.php`, `ScoreSheetService.php`, `ScoreSheet.php`, `SemesterResolver.php`, `ScorePolicy.php`, `TeachingAssignmentPolicy.php`, `StudentPolicy.php`, `SaveScoreRequest.php`, `EnsureRole.php`. Nhóm 2: các Model, Enum và `config/grading.php`. Nhóm 3: `guest.blade.php`, `home.blade.php`, `ScoreSheetServiceTest.php`, `UserFactory.php`. Sau mỗi đợt commit phải tải lại các file đã đổi (nhất là `routes/web.php`); nên gộp thành một file `CODE_THAM_KHAO.md` cho dễ thay. Lưu ý: bản Project knowledge hiện có chưa có `TeacherScoreController.php` và `routes/web.php` mới.
+Tải lên Project knowledge các file ở `BOI_CANH.md` mục 10 (17 mục, chia ba nhóm), để AI đọc sẵn thay vì xin từng lượt. Nhóm 1 (cốt lõi của Thẻ 2) gồm: `routes/web.php`, `TeacherScoreController.php`, `ScoreEntryService.php`, `ScoreSheetService.php`, `ScoreSheet.php`, `SemesterResolver.php`, `ScorePolicy.php`, `TeachingAssignmentPolicy.php`, `StudentPolicy.php`, `SaveScoreRequest.php`, `EnsureRole.php`. Nhóm 2: các Model, Enum và `config/grading.php`. Nhóm 3: `guest.blade.php`, `home.blade.php`, `ScoreSheetServiceTest.php`, `UserFactory.php`. Sau mỗi đợt commit phải tải lại các file đã đổi (nhất là `routes/web.php`); nên gộp thành một file `CODE_THAM_KHAO.md` cho dễ thay. Kiểm tra trước khi dùng: mở `TIEN_DO.md` và `BOI_CANH.md` trong Project knowledge, dòng ngày giờ ở đầu phải ghi 15/11/2026 lúc 11:03 (hoặc mới hơn); `routes/web.php` trong đó phải có nhóm `giao-vien/nhap-diem`. Xóa bản cũ cùng tên trước khi tải bản mới.
 
 ## Lưu ý còn mở
 - Truy cập chéo hiện trả 403 ở tầng `EnsureRole` và `can:` (lộ việc hồ sơ có tồn tại), còn `TeacherScoreController` trả 404 khi `subject_id`, học kỳ, học sinh hoặc điểm không khớp phân công. Cân nhắc thống nhất sang 404 ở phần giáo viên; đây là quyết định thiết kế, chưa đổi.
