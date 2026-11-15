@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **15/11/2026 lúc 11:03 (giờ Việt Nam)**, trạng thái kho sau commit `2e5b121` (giữa Thẻ 2, sắp làm bước 3). Nếu `git --no-pager log --oneline -3` đã có commit mới hơn `2e5b121` thì bản này đã cũ. Mỗi lần viết lại, Claude phải BÁO TRƯỚC để người dùng cho biết giờ Việt Nam, rồi ghi ngày giờ và mã commit gần nhất vào dòng này. Cập nhật file này khi xong một đợt việc (khoảng 4 đến 5 commit), khi cuộc chat đã dài (hỏi đáp nhiều) hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ đề xuất viết lại `BOI_CANH.md` và `TIEN_DO.md`, không cần người dùng nhắc. Sau đó commit và tải lại lên kho kiến thức của dự án Claude, kèm các file code đã đổi (xem danh sách ở `BOI_CANH.md` mục 10).
+Cập nhật lần cuối: **15/11/2026 lúc 15:13 (giờ Việt Nam)**, trạng thái kho sau commit `dad91d4` (Thẻ 2 đã xong, sắp làm Thẻ 3). Commit kế tiếp chỉ chứa hai file tài liệu này nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `dad91d4` mà không phải commit tài liệu thì bản này đã cũ. Mỗi lần viết lại, Claude phải BÁO TRƯỚC để người dùng cho biết giờ Việt Nam, rồi ghi ngày giờ và mã commit gần nhất vào dòng này. Cập nhật file này khi xong một đợt việc (khoảng 4 đến 5 commit), khi cuộc chat đã dài (hỏi đáp nhiều) hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ đề xuất viết lại `BOI_CANH.md` và `TIEN_DO.md`, không cần người dùng nhắc. Sau đó commit và tải lại lên kho kiến thức của dự án Claude, kèm các file code đã đổi (xem danh sách và dấu (đã sửa)/(chưa sửa)/(mới) ở `BOI_CANH.md` mục 10).
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -26,45 +26,40 @@ Cập nhật lần cuối: **15/11/2026 lúc 11:03 (giờ Việt Nam)**, trạng
 20. `13ab1a9` Thêm quan hệ `Teacher::teachingAssignments` và `SemesterResolver` (chọn học kỳ mặc định theo ngày, chỉ trong năm học hiện tại của trường, bỏ qua học kỳ ngoài danh sách); `SemesterResolverTest` (8 test qua).
 21. `12dd3a7` `TeachingAssignmentPolicy` (quyền mở trang nhập điểm theo phân công: đúng giáo viên, cùng trường, lớp thuộc năm học hiện tại; admin, học sinh, phụ huynh không mở được); `TeachingAssignmentPolicyTest` (5 test qua).
 22. `86b9a70` `ScoreSheet` + `ScoreSheetService` (`app/Services/Scores`): dựng bảng nhập điểm theo lớp và môn (học sinh xếp theo mã, số cột TX theo số tiết, ô chưa có điểm là null, không lấy điểm học kỳ hoặc môn khác, từ chối khi học kỳ đã khóa, môn nhận xét, môn không có ở khối, học kỳ khác năm học của lớp); `ScoreSheetServiceTest` (8 test qua).
+23. `1140dee` `TeacherScoreController` (`index`, `show`, `store`, `destroy`) và nhóm route `giao-vien/nhap-diem` trong `routes/web.php` (4 route `teacher.scores.*`).
+- `2e5b121` Cập nhật `BOI_CANH` và `TIEN_DO` sau mốc 23 (commit tài liệu).
+- `6776834` Thêm ngày giờ cập nhật và mã commit `1140dee` vào `BOI_CANH` và `TIEN_DO` (commit tài liệu).
+24. `43b7e7f` Giao diện giáo viên và trang nhập điểm: `layouts/teacher.blade.php`, `teacher/scores/{index,sheet}.blade.php`, `public/css/teacher.css` (Bootstrap 5, mỗi ô điểm là một form nhỏ, không JavaScript); trang lỗi `errors/403.blade.php` có nút Về trang chủ và Đăng xuất; nút "Nhập điểm" ở trang chủ của giáo viên (`home.blade.php`). Người dùng đã chạy thật trên trình duyệt: danh sách lớp và bảng điểm hiện đúng, lưu và xóa điểm hoạt động. Bản đã commit là bản người dùng tự đổi giao diện sau khi AI viết.
+25. `dad91d4` `TeacherScoreControllerTest` (`tests/Feature/Scores`): 30 test HTTP cho `index`, `show`, `store`, `destroy` (giáo viên đúng/khác phân công, vai trò khác, khách, chưa đổi mật khẩu, dấu phẩy, học kỳ khóa, điểm đã công bố, các ca 404, nhật ký xóa điểm). Test này chứng minh `can:view,assignment` tự tìm đúng `TeachingAssignmentPolicy`.
 
-23. `1140dee` `TeacherScoreController` (`index`, `show`, `store`, `destroy`) và nhóm route `giao-vien/nhap-diem` trong `routes/web.php` (4 route `teacher.scores.*`, đã thấy đủ trong `php artisan route:list --name=teacher`). Chưa có view, chưa có test HTTP.
-- `2e5b121` Cập nhật `BOI_CANH` và `TIEN_DO` sau mốc 23 (commit tài liệu, không tính vào số thứ tự).
-
-Toàn bộ bộ test: **104 test qua (245 assertion)**, đã chạy thật ngày 13/11/2026. Từ đó đến nay chưa thêm test nào.
-
-(Thứ tự mốc 20 và 21 ở bản trước ghi ngược so với log; đã sửa theo `git log` ngày 15/11/2026.)
+Toàn bộ bộ test: **134 test qua (329 assertion)**, đã chạy thật ngày 15/11/2026 sau commit `dad91d4`.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
-Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp (vai trò + từng hồ sơ), trang Tổng quan có bảo vệ. Admin và giáo viên chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
+Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp (vai trò + từng hồ sơ), trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
 
-## Thẻ 2 - Nhập điểm của giáo viên: ĐANG LÀM (commit 16 đến 23 đã xong; bước 1 và 2 đã commit nhưng chưa có view và chưa có test HTTP)
-Đã xong phần quyền và nghiệp vụ (Policy, Service, FormRequest, chọn học kỳ, dựng bảng điểm; đều có test).
-
-**Đã viết và commit ngày 15/11/2026 (`1140dee`); chưa chạy HTTP, chưa có test cho phần này:**
-- Bước 1: `app/Http/Controllers/TeacherScoreController.php` (`index`, `show`, `store`, `destroy`; mô tả chi tiết ở `BOI_CANH.md` mục 6).
-- Bước 2: `routes/web.php` có nhóm `giao-vien/nhap-diem` (4 route `teacher.scores.*`). Đã chạy `php artisan route:list --name=teacher` và thấy đủ 4 route đúng tên, đúng controller. Điều này chưa chứng minh `can:view,assignment` hoạt động hay controller chạy được.
-- Bước 1 và 2 cùng nằm trong commit `1140dee`.
-
-**Còn lại, mỗi bước một commit:**
-3. Layout giáo viên và hai view `teacher.scores.index`, `teacher.scores.sheet` bằng Bootstrap 5 (cùng bảng màu và font của dự án): mỗi ô điểm là một form nhỏ, không JavaScript; điểm hiển thị bằng dấu phẩy; có nút xóa cho điểm nháp; hiển thị `status` flash và lỗi; chọn học kỳ; học kỳ khóa hoặc môn nhận xét thì chỉ xem; Đăng xuất là form POST.
-4. Nút vào trang nhập điểm ở trang chủ của giáo viên (sửa `home.blade.php`, `HomeController` nếu cần).
-5. Test HTTP cho controller và route (mẫu dựng dữ liệu: `ScoreSheetServiceTest`): giáo viên đúng phân công mở được, giáo viên khác bị 403, học sinh, phụ huynh, admin bị 403, lưu và xóa điểm qua HTTP, `subject_id` sai thì 404, học sinh ngoài lớp thì 404, học kỳ ngoài danh sách thì 404, học kỳ đã khóa thì 403, dấu phẩy được chấp nhận. Test này cũng kiểm chứng việc `can:view,assignment` tự tìm đúng `TeachingAssignmentPolicy`.
+## Thẻ 2 - Nhập điểm của giáo viên: XONG (commit 16 đến 25)
+Đã xong quyền, nghiệp vụ, controller, route, giao diện và test HTTP. Giáo viên đăng nhập, bấm "Nhập điểm" ở trang chủ, chọn lớp và môn, chọn học kỳ, nhập hoặc xóa điểm nháp từng ô; điểm đã công bố, học kỳ đã khóa và môn nhận xét chỉ xem được.
+Giao diện giáo viên chưa có chế độ tối; người dùng sẽ làm lại giao diện một lần sau khi xong chức năng (xem "Lưu ý còn mở").
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
-3. Công bố điểm (nháp sang đã công bố, ghi `score_audit_logs`, khóa điểm theo học kỳ; quyết định ai được sửa điểm đã công bố và có cần lý do).
-4. Trang Tổng quan dùng số liệu thật (thay `DemoDashboardData` bằng `DashboardService`, dùng `GradeCalculator`).
+3. **Công bố điểm** (việc kế tiếp): nháp sang đã công bố, ghi `score_audit_logs` (`published`, `unpublished`), khóa điểm theo học kỳ (`grades_locked_at`); quyết định ai được sửa điểm đã công bố và có cần lý do; admin hiện bị `ScorePolicy` từ chối nhập điểm. Nên bắt đầu bằng việc tạo enum cho tên hành động nhật ký điểm.
+4. Trang Tổng quan dùng số liệu thật (thay `DemoDashboardData` bằng `DashboardService`, dùng `GradeCalculator`); làm nút Đăng xuất thật trong `layouts/student.blade.php`.
 5. Phân tích học tập và cảnh báo.
 6. Mục tiêu học tập và điểm tổ hợp.
 7. Thời khóa biểu, bài tập, thông báo (cần thêm dữ liệu mẫu).
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
-9. Admin: nhập danh sách học sinh từ Excel/CSV.
+9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
+11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định ngày 15/11/2026, làm sau khi xong chức năng): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang vẫn dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
-Tải lên Project knowledge các file ở `BOI_CANH.md` mục 10 (17 mục, chia ba nhóm), để AI đọc sẵn thay vì xin từng lượt. Nhóm 1 (cốt lõi của Thẻ 2) gồm: `routes/web.php`, `TeacherScoreController.php`, `ScoreEntryService.php`, `ScoreSheetService.php`, `ScoreSheet.php`, `SemesterResolver.php`, `ScorePolicy.php`, `TeachingAssignmentPolicy.php`, `StudentPolicy.php`, `SaveScoreRequest.php`, `EnsureRole.php`. Nhóm 2: các Model, Enum và `config/grading.php`. Nhóm 3: `guest.blade.php`, `home.blade.php`, `ScoreSheetServiceTest.php`, `UserFactory.php`. Sau mỗi đợt commit phải tải lại các file đã đổi (nhất là `routes/web.php`); nên gộp thành một file `CODE_THAM_KHAO.md` cho dễ thay. Kiểm tra trước khi dùng: mở `TIEN_DO.md` và `BOI_CANH.md` trong Project knowledge, dòng ngày giờ ở đầu phải ghi 15/11/2026 lúc 11:03 (hoặc mới hơn); `routes/web.php` trong đó phải có nhóm `giao-vien/nhap-diem`. Xóa bản cũ cùng tên trước khi tải bản mới.
+Tải lên Project knowledge các file ở `BOI_CANH.md` mục 10 (36 mục chia bốn nhóm, mỗi file có ghi (đã sửa)/(chưa sửa)/(mới)). Tối thiểu: xóa bản cũ cùng tên rồi tải lại `BOI_CANH.md`, `TIEN_DO.md`, `home.blade.php`, và tải mới `layouts/teacher.blade.php`, `teacher/scores/index.blade.php`, `teacher/scores/sheet.blade.php`, `errors/403.blade.php`, `public/css/teacher.css`, `TeacherScoreControllerTest.php`. Các file còn lại giữ nguyên. Nên gộp thành một file `CODE_THAM_KHAO.md` cho dễ thay. Kiểm tra trước khi dùng: mở `TIEN_DO.md` và `BOI_CANH.md` trong Project knowledge, dòng ngày giờ ở đầu phải ghi 15/11/2026 lúc 15:13 (hoặc mới hơn); `home.blade.php` trong đó phải có nút trỏ `teacher.scores.index`; phải có `TeacherScoreControllerTest.php`.
 
 ## Lưu ý còn mở
-- Truy cập chéo hiện trả 403 ở tầng `EnsureRole` và `can:` (lộ việc hồ sơ có tồn tại), còn `TeacherScoreController` trả 404 khi `subject_id`, học kỳ, học sinh hoặc điểm không khớp phân công. Cân nhắc thống nhất sang 404 ở phần giáo viên; đây là quyết định thiết kế, chưa đổi.
+- Truy cập chéo trả 403 ở tầng `EnsureRole` và `can:` (lộ việc hồ sơ có tồn tại). Trong `TeacherScoreController`, `store` và `destroy` trả 404 khi `subject_id`, học kỳ, học sinh hoặc điểm không khớp phân công; riêng `show` với học kỳ ngoài danh sách thì **không** 404 mà dùng học kỳ mặc định (`SemesterResolver::pick`), chỉ 404 khi trường chưa có học kỳ. Có test cho từng trường hợp này. Cân nhắc thống nhất sang 404 hoặc 403 ở phần giáo viên; đây là quyết định thiết kế, chưa đổi.
+- Nút "Nhập điểm" ở trang chủ giáo viên (`home.blade.php`) mới được người dùng kiểm bằng tay, chưa có test riêng (`HomeLinkTest` chỉ kiểm nút Tổng quan).
+- Giao diện giáo viên: AI chưa đọc lại bản người dùng đã đổi; thanh cuộn dọc nhỏ lọt trong thẻ bảng (từng thấy ở bản đầu, AI đã đưa bản sửa CSS nhưng chưa xác nhận bản mới còn lỗi này không). Người dùng từng thử đưa giao diện cho AI khác (Gemini) sửa; AI tạo file `GIAO_DIEN_GIAO_VIEN_CHO_GEMINI.md` để làm việc đó (file này không nằm trong kho). Nếu nhận bản Gemini trả về, AI phải so với bản trong kho, kiểm tra không mất `@csrf`, không đổi tên trường form, không thêm JavaScript, không mất `aria-label`, rồi mới ghi vào ổ cứng.
+- Tên giáo viên mẫu `GV001`: AI đã đưa lệnh đổi từ "Bùi Minh Long" thành "Nguyễn Trung Kiên" trong CSDL phát triển; chưa xác nhận đã chạy. `migrate:fresh --seed` sẽ đưa về như cũ nếu không sửa Seeder.
 - `is_active` mới được kiểm ở lúc đăng nhập; chưa rõ tài khoản bị vô hiệu hóa giữa chừng có bị đá khỏi phiên đang mở hay không. Cần xem và có thể thêm vào middleware.
 - `User::child()` là `hasOne`: mỗi phụ huynh chỉ lấy được một con ở trang chủ. Policy so theo từng bản ghi nên vẫn đúng; nếu có phụ huynh nhiều con thì đổi quan hệ và trang chọn con.
 - `layouts/student.blade.php` vẫn lấy khối người dùng từ `$d['student']` (dữ liệu mẫu) và nút Đăng xuất là `#`, chưa phải form POST: Thẻ 4 đổi sang người dùng thật và làm nút Đăng xuất.
@@ -74,8 +69,8 @@ Tải lên Project knowledge các file ở `BOI_CANH.md` mục 10 (17 mục, chi
 - Chú thích trong `ScoreEntryService::save` còn ghi "tối đa 2 chữ số thập phân" trong khi `SaveScoreRequest` giờ chỉ cho 1 chữ số; chỉ là chú thích, nên sửa khi có dịp.
 - `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (sẽ thành lỗi 500 nếu controller lỡ truyền sai). Hiện không xảy ra vì học kỳ lấy từ `SemesterResolver` (năm học hiện tại) và `TeachingAssignmentPolicy` chỉ cho phân công của lớp năm học hiện tại.
 - Dữ liệu mẫu (khoảng 51 nghìn điểm) có thể còn điểm 2 chữ số thập phân; chưa kiểm. Chỉ ảnh hưởng dữ liệu mẫu, không ảnh hưởng đường nhập điểm mới. `ScoreSeeder` nên sinh điểm 1 chữ số thập phân nếu muốn đúng quy chuẩn.
-- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy. `TeacherScoreController` và route mới mới chỉ được xác nhận là route đã đăng ký, chưa chạy HTTP, và hiện mở các URL đó sẽ lỗi "View not found" vì chưa có view.
-- Bài học: AI từng gửi gói zip ghi đè nhầm `app/Policies/StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ), gây 3 test lỗi; đã khôi phục bằng `git restore`. Trước khi ghi đè file đã có, phải đọc bản hiện tại trên ổ cứng hoặc hỏi `git status`, và luôn dựa vào bản `BOI_CANH.md`, `TIEN_DO.md` mới nhất trong kho.
+- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (bộ test 134 test qua ngày 15/11/2026 là kết quả người dùng chạy thật).
+- Bài học: AI từng gửi gói zip ghi đè nhầm `app/Policies/StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ), gây 3 test lỗi; đã khôi phục bằng `git restore`. Trước khi ghi đè file đã có, phải đọc bản hiện tại trên ổ cứng hoặc hỏi `git status`, và luôn dựa vào bản `BOI_CANH.md`, `TIEN_DO.md` mới nhất trong kho. Ngày 15/11/2026 cũng xảy ra tình huống tài liệu ghi "chưa có view" trong khi view đã có sẵn trên ổ cứng (chưa commit): luôn kiểm tra ổ cứng và `git status` trước khi viết lại file.
 - Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập (`--field-border` trong `auth.css`), kiểm tra thẻ đã nằm giữa màn hình chưa.
 - Tài khoản mẫu còn cờ `must_change_password = true` sẽ bị buộc đổi mật khẩu khi đăng nhập (`HS001` trong CSDL phát triển hiện đang `false`); cân nhắc đặt cờ trong Seeder. Đổi mật khẩu mẫu thì `migrate:fresh --seed` sẽ đưa về như cũ.
 - Các mục "chưa kiểm chứng" ở `BOI_CANH.md` mục 7 cần được xác nhận trước khi coi là chốt. Riêng quy tắc "điểm lấy 1 chữ số thập phân" mới được xác nhận qua tài liệu thứ cấp, chưa đối chiếu văn bản gốc của Thông tư 22.
