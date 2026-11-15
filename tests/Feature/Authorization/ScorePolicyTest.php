@@ -19,7 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Test trực tiếp ScorePolicy: ai được tạo, sửa, xóa điểm.
+ * Test trực tiếp ScorePolicy: ai được tạo, sửa, xóa, công bố và thu hồi công bố điểm.
  */
 class ScorePolicyTest extends TestCase
 {
@@ -103,9 +103,9 @@ class ScorePolicyTest extends TestCase
         ]);
     }
 
-    private function assign(Teacher $teacher, SchoolClass $class, Subject $subject): void
+    private function assign(Teacher $teacher, SchoolClass $class, Subject $subject): TeachingAssignment
     {
-        TeachingAssignment::create([
+        return TeachingAssignment::create([
             'school_id' => $this->school->id,
             'teacher_id' => $teacher->id,
             'class_id' => $class->id,
@@ -131,6 +131,11 @@ class ScorePolicyTest extends TestCase
     private function canCreate(User $user): bool
     {
         return $user->can('create', [Score::class, $this->student, $this->math->id, $this->semester]);
+    }
+
+    private function canPublish(User $user, TeachingAssignment $assignment, ?Semester $semester = null): bool
+    {
+        return $user->can('publish', [Score::class, $assignment, $semester ?? $this->semester]);
     }
 
     public function test_giao_vien_duoc_phan_cong_dung_lop_dung_mon_tao_duoc_diem(): void
@@ -222,6 +227,124 @@ class ScorePolicyTest extends TestCase
             $user = User::factory()->passwordChanged()->{$role}()->create(['school_id' => $this->school->id]);
 
             $this->assertFalse($this->canCreate($user), "Vai tro {$role} khong duoc nhap diem");
+        }
+    }
+
+    // ---------------------------------------------------------------- công bố theo lô
+
+    public function test_giao_vien_duoc_phan_cong_cong_bo_duoc_theo_lo(): void
+    {
+        $teacher = $this->teacher('GV001');
+        $assignment = $this->assign($teacher, $this->class, $this->math);
+
+        $this->assertTrue($this->canPublish($teacher->user, $assignment));
+    }
+
+    public function test_giao_vien_khac_khong_cong_bo_duoc_phan_cong_cua_nguoi_khac(): void
+    {
+        $assignment = $this->assign($this->teacher('GV001'), $this->class, $this->math);
+        $other = $this->teacher('GV002');
+
+        $this->assertFalse($this->canPublish($other->user, $assignment));
+    }
+
+    public function test_giao_vien_truong_khac_khong_cong_bo_duoc(): void
+    {
+        $assignment = $this->assign($this->teacher('GV001'), $this->class, $this->math);
+        $outsider = $this->teacher('GV900', School::factory()->create());
+
+        $this->assertFalse($this->canPublish($outsider->user, $assignment));
+    }
+
+    public function test_hoc_ky_da_khoa_khong_cong_bo_duoc(): void
+    {
+        $teacher = $this->teacher('GV001');
+        $assignment = $this->assign($teacher, $this->class, $this->math);
+        $this->semester->forceFill(['grades_locked_at' => now()])->save();
+
+        $this->assertFalse($this->canPublish($teacher->user, $assignment));
+    }
+
+    public function test_hoc_ky_khac_nam_hoc_cua_lop_khong_cong_bo_duoc(): void
+    {
+        $teacher = $this->teacher('GV001');
+        $assignment = $this->assign($teacher, $this->class, $this->math);
+
+        $oldYear = AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2025-2026',
+            'start_date' => '2025-09-05',
+            'end_date' => '2026-05-31',
+            'is_current' => false,
+        ]);
+        $oldSemester = Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $oldYear->id,
+            'number' => 1,
+            'start_date' => '2025-09-05',
+            'end_date' => '2026-01-15',
+        ]);
+
+        $this->assertFalse($this->canPublish($teacher->user, $assignment, $oldSemester));
+    }
+
+    public function test_admin_hoc_sinh_phu_huynh_khong_cong_bo_duoc(): void
+    {
+        $assignment = $this->assign($this->teacher('GV001'), $this->class, $this->math);
+
+        foreach (['admin', 'student', 'guardian'] as $role) {
+            $user = User::factory()->passwordChanged()->{$role}()->create(['school_id' => $this->school->id]);
+
+            $this->assertFalse($this->canPublish($user, $assignment), "Vai tro {$role} khong duoc cong bo diem");
+        }
+    }
+
+    // ---------------------------------------------------------------- thu hồi công bố
+
+    public function test_giao_vien_duoc_phan_cong_thu_hoi_duoc_diem_da_cong_bo(): void
+    {
+        $teacher = $this->teacher('GV001');
+        $this->assign($teacher, $this->class, $this->math);
+        $score = $this->score(ScoreStatus::Published);
+
+        $this->assertTrue($teacher->user->can('unpublish', $score));
+    }
+
+    public function test_diem_nhap_thi_khong_co_gi_de_thu_hoi(): void
+    {
+        $teacher = $this->teacher('GV001');
+        $this->assign($teacher, $this->class, $this->math);
+        $score = $this->score(ScoreStatus::Draft);
+
+        $this->assertFalse($teacher->user->can('unpublish', $score));
+    }
+
+    public function test_giao_vien_khong_duoc_phan_cong_khong_thu_hoi_duoc(): void
+    {
+        $other = $this->teacher('GV002');
+        $score = $this->score(ScoreStatus::Published);
+
+        $this->assertFalse($other->user->can('unpublish', $score));
+    }
+
+    public function test_hoc_ky_da_khoa_khong_thu_hoi_duoc(): void
+    {
+        $teacher = $this->teacher('GV001');
+        $this->assign($teacher, $this->class, $this->math);
+        $score = $this->score(ScoreStatus::Published);
+        $this->semester->forceFill(['grades_locked_at' => now()])->save();
+
+        $this->assertFalse($teacher->user->can('unpublish', $score));
+    }
+
+    public function test_admin_hoc_sinh_phu_huynh_khong_thu_hoi_duoc(): void
+    {
+        $score = $this->score(ScoreStatus::Published);
+
+        foreach (['admin', 'student', 'guardian'] as $role) {
+            $user = User::factory()->passwordChanged()->{$role}()->create(['school_id' => $this->school->id]);
+
+            $this->assertFalse($user->can('unpublish', $score), "Vai tro {$role} khong duoc thu hoi cong bo");
         }
     }
 }
