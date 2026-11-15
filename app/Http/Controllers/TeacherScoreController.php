@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\ScoreType;
+use App\Http\Requests\Scores\SaveScoreRequest;
+use App\Models\ClassStudent;
+use App\Models\Score;
+use App\Models\Student;
+use App\Models\TeachingAssignment;
+use App\Services\Scores\ScoreEntryService;
+use App\Services\Scores\ScoreSheetService;
+use App\Services\Scores\SemesterResolver;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Trang nhập điểm của giáo viên. Controller mỏng: quyền mở trang do route kiểm
+ * (EnsureRole + can:view,assignment), quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy.
+ * Môn học luôn lấy từ phân công trên URL, học kỳ chỉ nhận trong danh sách của SemesterResolver.
+ */
+final class TeacherScoreController extends Controller
+{
+    public function __construct(
+        private readonly SemesterResolver $semesters,
+        private readonly ScoreSheetService $sheets,
+        private readonly ScoreEntryService $entries,
+    ) {}
+
+    /** Danh sách lớp và môn giáo viên được phân công trong năm học hiện tại. */
+    public function index(Request $request): View
+    {
+        $teacher = $request->user()->teacher;
+
+        abort_if($teacher === null, 403);
+
+        $assignments = $teacher->teachingAssignments()
+            ->whereHas('schoolClass.academicYear', fn ($query) => $query->where('is_current', true))
+            ->with(['schoolClass', 'subject'])
+            ->get()
+            ->sortBy(fn (TeachingAssignment $item): string => $item->schoolClass->name.'|'.$item->subject->name)
+            ->values();
+
+        return view('teacher.scores.index', [
+            'teacher' => $teacher,
+            'assignments' => $assignments,
+        ]);
+    }
+
+    /** Bảng nhập điểm của một phân công trong một học kỳ (mặc định do SemesterResolver chọn). */
+    public function show(Request $request, TeachingAssignment $assignment): View
+    {
+        $semesters = $this->semesters->forSchool($request->user()->school_id);
+        $semester = $this->semesters->pick($semesters, $request->integer('semester') ?: null);
+
+        abort_if($semester === null, 404);
+
+        return view('teacher.scores.sheet', [
+            'sheet' => $this->sheets->build($assignment->loadMissing(['schoolClass', 'subject']), $semester),
+            'semesters' => $semesters,
+        ]);
+    }
+
+    /** Lưu (tạo hoặc sửa) một ô điểm nháp. */
+    public function store(SaveScoreRequest $request, TeachingAssignment $assignment): RedirectResponse
+    {
+        $data = $request->validated();
+
+        abort_unless((int) $data['subject_id'] === (int) $assignment->subject_id, 404);
+
+        $semester = $this->semesters
+            ->forSchool($request->user()->school_id)
+            ->firstWhere('id', (int) $data['semester_id']);
+
+        abort_if($semester === null, 404);
+
+        $student = Student::query()->findOrFail((int) $data['student_id']);
+
+        $this->abortUnlessInClass($assignment, $student->id, $semester->academic_year_id);
+
+        $this->entries->save(
+            $request->user(),
+            $student,
+            $assignment->subject,
+            $semester,
+            ScoreType::from($data['type']),
+            (int) $data['seq'],
+            (string) $data['value'],
+        );
+
+        return $this->backToSheet($assignment, $semester->id, 'Đã lưu điểm.');
+    }
+
+    /** Xóa một điểm nháp. */
+    public function destroy(Request $request, TeachingAssignment $assignment, Score $score): RedirectResponse
+    {
+        abort_unless((int) $score->subject_id === (int) $assignment->subject_id, 404);
+
+        $semesterId = (int) $score->semester_id;
+
+        $this->abortUnlessInClass($assignment, $score->student_id, $score->semester->academic_year_id);
+
+        $this->entries->delete($request->user(), $score);
+
+        return $this->backToSheet($assignment, $semesterId, 'Đã xóa điểm nháp.');
+    }
+
+    /** Học sinh phải thuộc đúng lớp của phân công trong năm học của học kỳ; nếu không coi như không tồn tại. */
+    private function abortUnlessInClass(TeachingAssignment $assignment, int $studentId, int $academicYearId): void
+    {
+        $inClass = ClassStudent::query()
+            ->where('class_id', $assignment->class_id)
+            ->where('student_id', $studentId)
+            ->where('academic_year_id', $academicYearId)
+            ->exists();
+
+        abort_unless($inClass, 404);
+    }
+
+    private function backToSheet(TeachingAssignment $assignment, int $semesterId, string $message): RedirectResponse
+    {
+        return redirect()
+            ->route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $semesterId])
+            ->with('status', $message);
+    }
+}

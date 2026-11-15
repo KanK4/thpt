@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
@@ -33,5 +34,26 @@ Route::middleware('auth')->group(function () {
                 'can:view,student',
             ])
             ->name('student.dashboard');
+
+        // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
+        // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy.
+        Route::middleware(EnsureRole::allow(Role::Teacher))
+            ->prefix('giao-vien/nhap-diem')
+            ->name('teacher.scores.')
+            ->controller(TeacherScoreController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+
+                Route::middleware('can:view,assignment')->group(function () {
+                    Route::get('/{assignment}', 'show')->name('show')->whereNumber('assignment');
+                    Route::post('/{assignment}/diem', 'store')
+                        ->middleware('throttle:120,1')
+                        ->name('store')
+                        ->whereNumber('assignment');
+                    Route::delete('/{assignment}/diem/{score}', 'destroy')
+                        ->name('destroy')
+                        ->whereNumber(['assignment', 'score']);
+                });
+            });
     });
 });
