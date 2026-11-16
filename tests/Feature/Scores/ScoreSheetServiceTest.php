@@ -229,6 +229,19 @@ class ScoreSheetServiceTest extends TestCase
         $this->assertSame(0, $sheet->regularColumns);
     }
 
+    public function test_dem_so_o_diem_nhap_tren_bang_diem(): void
+    {
+        $student = $this->student('HS001');
+        $this->score($student, $this->math, $this->semester, ScoreType::Regular, 1, '8.00');
+        $this->score($student, $this->math, $this->semester, ScoreType::Regular, 2, '7.00');
+        $this->score($student, $this->math, $this->semester, ScoreType::Midterm, 1, '6.00')
+            ->update(['status' => ScoreStatus::Published]);
+
+        $sheet = $this->service->build($this->assignment, $this->semester);
+
+        $this->assertSame(2, $sheet->draftCount());
+    }
+
     public function test_hoc_ky_khac_nam_hoc_cua_lop_bi_tu_choi(): void
     {
         $otherYear = AcademicYear::forceCreate([

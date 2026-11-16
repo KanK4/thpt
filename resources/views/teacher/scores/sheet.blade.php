@@ -8,6 +8,7 @@
     $class = $assignment->schoolClass;
     $subject = $assignment->subject;
     $editable = $sheet->isEditable();
+    $draftCount = $editable ? $sheet->draftCount() : 0;
 
     // Điểm hiển thị dấu phẩy, bỏ số 0 thừa: "8.00" -> "8", "8.50" -> "8,5".
     $fmt = static fn (?string $value): string => $value === null
@@ -75,7 +76,7 @@
       <p class="mb-0">
         Ô có biểu tượng
         <svg class="score-lock" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
-        <strong>khóa</strong> là điểm đã công bố, chỉ xem. Chỉ sửa và xóa được điểm nháp.
+        <strong>khóa</strong> là điểm đã công bố, chỉ xem. Chỉ sửa và xóa được điểm nháp; muốn sửa điểm đã công bố, bấm <strong>Thu hồi</strong> (cần nêu lý do), sửa rồi công bố lại.
       </p>
     </div>
 
@@ -96,6 +97,15 @@
       </span>
     </div>
   </div>
+
+  @if ($draftCount > 0)
+    <form class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}">
+      @csrf
+      <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
+      <p class="mb-0">Có <strong>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
+      <button class="btn btn-primary" type="submit">Công bố {{ $draftCount }} điểm nháp</button>
+    </form>
+  @endif
 @endif
 
 @if ($sheet->students->isEmpty())
@@ -170,6 +180,9 @@
                         @endif
                         <span class="visually-hidden">({{ $score->status->label() }})</span>
                       </span>
+                      @if ($editable && $score->status === \App\Enums\ScoreStatus::Published)
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('teacher.scores.unpublish.form', [$assignment, $score]) }}" aria-label="Thu hồi công bố {{ $cellName }}">Thu hồi</a>
+                      @endif
                     </div>
                   @else
                     <div class="score-cell"><span class="score-empty-readonly" aria-label="Chưa có điểm">–</span></div>

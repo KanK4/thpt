@@ -3,12 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ScoreType;
+use App\Http\Requests\Scores\PublishScoresRequest;
 use App\Http\Requests\Scores\SaveScoreRequest;
+use App\Http\Requests\Scores\UnpublishScoreRequest;
 use App\Models\ClassStudent;
 use App\Models\Score;
 use App\Models\Student;
 use App\Models\TeachingAssignment;
 use App\Services\Scores\ScoreEntryService;
+use App\Services\Scores\ScorePublishService;
 use App\Services\Scores\ScoreSheetService;
 use App\Services\Scores\SemesterResolver;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +20,8 @@ use Illuminate\View\View;
 
 /**
  * Trang nhập điểm của giáo viên. Controller mỏng: quyền mở trang do route kiểm
- * (EnsureRole + can:view,assignment), quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy.
+ * (EnsureRole + can:view,assignment), quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy,
+ * quyền công bố và thu hồi công bố do ScorePublishService kiểm bằng ScorePolicy.
  * Môn học luôn lấy từ phân công trên URL, học kỳ chỉ nhận trong danh sách của SemesterResolver.
  */
 final class TeacherScoreController extends Controller
@@ -26,6 +30,7 @@ final class TeacherScoreController extends Controller
         private readonly SemesterResolver $semesters,
         private readonly ScoreSheetService $sheets,
         private readonly ScoreEntryService $entries,
+        private readonly ScorePublishService $publisher,
     ) {}
 
     /** Danh sách lớp và môn giáo viên được phân công trong năm học hiện tại. */
@@ -104,6 +109,55 @@ final class TeacherScoreController extends Controller
         $this->entries->delete($request->user(), $score);
 
         return $this->backToSheet($assignment, $semesterId, 'Đã xóa điểm nháp.');
+    }
+
+    /** Công bố mọi điểm nháp của phân công trong một học kỳ. */
+    public function publish(PublishScoresRequest $request, TeachingAssignment $assignment): RedirectResponse
+    {
+        $semester = $this->semesters
+            ->forSchool($request->user()->school_id)
+            ->firstWhere('id', (int) $request->validated('semester_id'));
+
+        abort_if($semester === null, 404);
+
+        $count = $this->publisher->publishBatch($request->user(), $assignment, $semester);
+
+        return $this->backToSheet(
+            $assignment,
+            $semester->id,
+            $count > 0 ? "Đã công bố {$count} điểm." : 'Không có điểm nháp nào để công bố.',
+        );
+    }
+
+    /** Trang nhập lý do thu hồi công bố một ô điểm. */
+    public function confirmUnpublish(Request $request, TeachingAssignment $assignment, Score $score): View
+    {
+        $this->abortUnlessScoreInAssignment($assignment, $score);
+
+        abort_unless($request->user()->can('unpublish', $score), 403);
+
+        return view('teacher.scores.unpublish', [
+            'assignment' => $assignment->loadMissing(['schoolClass', 'subject']),
+            'score' => $score->loadMissing(['student', 'semester']),
+        ]);
+    }
+
+    /** Thu hồi công bố: điểm đã công bố quay về nháp, bắt buộc có lý do. */
+    public function unpublish(UnpublishScoreRequest $request, TeachingAssignment $assignment, Score $score): RedirectResponse
+    {
+        $this->abortUnlessScoreInAssignment($assignment, $score);
+
+        $this->publisher->unpublish($request->user(), $score, (string) $request->validated('reason'));
+
+        return $this->backToSheet($assignment, (int) $score->semester_id, 'Đã thu hồi công bố, điểm quay về nháp.');
+    }
+
+    /** Điểm phải đúng môn của phân công và của học sinh trong lớp; nếu không coi như không tồn tại. */
+    private function abortUnlessScoreInAssignment(TeachingAssignment $assignment, Score $score): void
+    {
+        abort_unless((int) $score->subject_id === (int) $assignment->subject_id, 404);
+
+        $this->abortUnlessInClass($assignment, $score->student_id, $score->semester->academic_year_id);
     }
 
     /** Học sinh phải thuộc đúng lớp của phân công trong năm học của học kỳ; nếu không coi như không tồn tại. */

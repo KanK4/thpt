@@ -2,6 +2,7 @@
 
 namespace App\Services\Scores;
 
+use App\Enums\ScoreStatus;
 use App\Enums\ScoreType;
 use App\Models\Score;
 use App\Models\Semester;
@@ -38,5 +39,21 @@ final readonly class ScoreSheet
     public function isEditable(): bool
     {
         return $this->scorable && ! $this->semester->isLocked();
+    }
+
+    /** Số ô điểm đang là nháp (để hiện nút công bố). */
+    public function draftCount(): int
+    {
+        $count = 0;
+
+        foreach ($this->scores as $cells) {
+            foreach ($cells as $score) {
+                if ($score->status === ScoreStatus::Draft) {
+                    $count++;
+                }
+            }
+        }
+
+        return $count;
     }
 }

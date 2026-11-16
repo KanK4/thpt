@@ -36,7 +36,8 @@ Route::middleware('auth')->group(function () {
             ->name('student.dashboard');
 
         // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
-        // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy.
+        // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố
+        // do ScorePublishService kiểm bằng ScorePolicy.
         Route::middleware(EnsureRole::allow(Role::Teacher))
             ->prefix('giao-vien/nhap-diem')
             ->name('teacher.scores.')
@@ -52,6 +53,18 @@ Route::middleware('auth')->group(function () {
                         ->whereNumber('assignment');
                     Route::delete('/{assignment}/diem/{score}', 'destroy')
                         ->name('destroy')
+                        ->whereNumber(['assignment', 'score']);
+
+                    Route::post('/{assignment}/cong-bo', 'publish')
+                        ->middleware('throttle:30,1')
+                        ->name('publish')
+                        ->whereNumber('assignment');
+                    Route::get('/{assignment}/diem/{score}/thu-hoi', 'confirmUnpublish')
+                        ->name('unpublish.form')
+                        ->whereNumber(['assignment', 'score']);
+                    Route::post('/{assignment}/diem/{score}/thu-hoi', 'unpublish')
+                        ->middleware('throttle:60,1')
+                        ->name('unpublish')
                         ->whereNumber(['assignment', 'score']);
                 });
             });
