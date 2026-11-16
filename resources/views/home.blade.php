@@ -18,6 +18,10 @@
         <a class="btn-primary btn-link" href="{{ route('teacher.scores.index') }}">Nhập điểm</a>
       @endif
 
+      @if ($user->hasRole(\App\Enums\Role::Admin))
+        <a class="btn-primary btn-link" href="{{ route('admin.semesters.index') }}">Khóa điểm học kỳ</a>
+      @endif
+
       <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button class="btn-outline" type="submit">Đăng xuất</button>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
@@ -67,6 +68,25 @@ Route::middleware('auth')->group(function () {
                         ->name('unpublish')
                         ->whereNumber(['assignment', 'score']);
                 });
+            });
+
+        // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
+        // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
+        Route::middleware(EnsureRole::allow(Role::Admin))
+            ->prefix('quan-tri/hoc-ky')
+            ->name('admin.semesters.')
+            ->controller(SemesterController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+
+                Route::post('/{semester}/khoa', 'lock')
+                    ->middleware(['can:lock,semester', 'throttle:20,1'])
+                    ->name('lock')
+                    ->whereNumber('semester');
+                Route::post('/{semester}/mo-khoa', 'unlock')
+                    ->middleware(['can:unlock,semester', 'throttle:20,1'])
+                    ->name('unlock')
+                    ->whereNumber('semester');
             });
     });
 });
