@@ -102,7 +102,7 @@ final class ScorePublishService
 
             Gate::forUser($actor)->authorize('unpublish', $score);
 
-            $reason = $this->cleanReason($reason);
+            $reason = self::cleanReason($reason);
 
             $score->update(['status' => ScoreStatus::Draft, 'published_at' => null]);
 
@@ -122,7 +122,8 @@ final class ScorePublishService
         });
     }
 
-    private function cleanReason(string $reason): string
+    /** Cắt khoảng trắng và kiểm độ dài lý do (dùng chung cho thu hồi công bố và mở khóa học kỳ). */
+    public static function cleanReason(string $reason): string
     {
         $reason = trim($reason);
         $length = mb_strlen($reason);
