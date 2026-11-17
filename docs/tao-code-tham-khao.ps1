@@ -1,0 +1,114 @@
+# Gop cac file code tham khao thanh MOT file de tai len Project knowledge.
+# Ket qua: storage\app\CODE_THAM_KHAO.md (thu muc bi git bo qua nen khong can commit).
+# Chay tu thu muc goc du an:
+#   powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1
+# Ban nhe (bo file test va CSS, dung khi file qua lon):
+#   powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1 -GonNhe
+# Khi them file code moi vao danh sach tham khao, sua mang $files ben duoi (cung danh sach voi BOI_CANH.md muc 10).
+param([switch]$GonNhe)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location $root
+
+$files = @(
+    # Nhom 1 + nhom 5: loi PHP cua nhap diem, cong bo diem, khoa hoc ky
+    'routes/web.php',
+    'app/Http/Controllers/TeacherScoreController.php',
+    'app/Http/Controllers/Admin/SemesterController.php',
+    'app/Services/Scores/ScoreEntryService.php',
+    'app/Services/Scores/ScorePublishService.php',
+    'app/Services/Scores/SemesterLockService.php',
+    'app/Services/Scores/ScoreSheetService.php',
+    'app/Services/Scores/ScoreSheet.php',
+    'app/Services/Scores/SemesterResolver.php',
+    'app/Policies/ScorePolicy.php',
+    'app/Policies/SemesterPolicy.php',
+    'app/Policies/TeachingAssignmentPolicy.php',
+    'app/Policies/StudentPolicy.php',
+    'app/Http/Requests/Scores/SaveScoreRequest.php',
+    'app/Http/Requests/Scores/PublishScoresRequest.php',
+    'app/Http/Requests/Scores/UnpublishScoreRequest.php',
+    'app/Http/Requests/Admin/UnlockSemesterRequest.php',
+    'app/Http/Middleware/EnsureRole.php',
+    'app/Enums/ScoreAuditAction.php',
+    'app/Enums/ActivityAction.php',
+    # Nhom 2: Model, Enum, cau hinh
+    'app/Models/User.php',
+    'app/Models/Teacher.php',
+    'app/Models/TeachingAssignment.php',
+    'app/Models/SchoolClass.php',
+    'app/Models/Semester.php',
+    'app/Models/Score.php',
+    'app/Models/Subject.php',
+    'app/Models/Student.php',
+    'app/Models/ClassStudent.php',
+    'app/Models/AcademicYear.php',
+    'app/Enums/Role.php',
+    'app/Enums/ScoreType.php',
+    'app/Enums/ScoreStatus.php',
+    'app/Enums/SubjectType.php',
+    'config/grading.php',
+    # Nhom 3: giao dien
+    'resources/views/layouts/guest.blade.php',
+    'resources/views/layouts/teacher.blade.php',
+    'resources/views/layouts/admin.blade.php',
+    'resources/views/home.blade.php',
+    'resources/views/errors/403.blade.php',
+    'resources/views/teacher/scores/index.blade.php',
+    'resources/views/teacher/scores/sheet.blade.php',
+    'resources/views/teacher/scores/unpublish.blade.php',
+    'resources/views/admin/semesters/index.blade.php',
+    'public/css/teacher.css',
+    # Nhom 4: factory va test mau
+    'database/factories/UserFactory.php',
+    'tests/Feature/Scores/ScoreSheetServiceTest.php',
+    'tests/Feature/Scores/TeacherScoreControllerTest.php',
+    'tests/Feature/Scores/ScorePublishServiceTest.php',
+    'tests/Feature/Scores/TeacherScorePublishTest.php',
+    'tests/Feature/Scores/SemesterLockServiceTest.php',
+    'tests/Feature/Scores/AdminSemesterLockTest.php'
+)
+
+if ($GonNhe) {
+    $files = @($files | Where-Object { $_ -notlike 'tests/*' -and $_ -notlike 'public/css/*' })
+}
+
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+$commit = (git rev-parse --short HEAD).Trim()
+$changed = @(git status --short).Count
+$now = Get-Date -Format 'dd/MM/yyyy HH:mm'
+
+$sb = New-Object System.Text.StringBuilder
+[void]$sb.AppendLine('# CODE THAM KHAO (tu dong gop boi docs/tao-code-tham-khao.ps1, KHONG sua tay)')
+[void]$sb.AppendLine('')
+[void]$sb.AppendLine("Tao luc $now (gio may tinh), kho o commit $commit, so muc chua commit: $changed.")
+if ($GonNhe) {
+    [void]$sb.AppendLine('Ban nhe: KHONG co file test va CSS. Can mau test thi doc tren o cung.')
+}
+[void]$sb.AppendLine('Moi file code nam trong mot khung; dong "## FILE: duong/dan" ghi ro duong dan.')
+[void]$sb.AppendLine('Day la ban chup: neu kho da co commit moi hon commit o tren thi doc lai tren o cung truoc khi sua.')
+[void]$sb.AppendLine('')
+
+$count = 0
+foreach ($f in $files) {
+    $path = Join-Path $root $f
+    if (-not (Test-Path -LiteralPath $path)) {
+        Write-Warning "Thieu file: $f"
+        continue
+    }
+    $lang = 'php'
+    if ($f.EndsWith('.css')) { $lang = 'css' }
+    $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+    [void]$sb.AppendLine("## FILE: $f")
+    [void]$sb.AppendLine('````' + $lang)
+    [void]$sb.AppendLine($text.TrimEnd())
+    [void]$sb.AppendLine('````')
+    [void]$sb.AppendLine('')
+    $count++
+}
+
+$out = Join-Path $root 'storage\app\CODE_THAM_KHAO.md'
+[System.IO.File]::WriteAllText($out, $sb.ToString(), $utf8)
+$kb = [math]::Round((Get-Item -LiteralPath $out).Length / 1KB)
+Write-Host "Da gop $count/$($files.Count) file, $kb KB -> $out"
