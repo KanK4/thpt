@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Student;
-use App\Services\Dashboard\DemoDashboardData;
+use App\Services\Dashboard\DashboardService;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class StudentDashboardController extends Controller
@@ -11,10 +12,13 @@ class StudentDashboardController extends Controller
     /**
      * Quyền xem đã được kiểm ở route (EnsureRole + can:view). Tham số Student phải có kiểu
      * để Laravel nạp Model cho middleware 'can'.
-     * TẠM: vẫn dùng dữ liệu mẫu; Thẻ 4 sẽ thay bằng DashboardService theo $student.
+     * Kỳ hiển thị: ?semester=ID (ngoài danh sách kỳ có điểm thì DashboardService bỏ qua và dùng kỳ mặc định).
      */
-    public function __invoke(Student $student, DemoDashboardData $data): View
+    public function __invoke(Request $request, Student $student, DashboardService $dashboard): View
     {
-        return view('student.dashboard', ['d' => $data->get(), 'student' => $student]);
+        return view('student.dashboard', [
+            'd' => $dashboard->build($student, $request->integer('semester') ?: null),
+            'student' => $student,
+        ]);
     }
 }

@@ -21,30 +21,35 @@
     }
   };
 
-  function draw() {
+    function draw() {
     const t = D.trend;
     const canvas = document.getElementById('trend');
-    if (!window.Chart || !t || !canvas) return;
+    if (!window.Chart || !t || !canvas || !t.values.length) return;
     if (chart) chart.destroy();
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     Chart.defaults.font.family = '"Be Vietnam Pro", system-ui, sans-serif';
+
+    const datasets = [
+      { label: 'ĐTB', data: t.values, borderColor: css('--primary'), backgroundColor: css('--soft'), fill: true, tension: .4, borderWidth: 3, pointRadius: 5, pointHoverRadius: 8, pointBackgroundColor: css('--surface'), pointBorderColor: css('--primary'), pointBorderWidth: 3 }
+    ];
+    // Chưa có mục tiêu thật (goal = null) thì không vẽ đường mục tiêu.
+    if (typeof t.goal === 'number') {
+      datasets.push({ label: 'Mục tiêu ' + vn(t.goal.toFixed(1)), data: t.values.map(() => t.goal), borderColor: css('--muted'), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, fill: false });
+    }
+    // Trục dưới là 6, hạ thấp hơn nếu có điểm dưới 6 để không bị cắt.
+    const floor = Math.max(0, Math.min(6, Math.floor(Math.min.apply(null, t.values)) - 1));
+
     chart = new Chart(canvas, {
       type: 'line',
       plugins: [valueLabels],
-      data: {
-        labels: t.labels,
-        datasets: [
-          { label: 'ĐTB', data: t.values, borderColor: css('--primary'), backgroundColor: css('--soft'), fill: true, tension: .4, borderWidth: 3, pointRadius: 5, pointHoverRadius: 8, pointBackgroundColor: css('--surface'), pointBorderColor: css('--primary'), pointBorderWidth: 3 },
-          { label: 'Mục tiêu ' + vn(t.goal.toFixed(1)), data: t.values.map(() => t.goal), borderColor: css('--muted'), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, fill: false }
-        ]
-      },
+      data: { labels: t.labels, datasets: datasets },
       options: {
         responsive: true,
         maintainAspectRatio: false,
         animation: calm ? false : { duration: 900 },
         layout: { padding: { top: 16, left: 8, right: 24, bottom: 4 } },
         scales: {
-          y: { min: 6, max: 10, ticks: { color: css('--muted'), callback: vn }, grid: { color: css('--line') }, border: { display: false } },
+          y: { min: floor, max: 10, ticks: { color: css('--muted'), callback: vn }, grid: { color: css('--line') }, border: { display: false } },
           x: { offset: true, ticks: { color: css('--muted') }, grid: { display: false }, border: { display: false } }
         },
         plugins: {
