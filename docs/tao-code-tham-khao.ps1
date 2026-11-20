@@ -67,7 +67,25 @@ $files = @(
     'tests/Feature/Scores/ScorePublishServiceTest.php',
     'tests/Feature/Scores/TeacherScorePublishTest.php',
     'tests/Feature/Scores/SemesterLockServiceTest.php',
-    'tests/Feature/Scores/AdminSemesterLockTest.php'
+    'tests/Feature/Scores/AdminSemesterLockTest.php',
+    # Nhom 6: The 4 - trang Tong quan dung so lieu that (BOI_CANH.md muc 10, muc 53 den 69)
+    'app/Services/Dashboard/SubjectAverage.php',
+    'app/Services/Dashboard/SemesterReport.php',
+    'app/Services/Dashboard/StudentReportService.php',
+    'tests/Feature/Dashboard/StudentReportServiceTest.php',
+    'app/Http/Controllers/StudentDashboardController.php',
+    'app/Services/Dashboard/DemoDashboardData.php',
+    'resources/views/layouts/student.blade.php',
+    'resources/views/student/dashboard.blade.php',
+    'public/js/student-dashboard.js',
+    'resources/views/partials/icons.blade.php',
+    'app/Services/Grading/GradeCalculator.php',
+    'app/Models/TermResult.php',
+    'app/Models/CommentResult.php',
+    'app/Models/SubjectLevel.php',
+    'app/Http/Controllers/HomeController.php',
+    'tests/Feature/Authorization/StudentAccessTest.php',
+    'tests/Feature/DemoRouteRemovedTest.php'
 )
 
 if ($GonNhe) {
@@ -99,6 +117,7 @@ foreach ($f in $files) {
     }
     $lang = 'php'
     if ($f.EndsWith('.css')) { $lang = 'css' }
+    elseif ($f.EndsWith('.js')) { $lang = 'js' }
     $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
     [void]$sb.AppendLine("## FILE: $f")
     [void]$sb.AppendLine('````' + $lang)

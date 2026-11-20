@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **16/11/2026 (chưa ghi giờ vì chưa được cho biết giờ Việt Nam)**, trạng thái kho sau commit `db363de` (Thẻ 3 đã xong, sắp làm Thẻ 4). Commit kế tiếp chỉ chứa hai file tài liệu này nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `db363de` mà không phải commit tài liệu thì bản này đã cũ. Mỗi lần viết lại, Claude phải BÁO TRƯỚC để người dùng cho biết giờ Việt Nam, rồi ghi ngày giờ và mã commit gần nhất vào dòng này. Cập nhật file này khi xong một đợt việc (khoảng 3 commit), khi cuộc chat đã dài (hỏi đáp nhiều) hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ đề xuất viết lại `BOI_CANH.md` và `TIEN_DO.md`, không cần người dùng nhắc. Sau đó commit và tải lại lên kho kiến thức của dự án Claude, kèm các file code đã đổi (xem danh sách và dấu (đã sửa)/(chưa sửa)/(mới) ở `BOI_CANH.md` mục 10).
+Cập nhật lần cuối: **20/11/2026 (chưa ghi giờ vì chưa được cho biết giờ Việt Nam)**, trạng thái kho sau commit `a053df6` (Thẻ 4 đang làm, xong bước 1 trong 4). Commit kế tiếp chỉ chứa hai file tài liệu này nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `a053df6` mà không phải commit tài liệu thì bản này đã cũ. Mỗi lần viết lại, Claude phải BÁO TRƯỚC để người dùng cho biết giờ Việt Nam, rồi ghi ngày giờ và mã commit gần nhất vào dòng này. Cập nhật file này khi xong một đợt việc (khoảng 3 commit), khi cuộc chat đã dài (hỏi đáp nhiều) hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ đề xuất viết lại `BOI_CANH.md` và `TIEN_DO.md`, không cần người dùng nhắc. Sau đó commit và tải lại lên kho kiến thức của dự án Claude, kèm các file code đã đổi (xem danh sách và dấu (đã sửa)/(chưa sửa)/(mới) ở `BOI_CANH.md` mục 10).
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -39,8 +39,10 @@ Cập nhật lần cuối: **16/11/2026 (chưa ghi giờ vì chưa được cho 
 30. `3829cb7` `SemesterPolicy`, `SemesterLockService` (`lock`, `unlock` có lý do; ghi `activity_logs`), enum `ActivityAction`, `ScorePublishService::cleanReason` thành `public static`; 15 test mới (3 enum, 3 policy, 9 service). Không cần migration: dùng bảng `activity_logs` có sẵn thay cho cột `grades_locked_by` đã đề xuất lúc đầu (giữ được cả lịch sử khóa và mở nhiều lần).
 31. `db363de` Trang admin khóa và mở khóa học kỳ: `Admin\SemesterController`, `UnlockSemesterRequest`, 3 route `admin.semesters.*`, `layouts/admin.blade.php`, `admin/semesters/index.blade.php`, nút "Khóa điểm học kỳ" ở `home.blade.php` cho admin; `AdminSemesterLockTest` (16 test).
 - `dfec0cc` và `40d7b97` cập nhật `TIEN_DO` và `BOI_CANH` sau Thẻ 2 (commit tài liệu, không tính vào số thứ tự).
+- `85a167e` và `ea82806` cập nhật `TIEN_DO` và `BOI_CANH`; `ea82806` thêm `docs/tao-code-tham-khao.ps1` (commit tài liệu và script, không tính vào số thứ tự).
+32. `a053df6` Thẻ 4 bước 1: `StudentReportService`, `SemesterReport`, `SubjectAverage` (`app/Services/Dashboard`) tính ĐTB từng môn và ĐTB chung theo học kỳ từ điểm đã công bố, qua `GradeCalculator` (chính thức khi đủ cột, ngược lại tạm tính có cờ); `StudentReportServiceTest` (9 test qua).
 
-Toàn bộ bộ test: **220 test qua (628 assertion)**, đã chạy thật ngày 16/11/2026 sau commit `db363de`.
+Toàn bộ bộ test: **220 test qua (628 assertion)**, đã chạy thật ngày 16/11/2026 sau commit `db363de`. Sau Thẻ 4 bước 1 mới chạy riêng `StudentReportServiceTest` (9 test qua, 21 assertion, 20/11/2026); chưa chạy lại toàn bộ (dự kiến 229 test).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp (vai trò + từng hồ sơ), trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -56,9 +58,23 @@ Giáo viên công bố điểm nháp theo lô (một lớp, một môn, một h�
 - Nhật ký: `score_audit_logs` (`published`, `unpublished` kèm `reason`) cho điểm; `activity_logs` (`semester.locked`, `semester.unlocked`) cho học kỳ. Chi tiết kỹ thuật ở `BOI_CANH.md` mục 4 và mục 6.
 - Lưu ý cho Thẻ 4 trở đi: học sinh, phụ huynh, biểu đồ, thông báo, AI chỉ được đọc điểm bằng `->published()`; điểm bị thu hồi quay về nháp nên sẽ biến mất khỏi các trang đó.
 
+## Thẻ 4 - Trang Tổng quan dùng số liệu thật: ĐANG LÀM (xong bước 1 trong 4)
+Thiết kế do AI tự quyết theo quyền được giao, chưa được giáo viên hay nhà trường duyệt:
+- Tách tính toán và trình bày: `StudentReportService` tính ĐTB môn và ĐTB chung theo từng học kỳ (chỉ `Score::published()`, chỉ môn tính điểm, qua `GradeCalculator`); `DashboardService` (bước 2) xếp kết quả thành dữ liệu cho view.
+- ĐTB môn chính thức khi đủ cột TX, GK, CK; ngược lại tạm tính (có cờ `provisional`). ĐTB chung qua `overallAverage`, tạm tính nếu có môn tạm tính.
+- Kỳ hiển thị mặc định: học kỳ mới nhất học sinh có điểm đã công bố; chọn kỳ khác bằng `?semester=ID` (ngoài danh sách thì bỏ qua, dùng mặc định). "So với học kỳ trước" là kỳ liền trước trong danh sách kỳ có điểm. Bộ lọc năm học và học kỳ là dãy liên kết, không cần JavaScript (dropdown đẹp để Thẻ 11).
+- Khối chưa có dữ liệu thật (lịch học: Thẻ 7; cần quan tâm: Thẻ 5; mục tiêu và điểm tổ hợp: Thẻ 6; thông báo: Thẻ 7) hiện "Chưa có dữ liệu", không giữ số giả; bỏ đường mục tiêu trên biểu đồ và sửa JS để không lỗi khi thiếu mục tiêu.
+- Layout học sinh lấy người dùng từ `auth()->user()`; Đăng xuất là form POST.
+
+Các bước (mỗi bước một commit):
+1. XONG `a053df6`: `StudentReportService` và test.
+2. `DashboardService`, đổi `StudentDashboardController`, `student/dashboard.blade.php`, `student-dashboard.js` dùng dữ liệu thật, kèm test HTTP (xem lại `StudentAccessTest` và `DemoRouteRemovedTest` vì chạm route `student.dashboard`).
+3. `layouts/student.blade.php` lấy người dùng thật và nút Đăng xuất form POST (cần xem `public/css/student.css`).
+4. Xóa `DemoDashboardData`, dọn test, cập nhật tài liệu.
+
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 3. ~~Công bố điểm~~ **XONG** (xem Thẻ 3 ở trên).
-4. **(việc kế tiếp)** Trang Tổng quan dùng số liệu thật (thay `DemoDashboardData` bằng `DashboardService`, dùng `GradeCalculator`); làm nút Đăng xuất thật trong `layouts/student.blade.php`.
+4. **(đang làm, xong bước 1 trong 4; xem mục Thẻ 4)** Trang Tổng quan dùng số liệu thật (thay `DemoDashboardData` bằng `DashboardService`, dùng `GradeCalculator`); làm nút Đăng xuất thật trong `layouts/student.blade.php`.
 5. Phân tích học tập và cảnh báo.
 6. Mục tiêu học tập và điểm tổ hợp.
 7. Thời khóa biểu, bài tập, thông báo (cần thêm dữ liệu mẫu).
@@ -68,7 +84,7 @@ Giáo viên công bố điểm nháp theo lô (một lớp, một môn, một h�
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định ngày 15/11/2026, làm sau khi xong chức năng): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang vẫn dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
-Tải lên Project knowledge các file ở `BOI_CANH.md` mục 10 (52 mục chia năm nhóm, mỗi file có ghi (đã sửa)/(chưa sửa)/(mới)). Tối thiểu: xóa bản cũ cùng tên rồi tải lại `BOI_CANH.md`, `TIEN_DO.md`, `routes/web.php`, `TeacherScoreController.php`, `ScoreEntryService.php`, `ScoreSheet.php`, `ScorePolicy.php`, `home.blade.php`, `teacher/scores/sheet.blade.php`, `ScoreSheetServiceTest.php`, và tải mới toàn bộ nhóm 5 (mục 37 đến 52 ở `BOI_CANH.md` mục 10). Các file còn lại giữ nguyên. Đã có script gộp sẵn: chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` rồi tải lên `storage\app\CODE_THAM_KHAO.md` (một file thay cho tất cả các file code nói trên, thêm `-GonNhe` nếu file quá lớn); Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md`, nên xóa hết các file code lẻ đang có để không bị trùng bản cũ. Kiểm tra trước khi dùng: mở `TIEN_DO.md` và `BOI_CANH.md` trong Project knowledge, dòng đầu phải ghi 16/11/2026 và commit `db363de` (hoặc mới hơn); `home.blade.php` trong đó phải có nút trỏ `admin.semesters.index`; phải có `ScorePublishService.php` và `SemesterLockService.php`.
+Thêm 17 đường dẫn nhóm 6 (`BOI_CANH.md` mục 10, mục 53 đến 69) vào mảng `$files` trong `docs/tao-code-tham-khao.ps1` (dán nội dung file này cho AI nếu muốn AI sửa giúp), rồi chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` và tải lên `storage\app\CODE_THAM_KHAO.md` (thêm `-GonNhe` nếu quá lớn). Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md`: xóa bản cũ cùng tên và các file code lẻ đã tải riêng để không bị trùng bản cũ. Kiểm tra trước khi dùng: dòng đầu `TIEN_DO.md` và `BOI_CANH.md` phải ghi 20/11/2026 và commit `a053df6` (hoặc mới hơn); `CODE_THAM_KHAO.md` phải có `StudentReportService.php`.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt trên trình duyệt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong; nếu thấy lỗi thì sửa theo báo cáo đó.
@@ -97,3 +113,8 @@ Tải lên Project knowledge các file ở `BOI_CANH.md` mục 10 (52 mục chia
 - Tài khoản mẫu còn cờ `must_change_password = true` sẽ bị buộc đổi mật khẩu khi đăng nhập (`HS001` trong CSDL phát triển hiện đang `false`); cân nhắc đặt cờ trong Seeder. Đổi mật khẩu mẫu thì `migrate:fresh --seed` sẽ đưa về như cũ.
 - Các mục "chưa kiểm chứng" ở `BOI_CANH.md` mục 7 cần được xác nhận trước khi coi là chốt. Riêng quy tắc "điểm lấy 1 chữ số thập phân" mới được xác nhận qua tài liệu thứ cấp, chưa đối chiếu văn bản gốc của Thông tư 22.
 - Khi tải file từ chat về, hai lần đặt nhầm nội dung vào sai file (một lần là file test bị chép đè lên file request, gây lỗi "Cannot declare class"); kiểm tra tên file và dòng `namespace` trước khi chạy test. Khi `git add` nhiều file, đặt tất cả đường dẫn trên cùng một dòng lệnh.
+- (Thẻ 4) ĐTB chung chỉ tính các môn có điểm đã công bố; chưa biết học sinh phải học bao nhiêu môn (môn tự chọn theo từng học sinh chưa làm), nên khi mới có vài môn thì ĐTB chung chưa đủ ý nghĩa. Cờ `provisional` để giao diện nhắc điều này.
+- (Thẻ 4) Học sinh không có lớp trong một năm học, hoặc môn chưa có số tiết ở khối đó, thì ĐTB môn luôn là tạm tính (không kiểm được số cột).
+- (Thẻ 4) Trang `student.dashboard` vẫn dùng `DemoDashboardData` cho tới bước 2; chưa chạy lại toàn bộ bộ test sau bước 1.
+- `git add` báo "CRLF will be replaced by LF" cho các file AI đưa (tạo trên Windows): chỉ là cảnh báo, không lỗi; chưa có `.gitattributes` hay cấu hình chuẩn hóa xuống dòng, cân nhắc sau.
+- Bài học: trong test, mỗi lớp tạo cùng một năm học phải có tên khác nhau (ràng buộc duy nhất `academic_year_id` + `name`); số kỳ vọng AI tính tay có thể sai, nên khi test lỗi cần xem cả dữ liệu dựng trong test.
