@@ -208,4 +208,25 @@ class StudentDashboardTest extends TestCase
             ->assertSee($this->url(['semester' => $this->semester->id]), false)
             ->assertSee($this->url(['semester' => $second->id]), false);
     }
+        public function test_khoi_can_quan_tam_hien_canh_bao_khi_diem_duoi_muc_dat(): void
+    {
+        $this->fillMath($this->semester);
+        Score::query()->update(['value' => '4.00']);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Dưới mức đạt')
+            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
+    }
+
+    public function test_khoi_can_quan_tam_bao_nhe_nhang_khi_khong_co_mon_nao(): void
+    {
+        $this->fillMath($this->semester);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Chưa có môn nào cần quan tâm.');
+    }
 }

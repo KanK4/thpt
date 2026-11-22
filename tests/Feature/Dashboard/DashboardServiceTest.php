@@ -274,4 +274,32 @@ class DashboardServiceTest extends TestCase
             $d['terms'],
         );
     }
+        public function test_canh_bao_mon_duoi_muc_dat_va_mon_giam_diem(): void
+    {
+        $this->fill($this->math, $this->oldSemester, ['8', '7', '9'], '6', '9');       // 7.9
+        $this->fill($this->literature, $this->oldSemester, ['9', '9', '9'], '9', '9'); // 9.0
+        $this->fill($this->math, $this->semester, ['4', '4', '4'], '4', '4');          // 4.0
+        $this->fill($this->literature, $this->semester, ['8', '8', '8'], '8', '8');    // 8.0, giảm 1,0
+
+        $alerts = $this->service->build($this->student)['alerts'];
+
+        $this->assertSame(['below_pass', 'declined'], array_column($alerts, 'kind'));
+        $this->assertSame(['red', 'amber'], array_column($alerts, 'level'));
+        $this->assertSame(['Dưới mức đạt', 'Điểm giảm'], array_column($alerts, 'label'));
+        $this->assertSame('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt, nên ưu tiên ôn lại môn này.', $alerts[0]['message']);
+        $this->assertSame('Mon VAN: điểm trung bình giảm 1,0 so với học kỳ trước (9,0 xuống 8,0).', $alerts[1]['message']);
+        $this->assertSame($this->math->id, $alerts[0]['subject_id']);
+    }
+
+    public function test_khong_co_diem_cong_bo_hoac_diem_tot_thi_khong_co_canh_bao(): void
+    {
+        $this->assertSame([], $this->service->build($this->student)['alerts']);
+
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9'); // 7.9
+
+        $d = $this->service->build($this->student);
+
+        $this->assertTrue($d['has_data']);
+        $this->assertSame([], $d['alerts']);
+    }
 }

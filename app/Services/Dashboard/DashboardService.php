@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Services\Dashboard;
-
+use App\Services\Analysis\Insight;
+use App\Services\Analysis\InsightDetector;
 use App\Models\ClassStudent;
 use App\Models\Student;
 use Carbon\CarbonInterface;
@@ -12,14 +13,17 @@ use Carbon\CarbonInterface;
  * chỉ chọn kỳ hiển thị, so sánh với kỳ trước và dựng bộ lọc, biểu đồ.
  * Không kiểm quyền: quyền xem do route (can:view,student).
  *
- * Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms, kpis, trend.
- * Khối chưa có dữ liệu thật (lịch học, cần quan tâm, mục tiêu, tổ hợp) do view tự hiện "Chưa có dữ liệu".
+ * Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms, kpis, trend, alerts.
+ * Khối chưa có dữ liệu thật (lịch học, mục tiêu, tổ hợp) do view tự hiện "Chưa có dữ liệu".
  */
 final class DashboardService
 {
     private const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-    public function __construct(private readonly StudentReportService $reports) {}
+        public function __construct(
+        private readonly StudentReportService $reports,
+        private readonly ?InsightDetector $insights = null,
+    ) {}
 
     /**
      * @param int|null $requestedSemesterId kỳ học sinh chọn; không thuộc danh sách kỳ có điểm thì bỏ qua
@@ -49,9 +53,30 @@ final class DashboardService
             'terms' => $filters['terms'],
             'kpis' => $this->kpis($current, $previous),
             'trend' => $this->trend($reports),
+            'alerts' => $current === null ? [] : $this->alerts($current, $previous),
         ];
     }
 
+        /**
+     * Những môn cần quan tâm của kỳ đang xem (so với kỳ liền trước nếu có).
+     *
+     * @return list<array{kind: string, level: string, label: string, message: string, subject_id: int}>
+     */
+    private function alerts(SemesterReport $current, ?SemesterReport $previous): array
+    {
+        $detector = $this->insights ?? InsightDetector::fromConfig();
+
+        return array_map(
+            fn (Insight $insight): array => [
+                'kind' => $insight->kind->value,
+                'level' => $insight->kind->level(),
+                'label' => $insight->kind->label(),
+                'message' => $insight->message(),
+                'subject_id' => $insight->subjectId,
+            ],
+            $detector->detect($current, $previous),
+        );
+    }
     /** @param list<SemesterReport> $reports */
     private function pickIndex(array $reports, ?int $requestedSemesterId): ?int
     {

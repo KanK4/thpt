@@ -80,3 +80,4 @@ main{padding:8px clamp(16px,3vw,40px) 40px;max-width:1280px}
 .side .out button:hover{color:var(--red);background:var(--red-bg);transform:translateX(3px)}
 @media(max-width:1023px){.side .out button{justify-content:center}}
 @media(max-width:699px){.side .out button{flex-direction:column;gap:2px;padding:6px 10px;min-width:72px;text-align:center}}
+.a-bad{background:var(--red-bg);color:var(--red)}

@@ -79,9 +79,23 @@
     <p class="muted">Chưa có dữ liệu</p>
   </section>
 
-  <section class="card eq" aria-labelledby="h-alert">
+    <section class="card eq" aria-labelledby="h-alert">
     <h2 id="h-alert">Cần quan tâm</h2>
-    <p class="muted">Chưa có dữ liệu</p>
+    @if (! $d['has_data'])
+      <p class="muted">Chưa có dữ liệu</p>
+    @elseif ($d['alerts'] === [])
+      <p class="muted">Chưa có môn nào cần quan tâm.</p>
+    @else
+      @foreach ($d['alerts'] as $alert)
+        @php($cls = ['red' => 'a-bad', 'amber' => 'a-warn', 'blue' => 'a-goal'][$alert['level']])
+        <div class="alert {{ $cls }}">
+          <div>
+            <b>{{ $alert['label'] }}</b>
+            <p>{{ $alert['message'] }}</p>
+          </div>
+        </div>
+      @endforeach
+    @endif
   </section>
 
   <section class="card eq" aria-labelledby="h-goal">
