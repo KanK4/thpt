@@ -120,6 +120,10 @@ $files = @(
 'app/Http/Controllers/StudentGoalController.php',
 'resources/views/student/goals.blade.php',
 'tests/Feature/Dashboard/StudentGoalTest.php'
+'app/Http/Requests/Goals/SaveCombinationRequest.php',
+'app/Http/Controllers/StudentCombinationController.php',
+'resources/views/student/combinations.blade.php',
+'tests/Feature/Dashboard/StudentCombinationTest.php'
 
 )
 
