@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             AcademicSeeder::class,
             PeopleSeeder::class,
             ScoreSeeder::class,
+            GoalSeeder::class,
         ]);
     }
 }
