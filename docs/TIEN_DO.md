@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 1 ngày 22/11/2026**, trạng thái kho sau commit `e0cffcd` (Thẻ 4 đã XONG; kế tiếp là Thẻ 5). Commit kế tiếp chỉ chứa hai file tài liệu này nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `e0cffcd` mà không phải commit tài liệu hoặc script thì bản này đã cũ. **Nhịp cập nhật: viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 file code** (tính cả file xóa), hoặc khi chat đã dài, hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ đề xuất. **Dòng đầu ghi "lần N ngày DD/MM/YYYY" (không ghi giờ, không hỏi giờ): cùng ngày với dòng đầu bản trước thì N tăng 1, ngày mới thì "lần 1" của ngày mới.** Sau đó commit và tải lại lên Project knowledge, kèm các file code đã đổi (hai danh sách (a) chưa sửa và (b) đã sửa hoặc mới ở `BOI_CANH.md` mục 10).
+Cập nhật lần cuối: **lần 2 ngày 22/11/2026**, trạng thái kho sau commit `913df98` (Thẻ 4 đã XONG; Thẻ 5 đang làm, bước 1 xong). Commit kế tiếp chỉ chứa hai file tài liệu này (và có thể script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `913df98` mà không phải commit tài liệu hoặc script thì bản này đã cũ. **Nhịp cập nhật: viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 file code** (tính cả file xóa), hoặc khi chat đã dài, hoặc khi Claude thấy sắp hết giới hạn: lúc đó Claude TỰ đề xuất. **Dòng đầu ghi "lần N ngày DD/MM/YYYY" (không ghi giờ, không hỏi giờ): cùng ngày với dòng đầu bản trước thì N tăng 1, ngày mới thì "lần 1" của ngày mới.** Sau đó commit và tải lại lên Project knowledge, kèm các file code đã đổi (hai danh sách (a) chưa sửa và (b) đã sửa hoặc mới ở `BOI_CANH.md` mục 10).
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -41,10 +41,12 @@ Cập nhật lần cuối: **lần 1 ngày 22/11/2026**, trạng thái kho sau c
 - `ddb2384`, `1da2915` cập nhật tài liệu và script.
 33. `f9ae151` Thẻ 4 bước 2: `DashboardService`, `StudentDashboardController`, `student/dashboard.blade.php`, `student-dashboard.js` dùng số liệu thật; 13 test mới (7 + 6).
 - `8d98377` cập nhật tài liệu sau bước 2.
-34. `1c23c09` Thẻ 4 bước 3: `layouts/student.blade.php` lấy người dùng từ `auth()->user()`, nút Đăng xuất là form POST có `@csrf`; `student.css` thêm khối nút Đăng xuất ở cuối file; `StudentLayoutTest` (3 test); `StudentDashboardTest` sửa một dòng assert (đổi `Hoc sinh HS001` thành `HS001 · 12A2` vì góc phải nay hiện người đăng nhập). 4 file.
+34. `1c23c09` Thẻ 4 bước 3: `layouts/student.blade.php` lấy người dùng từ `auth()->user()`, nút Đăng xuất là form POST có `@csrf`; `student.css` thêm khối nút Đăng xuất ở cuối file; `StudentLayoutTest` (3 test); `StudentDashboardTest` sửa một dòng assert. 4 file.
 35. `e0cffcd` Thẻ 4 bước 4: xóa `app/Services/Dashboard/DemoDashboardData.php` (không còn nơi dùng).
+- `857d621` cập nhật tài liệu và script sau Thẻ 4 (không tính số thứ tự).
+36. `913df98` Thẻ 5 bước 1: enum `InsightKind`, `Insight`, `InsightDetector` (lớp thuần phát hiện môn cần quan tâm từ `SemesterReport`), `InsightDetectorTest` (10 test). 4 file mới.
 
-Toàn bộ bộ test: **245 test qua (727 assertion)**, người dùng đã chạy thật ngày 22/11/2026 sau bước 4 (trước đó 242 test ngày 21/11/2026 sau `f9ae151`).
+Toàn bộ bộ test: **255 test qua (739 assertion)**, người dùng đã chạy thật ngày 22/11/2026 sau bước 1 của Thẻ 5 (trước đó 245 test sau Thẻ 4).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -76,8 +78,22 @@ Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường d
 
 **Khi chạy serve sẽ thấy:** đăng nhập `HS001` (sau khi đổi mật khẩu) → "Xem trang Tổng quan" → trang dùng điểm đã công bố thật (không còn "Nguyễn Văn A" cứng): ba thẻ chỉ số, biểu đồ xu hướng, hai dãy liên kết năm học/học kỳ, góc phải hiện tên mình và "HS001 · lớp". Đăng nhập `PH001` thấy cùng số liệu của con, góc phải hiện tên phụ huynh kèm "Xem: tên con". Bấm "Đăng xuất" ở menu trái là thoát thật. Nếu học sinh chưa có điểm đã công bố thì các khối hiện "Chưa có dữ liệu" (dữ liệu mẫu có điểm nháp lẫn đã công bố, nên cần công bố điểm trước bằng tài khoản giáo viên để thấy số). **Người dùng chưa xem bằng mắt trên trình duyệt** (biểu đồ Chart.js, liên kết lọc, nút Đăng xuất ở ba cỡ màn hình).
 
+## Thẻ 5 - Phân tích học tập và cảnh báo: ĐANG LÀM (bước 1 xong, commit 36)
+Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt:
+- Tách tính toán và trình bày như Thẻ 4. `InsightDetector` là lớp thuần (không đụng CSDL, không kiểm quyền), chỉ nhận `SemesterReport` từ `StudentReportService` nên chỉ có điểm đã công bố.
+- Ba loại, mỗi môn tối đa MỘT, ưu tiên từ trên xuống: **Dưới mức đạt** (đỏ; ĐTB môn dưới `pass_score` 5,0), **Điểm giảm** (vàng; giảm từ `decline_threshold` 0,5 trở lên so với kỳ liền trước), **Gần mức đạt** (xanh dương; từ 5,0 đến dưới 5,5, tức `pass_score + near_pass_margin`).
+- Môn không có ở kỳ trước không bị coi là giảm. Điểm tạm tính vẫn được xét và lời nhắn ghi "(tạm tính)". Ngưỡng đọc từ `config('grading.analysis')`, so sánh bằng số nguyên theo phần mười; cấu hình sai dạng thì `LogicException`. Sắp xếp theo ưu tiên rồi theo tên môn.
+- Lời nhắn nhẹ nhàng, dùng dấu phẩy (ví dụ "Mon 1: điểm trung bình giảm 0,7 so với học kỳ trước (8,3 xuống 7,6).").
+
+Các bước:
+1. XONG (`913df98`): `InsightKind`, `Insight`, `InsightDetector`, `InsightDetectorTest` (10 test).
+2. Chưa làm: thêm khóa `alerts` vào `DashboardService::build` (dùng kỳ đang xem và kỳ liền trước đã có sẵn trong hàm), hiện khối "Cần quan tâm" ở `student/dashboard.blade.php` thay chữ "Chưa có dữ liệu" (khi không có cảnh báo thì hiện câu nhẹ nhàng như "Chưa có môn nào cần quan tâm" và khi chưa có điểm thì vẫn "Chưa có dữ liệu"); mỗi cảnh báo kèm nhãn chữ (không chỉ màu); test `DashboardServiceTest` và `StudentDashboardTest` bổ sung.
+3. Chưa làm: trang "Phân tích" riêng (route, controller, view, test HTTP; mục menu "Phân tích" ở `layouts/student.blade.php` hiện `null`) liệt kê đầy đủ theo kỳ đang xem.
+
+**Khi chạy serve sẽ thấy:** sau bước 1 CHƯA có gì thay đổi trên giao diện (chỉ là lớp tính toán và test). Từ bước 2 trở đi, ở Tổng quan khối "Cần quan tâm" sẽ liệt kê các môn dưới mức đạt, điểm giảm hoặc gần mức đạt của kỳ đang xem (cần học sinh có điểm đã công bố; dữ liệu mẫu có thể không có môn nào dưới 5,5 nên khối có thể hiện câu "chưa có môn nào cần quan tâm"; muốn thấy cảnh báo thì sửa vài điểm mẫu xuống thấp rồi công bố).
+
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
-5. **Kế tiếp:** Phân tích học tập và cảnh báo (khối "Cần quan tâm" ở Tổng quan, trang Phân tích; ngưỡng đọc từ `config/grading.analysis`, giá trị tạm chờ giáo viên duyệt; chỉ dùng điểm đã công bố).
+5. **Đang làm:** Phân tích học tập và cảnh báo (xem trên; còn bước 2 và 3).
 6. Mục tiêu học tập và điểm tổ hợp.
 7. Thời khóa biểu, bài tập, thông báo (cần thêm dữ liệu mẫu; thay `notifications` luôn 0).
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
@@ -87,9 +103,9 @@ Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường d
 
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
 1. Commit hai file tài liệu này (`docs/BOI_CANH.md`, `docs/TIEN_DO.md`).
-2. Sửa mảng `$files` trong `docs/tao-code-tham-khao.ps1`: BỎ `app/Services/Dashboard/DemoDashboardData.php`; THÊM `tests/Feature/Dashboard/StudentLayoutTest.php` và `public/css/student.css`; kiểm có `app/Services/Dashboard/DashboardService.php`, `tests/Feature/Dashboard/DashboardServiceTest.php`, `tests/Feature/Dashboard/StudentDashboardTest.php`. Rồi chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) và tải lên `storage\app\CODE_THAM_KHAO.md`. Nên chạy sau khi đã commit tài liệu.
-3. Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md`: xóa bản cũ cùng tên và các file code lẻ đã tải riêng (như `DemoDashboardData.php`, các bản lẻ của `web.php`, `student.css`...) để không trùng bản cũ.
-4. Kiểm tra trước khi dùng: dòng đầu `TIEN_DO.md` và `BOI_CANH.md` phải ghi "lần 1 ngày 22/11/2026" (hoặc mới hơn) và commit `e0cffcd` (hoặc mới hơn); `CODE_THAM_KHAO.md` phải có `StudentLayoutTest.php` và không có `DemoDashboardData.php`.
+2. Sửa mảng `$files` trong `docs/tao-code-tham-khao.ps1`: THÊM `app/Enums/InsightKind.php`, `app/Services/Analysis/Insight.php`, `app/Services/Analysis/InsightDetector.php`, `tests/Feature/Analysis/InsightDetectorTest.php` (nên thêm dấu phẩy cho các dòng cuối mảng cho gọn). Rồi chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) và tải lên `storage\app\CODE_THAM_KHAO.md`. Nên chạy sau khi đã commit tài liệu.
+3. Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md`: xóa bản cũ cùng tên và các file code lẻ đã tải riêng để không trùng bản cũ.
+4. Kiểm tra trước khi dùng: dòng đầu `TIEN_DO.md` và `BOI_CANH.md` phải ghi "lần 2 ngày 22/11/2026" (hoặc mới hơn) và commit `913df98` (hoặc mới hơn); `CODE_THAM_KHAO.md` phải có `InsightDetector.php` và `InsightDetectorTest.php`.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -111,7 +127,7 @@ Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường d
 - `StudentPolicy::view` cho giáo viên chỉ xét năm học hiện tại; `ScorePolicy` xét theo năm học của học kỳ; `TeachingAssignmentPolicy` và `SemesterResolver` xét năm học hiện tại.
 - `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (hiện không xảy ra).
 - Dữ liệu mẫu có thể còn điểm 2 chữ số thập phân; `ScoreSeeder` nên sinh 1 chữ số nếu muốn đúng quy chuẩn.
-- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (245 test qua ngày 22/11/2026 là kết quả người dùng chạy thật).
+- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (255 test qua ngày 22/11/2026 là kết quả người dùng chạy thật).
 - Bài học: AI từng gửi gói zip ghi đè nhầm `StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ); luôn đọc bản trên ổ cứng hoặc `git status` trước khi ghi đè. Ngày 15/11/2026 từng có view tồn tại trên ổ cứng (chưa commit) trong khi tài liệu ghi chưa có.
 - Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập, kiểm thẻ đã nằm giữa màn hình chưa.
 - Tài khoản mẫu còn cờ `must_change_password = true` sẽ bị buộc đổi mật khẩu khi đăng nhập (`HS001` trong CSDL phát triển hiện đang `false`); cân nhắc đặt cờ trong Seeder.
@@ -123,6 +139,9 @@ Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường d
 - (Thẻ 4) `DashboardService` lấy lớp từ `class_students` của năm học chứa kỳ đang xem; nếu có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (chưa có test).
 - (Thẻ 4) Liên kết `.me` ở góc phải vẫn `href="#"` (trang Cá nhân chưa làm). Nhãn nút ở trang chủ vẫn ghi "Xem trang Tổng quan (dữ liệu mẫu)" dù đã dùng số thật: sửa nhãn khi làm giao diện (Thẻ 11) hoặc sớm hơn nếu người dùng muốn.
 - (Thẻ 4) Test cũ đòi tên học sinh ở góc phải đã được sửa; test `StudentLayoutTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (ví dụ thuộc tính `aria-hidden="true">TS</span>`); khi làm lại giao diện ở Thẻ 11 phải sửa test cho khớp.
+- (Thẻ 5) Ngưỡng đạt 5,0 áp cho mọi môn như nhau; thực tế có thể khác theo môn hoặc cách xếp loại, cần giáo viên xác nhận. Ngưỡng nằm ở `config/grading.php` (mục `analysis`) nên đổi một chỗ.
+- (Thẻ 5) `InsightDetector` chỉ so với kỳ liền trước trong danh sách kỳ có điểm (có thể là kỳ của năm học trước); chưa có phân tích xu hướng nhiều kỳ, so với điểm lớp hay cảnh báo môn nhận xét.
+- (Thẻ 5) `InsightDetectorTest` dùng `new Semester()` không lưu CSDL và kế thừa `Tests\TestCase` (không dùng `RefreshDatabase`); đã chạy thật và qua.
 - `git add` báo "CRLF will be replaced by LF" cho file tạo trên Windows: chỉ là cảnh báo; chưa có `.gitattributes`, cân nhắc sau.
 - `git status` còn file lạ chưa theo dõi (`app/Policies/hoc-tap-thpt - Shortcut.lnk`, các file ghi nhớ trong `docs/` như `BOI_CANH1.md`): bỏ qua, không `git add .`; cân nhắc xóa file `.lnk` hoặc thêm vào `.gitignore`.
 - Bài học: trong test, mỗi lớp tạo cùng một năm học phải có tên khác nhau; số kỳ vọng AI tính tay có thể sai; khi đổi thiết kế hiển thị phải rà các test cũ còn khẳng định hành vi cũ.
