@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 5 ngày 22/11/2026**, trạng thái kho sau commit `6fa6b9c` (Thẻ 6 đang làm: nhóm 1 và nhóm 2 đã XONG, còn nhóm 3 và nhóm 4; Thẻ 5 đã XONG). Commit kế tiếp chỉ chứa hai file tài liệu này (và có thể script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `6fa6b9c` mà không phải commit tài liệu hoặc script thì bản này đã cũ. **Nhịp cập nhật: viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 đến 6 file code** (tính cả file xóa), hoặc khi chat đã dài: Claude TỰ đề xuất. **Dòng đầu ghi "lần N ngày DD/MM/YYYY" (không ghi giờ, không hỏi giờ): cùng ngày thì N tăng 1, ngày mới thì "lần 1".** Khi viết lại KHÔNG thêm danh sách file chưa sửa / đã sửa và KHÔNG thêm mục lệnh thường dùng. Sau đó commit, chạy lại script gộp và tải lại ba file lên Project knowledge.
+Cập nhật lần cuối: **lần 6 ngày 22/11/2026**, trạng thái kho sau commit `75b7a66` (Thẻ 6 đang làm: nhóm 1, nhóm 2 và nhóm 3 đã XONG, còn nhóm 4; Thẻ 5 đã XONG). Commit kế tiếp chỉ chứa hai file tài liệu này (và có thể script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `75b7a66` mà không phải commit tài liệu hoặc script thì bản này đã cũ. **Nhịp cập nhật: viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 đến 6 file code** (tính cả file xóa), hoặc khi chat đã dài: Claude TỰ đề xuất. **Dòng đầu ghi "lần N ngày DD/MM/YYYY" (không ghi giờ, không hỏi giờ): cùng ngày thì N tăng 1, ngày mới thì "lần 1".** Khi viết lại KHÔNG thêm danh sách file chưa sửa / đã sửa và KHÔNG thêm mục lệnh thường dùng. Sau đó commit, chạy lại script gộp và tải lại ba file lên Project knowledge.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -52,9 +52,9 @@ Cập nhật lần cuối: **lần 5 ngày 22/11/2026**, trạng thái kho sau c
 - `199059d` cập nhật tài liệu lần 4 và script (không tính số thứ tự).
 39. `c288ae5` Thẻ 6 nhóm 1: `GoalProgress`, `GoalProgressService` (tiến độ mục tiêu học kỳ), `GoalProgressServiceTest` (7 test). 3 file mới.
 40. `6fa6b9c` Thẻ 6 nhóm 2: `CombinationResult`, `CombinationScoreService` (điểm tổ hợp tham khảo), `CombinationScoreServiceTest` (10 test). 3 file mới.
+41. `75b7a66` Thẻ 6 nhóm 3: `DashboardService` thêm khóa `goals` và `combinations` (hai service Thẻ 6 nhận qua constructor, mặc định null), `trend['goal']` lấy từ mục tiêu ĐTB chung của kỳ đang xem; view Tổng quan hiện khối "Mục tiêu học kỳ" (thanh tiến độ) và "Điểm tổ hợp tham khảo"; `student-dashboard.js` tính trục dưới theo cả mục tiêu và sửa nhãn tooltip; 9 test mới (6 + 3). 5 file sửa.
 
-
-Toàn bộ bộ test: **268 test qua (777 assertion)** (trước Thẻ 6; hai nhóm Thẻ 6 thêm 17 test, riêng từng file đã qua, dự kiến tổng 285, CHƯA chạy lại toàn bộ), người dùng đã chạy thật ngày 22/11/2026 sau bước 3 của Thẻ 5 (trước đó 259 test sau bước 2).
+Toàn bộ bộ test: **294 test qua (857 assertion)**, người dùng đã chạy thật ngày 22/11/2026 sau nhóm 3 của Thẻ 6.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -80,7 +80,7 @@ Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường d
 - Tách tính toán và trình bày: `StudentReportService` tính ĐTB môn và ĐTB chung theo học kỳ (chỉ `Score::published()`, chỉ môn tính điểm, qua `GradeCalculator`); `DashboardService` xếp thành dữ liệu cho view.
 - ĐTB môn chính thức khi đủ cột TX, GK, CK; ngược lại tạm tính (cờ `provisional`, ghi "tạm tính" ở thẻ chỉ số và dấu `*` ở biểu đồ). ĐTB chung tạm tính nếu có môn tạm tính.
 - Kỳ hiển thị mặc định: học kỳ mới nhất có điểm đã công bố; chọn kỳ khác bằng `?semester=ID` (ngoài danh sách thì dùng mặc định). "So với học kỳ trước" là kỳ liền trước trong danh sách kỳ có điểm. Bộ lọc năm học và học kỳ là dãy liên kết, không cần JavaScript. "Môn thấp nhất" chỉ hiện khi kỳ đó từ 2 môn.
-- Khối chưa có dữ liệu thật (lịch học: Thẻ 7; mục tiêu và điểm tổ hợp: Thẻ 6; thông báo: Thẻ 7) hiện "Chưa có dữ liệu", không giữ số giả; đường mục tiêu trên biểu đồ đã bỏ (`goal` null). Khối "Cần quan tâm" có số thật từ Thẻ 5.
+- Khối chưa có dữ liệu thật (lịch học: Thẻ 7; thông báo: Thẻ 7) hiện "Chưa có dữ liệu", không giữ số giả. Khối "Cần quan tâm" có số thật từ Thẻ 5; mục tiêu và tổ hợp có số thật từ Thẻ 6 nhóm 3.
 - Layout học sinh: khối người dùng ở góc phải là **người đăng nhập** (`auth()->user()->full_name`). Học sinh thấy "mã · lớp" của mình; phụ huynh (và admin) thấy tên mình kèm "Xem: tên học sinh". Đăng xuất là form POST có CSRF, `student.css` chỉ được thêm khối nút ở cuối file.
 - Đã xóa `DemoDashboardData` (không còn dùng).
 
@@ -101,23 +101,24 @@ Các bước (đều xong):
 
 **Khi chạy serve sẽ thấy:** đăng nhập `HS001` hoặc `PH001` → bấm mục "Phân tích" ở menu trái (giờ đã bấm được, được đánh dấu đang xem) → trang "Phân tích học tập" có dòng "Đang xem: học kỳ ...", hai dãy liên kết chọn năm học và học kỳ (bấm thì tải lại cùng trang với kỳ khác), và thẻ "Môn cần quan tâm". Thẻ này hiện "Chưa có dữ liệu" nếu học sinh chưa có điểm công bố; "Chưa có môn nào cần quan tâm." nếu điểm tốt; còn lại là dòng tóm tắt ví dụ "Có 2 môn cần quan tâm: 1 môn Dưới mức đạt, 1 môn Điểm giảm." rồi từng khối cảnh báo có nhãn chữ và màu đỏ/vàng/xanh dương. Khối "Cần quan tâm" ở trang Tổng quan vẫn giữ nguyên. Dữ liệu mẫu có thể không có môn nào dưới 5,5 nên có thể chỉ thấy câu nhẹ nhàng; muốn thấy cảnh báo thì sửa vài điểm mẫu xuống thấp rồi công bố bằng tài khoản giáo viên. **Người dùng chưa xem bằng mắt.**
 
-## Thẻ 6 - Mục tiêu học tập và điểm tổ hợp: ĐANG LÀM (nhóm 1 và 2 xong, commit 39 và 40)
+## Thẻ 6 - Mục tiêu học tập và điểm tổ hợp: ĐANG LÀM (nhóm 1, 2 và 3 xong, commit 39 đến 41)
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Dùng các bảng có sẵn (`goals`, `student_combinations`, `combination_subjects`, `combinations`), không thêm migration:
 - Mục tiêu: chỉ xét mục tiêu theo học kỳ. `subject_id` null là mục tiêu ĐTB chung, ngược lại là mục tiêu một môn. Tiến độ so ĐTB đã công bố của kỳ đang xem với mục tiêu (đạt hay chưa, phần trăm, còn thiếu bao nhiêu). Mục tiêu cả năm để sau.
 - Điểm tổ hợp: nguồn điểm `semester_1`, `semester_2` hoặc `year` do học sinh chọn. Cả năm = (HK1 + 2 HK2) / 3 qua `GradeCalculator::yearAverage`; tổng qua `combinationTotal` (tối đa 30). Thiếu điểm môn nào thì không có tổng và báo tên môn thiếu; có môn tạm tính thì ghi cờ.
 - Hai service chỉ nhận `SemesterReport` (chỉ điểm đã công bố), không kiểm quyền.
+- Nhóm 3: `DashboardService` có thêm khóa `goals` và `combinations`; `trend['goal']` là mục tiêu ĐTB chung của kỳ đang xem (float) hoặc null; view Tổng quan có ba trạng thái cho mỗi khối.
 
 Các nhóm:
 1. **Xong, `c288ae5`:** `GoalProgress`, `GoalProgressService`, test.
 2. **Xong, `6fa6b9c`:** `CombinationResult`, `CombinationScoreService`, test.
-3. **Kế tiếp:** gắn vào `DashboardService` (khóa mới cho mục tiêu và tổ hợp, `trend['goal']` lấy từ mục tiêu ĐTB chung), view Tổng quan (khối "Mục tiêu học kỳ", "Điểm tổ hợp tham khảo", đường mục tiêu), `student-dashboard.js` (đã có sẵn logic thanh tiến độ và màu ngưỡng 8,0); test.
-4. Trang học sinh đặt mục tiêu và chọn tổ hợp: controller, route, FormRequest, `GoalService` (ghi mục tiêu, chống trùng bằng code vì unique của MySQL không chặn NULL), view, seeder mẫu mục tiêu và tổ hợp; test. Câu hỏi thiết kế còn mở: học sinh một mình đặt mục tiêu (phụ huynh và admin chỉ xem).
+3. **Xong, `75b7a66`:** gắn vào `DashboardService`, view Tổng quan, `student-dashboard.js`; test.
+4. **Kế tiếp:** trang học sinh đặt mục tiêu và chọn tổ hợp: controller, route, FormRequest, `GoalService` (ghi mục tiêu, chống trùng bằng code vì unique của MySQL không chặn NULL, kiểm `school_id`), view, seeder mẫu mục tiêu và tổ hợp; test. Câu hỏi thiết kế còn mở: học sinh một mình đặt mục tiêu (phụ huynh và admin chỉ xem).
 
-**Khi chạy serve sẽ thấy:** CHƯA có gì thay đổi trên trình duyệt. Hai nhóm đầu chỉ là service và test, chưa gắn vào trang nào. Khối "Mục tiêu học kỳ" và "Điểm tổ hợp tham khảo" ở Tổng quan vẫn hiện "Chưa có dữ liệu". Sẽ thấy thay đổi từ nhóm 3 (khi có dữ liệu mục tiêu và tổ hợp mẫu thì từ nhóm 4).
+**Khi chạy serve sẽ thấy:** đăng nhập `HS001` → Tổng quan: khối "Mục tiêu học kỳ" hiện "Bạn chưa đặt mục tiêu cho học kỳ này." và khối "Điểm tổ hợp tham khảo" hiện "Bạn chưa chọn tổ hợp nào." (dữ liệu mẫu chưa có mục tiêu hay lựa chọn tổ hợp, nên chưa thấy thanh tiến độ). Muốn thấy thật thì thêm tay vài dòng vào bảng `goals` và `student_combinations`, hoặc chờ nhóm 4 (trang đặt mục tiêu và seeder). Đường mục tiêu (nét đứt) trên biểu đồ chỉ hiện khi có mục tiêu ĐTB chung của kỳ đang xem. **Người dùng chưa xem bằng mắt** (thanh tiến độ, thanh điểm tổ hợp màu cam hoặc xanh, đường mục tiêu).
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 5. **Xong:** Phân tích học tập và cảnh báo.
-6. **Đang làm (nhóm 1 và 2 xong, kế tiếp nhóm 3):** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; thay các khối "Mục tiêu học kỳ" và "Điểm tổ hợp tham khảo" đang hiện "Chưa có dữ liệu"; đường `goal` trên biểu đồ hiện luôn null).
+6. **Đang làm (nhóm 1, 2 và 3 xong, kế tiếp nhóm 4):** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; còn thiếu trang để học sinh đặt mục tiêu và chọn tổ hợp, cùng dữ liệu mẫu).
 7. Thời khóa biểu, bài tập, thông báo (cần thêm dữ liệu mẫu; thay `notifications` luôn 0).
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
@@ -125,9 +126,9 @@ Các nhóm:
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
-1. Sửa mảng `$files` trong `docs/tao-code-tham-khao.ps1` cho gồm 6 file mới của Thẻ 6 (`app/Services/Goals/{GoalProgress, GoalProgressService, CombinationResult, CombinationScoreService}.php`, `tests/Feature/Goals/{GoalProgressServiceTest, CombinationScoreServiceTest}.php`) và 4 file Thẻ 6 dựa vào (`app/Models/{Goal, Combination, StudentCombination}.php`, `app/Enums/ScoreSource.php`), rồi commit hai file tài liệu (`docs/BOI_CANH.md`, `docs/TIEN_DO.md`) cùng `docs/tao-code-tham-khao.ps1`.
+1. Commit hai file tài liệu (`docs/BOI_CANH.md`, `docs/TIEN_DO.md`) nếu chưa commit. Mảng `$files` trong `docs/tao-code-tham-khao.ps1` hiện đã đủ file Thẻ 6 nhóm 1 đến 3; khi nhóm 4 thêm file mới thì thêm dòng vào mảng.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: dòng đầu hai file tài liệu ghi "lần 5 ngày 22/11/2026" (hoặc mới hơn) và commit `6fa6b9c` (hoặc mới hơn); `CODE_THAM_KHAO.md` phải có `GoalProgressService.php` và `CombinationScoreService.php`.
+3. Kiểm tra: dòng đầu hai file tài liệu ghi "lần 6 ngày 22/11/2026" (hoặc mới hơn) và commit `75b7a66` (hoặc mới hơn); `CODE_THAM_KHAO.md` phải có `GoalProgressService.php` và `CombinationScoreService.php`, và `DashboardService.php` có khóa `goals`.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -149,7 +150,7 @@ Các nhóm:
 - `StudentPolicy::view` cho giáo viên chỉ xét năm học hiện tại; `ScorePolicy` xét theo năm học của học kỳ; `TeachingAssignmentPolicy` và `SemesterResolver` xét năm học hiện tại.
 - `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (hiện không xảy ra).
 - Dữ liệu mẫu có thể còn điểm 2 chữ số thập phân; `ScoreSeeder` nên sinh 1 chữ số nếu muốn đúng quy chuẩn.
-- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (268 test qua ngày 22/11/2026 là kết quả người dùng chạy thật).
+- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (294 test qua ngày 22/11/2026 là kết quả người dùng chạy thật).
 - Bài học: AI từng gửi gói zip ghi đè nhầm `StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ); luôn đọc bản trên ổ cứng hoặc `git status` trước khi ghi đè. Ngày 15/11/2026 từng có view tồn tại trên ổ cứng (chưa commit) trong khi tài liệu ghi chưa có.
 - Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập, kiểm thẻ đã nằm giữa màn hình chưa.
 - Tài khoản mẫu còn cờ `must_change_password = true` sẽ bị buộc đổi mật khẩu khi đăng nhập (`HS001` trong CSDL phát triển hiện đang `false`); cân nhắc đặt cờ trong Seeder.
@@ -160,18 +161,17 @@ Các nhóm:
 - (Thẻ 4) Trang Tổng quan và layout mới có test HTTP; **người dùng chưa xem bằng mắt** (biểu đồ Chart.js, hàm `draw()`, hai dãy liên kết lọc, vị trí nút Đăng xuất ở ba cỡ màn hình; test không chạy JavaScript hay CSS). Bộ lọc dùng lại `.filters` và `.btn` của `student.css`, có thể chưa đẹp; không trau chuốt vì giao diện sẽ làm lại (Thẻ 11).
 - (Thẻ 4) `DashboardService` lấy lớp từ `class_students` của năm học chứa kỳ đang xem; nếu có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (chưa có test).
 - (Thẻ 4) Liên kết `.me` ở góc phải vẫn `href="#"` (trang Cá nhân chưa làm). Nhãn nút ở trang chủ vẫn ghi "Xem trang Tổng quan (dữ liệu mẫu)" dù đã dùng số thật: sửa nhãn khi làm giao diện (Thẻ 11) hoặc sớm hơn nếu người dùng muốn.
-- (Thẻ 4) Test cũ đòi tên học sinh ở góc phải đã được sửa; test `StudentLayoutTest` và test menu của `StudentAnalysisTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (ví dụ thuộc tính `aria-hidden="true">TS</span>`, thứ tự `href` rồi `aria-current`); khi làm lại giao diện ở Thẻ 11 phải sửa test cho khớp.
+- (Thẻ 4) Test `StudentLayoutTest` và test menu của `StudentAnalysisTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (ví dụ thuộc tính `aria-hidden="true">TS</span>`, thứ tự `href` rồi `aria-current`); khi làm lại giao diện ở Thẻ 11 phải sửa test cho khớp.
 - (Thẻ 5) Khối "Cần quan tâm" và trang Phân tích dùng lớp `.alert` có sẵn của `student.css` (cùng kiểu với `a-warn`, `a-goal`) và `.a-bad` mới thêm; chưa xem bằng mắt, không trau chuốt vì giao diện làm lại ở Thẻ 11.
 - (Thẻ 5) Trang Phân tích hiện chỉ lặp lại danh sách cảnh báo của Tổng quan kèm dòng tóm tắt; chưa có biểu đồ hay phân tích sâu hơn (xu hướng nhiều kỳ, so với điểm lớp, môn nhận xét). Bộ lọc dùng lại `.filters` và `.btn` nên có thể chưa đẹp.
-- (Thẻ 5) `DashboardService` có thể còn docblock đầu lớp chưa ghi khóa `alerts` và vài chỗ thụt lề lệch (chỉ thẩm mỹ; `DashboardService` nhận `?InsightDetector` ở tham số thứ hai nên `new DashboardService(new StudentReportService())` trong test vẫn chạy).
 - (Thẻ 5) Ngưỡng đạt 5,0 áp cho mọi môn như nhau; thực tế có thể khác theo môn hoặc cách xếp loại, cần giáo viên xác nhận. Ngưỡng nằm ở `config/grading.php` (mục `analysis`) nên đổi một chỗ.
 - (Thẻ 5) `InsightDetector` chỉ so với kỳ liền trước trong danh sách kỳ có điểm (có thể là kỳ của năm học trước); chưa có phân tích xu hướng nhiều kỳ, so với điểm lớp hay cảnh báo môn nhận xét.
 - (Thẻ 5) `InsightDetectorTest` dùng `new Semester()` không lưu CSDL và kế thừa `Tests\TestCase` (không dùng `RefreshDatabase`); đã chạy thật và qua.
-- `git add` báo "CRLF will be replaced by LF" cho file tạo trên Windows: chỉ là cảnh báo (lại thấy ở bước 3 của Thẻ 5); chưa có `.gitattributes`, cân nhắc sau.
+- `git add` báo "CRLF will be replaced by LF" cho file tạo trên Windows: chỉ là cảnh báo (lại thấy ở Thẻ 6 nhóm 3); chưa có `.gitattributes`, cân nhắc sau.
 - `git status` còn file lạ chưa theo dõi (`app/Policies/hoc-tap-thpt - Shortcut.lnk`) và hai file `docs/BOI_CANH_2011.md`, `docs/TIEN_DO_2011.md` đã xóa trên ổ nhưng chưa commit việc xóa: bỏ qua, không `git add .`; cân nhắc xóa file `.lnk` hoặc thêm vào `.gitignore`.
 - Bài học: trong test, mỗi lớp tạo cùng một năm học phải có tên khác nhau; số kỳ vọng AI tính tay có thể sai; khi đổi thiết kế hiển thị phải rà các test cũ còn khẳng định hành vi cũ.
-- (Thẻ 6) Hai service mới chưa gắn vào trang nào nên chưa có thay đổi nhìn thấy được; bộ test chưa chạy lại toàn bộ sau nhóm 1 và 2.
+- (Thẻ 6) Khối mục tiêu và tổ hợp đã gắn vào Tổng quan (nhóm 3) nhưng chưa có trang đặt mục tiêu hay chọn tổ hợp (nhóm 4) nên hai khối chỉ hiện câu nhắc nhẹ; chưa xem bằng mắt. Tổng tổ hợp hiện dạng "7,9 / 30,0" vì `MAX_TOTAL` là `'30.0'`. `DashboardService` luôn tính tổ hợp kể cả khi chưa có điểm kỳ nào.
 - (Thẻ 6) Seeder chưa có mục tiêu hay lựa chọn tổ hợp mẫu (chỉ có 5 tổ hợp); nhóm 4 sẽ thêm. `StudentSubject` (môn tự chọn của học sinh) chưa dùng.
 - (Thẻ 6) Điểm tổ hợp là điểm THAM KHẢO từ điểm học tập đã công bố, không phải điểm xét tuyển; công thức cả năm vẫn chưa đối chiếu văn bản gốc Thông tư 22. Nếu tổ hợp có môn không thuộc môn tính điểm của học sinh thì sẽ luôn báo thiếu môn đó.
-- (Thẻ 6) `goals_unique_target` không chặn trùng khi có cột NULL (MySQL); `GoalService` ở nhóm 4 phải tự kiểm trùng bằng code. `GoalProgressService` hiện giả định tối đa một mục tiêu cho mỗi cặp (học kỳ, môn).
+- (Thẻ 6) `goals_unique_target` không chặn trùng khi có cột NULL (MySQL); `GoalService` ở nhóm 4 phải tự kiểm trùng bằng code. `GoalProgressService` hiện giả định tối đa một mục tiêu cho mỗi cặp (học kỳ, môn); nếu có nhiều mục tiêu ĐTB chung trong một kỳ thì `trend['goal']` lấy cái đầu tiên.
 - (Thẻ 6) `Goal` và `StudentCombination` chưa có kiểm tra `school_id` khớp trường của học sinh; thêm khi làm phần ghi (nhóm 4).
