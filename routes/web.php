@@ -5,12 +5,13 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\StudentAnalysisController;
 use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\StudentGoalController;
 use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\StudentAnalysisController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -43,6 +44,26 @@ Route::middleware('auth')->group(function () {
                 'can:view,student',
             ])
             ->name('student.analysis');
+
+        // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+        Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])
+            ->middleware([
+                EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+                'can:view,student',
+            ])
+            ->name('student.goals');
+
+        Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+            ->prefix('/hoc-sinh/{student}/muc-tieu')
+            ->group(function () {
+                Route::post('/', [StudentGoalController::class, 'store'])
+                    ->middleware('throttle:30,1')
+                    ->name('student.goals.store');
+                Route::delete('/{goal}', [StudentGoalController::class, 'destroy'])
+                    ->middleware('throttle:30,1')
+                    ->name('student.goals.destroy')
+                    ->whereNumber('goal');
+            });
 
         // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
         // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố

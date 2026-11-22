@@ -19,7 +19,7 @@
         ['Điểm học tập', 'book', null],
         ['Phân tích', 'chart', 'student.analysis'],
         ['Bài tập', 'task', null],
-        ['Mục tiêu', 'target', null],
+        ['Mục tiêu', 'target', 'student.goals'],
         ['Tổ hợp xét tuyển', 'cap', null],
         ['Trợ lý AI', 'ai', null],
         ['Cá nhân', 'user', null],
