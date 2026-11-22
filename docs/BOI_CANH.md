@@ -1,6 +1,6 @@
 # BỐI CẢNH DỰ ÁN (dán/nạp vào đầu mỗi cuộc chat mới)
 
-Cập nhật lần cuối: **21/11/2026 lúc 9:00 (giờ Việt Nam, người dùng cho biết)**, trạng thái kho sau commit `f9ae151` (Thẻ 4 đang làm, xong bước 2 trong 4). Commit kế tiếp chỉ chứa hai file tài liệu này nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `f9ae151` mà không phải commit tài liệu hoặc script thì bản này đã cũ.
+Cập nhật lần cuối: **lần 1 ngày 22/11/2026**, trạng thái kho sau commit `e0cffcd` (Thẻ 4 đã XONG cả 4 bước). Commit kế tiếp chỉ chứa hai file tài liệu này nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `e0cffcd` mà không phải commit tài liệu hoặc script thì bản này đã cũ.
 
 ## 1. Dự án
 Hệ thống hỗ trợ quản lý và phân tích quá trình học tập cho học sinh THPT. Làm một mình, khoảng 3 tháng.
@@ -18,20 +18,23 @@ Hiện chỉ dùng **DỮ LIỆU MẪU** (1 trường mẫu "THPT ABC"). Chưa c
 - Hướng dẫn **từng bước nhỏ, mỗi lần tối đa một câu hỏi**; người dùng làm theo và dán lại kết quả.
 - AI **không chạy được PHP/XAMPP**. Không được nói "chạy đúng" khi người dùng chưa chạy thật. Code mới luôn phải được người dùng chạy thử rồi báo kết quả.
 - Không tự ý đổi tiêu chuẩn thiết kế hay quy chuẩn code trừ khi người dùng yêu cầu. Chỉ làm đúng thẻ nhiệm vụ đang làm.
-- AI đóng vai chuyên gia PHP/Laravel/MySQL/Bootstrap, chủ động đưa hướng đi; người dùng làm theo. **Người dùng đã giao quyền thiết kế cho AI và chỉ nghiệm thu**: các lựa chọn thiết kế nhỏ (cách lưu ô điểm, bố cục trang...) AI tự quyết và nói rõ lý do, không hỏi lại.
-- Ngày 16/11/2026 người dùng nói thêm: AI cứ tự tham khảo và tự làm (đề xuất thiết kế kèm lý do rồi làm từng bước nhỏ, mỗi bước một commit, không cần chờ đồng ý từng bước); người dùng sẽ test lại toàn bộ khi web xong để xem chỗ nào cần sửa (vì chưa nắm hết). Nếu người dùng chưa cho biết giờ Việt Nam thì AI vẫn ghi ngày và mã commit, để trống phần giờ.
-- **Nhịp cập nhật tài liệu (người dùng đổi ngày 21/11/2026): viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 file code** (không còn tính theo số commit). AI đếm file theo danh sách file trong các lệnh `git commit` người dùng dán, và nhắc khi đến mốc (đợt trước, Thẻ 4 bước 2, đã chạm 6 file). Không cập nhật `TIEN_DO.md` sau mỗi bước. **Khi cuộc chat đã dài (hỏi đáp nhiều) hoặc AI thấy sắp hết giới hạn, AI TỰ đề xuất viết lại `BOI_CANH.md` và `TIEN_DO.md` đầy đủ, không đợi người dùng nhắc; nhưng **PHẢI BÁO TRƯỚC để người dùng cho biết giờ Việt Nam hiện tại (AI không biết giờ), rồi ghi ngày giờ và mã commit gần nhất vào dòng đầu cả hai file để khỏi nhầm bản cũ** (người dùng cũng có thể nhắn "cập nhật tiến độ"). Khi commit, người dùng dán kết quả lệnh `git commit` (có mã commit và danh sách file).
-- **Mục 10 (danh sách file tải lên Project knowledge) chia làm hai danh sách, mỗi danh sách xếp theo đường dẫn thư mục (A đến Z)**: (a) file **chưa sửa** (giữ nguyên so với bản đang nằm trong `CODE_THAM_KHAO.md`); (b) file **đã sửa**, gồm cả file **mới** (ghi rõ `(đã sửa)` hay `(mới)`, kèm mã commit đã đổi). `(chưa rõ, nên tải lại)` khi không chắc. AI lấy mốc từ danh sách file trong các lệnh `git commit` mà người dùng dán, không đoán. Người dùng dựa vào đó để cập nhật lại Project knowledge.
-- **Mỗi lần viết lại `BOI_CANH.md` và `TIEN_DO.md`, AI viết luôn "câu mở đầu cho cuộc trò chuyện mới"** để người dùng dán ngay vào chat mới: nêu thẻ nhiệm vụ kế tiếp, cách kiểm tra bản tài liệu có đúng không (dòng ngày giờ ở đầu file và `git --no-pager log --oneline -3`), việc đầu tiên cần làm, và nhắc các quy tắc làm việc quan trọng. Câu này đưa trong tin nhắn trả lời (không ghi vào kho), viết trong một khung code để dễ chép. Sau đó AI nhắc người dùng chạy lại script gộp.
-- Khi cần xem code, **xin nhiều file trong một lần** (người dùng đã yêu cầu), ghi rõ đường dẫn từng file; dán code vào chat thường ít token hơn tải lên một chút. Xin file nào có trong Project knowledge thì đọc ở đó trước, nhưng nhớ Project knowledge là bản chụp, có thể cũ so với kho.
-- Ưu tiên **ghi thẳng file vào dự án bằng công cụ Filesystem** (xem mục 9) thay vì bắt chép code từ tin nhắn. Công cụ `write_file` chỉ ghi được khi thư mục cha đã tồn tại và sẽ ghi đè không cảnh báo: với file đã có, phải đọc bản trên ổ cứng trước (`read_file`) rồi mới ghi. Tạo file mới trong thư mục đã có thì an toàn. Chỉ đưa đoạn code trong tin nhắn khi sửa rất ít dòng; gói zip chỉ khi người dùng yêu cầu.
-- **Khi chat không có công cụ Filesystem** (từng gặp ngày 20/11/2026 và 21/11/2026): AI nói rõ ngay, không giả vờ đã đọc hay ghi file; người dùng dán hoặc tải từng file lên, AI đưa nội dung file mới trong khung code kèm đường dẫn, người dùng tự tạo file (với file tài liệu quá dài, AI có thể gửi bằng công cụ gửi file và nói rõ). Số kỳ vọng trong test mà AI tính tay có thể sai: nếu test lỗi thì xem lại cả chỗ AI tính tay và dữ liệu dựng trong test trước khi nghi code.
-- Người dùng có thể tự đổi code giao diện (ví dụ nhờ AI khác làm lại giao diện): trước khi sửa bất kỳ view hay CSS nào, AI đọc bản trên ổ cứng, không dựa vào bản AI đã viết trước đó.
-- Khi đưa lệnh terminal: **mỗi khung code là đúng một lệnh, một dòng**, và ghi rõ điều đó; không để hai lệnh chung một khung mà không nói rõ. Lệnh dài cũng giữ nguyên một dòng.
-- Commit Git **viết không dấu**, sau mỗi bước đã chạy được. Khi `git add` nhiều file, đặt tất cả đường dẫn trên cùng một dòng lệnh.
-- Trước khi ghi đè file đã có, AI đọc bản hiện tại trên ổ cứng hoặc hỏi `git status`; không dựa vào bản tài liệu cũ (từng ghi đè nhầm `StudentPolicy` và `routes/web.php`).
-- Lệnh xem log hoặc diff đưa kèm `git --no-pager` (nếu terminal bị kẹt ở chế độ cuộn trang, bấm `q` để thoát).
-- Không chạy `migrate:fresh` trên CSDL có dữ liệu thật (chỉ dùng cho CSDL phát triển).
+- AI đóng vai chuyên gia PHP/Laravel/MySQL/Bootstrap, chủ động đưa hướng đi; người dùng làm theo. **Người dùng đã giao quyền thiết kế cho AI và chỉ nghiệm thu**: các lựa chọn thiết kế nhỏ AI tự quyết và nói rõ lý do, không hỏi lại.
+- Ngày 16/11/2026 người dùng nói thêm: AI cứ tự tham khảo và tự làm (đề xuất thiết kế kèm lý do rồi làm từng bước nhỏ, mỗi bước một commit, không cần chờ đồng ý từng bước); người dùng sẽ test lại toàn bộ khi web xong.
+- **Dòng "Cập nhật lần cuối" (người dùng đổi ngày 22/11/2026): KHÔNG ghi giờ và KHÔNG hỏi giờ.** Ghi dạng `lần N ngày DD/MM/YYYY` kèm mã commit gần nhất. Cách đếm: đọc dòng đầu bản hiện tại; nếu đã là ngày hôm nay thì N tăng thêm 1 (lần 2, lần 3...); nếu là ngày khác (ngày mới) thì ghi `lần 1` của ngày mới. AI biết ngày hôm nay từ ngữ cảnh.
+- **Nhịp cập nhật tài liệu: viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 file code** (đếm theo danh sách file trong các lệnh `git commit` người dùng dán; tính cả file xóa), và nhắc khi đến mốc. Khi cuộc chat đã dài hoặc AI thấy sắp hết giới hạn, AI TỰ đề xuất viết lại, không đợi nhắc (người dùng cũng có thể nhắn "cập nhật tiến độ"). Không cập nhật `TIEN_DO.md` sau mỗi bước.
+- **Mục 10 (danh sách file tải lên Project knowledge) chia hai danh sách, mỗi danh sách xếp theo đường dẫn A đến Z**: (a) file **chưa sửa** so với bản đang nằm trong `CODE_THAM_KHAO.md`; (b) file **đã sửa hoặc mới** (ghi `(đã sửa)`, `(mới)` hoặc `(đã xóa)`, kèm mã commit). `(chưa rõ, nên tải lại)` khi không chắc. AI lấy mốc từ các lệnh `git commit` người dùng dán, không đoán.
+- **Mỗi lần viết lại hai file này, AI viết luôn "câu mở đầu cho cuộc trò chuyện mới"** trong tin nhắn trả lời (không ghi vào kho), đặt trong một khung code: nêu thẻ kế tiếp, cách kiểm tra tài liệu có đúng không (dòng đầu file và `git --no-pager log --oneline -3`), việc đầu tiên cần làm, các quy tắc quan trọng. Sau đó nhắc người dùng chạy lại script gộp.
+- **Mỗi lần viết lại tài liệu, ghi rõ trong `TIEN_DO.md` sau khi xong phần đó thì làm được gì hoặc khi chạy `php artisan serve` sẽ thấy gì** (mục "Khi chạy serve sẽ thấy").
+- Khi cần xem code, **xin nhiều file trong một lần**, ghi rõ đường dẫn từng file; đọc ở Project knowledge trước nhưng nhớ đó là bản chụp, có thể cũ so với kho.
+- Ưu tiên **ghi thẳng file vào dự án bằng công cụ Filesystem** (mục 9) nếu chat có. Công cụ `write_file` sẽ ghi đè không cảnh báo: với file đã có phải đọc bản trên ổ cứng trước.
+- **Khi chat không có công cụ Filesystem** (từng gặp ngày 20, 21 và 22/11/2026): AI nói rõ ngay, không giả vờ đã đọc hay ghi file; AI đưa nội dung file mới trong khung code kèm đường dẫn, người dùng tự tạo (file tài liệu quá dài thì AI gửi bằng công cụ gửi file). Số kỳ vọng trong test AI tính tay có thể sai; test lỗi thì xem cả chỗ AI tính tay, dữ liệu dựng trong test, và xem test có còn khớp thiết kế mới không (ví dụ test cũ đòi tên học sinh ở góc phải sau khi layout đổi sang tên người đăng nhập).
+- Người dùng có thể tự đổi code giao diện: trước khi sửa view hay CSS, AI đọc bản trên ổ cứng, không dựa vào bản AI đã viết.
+- **Lệnh terminal: mỗi lệnh một khung code riêng, một dòng.** Khi có nhiều lệnh cần chạy (ví dụ cả lượt commit), AI gửi **nhiều khung trong cùng một tin nhắn**, mỗi khung đúng một lệnh, để người dùng chạy lần lượt rồi dán kết quả một lần (người dùng yêu cầu ngày 22/11/2026 để đỡ tốn token). Không gộp nhiều lệnh vào một khung (từng gây lỗi chép lẫn dòng). Lệnh dài cũng giữ nguyên một dòng.
+- Commit Git **viết không dấu**, sau mỗi bước đã chạy được. Khi `git add` nhiều file, đặt tất cả đường dẫn trên cùng một dòng lệnh, dùng đường dẫn cụ thể (không `git add .`: trong kho có file lạ như `app/Policies/hoc-tap-thpt - Shortcut.lnk`).
+- Trước khi ghi đè file đã có, AI đọc bản hiện tại trên ổ cứng hoặc hỏi `git status`; không dựa vào bản tài liệu cũ.
+- Lệnh xem log hoặc diff đưa kèm `git --no-pager` (kẹt thì bấm `q`).
+- Không chạy `migrate:fresh` trên CSDL có dữ liệu thật.
+- Trong thư mục `docs/` có thể có file người dùng tự ghi nhớ (như `BOI_CANH1.md`, `TIEN_DO2011.md`): bỏ qua, không liên quan.
 
 ## 4. Quy chuẩn code (đã chốt)
 - Controller mỏng; nghiệp vụ nằm trong `app/Services/...`. Dùng FormRequest để kiểm tra dữ liệu vào.
@@ -40,235 +43,160 @@ Hiện chỉ dùng **DỮ LIỆU MẪU** (1 trường mẫu "THPT ABC"). Chưa c
 - Học sinh, phụ huynh, biểu đồ, thông báo, AI **chỉ thấy điểm đã công bố**: mọi đường đọc phải dùng `->published()` (có trên `Score`, `CommentResult`, `TermResult`).
 - CSDL: tên tiếng Anh, snake_case, điểm dùng `decimal(4,2)` (Model cast `decimal:2`, ra chuỗi). Mọi bảng chính có `school_id`.
 - Phân quyền **hai lớp**: Middleware (vai trò) + Policy (quyền trên từng bản ghi).
-- Mỗi chức năng quan trọng có test; test chạm CSDL phải dùng `RefreshDatabase` trên `hoc_tap_thpt_test`.
-- Code theo chuẩn clean code, tối ưu hiệu suất, dùng tính năng PHP mới (kiểu dữ liệu chặt, enum, constructor promotion...), trong khuôn các quy chuẩn trên.
-- Route phân quyền viết bằng `EnsureRole::allow(Role::...)` (không gõ chuỗi vai trò) cộng `can:...` cho quyền theo từng hồ sơ; Policy dùng `match` trên `$user->role` không có `default`, để thêm vai trò mới mà quên xử lý thì lỗi to lên thay vì lặng lẽ cho qua.
-- `UserFactory` mặc định `must_change_password = true`; test cần user vào được trang trong hệ thống dùng `User::factory()->passwordChanged()` (có thêm state `teacher()`, `student()`, `guardian()`, `admin()`).
-- Mọi thao tác tạo, sửa, xóa điểm đi qua `App\Services\Scores\ScoreEntryService` (kiểm quyền bằng `ScorePolicy`, ghi `score_audit_logs` trong cùng transaction). Điểm nhập vào chỉ có **tối đa 1 chữ số thập phân** (`SaveScoreRequest`); giao diện nhận dấu phẩy, FormRequest đổi sang dấu chấm; CSDL vẫn là `decimal(4,2)` (7,5 lưu `7.50`).
-- Khóa ô điểm trong `ScoreSheet` có dạng `"{giá trị ScoreType}-{seq}"`, giá trị enum viết hoa: `TX-1`, `GK-1`, `CK-1`. Tra ô bằng `$sheet->score($studentId, ScoreType::Regular, 1)`.
-- Chuyển điểm giữa nháp và đã công bố chỉ đi qua `App\Services\Scores\ScorePublishService` (`publishBatch` theo lô, `unpublish` từng ô kèm lý do 5 đến 255 ký tự); khóa và mở khóa học kỳ chỉ đi qua `SemesterLockService` (`lock`, `unlock` kèm lý do). Cả hai kiểm quyền bằng Policy, ghi nhật ký trong cùng transaction (`score_audit_logs` cho điểm, `activity_logs` cho học kỳ), và khóa dòng học kỳ trước rồi mới khóa dòng điểm (để không đua nhau).
-- Tên hành động nhật ký là enum: `ScoreAuditAction` (`score_audit_logs.action`) và `ActivityAction` (`activity_logs.action`), không viết chuỗi trần. `ScoreAuditLog` chưa cast cột `action` sang enum (test cũ so sánh chuỗi); `ActivityLog` có cast `details` thành mảng.
-- Nguyên tắc điểm đã công bố: ai nhập điểm thì người đó công bố và thu hồi; sửa điểm đã công bố = thu hồi (có lý do), sửa, công bố lại; học kỳ đã khóa thì không ai (kể cả admin) nhập, sửa, xóa, công bố hay thu hồi; admin chỉ khóa và mở khóa học kỳ (mở khóa bắt buộc có lý do).
-- Test dùng hàm phụ `assertRaises(class, callable, message)` (try/catch `Throwable`) để kiểm ngoại lệ trong vòng lặp, không dùng `assertThrows`; xem `ScorePublishServiceTest`.
-- Test HTTP đặt theo mẫu `tests/Feature/Scores/TeacherScoreControllerTest.php` (và `tests/Feature/Dashboard/StudentDashboardTest.php` cho trang học sinh): dựng dữ liệu bằng `forceCreate`/`create` trong `setUp`, đăng nhập bằng `actingAs`, tên test tiếng Việt không dấu, không dùng `@dataProvider` (dùng vòng lặp trong test). Kiểm dữ liệu view bằng `$response->viewData('d')`.
-- Test dựng nhiều lớp trong cùng một năm học phải đặt tên lớp khác nhau (CSDL có ràng buộc duy nhất `academic_year_id` + `name`); từng gây lỗi ở `StudentReportServiceTest`.
-- Trang Tổng quan (Thẻ 4, thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt): tách tính toán và trình bày. `StudentReportService` tính ĐTB môn và ĐTB chung theo từng học kỳ, chỉ từ `Score::published()` của môn tính điểm, mọi phép tính đi qua `GradeCalculator`; `DashboardService` chỉ xếp kết quả thành dữ liệu cho view (chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc), không tự tính điểm. ĐTB môn là chính thức khi đủ cột TX (theo `GradeCalculator::regularCount` của số tiết môn ở khối) cùng GK và CK; thiếu, hoặc không biết số cột (học sinh không có lớp trong năm đó, môn không có số tiết ở khối) thì là tạm tính và có cờ `provisional`. Khối chưa có dữ liệu thật hiện "Chưa có dữ liệu", không giữ số giả.
+- Mỗi chức năng quan trọng có test; test chạm CSDL dùng `RefreshDatabase` trên `hoc_tap_thpt_test`.
+- Code theo chuẩn clean code, tối ưu hiệu suất, dùng tính năng PHP mới (kiểu chặt, enum, constructor promotion...).
+- Route phân quyền viết bằng `EnsureRole::allow(Role::...)` cộng `can:...`; Policy dùng `match` trên `$user->role` không có `default`.
+- `UserFactory` mặc định `must_change_password = true`; test cần user vào được trang dùng `User::factory()->passwordChanged()` (có thêm state `teacher()`, `student()`, `guardian()`, `admin()`).
+- Mọi thao tác tạo, sửa, xóa điểm đi qua `App\Services\Scores\ScoreEntryService` (kiểm quyền bằng `ScorePolicy`, ghi `score_audit_logs` cùng transaction). Điểm nhập **tối đa 1 chữ số thập phân** (`SaveScoreRequest`); giao diện nhận dấu phẩy, FormRequest đổi sang dấu chấm; CSDL vẫn `decimal(4,2)`.
+- Khóa ô điểm trong `ScoreSheet` dạng `"{giá trị ScoreType}-{seq}"`: `TX-1`, `GK-1`, `CK-1`. Tra ô bằng `$sheet->score($studentId, ScoreType::Regular, 1)`.
+- Chuyển điểm giữa nháp và đã công bố chỉ qua `ScorePublishService` (`publishBatch` theo lô, `unpublish` từng ô kèm lý do 5 đến 255 ký tự); khóa và mở khóa học kỳ chỉ qua `SemesterLockService`. Cả hai kiểm quyền bằng Policy, ghi nhật ký cùng transaction (`score_audit_logs`, `activity_logs`), khóa dòng học kỳ trước rồi mới khóa dòng điểm.
+- Tên hành động nhật ký là enum: `ScoreAuditAction`, `ActivityAction`; không viết chuỗi trần. `ScoreAuditLog` chưa cast `action` sang enum; `ActivityLog` có cast `details` thành mảng.
+- Nguyên tắc điểm đã công bố: ai nhập thì người đó công bố và thu hồi; sửa điểm đã công bố = thu hồi (có lý do), sửa, công bố lại; học kỳ đã khóa thì không ai (kể cả admin) nhập, sửa, xóa, công bố hay thu hồi; admin chỉ khóa và mở khóa học kỳ (mở khóa bắt buộc có lý do).
+- Test dùng hàm phụ `assertRaises(class, callable, message)` (try/catch `Throwable`), không dùng `assertThrows`; xem `ScorePublishServiceTest`.
+- Test HTTP đặt theo mẫu `tests/Feature/Scores/TeacherScoreControllerTest.php` (và `tests/Feature/Dashboard/StudentDashboardTest.php` cho trang học sinh): dựng dữ liệu bằng `forceCreate`/`create` trong `setUp`, đăng nhập bằng `actingAs`, tên test tiếng Việt không dấu, không dùng `@dataProvider`. Kiểm dữ liệu view bằng `$response->viewData('d')`.
+- Test dựng nhiều lớp trong cùng một năm học phải đặt tên lớp khác nhau (ràng buộc duy nhất `academic_year_id` + `name`).
+- Trang Tổng quan (Thẻ 4, thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt): tách tính toán và trình bày. `StudentReportService` tính ĐTB môn và ĐTB chung theo học kỳ, chỉ từ `Score::published()` của môn tính điểm, qua `GradeCalculator`; `DashboardService` chỉ xếp kết quả thành dữ liệu cho view. ĐTB môn chính thức khi đủ cột TX cùng GK và CK; thiếu hoặc không biết số cột thì tạm tính (cờ `provisional`). Khối chưa có dữ liệu thật hiện "Chưa có dữ liệu", không giữ số giả.
+- Layout học sinh (Thẻ 4 bước 3): khối người dùng luôn là **người đăng nhập** (`auth()->user()`), `$d['student']` là học sinh đang xem. Học sinh thấy dòng phụ "mã · lớp"; phụ huynh và admin thấy "Xem: tên học sinh". Đăng xuất là form POST trong `li.out`.
 
 ## 5. Tiêu chuẩn giao diện đã duyệt (mockup v2, học sinh/phụ huynh)
 - Màu chủ đạo xanh dương `#2c4fd9` (chế độ tối `#8fa5ff`), nền `#f3f6fd`, chữ `#18203a`, **chữ phụ tối thiểu `#595959`**. Font **Be Vietnam Pro**.
-- Thẻ bo góc 22px; nút, ô nhập, dropdown bo 14px; thanh tiến độ mỏng 7px. Cảnh báo ba mức: vàng (cần chú ý), xanh dương (dưới mục tiêu), đỏ (nguy cơ). Thanh điểm tổ hợp: dưới 8,0 màu cam, từ 8,0 trở lên xanh lá.
+- Thẻ bo góc 22px; nút, ô nhập, dropdown bo 14px; thanh tiến độ mỏng 7px. Cảnh báo ba mức: vàng, xanh dương, đỏ. Thanh điểm tổ hợp: dưới 8,0 cam, từ 8,0 xanh lá.
 - Số thập phân dùng **dấu phẩy** trên giao diện (8,1). Nhãn tiếng Việt, ngôn ngữ cảnh báo nhẹ nhàng.
-- Tiếp cận (WCAG): tương phản chữ tối thiểu 4.5:1, đủ `aria`, có nút "Bỏ qua menu", viền focus rõ, dùng được bằng bàn phím, tôn trọng "giảm chuyển động", có chế độ tối. Không truyền đạt ý nghĩa chỉ bằng màu.
+- Tiếp cận (WCAG): tương phản chữ tối thiểu 4.5:1, đủ `aria`, nút "Bỏ qua menu", viền focus rõ, dùng được bằng bàn phím, tôn trọng "giảm chuyển động", có chế độ tối. Không truyền đạt ý nghĩa chỉ bằng màu.
 - Responsive: máy tính menu trái đầy đủ; tablet menu thu thành cột biểu tượng; điện thoại thanh menu dưới (vuốt ngang).
-- Giao diện học sinh/phụ huynh dùng CSS đã duyệt `public/css/student.css`. Giao diện admin/giáo viên dùng Bootstrap 5 với cùng bảng màu và font (giáo viên: `public/css/teacher.css`).
-- Trang nhập điểm giáo viên (đã làm xong): **mỗi ô điểm là một form nhỏ, lưu rồi tải lại trang, không dùng JavaScript** (chạy mọi trình duyệt, dùng được bằng bàn phím, dễ test). Sau này có thể thêm JavaScript lên trên mà không phải sửa controller.
-- **Kế hoạch giao diện (người dùng quyết định ngày 15/11/2026):** làm xong toàn bộ chức năng trước, sau đó làm lại giao diện một lần và có thể thêm JavaScript hiệu ứng (lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ). Khi làm phải giữ: tắt hiệu ứng khi người dùng bật "giảm chuyển động", giữ `aria-label` và thao tác bàn phím, trang vẫn dùng được khi JavaScript lỗi, nạp thư viện bằng CDN (không dùng Node). Giao diện giáo viên hiện chưa có chế độ tối. **Vì vậy ở các thẻ chức năng không trau chuốt giao diện.**
+- Giao diện học sinh/phụ huynh dùng `public/css/student.css`. Admin/giáo viên dùng Bootstrap 5 với cùng bảng màu và font (`public/css/teacher.css`).
+- Trang nhập điểm giáo viên: **mỗi ô điểm là một form nhỏ, lưu rồi tải lại trang, không dùng JavaScript**.
+- **Kế hoạch giao diện (người dùng quyết định ngày 15/11/2026):** làm xong toàn bộ chức năng trước, sau đó làm lại giao diện một lần và có thể thêm JavaScript hiệu ứng. Khi làm giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang vẫn dùng được khi JavaScript lỗi, thư viện nạp bằng CDN. Giao diện giáo viên chưa có chế độ tối. **Ở các thẻ chức năng không trau chuốt giao diện.**
 
 ## 6. Cấu trúc hiện có
-- 33 bảng dự án (+ bảng hệ thống Laravel), 31 Model, 11 Enum (Thẻ 3 thêm `ScoreAuditAction`, `ActivityAction`). `SchoolClass` ứng với bảng `classes`; `Homework` ứng với `homeworks`.
-- `app/Services/`: `Grading/GradeCalculator`, `Auth/LoginService` + `LoginResult`, `Auth/PasswordChangeService`, `Scores/{ScoreEntryService, ScorePublishService, SemesterLockService, ScoreSheetService, ScoreSheet, SemesterResolver}`, `Dashboard/{StudentReportService, SemesterReport, SubjectAverage, DashboardService}` (Thẻ 4, dữ liệu thật) và `Dashboard/DemoDashboardData` (dữ liệu mẫu cũ, **không còn nơi nào dùng sau bước 2**, bước 4 sẽ xóa).
-- Đăng nhập/đổi mật khẩu: `LoginController`, `PasswordChangeController`, `LoginRequest`, `ChangePasswordRequest`, middleware `App\Http\Middleware\EnsurePasswordChanged` (gắn bằng tên lớp trong `routes/web.php`, không dùng alias; `bootstrap/app.php` không đăng ký alias nào). Route: `/login`, `/logout` (POST, tên `logout`), `/password/change` (cùng `password.change`, `password.update`), `/` (`home`, sau middleware đổi mật khẩu).
-- Phân quyền hai lớp: middleware `App\Http\Middleware\EnsureRole` (`EnsureRole::allow(Role::Student, ...)`, sai vai trò thì 403) và `App\Policies\StudentPolicy::view` (admin cùng `school_id`; học sinh theo `students.user_id`; phụ huynh theo `students.parent_user_id`; giáo viên cùng `school_id` và, trong năm học hiện tại (`academic_years.is_current`), là chủ nhiệm hoặc có ít nhất một phân công dạy ở lớp của học sinh; chưa loại học sinh có `left_at`). Route `/hoc-sinh/{student}/tong-quan` (`student.dashboard`, `StudentDashboardController`) gắn `EnsureRole` + `can:view,student`; **từ bước 2 dùng số liệu thật qua `DashboardService`**. `HomeController` (invokable) đưa `$user` và `$student` vào view `home` (học sinh lấy `$user->student`, phụ huynh lấy `$user->child`, vai trò khác là null). Route tạm `/demo/tong-quan` đã bỏ.
-- Nhập điểm, phần quyền và nghiệp vụ (đã xem code thật):
-  - `ScorePolicy` (`create`, `update`, `delete`): chỉ giáo viên cùng trường, có phân công `teaching_assignments` đúng môn ở lớp của học sinh (lớp trong năm học của học kỳ), học kỳ chưa khóa `grades_locked_at`, điểm đang `draft`; chủ nhiệm KHÔNG có quyền nhập; admin, học sinh, phụ huynh bị từ chối. Thẻ 3 thêm `publish(User, TeachingAssignment, Semester)` (công bố theo lô: giáo viên đúng phân công, cùng trường, học kỳ chưa khóa và cùng năm học với lớp; kiểm một lần cho cả lô) và `unpublish(User, Score)` (điểm đang `published` và qua cùng `canEnter`); admin, học sinh, phụ huynh bị từ chối cả hai.
-  - `TeachingAssignmentPolicy::view`: chỉ chính giáo viên được phân công, cùng `school_id`, lớp thuộc năm học hiện tại; admin, học sinh, phụ huynh bị từ chối.
-  - `ScoreEntryService::save(User $actor, Student, Subject, Semester, ScoreType, int $seq, string $value): Score` và `delete(User $actor, Score)`: ném `AuthorizationException` khi không có quyền (thành 403), `ValidationException` khi sai nghiệp vụ (môn nhận xét, `seq` vượt `GradeCalculator::regularCount`, môn không có ở khối).
-  - `SaveScoreRequest` (`app/Http/Requests/Scores`): các trường `student_id`, `subject_id`, `semester_id`, `type`, `seq`, `value`.
-  - `SemesterResolver::forSchool(int $schoolId)` trả các học kỳ của năm học hiện tại theo số tăng dần; `pick($semesters, ?int $requestedId, ?CarbonInterface $today): ?Semester` (không thuộc danh sách thì bỏ qua và dùng học kỳ mặc định; null nếu trường chưa có học kỳ).
-  - `ScoreSheetService::build(TeachingAssignment, Semester): ScoreSheet` (không kiểm quyền; ném `InvalidArgumentException` nếu học kỳ không cùng năm học với lớp). `ScoreSheet` (readonly) có `assignment`, `semester`, `students` (theo `student_code`), `scores`, `regularColumns`, `scorable`, cùng `score($studentId, ScoreType, $seq): ?Score` và `isEditable(): bool` (môn tính điểm và học kỳ chưa khóa).
-- Nhập điểm, phần HTTP (đã xong, có test HTTP):
-  - `App\Http\Controllers\TeacherScoreController` (`final`, nhận `SemesterResolver`, `ScoreSheetService`, `ScoreEntryService` qua constructor): `index` (lấy `$request->user()->teacher`, null thì 403; liệt kê phân công trong năm học hiện tại, xếp theo tên lớp rồi tên môn; view `teacher.scores.index` với `teacher`, `assignments`), `show` (học kỳ theo `?semester=ID`; view `teacher.scores.sheet` với `sheet`, `semesters`), `store`, `destroy`.
-  - Quy ước của controller (đã có test chứng minh): `show`: học kỳ ngoài danh sách `SemesterResolver` **bị bỏ qua và dùng học kỳ mặc định (không phải 404)**; chỉ khi trường chưa có học kỳ nào thì 404. `store`/`destroy`: môn học luôn lấy từ `$assignment->subject`, `subject_id` trong form không khớp thì 404; học kỳ ngoài danh sách thì 404; học sinh hoặc điểm không thuộc lớp của phân công (trong năm học của học kỳ) thì 404 (hàm `abortUnlessInClass`); điểm đã công bố hoặc học kỳ đã khóa thì 403 (từ `ScorePolicy`); sai nghiệp vụ (cột vượt số cột, môn nhận xét) thì quay lại kèm lỗi `seq`/`subject_id`; lưu hoặc xóa xong chuyển về `teacher.scores.show` kèm `semester` và flash `status` ("Đã lưu điểm." / "Đã xóa điểm nháp.").
-  - Route (`routes/web.php`): nhóm `giao-vien/nhap-diem`, tên `teacher.scores.*`, `EnsureRole::allow(Role::Teacher)`; `index` (GET `/`); các route có `{assignment}` thêm `can:view,assignment` (`show` GET `/{assignment}`, `store` POST `/{assignment}/diem` throttle 120/phút, `destroy` DELETE `/{assignment}/diem/{score}`), đều `whereNumber`. **`can:view,assignment` đã được test HTTP chứng minh là tự tìm đúng `TeachingAssignmentPolicy`** (giáo viên đúng mở được, giáo viên khác 403).
-- Công bố điểm và khóa học kỳ (Thẻ 3, đã xong, có test):
-  - `ScorePublishService::publishBatch(User, TeachingAssignment, Semester): int` công bố mọi điểm nháp của phân công trong học kỳ (quyền kiểm một lần bằng `ScorePolicy::publish`; cập nhật và ghi log `published` hàng loạt; trả về số ô đã công bố, 0 nếu không có nháp). `unpublish(User, Score, string $reason): Score` đưa điểm về nháp, ghi log `unpublished` kèm `reason` (cắt khoảng trắng, 5 đến 255 ký tự, sai thì `ValidationException`; hàm static `ScorePublishService::cleanReason()` dùng chung). Không có quyền thì ném `AuthorizationException` (thành 403). Giá trị điểm không đổi nên log ghi `old_value` bằng `new_value`.
-  - `SemesterPolicy` (`lock`, `unlock`): chỉ admin cùng `school_id`. `SemesterLockService::lock(User, Semester): int` (trả số ô điểm còn nháp lúc khóa, không tự công bố; học kỳ đã khóa thì `ValidationException` khóa `semester`) và `unlock(User, Semester, string $reason): Semester` (học kỳ chưa khóa hoặc lý do sai thì `ValidationException`). Ghi `activity_logs` (`semester.locked`, `semester.unlocked`; `subject_type` là `semester`; `details` gồm `number`, cùng `drafts_remaining` hoặc `reason` và `was_locked_at`), giữ đủ lịch sử qua nhiều lần khóa và mở. Không có cột `grades_locked_by`: ai khóa thì xem trong `activity_logs`.
-  - Route giáo viên (thêm vào nhóm `giao-vien/nhap-diem`, sau `can:view,assignment`): `POST /{assignment}/cong-bo` (`teacher.scores.publish`, throttle 30/phút, body `semester_id`, `PublishScoresRequest`), `GET /{assignment}/diem/{score}/thu-hoi` (`teacher.scores.unpublish.form`, trang nhập lý do), `POST` cùng đường dẫn (`teacher.scores.unpublish`, throttle 60/phút, `UnpublishScoreRequest`). Quy ước: học kỳ ngoài danh sách thì 404; điểm của môn khác hoặc học sinh ngoài lớp thì 404; không đủ quyền hoặc học kỳ đã khóa thì 403; điểm nháp mà đòi thu hồi thì 403 (trang form cũng 403). Xong thì chuyển về bảng điểm kèm flash `status` ("Đã công bố N điểm.", "Không có điểm nháp nào để công bố." hoặc "Đã thu hồi công bố, điểm quay về nháp.").
-  - Route admin (nhóm `quan-tri/hoc-ky`, `EnsureRole::allow(Role::Admin)`, nằm trong nhóm đã đổi mật khẩu): `GET /` (`admin.semesters.index`), `POST /{semester}/khoa` (`admin.semesters.lock`), `POST /{semester}/mo-khoa` (`admin.semesters.unlock`, `UnlockSemesterRequest`); hai route sau có thêm `can:lock,semester` hoặc `can:unlock,semester` và throttle 20/phút. Controller `App\Http\Controllers\Admin\SemesterController` (final, mỏng); sau khi khóa báo số điểm nháp còn lại.
-  - `ScoreSheet::draftCount(): int` đếm số ô đang nháp để hiện nút công bố.
-- Thẻ 4 (đang làm, xong bước 1 và 2; commit `a053df6` và `f9ae151`):
-  - `StudentReportService::reports(Student): array` trả `list<SemesterReport>` xếp theo thời gian (cũ trước), chỉ gồm học kỳ có điểm đã công bố của môn tính điểm. Nạp bằng ít truy vấn: một cho điểm (kèm môn, học kỳ, năm học), một cho `class_students` (khối lớp theo năm học), một cho `subject_levels` (số tiết). Không kiểm quyền (quyền xem do route `can:view,student`).
-  - `SemesterReport` (readonly): `semester`, `gradeLevel` (?int), `subjects` (list `SubjectAverage` theo `subject_id`), `overall` (?string, ví dụ `"8.5"`), `provisional` (bool). `SubjectAverage` (readonly): `subjectId`, `subjectName`, `average` (chuỗi), `provisional`. `overall` tính bằng `GradeCalculator::overallAverage` trên các môn có ĐTB.
-  - `DashboardService::build(Student, ?int $requestedSemesterId = null, ?CarbonInterface $today = null): array` (`app/Services/Dashboard`, final, nhận `StudentReportService` qua constructor; không kiểm quyền). Mảng trả về có khóa: `has_data` (bool), `student` (`name`, `code`, `class`, `initials`; lớp của năm học chứa kỳ đang xem, chưa có kỳ nào thì lớp của năm học hiện tại), `date` (ví dụ "Thứ Sáu, 20/11/2026"), `notifications` (luôn 0, chờ Thẻ 7), `semester` (`id`, `label`, `provisional`, hoặc null), `years` và `terms` (bộ lọc: `label`, `semester_id`, `active`; năm khác dẫn tới kỳ mới nhất của năm đó), `kpis` (3 thẻ: Điểm trung bình, Môn cao nhất, Môn thấp nhất; mỗi thẻ có `label`, `value` dạng "8.5" hoặc null, `icon`, `tile`, `dir` là `up`/`down`/null, `note`), `trend` (`labels` dạng `[['HK1','Lớp 12'], ...]` thêm `*` khi tạm tính, `values` là float, `goal` luôn null, `has_provisional`). Kỳ mặc định là kỳ mới nhất có điểm đã công bố; `$requestedSemesterId` không thuộc danh sách kỳ có điểm thì bỏ qua; "kỳ trước" là kỳ liền trước trong danh sách kỳ có điểm; "Môn thấp nhất" chỉ có khi kỳ đó từ 2 môn trở lên; ghi chú so sánh ví dụ "Tăng 2,5 so với học kỳ trước", kèm " · tạm tính" khi tạm tính.
-  - `StudentDashboardController` (invokable) nhận `Request`, `Student`, `DashboardService`; đọc `?semester=ID` bằng `$request->integer('semester') ?: null`; đưa `d` và `student` vào view `student.dashboard`. View dùng dấu phẩy, bộ lọc năm và học kỳ là hai dãy liên kết `<nav>` (`aria-current="true"` ở mục đang chọn), biểu đồ chỉ nạp Chart.js và `student-dashboard.js` khi có dữ liệu (`window.DASH = {trend}`), có bảng ẩn `table.sr` cho trình đọc màn hình; lịch học hôm nay, cần quan tâm, mục tiêu, điểm tổ hợp hiện "Chưa có dữ liệu". `student-dashboard.js`: hàm `draw()` bỏ qua đường mục tiêu khi `goal` không phải số và hạ trục dưới khi có điểm dưới 6; các khối dropdown, thanh tiến độ, tổ hợp trong file không còn phần tử để làm việc (Thẻ 6 và 11 dùng lại).
-  - `layouts/student.blade.php` **vẫn lấy khối người dùng từ `$d['student']`** (nay là học sinh đang xem, dữ liệu thật; với phụ huynh thì chưa phải người đăng nhập) và nút Đăng xuất là `#` chưa phải form POST; bước 3 sửa (cần xem `public/css/student.css`, file này chưa có trong Project knowledge).
-  - Test: `StudentReportServiceTest` (9 test, 21 assertion), `DashboardServiceTest` (7 test, 43 assertion: không dữ liệu, kỳ mặc định và `?semester`, thẻ chỉ số và so kỳ trước, kỳ đầu và một môn, tạm tính, xu hướng, bộ lọc), `StudentDashboardTest` (6 test, 23 assertion: số thật và không còn "Nguyễn Văn A", nháp không hiện, phụ huynh cùng số liệu, chọn kỳ, kỳ sai dùng mặc định, bộ lọc là liên kết). Toàn bộ bộ test **242 test qua (715 assertion), người dùng chạy thật ngày 21/11/2026**.
-  - Kế hoạch còn lại: bước 3 layout học sinh lấy người dùng đăng nhập (`auth()->user()`) và Đăng xuất bằng form POST (`route('logout')`, `@csrf`); bước 4 xóa `DemoDashboardData`, dọn test, cập nhật tài liệu.
+- 33 bảng dự án (+ bảng hệ thống Laravel), 31 Model, 11 Enum. `SchoolClass` ứng với bảng `classes`; `Homework` ứng với `homeworks`.
+- `app/Services/`: `Grading/GradeCalculator`, `Auth/LoginService` + `LoginResult`, `Auth/PasswordChangeService`, `Scores/{ScoreEntryService, ScorePublishService, SemesterLockService, ScoreSheetService, ScoreSheet, SemesterResolver}`, `Dashboard/{StudentReportService, SemesterReport, SubjectAverage, DashboardService}`. `DemoDashboardData` **đã xóa** (commit `e0cffcd`).
+- Đăng nhập/đổi mật khẩu: `LoginController`, `PasswordChangeController`, `LoginRequest`, `ChangePasswordRequest`, middleware `EnsurePasswordChanged` (gắn bằng tên lớp trong `routes/web.php`, không alias). Route: `/login`, `/logout` (POST, tên `logout`), `/password/change` (`password.change`, `password.update`), `/` (`home`).
+- Phân quyền hai lớp: `EnsureRole` (sai vai trò thì 403) và `StudentPolicy::view` (admin cùng `school_id`; học sinh theo `students.user_id`; phụ huynh theo `students.parent_user_id`; giáo viên cùng trường và, trong năm học hiện tại, là chủ nhiệm hoặc có phân công dạy ở lớp của học sinh; chưa loại học sinh có `left_at`). Route `/hoc-sinh/{student}/tong-quan` (`student.dashboard`) gắn `EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`. `HomeController` đưa `$user` và `$student` vào view `home` (học sinh `$user->student`, phụ huynh `$user->child`, còn lại null).
+- Nhập điểm, phần quyền và nghiệp vụ:
+  - `ScorePolicy` (`create`, `update`, `delete`, `publish(User, TeachingAssignment, Semester)`, `unpublish(User, Score)`): chỉ giáo viên cùng trường có phân công đúng môn ở lớp của học sinh, học kỳ chưa khóa, điểm đúng trạng thái; chủ nhiệm KHÔNG có quyền nhập; admin, học sinh, phụ huynh bị từ chối.
+  - `TeachingAssignmentPolicy::view`: chính giáo viên được phân công, cùng trường, lớp thuộc năm học hiện tại.
+  - `ScoreEntryService::save(User, Student, Subject, Semester, ScoreType, int $seq, string $value): Score` và `delete(User, Score)`: `AuthorizationException` (403) khi không có quyền, `ValidationException` khi sai nghiệp vụ.
+  - `SemesterResolver::forSchool(int $schoolId)` và `pick($semesters, ?int $requestedId, ?CarbonInterface $today)`.
+  - `ScoreSheetService::build(TeachingAssignment, Semester): ScoreSheet` (ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp). `ScoreSheet` (readonly): `assignment`, `semester`, `students`, `scores`, `regularColumns`, `scorable`, `score()`, `isEditable()`, `draftCount()`.
+- Nhập điểm, phần HTTP: `TeacherScoreController` (`index`, `show`, `store`, `destroy`, `publish`, `confirmUnpublish`, `unpublish`). Quy ước: `show` với học kỳ ngoài danh sách thì dùng học kỳ mặc định (không 404), 404 chỉ khi trường chưa có học kỳ; `store`/`destroy`/`publish`/thu hồi: môn lấy từ `$assignment->subject`, `subject_id` lệch thì 404, học kỳ ngoài danh sách 404, học sinh hoặc điểm ngoài lớp 404, điểm đã công bố hoặc học kỳ khóa 403; sai nghiệp vụ thì quay lại kèm lỗi. Route nhóm `giao-vien/nhap-diem` (`teacher.scores.*`, `EnsureRole::allow(Teacher)`, `can:view,assignment`, throttle).
+- Công bố và khóa học kỳ (Thẻ 3, xong): `ScorePublishService`, `SemesterPolicy`, `SemesterLockService` (ghi `activity_logs`: `semester.locked`, `semester.unlocked`), route admin nhóm `quan-tri/hoc-ky` (`admin.semesters.*`), `Admin\SemesterController`, `UnlockSemesterRequest`.
+- Thẻ 4 (XONG, commit `a053df6`, `f9ae151`, `1c23c09`, `e0cffcd`):
+  - `StudentReportService::reports(Student): list<SemesterReport>` (cũ trước; chỉ kỳ có điểm đã công bố; nạp bằng ít truy vấn). `SemesterReport` (readonly): `semester`, `gradeLevel`, `subjects` (list `SubjectAverage`), `overall`, `provisional`. `SubjectAverage` (readonly): `subjectId`, `subjectName`, `average`, `provisional`.
+  - `DashboardService::build(Student, ?int $requestedSemesterId = null, ?CarbonInterface $today = null): array` với khóa `has_data`, `student` (`name`, `code`, `class`, `initials`), `date`, `notifications` (luôn 0 chờ Thẻ 7), `semester`, `years`, `terms`, `kpis`, `trend` (`goal` luôn null). Kỳ mặc định là kỳ mới nhất có điểm; kỳ không hợp lệ bị bỏ qua; "kỳ trước" là kỳ liền trước trong danh sách kỳ có điểm; "Môn thấp nhất" chỉ khi từ 2 môn.
+  - `StudentDashboardController` (invokable) đọc `?semester=ID` bằng `$request->integer('semester') ?: null`. View `student/dashboard.blade.php`: bộ lọc năm và học kỳ là hai dãy liên kết `<nav>`; biểu đồ chỉ nạp Chart.js và `student-dashboard.js` khi có dữ liệu (`window.DASH = {trend}`); lịch học, cần quan tâm, mục tiêu, tổ hợp hiện "Chưa có dữ liệu".
+  - `layouts/student.blade.php` (bước 3): `$user = auth()->user()`; chữ cái trong vòng tròn lấy từ tên người đăng nhập; nút Đăng xuất là `<form method="POST" action="{{ route('logout') }}">` có `@csrf` và `<button>` trong `li.out`. `student.css` được **thêm** (cuối file) khối `.side .out form/button` (kể cả tablet và điện thoại), không sửa dòng cũ. Liên kết `.me` vẫn `href="#"` (trang Cá nhân chưa làm).
+  - Test: `StudentReportServiceTest` (9), `DashboardServiceTest` (7), `StudentDashboardTest` (6; test đầu giờ kiểm `HS001 · 12A2` thay cho tên học sinh), `StudentLayoutTest` (3 test, 12 assertion: học sinh thấy tên mình kèm mã và lớp, phụ huynh thấy tên mình kèm "Xem: tên con", Đăng xuất là form POST có CSRF). Toàn bộ **245 test qua (727 assertion), người dùng chạy thật ngày 22/11/2026**.
 - Giao diện hiện có:
-  - Học sinh/phụ huynh/đăng nhập: `resources/views/layouts/{student,guest}.blade.php`, `partials/{icons,password-field}`, `student/dashboard`, `auth/{login,change-password}`; `public/css/{student,auth}.css`, `public/js/{student-dashboard,password-toggle}.js`. `auth.css` chỉ nạp bởi layout `guest`; trong `student.css`, thẻ `main` có `max-width:1280px` và `:focus-visible` toàn cục có outline (`auth.css` đã ghi đè cho trang đăng nhập).
-  - Trang chủ `home.blade.php`: nút "Xem trang Tổng quan" cho học sinh/phụ huynh và nút "Nhập điểm" (trỏ `teacher.scores.index`) cho giáo viên (dùng `$user->hasRole(Role::Teacher)`, không đổi `HomeController`).
-  - Giáo viên (commit `43b7e7f`): `resources/views/layouts/teacher.blade.php` (Bootstrap 5, menu, nút Đăng xuất là form POST, hiển thị flash `status` và lỗi), `resources/views/teacher/scores/{index,sheet}.blade.php`, `public/css/teacher.css`. **Bản đã commit là bản người dùng đã tự đổi giao diện sau khi AI viết; AI chưa đọc lại sau thay đổi đó**, nên phải đọc trên ổ cứng trước khi sửa.
-  - Trang lỗi 403 riêng `resources/views/errors/403.blade.php` (dùng layout `guest`, có nút "Về trang chủ" và "Đăng xuất" cho người đã đăng nhập, "Đến trang đăng nhập" cho khách), để người dùng không bị kẹt khi vào trang không đủ quyền.
-  - Thẻ 3 (giao diện tối giản, sẽ làm lại ở mục 11 của TIEN_DO): `sheet.blade.php` có nút "Công bố N điểm nháp" (hiện khi học kỳ chưa khóa và còn ô nháp; công bố ngay, chưa có hộp xác nhận) và nút "Thu hồi" ở ô đã công bố (dẫn tới `teacher/scores/unpublish.blade.php`, form nhập lý do). Admin: `resources/views/layouts/admin.blade.php` (Bootstrap 5, dùng lại `teacher.css`, một mục menu "Khóa điểm học kỳ") và `resources/views/admin/semesters/index.blade.php` (bảng học kỳ, năm mới trước: năm học, học kỳ, thời gian, trạng thái khóa kèm giờ, số điểm nháp, nút "Khóa điểm" hoặc ô lý do và nút "Mở khóa"); `home.blade.php` có thêm nút "Khóa điểm học kỳ" cho admin (`$user->hasRole(Role::Admin)`). Admin chưa có trang tổng quan nào khác.
-- Dữ liệu mẫu (Seeder): 1 trường, 2 năm học (2025-2026 đã khóa, 2026-2027 đang chạy HK1), 12 môn, 5 tổ hợp, 20 lớp, 450 học sinh, 450 phụ huynh, 30 giáo viên, khoảng 51 nghìn điểm (có cả điểm nháp). Mọi học sinh học đủ 10 môn tính điểm (môn tự chọn theo từng học sinh chưa làm). Chưa có mẫu cho thời khóa biểu, bài tập, thông báo, mục tiêu.
+  - Học sinh/phụ huynh/đăng nhập: `layouts/{student,guest}`, `partials/{icons,password-field}`, `student/dashboard`, `auth/{login,change-password}`; `public/css/{student,auth}.css`, `public/js/{student-dashboard,password-toggle}.js`.
+  - Trang chủ `home.blade.php`: nút "Xem trang Tổng quan (dữ liệu mẫu)" (nhãn còn chữ "dữ liệu mẫu" dù trang đã dùng số thật: sửa nhãn khi làm giao diện), nút "Nhập điểm" cho giáo viên, nút "Khóa điểm học kỳ" cho admin.
+  - Giáo viên: `layouts/teacher`, `teacher/scores/{index,sheet,unpublish}`, `public/css/teacher.css`; admin: `layouts/admin`, `admin/semesters/index`; lỗi 403: `errors/403`. Bản giáo viên đã commit là bản người dùng tự đổi giao diện; AI phải đọc trên ổ cứng trước khi sửa.
+- Dữ liệu mẫu (Seeder): 1 trường, 2 năm học (2025-2026 đã khóa, 2026-2027 đang chạy HK1), 12 môn, 5 tổ hợp, 20 lớp, 450 học sinh, 450 phụ huynh, 30 giáo viên, khoảng 51 nghìn điểm (có cả nháp). Mọi học sinh học đủ 10 môn tính điểm. Chưa có mẫu cho thời khóa biểu, bài tập, thông báo, mục tiêu.
 
 ## 7. Chưa kiểm chứng / giá trị tạm (không coi là đã chốt)
-- Công thức điểm (theo Thông tư 22): số cột thường xuyên theo số tiết, ĐTB học kỳ = (TX + 2 GK + 3 CK) / (số TX + 5), ĐTB cả năm = (HK1 + 2 HK2) / 3 đã khớp tài liệu tra cứu; **quy tắc làm tròn nửa lên 1 chữ số thập phân mới thấy trong tài liệu thứ cấp (ví dụ 6,25 thành 6,3), chưa đối chiếu văn bản gốc**. Điểm đánh giá lấy 1 chữ số thập phân (Thông tư 22, cũng theo tài liệu thứ cấp): `SaveScoreRequest` theo quy tắc này.
+- Công thức điểm (Thông tư 22): số cột TX theo số tiết, ĐTB học kỳ = (TX + 2 GK + 3 CK) / (số TX + 5), cả năm = (HK1 + 2 HK2) / 3 khớp tài liệu tra cứu; **quy tắc làm tròn nửa lên 1 chữ số thập phân và điểm lấy 1 chữ số thập phân mới thấy ở tài liệu thứ cấp, chưa đối chiếu văn bản gốc**.
 - Ngưỡng phân tích trong `config/grading.php` (giảm 0,5; đạt 5,0; gần ngưỡng 0,5): giá trị tạm, chờ giáo viên duyệt.
 - Chính sách khóa đăng nhập (sai 5 lần, khóa 15 phút) trong `config/security.php`: giá trị tạm.
-- Chính sách công bố, thu hồi và khóa điểm của Thẻ 3 (xem mục 4) do AI tự thiết kế theo quyền được giao, **chưa được giáo viên hay nhà trường duyệt**: lý do 5 đến 255 ký tự, khóa không tự công bố điểm nháp, admin không sửa điểm trực tiếp, thu hồi từng ô (chưa có thu hồi theo lô).
-- Căn cứ pháp lý về dữ liệu cá nhân học sinh (ví dụ Nghị định 13/2023/NĐ-CP): chưa xác nhận với người am hiểu pháp lý.
-- Thiết kế Thẻ 4 (xem mục 4 và mục 6) do AI tự quyết, chưa ai duyệt: ĐTB chung chỉ tính các môn có điểm đã công bố vì chưa biết học sinh phải học bao nhiêu môn (môn tự chọn theo từng học sinh chưa làm), nên khi mới có vài môn thì ĐTB chung chưa phản ánh đủ; kỳ hiển thị mặc định, quy tắc "so với kỳ liền trước", "Môn thấp nhất chỉ khi từ 2 môn" cũng là lựa chọn tạm. Trang Tổng quan mới có test HTTP, **người dùng chưa xem bằng mắt trên trình duyệt** (biểu đồ và JavaScript chưa được test).
+- Chính sách công bố, thu hồi, khóa điểm của Thẻ 3 do AI tự thiết kế, **chưa được giáo viên hay nhà trường duyệt**.
+- Căn cứ pháp lý về dữ liệu cá nhân học sinh (ví dụ Nghị định 13/2023/NĐ-CP): chưa xác nhận.
+- Thiết kế Thẻ 4 (mục 4 và 6) do AI tự quyết, chưa ai duyệt: ĐTB chung chỉ tính các môn có điểm đã công bố; kỳ mặc định, "so với kỳ liền trước", "Môn thấp nhất chỉ khi từ 2 môn" là lựa chọn tạm. Trang Tổng quan và layout mới có test HTTP, **người dùng chưa xem bằng mắt trên trình duyệt** (biểu đồ, JavaScript, vị trí nút Đăng xuất ở ba cỡ màn hình chưa được thử).
 
 ## 8. Tài khoản mẫu và lệnh thường dùng
 Chỉ là dữ liệu mẫu để phát triển, KHÔNG dùng cho dữ liệu thật:
 `admin` / `Admin@12345`, `GV001` / `Giaovien@12345`, `HS001` (Nguyễn Văn A, lớp 12A1) / `Hocsinh@12345`, `PH001` / `Phuhuynh@12345`; mọi tài khoản còn lại (`GV002`, `HS002`, `PH002`...) / `Demo@12345`.
 Tài khoản còn cờ `must_change_password = true` sẽ bị chuyển sang `/password/change` sau khi đăng nhập.
-Giáo viên `GV001` (`teacher_id = 1`) vốn tên "Bùi Minh Long" và dạy Toán ở 10A2, 11A3, 12A1, 12A4. Ngày 15/11/2026 AI đã đưa lệnh đổi tên thành "Nguyễn Trung Kiên" trong CSDL phát triển (bảng `users` và `teachers`); chưa xác nhận người dùng đã chạy, và `migrate:fresh --seed` sẽ đưa tên về như cũ (muốn giữ thì phải sửa Seeder).
+Giáo viên `GV001` (`teacher_id = 1`) vốn tên "Bùi Minh Long", dạy Toán ở 10A2, 11A3, 12A1, 12A4. Ngày 15/11/2026 AI đã đưa lệnh đổi tên thành "Nguyễn Trung Kiên"; chưa xác nhận đã chạy, và `migrate:fresh --seed` sẽ đưa tên về như cũ.
 
 ## 9. Quy tắc dùng công cụ đọc/ghi tệp (Filesystem MCP)
 - **Tuyệt đối không** liệt kê hoặc đọc bên trong `vendor/`, `node_modules/`, `storage/`, `bootstrap/cache/`, `.git/`.
-- Chỉ đọc đúng các tệp được chỉ định cho thẻ nhiệm vụ hiện tại; ưu tiên sửa trực tiếp tệp trên ổ cứng qua công cụ `filesystem` thay vì bắt người dùng tải ZIP hay copy-paste (trừ khi người dùng yêu cầu xuất ZIP).
-- Trong các công cụ đọc/ghi tệp, phải gọi `tool_search` để nạp công cụ trước khi dùng. `write_file` yêu cầu thư mục cha đã tồn tại; nếu cần thư mục mới thì nạp thêm `create_directory` hoặc đặt file vào thư mục đã có. Đường dẫn dùng dạng Windows tuyệt đối, ví dụ `E:\Code\Code\hoc-tap-thpt\routes\web.php`.
+- Chỉ đọc đúng các tệp được chỉ định cho thẻ hiện tại; ưu tiên sửa trực tiếp tệp qua công cụ `filesystem` thay vì bắt người dùng copy-paste.
+- Phải gọi `tool_search` để nạp công cụ trước khi dùng. `write_file` yêu cầu thư mục cha đã tồn tại. Đường dẫn dạng Windows tuyệt đối, ví dụ `E:\Code\Code\hoc-tap-thpt\routes\web.php`.
 
-## 10. File nên có trong Project knowledge (để cuộc chat mới đỡ tốn token xin file)
-Mốc so sánh: `CODE_THAM_KHAO.md` đang nằm trong Project knowledge được gộp lúc 20/11/2026 20:07 ở kho commit `ddb2384` (69 file). Từ mốc đó chỉ có commit `f9ae151` đổi code (6 file). Project knowledge là bản chụp, **không tự cập nhật**. **Cách làm (từ 16/11/2026): không tải từng file.** Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` ở thư mục gốc dự án để gộp toàn bộ file code trong danh sách dưới đây thành MỘT file `storage\app\CODE_THAM_KHAO.md` (đầu file ghi giờ tạo và mã commit; file kết quả nằm trong thư mục git bỏ qua nên không commit; thêm `-GonNhe` để bỏ file test và CSS nếu file quá lớn). Project knowledge chỉ cần ba file: `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md`; mỗi lần cập nhật chỉ xóa và tải lại ba file này, và xóa các file code lẻ đã tải riêng để không trùng bản cũ (hiện trong Project knowledge còn nhiều file lẻ trùng tên với file trong bản gộp, nên xóa). Khi thêm file code mới vào danh sách tham khảo thì sửa mảng `$files` trong script (cùng danh sách với mục này). **Script chưa có 3 file mới của bước 2 (đánh dấu "chưa có trong script" ở danh sách b): phải thêm rồi chạy lại.** Khi làm bước 3 thêm `public/css/student.css` vào script (hiện chưa có).
+## 10. File nên có trong Project knowledge
+Mốc so sánh: `CODE_THAM_KHAO.md` đang nằm trong Project knowledge được gộp lúc 22/11/2026 10:08 (giờ máy tính) ở kho commit `8d98377`. Từ mốc đó, code đổi ở `1c23c09` và `e0cffcd`. Project knowledge là bản chụp, **không tự cập nhật**. **Cách làm: không tải từng file.** Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` ở thư mục gốc để gộp thành MỘT file `storage\app\CODE_THAM_KHAO.md` (thêm `-GonNhe` nếu quá lớn). Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md`; mỗi lần cập nhật xóa và tải lại ba file này, và xóa các file code lẻ đã tải riêng để không trùng bản cũ.
+**Việc phải làm với mảng `$files` trong script trước khi chạy:** (1) BỎ `app/Services/Dashboard/DemoDashboardData.php` (file đã xóa, script có thể báo lỗi nếu còn); (2) THÊM `tests/Feature/Dashboard/StudentLayoutTest.php` và `public/css/student.css`; (3) kiểm ba đường dẫn Dashboard của bước 2 (`DashboardService.php`, `DashboardServiceTest.php`, `StudentDashboardTest.php`) đã có.
 
-(a) File CHƯA SỬA so với bản gộp (66 file, xếp theo đường dẫn):
-1. `app/Enums/ActivityAction.php
-` (chưa sửa)
-2. `app/Enums/Role.php
-` (chưa sửa)
-3. `app/Enums/ScoreAuditAction.php
-` (chưa sửa)
-4. `app/Enums/ScoreStatus.php
-` (chưa sửa)
-5. `app/Enums/ScoreType.php
-` (chưa sửa)
-6. `app/Enums/SubjectType.php
-` (chưa sửa)
-7. `app/Http/Controllers/Admin/SemesterController.php
-` (chưa sửa)
-8. `app/Http/Controllers/HomeController.php
-` (chưa sửa)
-9. `app/Http/Controllers/TeacherScoreController.php
-` (chưa sửa)
-10. `app/Http/Middleware/EnsureRole.php
-` (chưa sửa)
-11. `app/Http/Requests/Admin/UnlockSemesterRequest.php
-` (chưa sửa)
-12. `app/Http/Requests/Scores/PublishScoresRequest.php
-` (chưa sửa)
-13. `app/Http/Requests/Scores/SaveScoreRequest.php
-` (chưa sửa)
-14. `app/Http/Requests/Scores/UnpublishScoreRequest.php
-` (chưa sửa)
-15. `app/Models/AcademicYear.php
-` (chưa sửa)
-16. `app/Models/ClassStudent.php
-` (chưa sửa)
-17. `app/Models/CommentResult.php
-` (chưa sửa)
-18. `app/Models/SchoolClass.php
-` (chưa sửa)
-19. `app/Models/Score.php
-` (chưa sửa)
-20. `app/Models/Semester.php
-` (chưa sửa)
-21. `app/Models/Student.php
-` (chưa sửa)
-22. `app/Models/Subject.php
-` (chưa sửa)
-23. `app/Models/SubjectLevel.php
-` (chưa sửa)
-24. `app/Models/Teacher.php
-` (chưa sửa)
-25. `app/Models/TeachingAssignment.php
-` (chưa sửa)
-26. `app/Models/TermResult.php
-` (chưa sửa)
-27. `app/Models/User.php
-` (chưa sửa)
-28. `app/Policies/ScorePolicy.php
-` (chưa sửa)
-29. `app/Policies/SemesterPolicy.php
-` (chưa sửa)
-30. `app/Policies/StudentPolicy.php
-` (chưa sửa)
-31. `app/Policies/TeachingAssignmentPolicy.php
-` (chưa sửa)
-32. `app/Services/Dashboard/DemoDashboardData.php
-` (chưa sửa)
-33. `app/Services/Dashboard/SemesterReport.php
-` (chưa sửa)
-34. `app/Services/Dashboard/StudentReportService.php
-` (chưa sửa)
-35. `app/Services/Dashboard/SubjectAverage.php
-` (chưa sửa)
-36. `app/Services/Grading/GradeCalculator.php
-` (chưa sửa)
-37. `app/Services/Scores/ScoreEntryService.php
-` (chưa sửa)
-38. `app/Services/Scores/ScorePublishService.php
-` (chưa sửa)
-39. `app/Services/Scores/ScoreSheet.php
-` (chưa sửa)
-40. `app/Services/Scores/ScoreSheetService.php
-` (chưa sửa)
-41. `app/Services/Scores/SemesterLockService.php
-` (chưa sửa)
-42. `app/Services/Scores/SemesterResolver.php
-` (chưa sửa)
-43. `config/grading.php
-` (chưa sửa)
-44. `database/factories/UserFactory.php
-` (chưa sửa)
-45. `public/css/teacher.css
-` (chưa sửa)
-46. `resources/views/admin/semesters/index.blade.php
-` (chưa sửa)
-47. `resources/views/errors/403.blade.php
-` (chưa sửa)
-48. `resources/views/home.blade.php
-` (chưa sửa)
-49. `resources/views/layouts/admin.blade.php
-` (chưa sửa)
-50. `resources/views/layouts/guest.blade.php
-` (chưa sửa)
-51. `resources/views/layouts/student.blade.php
-` (chưa sửa)
-52. `resources/views/layouts/teacher.blade.php
-` (chưa sửa)
-53. `resources/views/partials/icons.blade.php
-` (chưa sửa)
-54. `resources/views/teacher/scores/index.blade.php
-` (chưa sửa)
-55. `resources/views/teacher/scores/sheet.blade.php
-` (chưa sửa)
-56. `resources/views/teacher/scores/unpublish.blade.php
-` (chưa sửa)
-57. `routes/web.php
-` (chưa sửa)
-58. `tests/Feature/Authorization/StudentAccessTest.php
-` (chưa sửa)
-59. `tests/Feature/Dashboard/StudentReportServiceTest.php
-` (chưa sửa)
-60. `tests/Feature/DemoRouteRemovedTest.php
-` (chưa sửa)
-61. `tests/Feature/Scores/AdminSemesterLockTest.php
-` (chưa sửa)
-62. `tests/Feature/Scores/ScorePublishServiceTest.php
-` (chưa sửa)
-63. `tests/Feature/Scores/ScoreSheetServiceTest.php
-` (chưa sửa)
-64. `tests/Feature/Scores/SemesterLockServiceTest.php
-` (chưa sửa)
-65. `tests/Feature/Scores/TeacherScoreControllerTest.php
-` (chưa sửa)
-66. `tests/Feature/Scores/TeacherScorePublishTest.php
-` (chưa sửa)
+(a) File CHƯA SỬA so với bản gộp (69 file, xếp theo đường dẫn):
+1. `app/Enums/ActivityAction.php`
+2. `app/Enums/Role.php`
+3. `app/Enums/ScoreAuditAction.php`
+4. `app/Enums/ScoreStatus.php`
+5. `app/Enums/ScoreType.php`
+6. `app/Enums/SubjectType.php`
+7. `app/Http/Controllers/Admin/SemesterController.php`
+8. `app/Http/Controllers/HomeController.php`
+9. `app/Http/Controllers/StudentDashboardController.php`
+10. `app/Http/Controllers/TeacherScoreController.php`
+11. `app/Http/Middleware/EnsureRole.php`
+12. `app/Http/Requests/Admin/UnlockSemesterRequest.php`
+13. `app/Http/Requests/Scores/PublishScoresRequest.php`
+14. `app/Http/Requests/Scores/SaveScoreRequest.php`
+15. `app/Http/Requests/Scores/UnpublishScoreRequest.php`
+16. `app/Models/AcademicYear.php`
+17. `app/Models/ClassStudent.php`
+18. `app/Models/CommentResult.php`
+19. `app/Models/SchoolClass.php`
+20. `app/Models/Score.php`
+21. `app/Models/Semester.php`
+22. `app/Models/Student.php`
+23. `app/Models/Subject.php`
+24. `app/Models/SubjectLevel.php`
+25. `app/Models/Teacher.php`
+26. `app/Models/TeachingAssignment.php`
+27. `app/Models/TermResult.php`
+28. `app/Models/User.php`
+29. `app/Policies/ScorePolicy.php`
+30. `app/Policies/SemesterPolicy.php`
+31. `app/Policies/StudentPolicy.php`
+32. `app/Policies/TeachingAssignmentPolicy.php`
+33. `app/Services/Dashboard/DashboardService.php`
+34. `app/Services/Dashboard/SemesterReport.php`
+35. `app/Services/Dashboard/StudentReportService.php`
+36. `app/Services/Dashboard/SubjectAverage.php`
+37. `app/Services/Grading/GradeCalculator.php`
+38. `app/Services/Scores/ScoreEntryService.php`
+39. `app/Services/Scores/ScorePublishService.php`
+40. `app/Services/Scores/ScoreSheet.php`
+41. `app/Services/Scores/ScoreSheetService.php`
+42. `app/Services/Scores/SemesterLockService.php`
+43. `app/Services/Scores/SemesterResolver.php`
+44. `config/grading.php`
+45. `database/factories/UserFactory.php`
+46. `public/css/teacher.css`
+47. `public/js/student-dashboard.js`
+48. `resources/views/admin/semesters/index.blade.php`
+49. `resources/views/errors/403.blade.php`
+50. `resources/views/home.blade.php`
+51. `resources/views/layouts/admin.blade.php`
+52. `resources/views/layouts/guest.blade.php`
+53. `resources/views/layouts/teacher.blade.php`
+54. `resources/views/partials/icons.blade.php`
+55. `resources/views/student/dashboard.blade.php`
+56. `resources/views/teacher/scores/index.blade.php`
+57. `resources/views/teacher/scores/sheet.blade.php`
+58. `resources/views/teacher/scores/unpublish.blade.php`
+59. `routes/web.php`
+60. `tests/Feature/Authorization/StudentAccessTest.php`
+61. `tests/Feature/Dashboard/DashboardServiceTest.php`
+62. `tests/Feature/Dashboard/StudentReportServiceTest.php`
+63. `tests/Feature/DemoRouteRemovedTest.php`
+64. `tests/Feature/Scores/AdminSemesterLockTest.php`
+65. `tests/Feature/Scores/ScorePublishServiceTest.php`
+66. `tests/Feature/Scores/ScoreSheetServiceTest.php`
+67. `tests/Feature/Scores/SemesterLockServiceTest.php`
+68. `tests/Feature/Scores/TeacherScoreControllerTest.php`
+69. `tests/Feature/Scores/TeacherScorePublishTest.php`
 
-(b) File ĐÃ SỬA hoặc MỚI so với bản gộp (xếp theo đường dẫn):
-1. `app/Http/Controllers/StudentDashboardController.php` (đã sửa, `f9ae151`)
-2. `app/Services/Dashboard/DashboardService.php` (mới, `f9ae151`, chưa có trong script)
-3. `docs/BOI_CANH.md` (đã sửa, bản 21/11/2026)
-4. `docs/TIEN_DO.md` (đã sửa, bản 21/11/2026)
-5. `public/js/student-dashboard.js` (đã sửa, `f9ae151`: thay hàm `draw()`)
-6. `resources/views/student/dashboard.blade.php` (đã sửa, `f9ae151`)
-7. `tests/Feature/Dashboard/DashboardServiceTest.php` (mới, `f9ae151`, chưa có trong script)
-8. `tests/Feature/Dashboard/StudentDashboardTest.php` (mới, `f9ae151`, chưa có trong script)
+(b) File ĐÃ SỬA, MỚI hoặc ĐÃ XÓA so với bản gộp (xếp theo đường dẫn):
+1. `app/Services/Dashboard/DemoDashboardData.php` (đã xóa, `e0cffcd`; phải gỡ khỏi script, gộp xong thì file này biến mất khỏi CODE_THAM_KHAO)
+2. `docs/BOI_CANH.md` (đã sửa, bản lần 1 ngày 22/11/2026)
+3. `docs/TIEN_DO.md` (đã sửa, bản lần 1 ngày 22/11/2026)
+4. `public/css/student.css` (đã sửa, `1c23c09`: thêm khối nút Đăng xuất cuối file; chưa có trong script)
+5. `resources/views/layouts/student.blade.php` (đã sửa, `1c23c09`)
+6. `tests/Feature/Dashboard/StudentDashboardTest.php` (đã sửa, `1c23c09`: dòng assert đổi sang `HS001 · 12A2`)
+7. `tests/Feature/Dashboard/StudentLayoutTest.php` (mới, `1c23c09`; chưa có trong script)
 
-Ghi chú: `app/Services/Dashboard/DemoDashboardData.php` vẫn nằm ở danh sách (a) nhưng không còn nơi nào dùng; bước 4 sẽ xóa. Không nên đưa vào: `vendor/`, `storage/`, Seeder, migration (quá dài, ít khi cần), `public/css/student.css` (chỉ đưa khi làm giao diện học sinh; bước 3 cần nên sẽ thêm).
+Ghi chú: không đưa vào `vendor/`, `storage/`, Seeder, migration.
 
 ## 11. Lệnh thường dùng
 
@@ -276,8 +204,9 @@ Ghi chú: `app/Services/Dashboard/DemoDashboardData.php` vẫn nằm ở danh s�
 php artisan serve                              # chạy web
 php artisan migrate:fresh --seed               # xóa và nạp lại dữ liệu mẫu (CHỈ CSDL phát triển)
 php artisan dev:check-models                   # kiểm tra mọi Model đọc được CSDL
-php artisan route:list --name=teacher          # kiểm tra 7 route nhập điểm của giáo viên (gồm công bố và thu hồi)
-php artisan test --filter=GradeCalculatorTest # 10 test tính điểm
+php artisan route:list --name=teacher          # 7 route nhập điểm của giáo viên
+php artisan route:list --name=admin            # 3 route admin.semesters.*
+php artisan test --filter=GradeCalculatorTest  # 10 test tính điểm
 php artisan test --filter=DatabaseSafetyTest   # 3 test nền CSDL
 php artisan test --filter=LoginTest            # 11 test đăng nhập
 php artisan test --filter=ForcePasswordChangeTest  # 9 test buộc đổi mật khẩu
@@ -285,23 +214,23 @@ php artisan test --filter=StudentAccessTest    # 9 test phân quyền theo hồ 
 php artisan test --filter=HomeLinkTest         # 4 test nút Tổng quan ở trang chủ
 php artisan test --filter=DemoRouteRemovedTest # 2 test route demo đã bỏ, menu trỏ route thật
 php artisan test --filter=TeacherStudentPolicyTest # 4 test giáo viên xem hồ sơ
-php artisan test --filter=ScorePolicyTest      # 21 test quyền nhập điểm, công bố, thu hồi
-php artisan test --filter=ScoreEntryServiceTest # 11 test tạo, sửa, xóa điểm
-php artisan test --filter=SaveScoreRequestTest # 9 test kiểm dữ liệu lưu điểm
-php artisan test --filter=TeachingAssignmentPolicyTest # 5 test quyền mở trang nhập điểm
-php artisan test --filter=SemesterResolverTest # 8 test chọn học kỳ
-php artisan test --filter=ScoreSheetServiceTest # 9 test dựng bảng nhập điểm
-php artisan test --filter=TeacherScoreControllerTest # 30 test HTTP nhập điểm của giáo viên
-php artisan test --filter=ScoreAuditActionTest # 3 test enum tên hành động nhật ký điểm
-php artisan test --filter=ScorePublishServiceTest # 15 test công bố theo lô và thu hồi
-php artisan test --filter=TeacherScorePublishTest # 25 test HTTP công bố và thu hồi của giáo viên
-php artisan test --filter=ActivityActionTest   # 3 test enum hành động nhật ký hoạt động
-php artisan test --filter=SemesterPolicyTest   # 3 test quyền khóa và mở khóa học kỳ
-php artisan test --filter=SemesterLockServiceTest # 9 test khóa và mở khóa học kỳ
-php artisan test --filter=AdminSemesterLockTest # 16 test HTTP trang admin khóa điểm
-php artisan route:list --name=admin            # 3 route admin.semesters.*
-php artisan test --filter=StudentReportServiceTest # 9 test ĐTB môn và ĐTB chung
-php artisan test --filter=DashboardServiceTest # 7 test dữ liệu trang Tổng quan (chạy thật 21/11/2026)
-php artisan test --filter=StudentDashboardTest # 6 test HTTP trang Tổng quan (chạy thật 21/11/2026)
-php artisan test                               # toàn bộ: 242 test qua, 715 assertion (chạy thật 21/11/2026)
+php artisan test --filter=ScorePolicyTest      # 21 test quyền nhập, công bố, thu hồi
+php artisan test --filter=ScoreEntryServiceTest # 11 test
+php artisan test --filter=SaveScoreRequestTest # 9 test
+php artisan test --filter=TeachingAssignmentPolicyTest # 5 test
+php artisan test --filter=SemesterResolverTest # 8 test
+php artisan test --filter=ScoreSheetServiceTest # 9 test
+php artisan test --filter=TeacherScoreControllerTest # 30 test
+php artisan test --filter=ScoreAuditActionTest # 3 test
+php artisan test --filter=ScorePublishServiceTest # 15 test
+php artisan test --filter=TeacherScorePublishTest # 25 test
+php artisan test --filter=ActivityActionTest   # 3 test
+php artisan test --filter=SemesterPolicyTest   # 3 test
+php artisan test --filter=SemesterLockServiceTest # 9 test
+php artisan test --filter=AdminSemesterLockTest # 16 test
+php artisan test --filter=StudentReportServiceTest # 9 test
+php artisan test --filter=DashboardServiceTest # 7 test
+php artisan test --filter=StudentDashboardTest # 6 test
+php artisan test --filter=StudentLayoutTest    # 3 test (chạy thật 22/11/2026)
+php artisan test                               # toàn bộ: 245 test qua, 727 assertion (chạy thật 22/11/2026)
 ```
