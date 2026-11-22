@@ -25,6 +25,15 @@ class StudentPolicy
         };
     }
 
+        /** Quyền GHI trên hồ sơ học sinh (đặt mục tiêu, chọn tổ hợp): chỉ chính học sinh; phụ huynh, giáo viên, admin chỉ xem. */
+    public function manage(User $user, Student $student): bool
+    {
+        return match ($user->role) {
+            Role::Student => $student->user_id === $user->id,
+            Role::Admin, Role::Teacher, Role::Guardian => false,
+        };
+    }
+
     /**
      * Giáo viên được xem học sinh nếu, trong năm học hiện tại, học sinh đó ở lớp
      * mà giáo viên chủ nhiệm hoặc có ít nhất một phân công dạy.

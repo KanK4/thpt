@@ -49,5 +49,10 @@ return [
         'pass_score' => '5.0',         // ngưỡng đạt của môn (cần xác nhận)
         'near_pass_margin' => '0.5',   // trong khoảng này so với ngưỡng đạt là "gần ngưỡng"
     ],
-
+    // Giới hạn khi học sinh tự đặt mục tiêu và chọn tổ hợp (Thẻ 6). GIÁ TRỊ TẠM, chờ duyệt.
+    'goals' => [
+        'min' => '1.0',          // mục tiêu thấp nhất cho phép
+        'max' => '10.0',         // mục tiêu cao nhất cho phép
+        'max_combinations' => 3, // số tổ hợp tối đa mỗi học sinh
+    ],
 ];
