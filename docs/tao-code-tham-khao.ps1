@@ -112,6 +112,14 @@ $files = @(
 'app/Services/Goals/CombinationChoiceService.php',
 'tests/Feature/Goals/GoalServiceTest.php',
 'tests/Feature/Goals/CombinationChoiceServiceTest.php'
+'app/Http/Requests/Goals/SaveGoalRequest.php',
+'app/Http/Controllers/StudentGoalController.php',
+'resources/views/student/goals.blade.php',
+'tests/Feature/Dashboard/StudentGoalTest.php'
+'app/Http/Requests/Goals/SaveGoalRequest.php',
+'app/Http/Controllers/StudentGoalController.php',
+'resources/views/student/goals.blade.php',
+'tests/Feature/Dashboard/StudentGoalTest.php'
 
 )
 
