@@ -1,10 +1,15 @@
 <?php
 
 namespace App\Services\Dashboard;
-use App\Services\Analysis\Insight;
-use App\Services\Analysis\InsightDetector;
+
 use App\Models\ClassStudent;
 use App\Models\Student;
+use App\Services\Analysis\Insight;
+use App\Services\Analysis\InsightDetector;
+use App\Services\Goals\CombinationResult;
+use App\Services\Goals\CombinationScoreService;
+use App\Services\Goals\GoalProgress;
+use App\Services\Goals\GoalProgressService;
 use Carbon\CarbonInterface;
 
 /**
@@ -13,16 +18,18 @@ use Carbon\CarbonInterface;
  * chỉ chọn kỳ hiển thị, so sánh với kỳ trước và dựng bộ lọc, biểu đồ.
  * Không kiểm quyền: quyền xem do route (can:view,student).
  *
- * Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms, kpis, trend, alerts.
- * Khối chưa có dữ liệu thật (lịch học, mục tiêu, tổ hợp) do view tự hiện "Chưa có dữ liệu".
+ * Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms, kpis, trend, alerts, goals, combinations.
+ * Khối chưa có dữ liệu thật (lịch học...) do view tự hiện "Chưa có dữ liệu".
  */
 final class DashboardService
 {
     private const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-        public function __construct(
+    public function __construct(
         private readonly StudentReportService $reports,
         private readonly ?InsightDetector $insights = null,
+        private readonly ?GoalProgressService $goalProgress = null,
+        private readonly ?CombinationScoreService $combinationScores = null,
     ) {}
 
     /**
@@ -38,6 +45,7 @@ final class DashboardService
         $current = $index === null ? null : $reports[$index];
         $previous = ($index === null || $index === 0) ? null : $reports[$index - 1];
         $filters = $this->filters($reports, $current);
+        $goals = $current === null ? [] : $this->goals($student, $current);
 
         return [
             'has_data' => $current !== null,
@@ -52,12 +60,14 @@ final class DashboardService
             'years' => $filters['years'],
             'terms' => $filters['terms'],
             'kpis' => $this->kpis($current, $previous),
-            'trend' => $this->trend($reports),
+            'trend' => $this->trend($reports, $goals),
             'alerts' => $current === null ? [] : $this->alerts($current, $previous),
+            'goals' => $this->goalRows($goals),
+            'combinations' => $this->combinations($student, $reports),
         ];
     }
 
-        /**
+    /**
      * Những môn cần quan tâm của kỳ đang xem (so với kỳ liền trước nếu có).
      *
      * @return list<array{kind: string, level: string, label: string, message: string, subject_id: int}>
@@ -77,6 +87,55 @@ final class DashboardService
             $detector->detect($current, $previous),
         );
     }
+
+    /** @return list<GoalProgress> */
+    private function goals(Student $student, SemesterReport $current): array
+    {
+        return ($this->goalProgress ?? new GoalProgressService())->forSemester($student, $current);
+    }
+
+    /**
+     * @param list<GoalProgress> $goals
+     * @return list<array<string, mixed>>
+     */
+    private function goalRows(array $goals): array
+    {
+        return array_map(fn (GoalProgress $goal): array => [
+            'goal_id' => $goal->goalId,
+            'subject_id' => $goal->subjectId,
+            'label' => $goal->label,
+            'target' => $goal->target,
+            'current' => $goal->current,
+            'provisional' => $goal->provisional,
+            'reached' => $goal->reached(),
+            'percent' => $goal->percent(),
+            'remaining' => $goal->remaining(),
+        ], $goals);
+    }
+
+    /**
+     * @param list<SemesterReport> $reports
+     * @return list<array<string, mixed>>
+     */
+    private function combinations(Student $student, array $reports): array
+    {
+        $service = $this->combinationScores ?? new CombinationScoreService();
+
+        return array_map(fn (CombinationResult $result): array => [
+            'combination_id' => $result->combinationId,
+            'code' => $result->code,
+            'name' => $result->name,
+            'source' => $result->source->value,
+            'source_label' => $result->source->label(),
+            'parts' => $result->parts,
+            'total' => $result->total,
+            'max' => CombinationResult::MAX_TOTAL,
+            'missing' => $result->missing,
+            'provisional' => $result->provisional,
+            'complete' => $result->complete(),
+        ], $service->forStudent($student, $reports));
+    }
+
     /** @param list<SemesterReport> $reports */
     private function pickIndex(array $reports, ?int $requestedSemesterId): ?int
     {
@@ -265,9 +324,10 @@ final class DashboardService
 
     /**
      * @param list<SemesterReport> $reports
-     * @return array{labels: list<list<string>>, values: list<float>, goal: null, has_provisional: bool}
+     * @param list<GoalProgress> $goals
+     * @return array{labels: list<list<string>>, values: list<float>, goal: float|null, has_provisional: bool}
      */
-    private function trend(array $reports): array
+    private function trend(array $reports, array $goals): array
     {
         $labels = [];
         $values = [];
@@ -287,8 +347,17 @@ final class DashboardService
             $provisional = $provisional || $report->provisional;
         }
 
-        // Chưa có mục tiêu thật (Thẻ 6): goal là null, biểu đồ không vẽ đường mục tiêu.
-        return ['labels' => $labels, 'values' => $values, 'goal' => null, 'has_provisional' => $provisional];
+        // Đường mục tiêu: mục tiêu ĐTB chung của kỳ đang xem; chưa đặt thì null (biểu đồ không vẽ).
+        $goal = null;
+        foreach ($goals as $item) {
+            if ($item->subjectId === null) {
+                $goal = (float) $item->target;
+
+                break;
+            }
+        }
+
+        return ['labels' => $labels, 'values' => $values, 'goal' => $goal, 'has_provisional' => $provisional];
     }
 
     /** ĐTB luôn có dạng "8.3" (GradeCalculator), nên bỏ dấu chấm là ra số phần mười. */

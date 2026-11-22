@@ -52,7 +52,7 @@
     <div class="row">
       <div><h2 id="h-trend">Xu hướng học tập</h2><p class="muted">Điểm trung bình qua các học kỳ</p></div>
       @if ($hasTrend)
-        <ul class="lg" aria-label="Chú giải"><li><i class="sw"></i>ĐTB</li></ul>
+        <ul class="lg" aria-label="Chú giải"><li><i class="sw"></i>ĐTB</li>@if ($trend['goal'] !== null)<li><i class="sw dash"></i>Mục tiêu</li>@endif</ul>
       @endif
     </div>
     @if ($hasTrend)
@@ -79,7 +79,7 @@
     <p class="muted">Chưa có dữ liệu</p>
   </section>
 
-    <section class="card eq" aria-labelledby="h-alert">
+  <section class="card eq" aria-labelledby="h-alert">
     <h2 id="h-alert">Cần quan tâm</h2>
     @if (! $d['has_data'])
       <p class="muted">Chưa có dữ liệu</p>
@@ -100,12 +100,63 @@
 
   <section class="card eq" aria-labelledby="h-goal">
     <h2 id="h-goal">Mục tiêu học kỳ</h2>
-    <p class="muted">Chưa có dữ liệu</p>
+    @if (! $d['has_data'])
+      <p class="muted">Chưa có dữ liệu</p>
+    @elseif ($d['goals'] === [])
+      <p class="muted">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
+    @else
+      <ul class="list">
+        @foreach ($d['goals'] as $g)
+          <li>
+            <div class="row"><b>{{ $g['label'] }}</b><span>{{ $vn($g['current']) }} / {{ $vn($g['target']) }}</span></div>
+            <div class="bar" role="progressbar" aria-label="Tiến độ mục tiêu {{ $g['label'] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $g['percent'] }}"><span data-w="{{ $g['percent'] }}%" style="width:{{ $g['percent'] }}%"></span></div>
+            <small>
+              @if ($g['reached'])
+                Đã đạt mục tiêu
+              @elseif ($g['current'] === null)
+                Chưa có điểm đã công bố
+              @else
+                Còn thiếu {{ $g['remaining'] }} điểm
+              @endif
+              @if ($g['provisional']) · tạm tính @endif
+            </small>
+          </li>
+        @endforeach
+      </ul>
+    @endif
   </section>
 
   <section class="card eq" aria-labelledby="h-combo">
     <h2 id="h-combo">Điểm tổ hợp tham khảo</h2>
-    <p class="muted">Chưa có dữ liệu</p>
+    @if ($d['combinations'] === [])
+      <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
+    @else
+      @foreach ($d['combinations'] as $c)
+        <div class="grp">
+          <p class="muted">{{ $c['code'] }} · {{ $c['name'] }} · {{ $c['source_label'] }}</p>
+          @if ($c['total'] !== null)
+            <p class="big">{{ $vn($c['total']) }} / {{ $vn($c['max']) }}</p>
+          @else
+            <p class="big">Chưa đủ điểm</p>
+          @endif
+          @if ($c['parts'] !== [])
+            <ul class="parts">
+              @foreach ($c['parts'] as $p)
+                <li data-score="{{ $p['average'] }}"><span>{{ $p['name'] }}</span><span class="mini"><i style="width:{{ (int) str_replace('.', '', $p['average']) }}%"></i></span><b>{{ $vn($p['average']) }}</b></li>
+              @endforeach
+            </ul>
+          @endif
+          @if ($c['missing'] !== [])
+            <p class="note">Thiếu điểm: {{ implode(', ', $c['missing']) }}.</p>
+          @endif
+          @if ($c['provisional'])
+            <p class="note">Có môn dùng điểm tạm tính. Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
+          @else
+            <p class="note">Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
+          @endif
+        </div>
+      @endforeach
+    @endif
   </section>
 </div>
 @endsection

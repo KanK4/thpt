@@ -17,6 +17,10 @@ use App\Models\SubjectLevel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Enums\ScoreSource;
+use App\Models\Combination;
+use App\Models\Goal;
+use App\Models\StudentCombination;
 
 /**
  * Trang Tổng quan của học sinh qua HTTP thật, dùng số liệu thật (không còn dữ liệu mẫu).
@@ -228,5 +232,53 @@ class StudentDashboardTest extends TestCase
             ->get($this->url())
             ->assertOk()
             ->assertSee('Chưa có môn nào cần quan tâm.');
+    }
+        public function test_khoi_muc_tieu_hien_tien_do_va_con_thieu(): void
+    {
+        $this->fillMath($this->semester); // 7.9
+        Goal::create([
+            'school_id' => $this->school->id,
+            'student_id' => $this->student->id,
+            'academic_year_id' => $this->year->id,
+            'semester_id' => $this->semester->id,
+            'subject_id' => null,
+            'target_value' => '8.00',
+        ]);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('7,9 / 8,0')
+            ->assertSee('Còn thiếu 0,1 điểm');
+    }
+
+    public function test_chua_dat_muc_tieu_va_chua_chon_to_hop_thi_bao_nhe_nhang(): void
+    {
+        $this->fillMath($this->semester);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Bạn chưa đặt mục tiêu cho học kỳ này.')
+            ->assertSee('Bạn chưa chọn tổ hợp nào.');
+    }
+
+    public function test_khoi_to_hop_hien_tong_diem(): void
+    {
+        $this->fillMath($this->semester); // 7.9
+        $combination = Combination::create(['code' => 'A01', 'name' => 'To hop thu']);
+        $combination->subjects()->attach($this->math->id);
+        StudentCombination::create([
+            'student_id' => $this->student->id,
+            'combination_id' => $combination->id,
+            'score_source' => ScoreSource::Semester1,
+            'academic_year_id' => null,
+        ]);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('A01')
+            ->assertSee('7,9 / 30,0');
     }
 }

@@ -21,7 +21,7 @@
     }
   };
 
-    function draw() {
+  function draw() {
     const t = D.trend;
     const canvas = document.getElementById('trend');
     if (!window.Chart || !t || !canvas || !t.values.length) return;
@@ -36,8 +36,9 @@
     if (typeof t.goal === 'number') {
       datasets.push({ label: 'Mục tiêu ' + vn(t.goal.toFixed(1)), data: t.values.map(() => t.goal), borderColor: css('--muted'), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, fill: false });
     }
-    // Trục dưới là 6, hạ thấp hơn nếu có điểm dưới 6 để không bị cắt.
-    const floor = Math.max(0, Math.min(6, Math.floor(Math.min.apply(null, t.values)) - 1));
+    // Trục dưới là 6, hạ thấp hơn nếu có điểm (hoặc mục tiêu) dưới 6 để không bị cắt.
+    const lows = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
+    const floor = Math.max(0, Math.min(6, Math.floor(Math.min.apply(null, lows)) - 1));
 
     chart = new Chart(canvas, {
       type: 'line',
@@ -54,7 +55,7 @@
         },
         plugins: {
           legend: { display: false }, // chú giải là HTML ở góc thẻ
-          tooltip: { callbacks: { label: c => c.dataset.label.split(' ')[0] + ': ' + vn(c.parsed.y.toFixed(1)) } }
+          tooltip: { callbacks: { label: c => (c.datasetIndex === 0 ? 'ĐTB' : 'Mục tiêu') + ': ' + vn(c.parsed.y.toFixed(1)) } }
         }
       }
     });

@@ -18,6 +18,10 @@ use App\Services\Dashboard\DashboardService;
 use App\Services\Dashboard\StudentReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use App\Enums\ScoreSource;
+use App\Models\Combination;
+use App\Models\Goal;
+use App\Models\StudentCombination;
 
 /**
  * Dữ liệu trang Tổng quan: chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc.
@@ -301,5 +305,103 @@ class DashboardServiceTest extends TestCase
 
         $this->assertTrue($d['has_data']);
         $this->assertSame([], $d['alerts']);
+    }
+        private function goalOf(?Subject $subject, string $value, ?Semester $semester = null): void
+    {
+        Goal::create([
+            'school_id' => $this->school->id,
+            'student_id' => $this->student->id,
+            'academic_year_id' => $this->year->id,
+            'semester_id' => ($semester ?? $this->semester)->id,
+            'subject_id' => $subject?->id,
+            'target_value' => $value,
+        ]);
+    }
+
+    private function chooseCombination(Subject ...$subjects): void
+    {
+        $combination = Combination::create(['code' => 'A01', 'name' => 'To hop thu']);
+        $combination->subjects()->attach(array_map(fn (Subject $s): int => $s->id, $subjects));
+
+        StudentCombination::create([
+            'student_id' => $this->student->id,
+            'combination_id' => $combination->id,
+            'score_source' => ScoreSource::Semester1,
+            'academic_year_id' => null,
+        ]);
+    }
+
+    public function test_muc_tieu_hoc_ky_va_duong_muc_tieu_tren_bieu_do(): void
+    {
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9'); // 7.9
+        $this->goalOf(null, '8.00');
+        $this->goalOf($this->math, '9.00');
+
+        $d = $this->service->build($this->student);
+
+        $this->assertSame(['Điểm trung bình', 'Mon TOAN'], array_column($d['goals'], 'label'));
+        $this->assertSame('8.0', $d['goals'][0]['target']);
+        $this->assertSame('7.9', $d['goals'][0]['current']);
+        $this->assertFalse($d['goals'][0]['reached']);
+        $this->assertSame(98, $d['goals'][0]['percent']);
+        $this->assertSame('0,1', $d['goals'][0]['remaining']);
+        $this->assertSame(87, $d['goals'][1]['percent']);
+        $this->assertSame('1,1', $d['goals'][1]['remaining']);
+        $this->assertSame(8.0, $d['trend']['goal']);
+    }
+
+    public function test_khong_co_muc_tieu_dtb_chung_cua_ky_dang_xem_thi_khong_ve_duong_muc_tieu(): void
+    {
+        $second = $this->semesterOf($this->year, 2, '2027-01-25', '2027-05-31'); // chưa có điểm
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');
+        $this->goalOf($this->math, '9.00');          // chỉ mục tiêu một môn
+        $this->goalOf(null, '9.00', $second);        // mục tiêu của kỳ khác
+
+        $d = $this->service->build($this->student);
+
+        $this->assertCount(1, $d['goals']);
+        $this->assertNull($d['trend']['goal']);
+    }
+
+    public function test_chua_co_diem_cong_bo_thi_khong_co_muc_tieu(): void
+    {
+        $this->goalOf(null, '8.00');
+
+        $this->assertSame([], $this->service->build($this->student)['goals']);
+    }
+
+    public function test_diem_to_hop_du_mon_co_tong(): void
+    {
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');             // 7.9
+        $this->fill($this->literature, $this->semester, ['9', '9', '9'], '9', '9');       // 9.0
+        $this->chooseCombination($this->math, $this->literature);
+
+        $combo = $this->service->build($this->student)['combinations'][0];
+
+        $this->assertSame('A01', $combo['code']);
+        $this->assertSame('Học kỳ 1', $combo['source_label']);
+        $this->assertSame('16.9', $combo['total']);
+        $this->assertSame('30.0', $combo['max']);
+        $this->assertTrue($combo['complete']);
+        $this->assertSame(['7.9', '9.0'], array_column($combo['parts'], 'average'));
+        $this->assertSame([], $combo['missing']);
+    }
+
+    public function test_diem_to_hop_thieu_mon_thi_khong_co_tong(): void
+    {
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');
+        $this->chooseCombination($this->math, $this->subject('ANH'));
+
+        $combo = $this->service->build($this->student)['combinations'][0];
+
+        $this->assertNull($combo['total']);
+        $this->assertFalse($combo['complete']);
+        $this->assertSame(['Mon ANH'], $combo['missing']);
+        $this->assertCount(1, $combo['parts']);
+    }
+
+    public function test_chua_chon_to_hop_thi_danh_sach_rong(): void
+    {
+        $this->assertSame([], $this->service->build($this->student)['combinations']);
     }
 }
