@@ -94,7 +94,10 @@ $files = @(
 'public/css/student.css'
 'app/Enums/InsightKind.php', 
 'app/Services/Analysis/Insight.php', 
-'app/Services/Analysis/InsightDetector.php', 'tests/Feature/Analysis/InsightDetectorTest.php'
+'app/Services/Analysis/InsightDetector.php', 'tests/Feature/Analysis/InsightDetectorTest.php',
+'app/Http/Controllers/StudentAnalysisController.php',
+'resources/views/student/analysis.blade.php',
+'tests/Feature/Dashboard/StudentAnalysisTest.php'
 )
 
 if ($GonNhe) {
