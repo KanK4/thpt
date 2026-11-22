@@ -145,7 +145,7 @@ class StudentDashboardTest extends TestCase
 
         $response->assertOk()
             ->assertSee('7,9')
-            ->assertSee('Hoc sinh HS001')
+            ->assertSee('HS001 · 12A2')
             ->assertDontSee('Nguyễn Văn A');
         $this->assertSame('7.9', $response->viewData('d')['kpis'][0]['value']);
     }

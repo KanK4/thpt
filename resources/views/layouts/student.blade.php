@@ -24,7 +24,21 @@
         ['Trợ lý AI', 'ai', null],
         ['Cá nhân', 'user', null],
     ];
-    $me = $d['student']; // giai đoạn 1 sẽ đổi sang người dùng đăng nhập (auth()->user())
+
+    // Khối người dùng: luôn là NGƯỜI ĐĂNG NHẬP. $d['student'] là học sinh đang xem (có thể là con của phụ huynh).
+    $user = auth()->user();
+    $viewed = $d['student'];
+    $isOwner = $user->hasRole(\App\Enums\Role::Student);
+
+    $words = preg_split('/\s+/u', trim($user->full_name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $initials = $words === []
+        ? ''
+        : mb_strtoupper(mb_substr($words[0], 0, 1).(count($words) > 1 ? mb_substr($words[array_key_last($words)], 0, 1) : ''));
+
+    $meSub = $isOwner ? $viewed['code'].' · '.$viewed['class'] : 'Xem: '.$viewed['name'];
+    $meLabel = $isOwner
+        ? 'Hồ sơ: '.$user->full_name.', '.$viewed['code'].', lớp '.$viewed['class']
+        : 'Hồ sơ: '.$user->full_name.', đang xem '.$viewed['name'];
 @endphp
 @include('partials.icons')
 
@@ -36,8 +50,12 @@
     @foreach ($menu as [$label, $icon, $route])
       <li><a href="{{ $route ? route($route, $student) : '#' }}" @if ($route && request()->routeIs($route)) aria-current="page" @endif><svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span class="lbl">{{ $label }}</span></a></li>
     @endforeach
-    {{-- Đăng xuất: giai đoạn 1 đổi thành form POST --}}
-    <li class="out"><a href="#"><svg class="i" aria-hidden="true"><use href="#out"/></svg><span class="lbl">Đăng xuất</span></a></li>
+    <li class="out">
+      <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit"><svg class="i" aria-hidden="true"><use href="#out"/></svg><span class="lbl">Đăng xuất</span></button>
+      </form>
+    </li>
   </ul>
 </nav>
 
@@ -45,7 +63,7 @@
 <header class="tb">
   <span class="tb-brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;border-radius:10px"><svg class="i" style="width:18px;height:18px"><use href="#cap"/></svg></span>THPT ABC</span>
   <button class="bell" type="button" aria-label="Thông báo, {{ $d['notifications'] }} chưa đọc"><svg class="i" aria-hidden="true"><use href="#bell"/></svg><span class="n" aria-hidden="true">{{ $d['notifications'] }}</span></button>
-  <a class="me" href="#" aria-label="Hồ sơ: {{ $me['name'] }}, {{ $me['code'] }}, lớp {{ $me['class'] }}"><span class="av" aria-hidden="true">{{ $me['initials'] }}</span><div><b>{{ $me['name'] }}</b><small>{{ $me['code'] }} · {{ $me['class'] }}</small></div></a>
+  <a class="me" href="#" aria-label="{{ $meLabel }}"><span class="av" aria-hidden="true">{{ $initials }}</span><div><b>{{ $user->full_name }}</b><small>{{ $meSub }}</small></div></a>
 </header>
 
 <main id="main">
