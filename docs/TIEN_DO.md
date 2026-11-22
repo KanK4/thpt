@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 6 ngày 22/11/2026**, trạng thái kho sau commit `75b7a66` (Thẻ 6 đang làm: nhóm 1, nhóm 2 và nhóm 3 đã XONG, còn nhóm 4; Thẻ 5 đã XONG). Commit kế tiếp chỉ chứa hai file tài liệu này (và có thể script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit mới hơn `75b7a66` mà không phải commit tài liệu hoặc script thì bản này đã cũ. **Nhịp cập nhật: viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 đến 6 file code** (tính cả file xóa), hoặc khi chat đã dài: Claude TỰ đề xuất. **Dòng đầu ghi "lần N ngày DD/MM/YYYY" (không ghi giờ, không hỏi giờ): cùng ngày thì N tăng 1, ngày mới thì "lần 1".** Khi viết lại KHÔNG thêm danh sách file chưa sửa / đã sửa và KHÔNG thêm mục lệnh thường dùng. Sau đó commit, chạy lại script gộp và tải lại ba file lên Project knowledge.
+Cập nhật lần cuối: **lần 7 ngày 22/11/2026**, trạng thái kho sau commit `75b7a66` và commit code bước 4a của Thẻ 6 (tên commit bắt đầu bằng "The 6 nhom 4a"; Thẻ 6 đang làm: nhóm 1, 2, 3 đã XONG, nhóm 4 mới xong bước 4a; Thẻ 5 đã XONG). Commit kế tiếp chỉ chứa hai file tài liệu này (và có thể script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 6 nhom 4a" thì bản này đã cũ. **Nhịp cập nhật: viết lại `BOI_CANH.md` và `TIEN_DO.md` mỗi khi đã tạo hoặc sửa khoảng 5 đến 6 file code** (tính cả file xóa), hoặc khi chat đã dài: Claude TỰ đề xuất. **Dòng đầu ghi "lần N ngày DD/MM/YYYY" (không ghi giờ, không hỏi giờ): cùng ngày thì N tăng 1, ngày mới thì "lần 1".** Khi viết lại KHÔNG thêm danh sách file chưa sửa / đã sửa và KHÔNG thêm mục lệnh thường dùng. Sau đó commit, chạy lại script gộp và tải lại ba file lên Project knowledge.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -53,8 +53,9 @@ Cập nhật lần cuối: **lần 6 ngày 22/11/2026**, trạng thái kho sau c
 39. `c288ae5` Thẻ 6 nhóm 1: `GoalProgress`, `GoalProgressService` (tiến độ mục tiêu học kỳ), `GoalProgressServiceTest` (7 test). 3 file mới.
 40. `6fa6b9c` Thẻ 6 nhóm 2: `CombinationResult`, `CombinationScoreService` (điểm tổ hợp tham khảo), `CombinationScoreServiceTest` (10 test). 3 file mới.
 41. `75b7a66` Thẻ 6 nhóm 3: `DashboardService` thêm khóa `goals` và `combinations` (hai service Thẻ 6 nhận qua constructor, mặc định null), `trend['goal']` lấy từ mục tiêu ĐTB chung của kỳ đang xem; view Tổng quan hiện khối "Mục tiêu học kỳ" (thanh tiến độ) và "Điểm tổ hợp tham khảo"; `student-dashboard.js` tính trục dưới theo cả mục tiêu và sửa nhãn tooltip; 9 test mới (6 + 3). 5 file sửa.
+42. (commit "The 6 nhom 4a") Thẻ 6 nhóm 4 bước 4a: `config/grading.php` thêm mục `goals` (`min` "1.0", `max` "10.0", `max_combinations` 3); `StudentPolicy::manage` (chỉ chính học sinh); `GoalService` (`save`, `delete`); `CombinationChoiceService` (`save`, `remove`); `GoalServiceTest` (12 test); `CombinationChoiceServiceTest` (7 test). 6 file (4 mới, 2 sửa). Chưa có route hay giao diện.
 
-Toàn bộ bộ test: **294 test qua (857 assertion)**, người dùng đã chạy thật ngày 22/11/2026 sau nhóm 3 của Thẻ 6.
+Toàn bộ bộ test: **313 test qua (908 assertion)**, người dùng đã chạy thật ngày 22/11/2026 sau bước 4a của Thẻ 6.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -101,7 +102,7 @@ Các bước (đều xong):
 
 **Khi chạy serve sẽ thấy:** đăng nhập `HS001` hoặc `PH001` → bấm mục "Phân tích" ở menu trái (giờ đã bấm được, được đánh dấu đang xem) → trang "Phân tích học tập" có dòng "Đang xem: học kỳ ...", hai dãy liên kết chọn năm học và học kỳ (bấm thì tải lại cùng trang với kỳ khác), và thẻ "Môn cần quan tâm". Thẻ này hiện "Chưa có dữ liệu" nếu học sinh chưa có điểm công bố; "Chưa có môn nào cần quan tâm." nếu điểm tốt; còn lại là dòng tóm tắt ví dụ "Có 2 môn cần quan tâm: 1 môn Dưới mức đạt, 1 môn Điểm giảm." rồi từng khối cảnh báo có nhãn chữ và màu đỏ/vàng/xanh dương. Khối "Cần quan tâm" ở trang Tổng quan vẫn giữ nguyên. Dữ liệu mẫu có thể không có môn nào dưới 5,5 nên có thể chỉ thấy câu nhẹ nhàng; muốn thấy cảnh báo thì sửa vài điểm mẫu xuống thấp rồi công bố bằng tài khoản giáo viên. **Người dùng chưa xem bằng mắt.**
 
-## Thẻ 6 - Mục tiêu học tập và điểm tổ hợp: ĐANG LÀM (nhóm 1, 2 và 3 xong, commit 39 đến 41)
+## Thẻ 6 - Mục tiêu học tập và điểm tổ hợp: ĐANG LÀM (nhóm 1, 2, 3 xong; nhóm 4 xong bước 4a; commit 39 đến 42)
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Dùng các bảng có sẵn (`goals`, `student_combinations`, `combination_subjects`, `combinations`), không thêm migration:
 - Mục tiêu: chỉ xét mục tiêu theo học kỳ. `subject_id` null là mục tiêu ĐTB chung, ngược lại là mục tiêu một môn. Tiến độ so ĐTB đã công bố của kỳ đang xem với mục tiêu (đạt hay chưa, phần trăm, còn thiếu bao nhiêu). Mục tiêu cả năm để sau.
 - Điểm tổ hợp: nguồn điểm `semester_1`, `semester_2` hoặc `year` do học sinh chọn. Cả năm = (HK1 + 2 HK2) / 3 qua `GradeCalculator::yearAverage`; tổng qua `combinationTotal` (tối đa 30). Thiếu điểm môn nào thì không có tổng và báo tên môn thiếu; có môn tạm tính thì ghi cờ.
@@ -112,13 +113,18 @@ Các nhóm:
 1. **Xong, `c288ae5`:** `GoalProgress`, `GoalProgressService`, test.
 2. **Xong, `6fa6b9c`:** `CombinationResult`, `CombinationScoreService`, test.
 3. **Xong, `75b7a66`:** gắn vào `DashboardService`, view Tổng quan, `student-dashboard.js`; test.
-4. **Kế tiếp:** trang học sinh đặt mục tiêu và chọn tổ hợp: controller, route, FormRequest, `GoalService` (ghi mục tiêu, chống trùng bằng code vì unique của MySQL không chặn NULL, kiểm `school_id`), view, seeder mẫu mục tiêu và tổ hợp; test. Câu hỏi thiết kế còn mở: học sinh một mình đặt mục tiêu (phụ huynh và admin chỉ xem).
+4. **Đang làm (bước 4a xong, kế tiếp 4b):** trang học sinh đặt mục tiêu và chọn tổ hợp. Thiết kế (AI tự quyết, chưa ai duyệt):
+   - Quyền: chỉ chính học sinh được ghi (`StudentPolicy::manage`); phụ huynh, giáo viên, admin chỉ xem. Route ghi dùng `EnsureRole::allow(Student)` cộng `can:manage,student`; hai trang đọc dùng `EnsureRole::allow(Student, Guardian, Admin)` cộng `can:view,student`.
+   - Hai trang ứng với hai mục menu đang là `#`: "Mục tiêu" (`student.goals`, `StudentGoalController` với `index`, `store`, `destroy`) và "Tổ hợp xét tuyển" (`student.combinations`, `StudentCombinationController` với `index`, `store`, `destroy`). Chỉ dùng form HTML thường, không JavaScript, nhận dấu phẩy; thông báo và lỗi hiện ở đầu hai view mới (layout student chưa hiển thị `session('status')`).
+   - `GoalService`: khóa dòng học sinh làm mutex rồi tìm mục tiêu theo (học sinh, năm học, học kỳ, môn hoặc `whereNull`) để chống trùng; `school_id` và `academic_year_id` lấy từ học kỳ; môn phải cùng trường và là môn tính điểm; học sinh phải có lớp trong năm học của học kỳ; học kỳ đã kết thúc (`end_date` trước hôm nay) thì không đặt mới; mục tiêu từ 1,0 đến 10,0, tối đa 1 chữ số thập phân (đọc từ `config('grading.goals')`).
+   - `CombinationChoiceService`: mỗi học sinh một lựa chọn cho mỗi tổ hợp, chọn lại thì đổi nguồn điểm; luôn lưu `academic_year_id` null (nghĩa là năm mới nhất có điểm); tối đa 3 tổ hợp.
+   - Các bước: **4a xong** (config, `StudentPolicy::manage`, hai service, hai test); **4b** `SaveGoalRequest`, `StudentGoalController`, route, view mục tiêu, menu "Mục tiêu", test HTTP; **4c** tương tự cho tổ hợp (menu "Tổ hợp xét tuyển"); **4d** `GoalSeeder` (mục tiêu ĐTB chung kỳ đang chạy và 1 đến 2 tổ hợp cho vài học sinh mẫu, gồm `HS001`) và `DatabaseSeeder`.
 
-**Khi chạy serve sẽ thấy:** đăng nhập `HS001` → Tổng quan: khối "Mục tiêu học kỳ" hiện "Bạn chưa đặt mục tiêu cho học kỳ này." và khối "Điểm tổ hợp tham khảo" hiện "Bạn chưa chọn tổ hợp nào." (dữ liệu mẫu chưa có mục tiêu hay lựa chọn tổ hợp, nên chưa thấy thanh tiến độ). Muốn thấy thật thì thêm tay vài dòng vào bảng `goals` và `student_combinations`, hoặc chờ nhóm 4 (trang đặt mục tiêu và seeder). Đường mục tiêu (nét đứt) trên biểu đồ chỉ hiện khi có mục tiêu ĐTB chung của kỳ đang xem. **Người dùng chưa xem bằng mắt** (thanh tiến độ, thanh điểm tổ hợp màu cam hoặc xanh, đường mục tiêu).
+**Khi chạy serve sẽ thấy (bước 4a chỉ thêm lớp nghiệp vụ và test, CHƯA có route hay giao diện mới, nên màn hình y hệt sau nhóm 3):** đăng nhập `HS001` → Tổng quan: khối "Mục tiêu học kỳ" hiện "Bạn chưa đặt mục tiêu cho học kỳ này." và khối "Điểm tổ hợp tham khảo" hiện "Bạn chưa chọn tổ hợp nào." (dữ liệu mẫu chưa có mục tiêu hay lựa chọn tổ hợp, nên chưa thấy thanh tiến độ). Muốn thấy thật thì thêm tay vài dòng vào bảng `goals` và `student_combinations`, hoặc chờ nhóm 4 (trang đặt mục tiêu và seeder). Đường mục tiêu (nét đứt) trên biểu đồ chỉ hiện khi có mục tiêu ĐTB chung của kỳ đang xem. **Người dùng chưa xem bằng mắt** (thanh tiến độ, thanh điểm tổ hợp màu cam hoặc xanh, đường mục tiêu).
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 5. **Xong:** Phân tích học tập và cảnh báo.
-6. **Đang làm (nhóm 1, 2 và 3 xong, kế tiếp nhóm 4):** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; còn thiếu trang để học sinh đặt mục tiêu và chọn tổ hợp, cùng dữ liệu mẫu).
+6. **Đang làm (nhóm 1, 2, 3 xong; nhóm 4 xong bước 4a, kế tiếp 4b):** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; còn thiếu route và trang để học sinh đặt mục tiêu và chọn tổ hợp, cùng dữ liệu mẫu).
 7. Thời khóa biểu, bài tập, thông báo (cần thêm dữ liệu mẫu; thay `notifications` luôn 0).
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
@@ -126,9 +132,9 @@ Các nhóm:
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
-1. Commit hai file tài liệu (`docs/BOI_CANH.md`, `docs/TIEN_DO.md`) nếu chưa commit. Mảng `$files` trong `docs/tao-code-tham-khao.ps1` hiện đã đủ file Thẻ 6 nhóm 1 đến 3; khi nhóm 4 thêm file mới thì thêm dòng vào mảng.
+1. Commit hai file tài liệu (`docs/BOI_CANH.md`, `docs/TIEN_DO.md`) nếu chưa commit. Mảng `$files` trong `docs/tao-code-tham-khao.ps1` hiện đã đủ file Thẻ 6 đến bước 4a (gồm `GoalService`, `CombinationChoiceService` và hai test của chúng); khi các bước 4b đến 4d thêm file mới thì thêm dòng vào mảng.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: dòng đầu hai file tài liệu ghi "lần 6 ngày 22/11/2026" (hoặc mới hơn) và commit `75b7a66` (hoặc mới hơn); `CODE_THAM_KHAO.md` phải có `GoalProgressService.php` và `CombinationScoreService.php`, và `DashboardService.php` có khóa `goals`.
+3. Kiểm tra: dòng đầu hai file tài liệu ghi "lần 7 ngày 22/11/2026" (hoặc mới hơn) và nhắc commit "The 6 nhom 4a" (hoặc mới hơn); `git --no-pager log --oneline -3` phải có commit đó (commit trên nó, nếu có, chỉ là commit tài liệu hoặc script); `CODE_THAM_KHAO.md` phải có `GoalService.php` và `CombinationChoiceService.php`.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -150,7 +156,7 @@ Các nhóm:
 - `StudentPolicy::view` cho giáo viên chỉ xét năm học hiện tại; `ScorePolicy` xét theo năm học của học kỳ; `TeachingAssignmentPolicy` và `SemesterResolver` xét năm học hiện tại.
 - `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (hiện không xảy ra).
 - Dữ liệu mẫu có thể còn điểm 2 chữ số thập phân; `ScoreSeeder` nên sinh 1 chữ số nếu muốn đúng quy chuẩn.
-- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (294 test qua ngày 22/11/2026 là kết quả người dùng chạy thật).
+- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (313 test qua ngày 22/11/2026 là kết quả người dùng chạy thật).
 - Bài học: AI từng gửi gói zip ghi đè nhầm `StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ); luôn đọc bản trên ổ cứng hoặc `git status` trước khi ghi đè. Ngày 15/11/2026 từng có view tồn tại trên ổ cứng (chưa commit) trong khi tài liệu ghi chưa có.
 - Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập, kiểm thẻ đã nằm giữa màn hình chưa.
 - Tài khoản mẫu còn cờ `must_change_password = true` sẽ bị buộc đổi mật khẩu khi đăng nhập (`HS001` trong CSDL phát triển hiện đang `false`); cân nhắc đặt cờ trong Seeder.
@@ -173,5 +179,9 @@ Các nhóm:
 - (Thẻ 6) Khối mục tiêu và tổ hợp đã gắn vào Tổng quan (nhóm 3) nhưng chưa có trang đặt mục tiêu hay chọn tổ hợp (nhóm 4) nên hai khối chỉ hiện câu nhắc nhẹ; chưa xem bằng mắt. Tổng tổ hợp hiện dạng "7,9 / 30,0" vì `MAX_TOTAL` là `'30.0'`. `DashboardService` luôn tính tổ hợp kể cả khi chưa có điểm kỳ nào.
 - (Thẻ 6) Seeder chưa có mục tiêu hay lựa chọn tổ hợp mẫu (chỉ có 5 tổ hợp); nhóm 4 sẽ thêm. `StudentSubject` (môn tự chọn của học sinh) chưa dùng.
 - (Thẻ 6) Điểm tổ hợp là điểm THAM KHẢO từ điểm học tập đã công bố, không phải điểm xét tuyển; công thức cả năm vẫn chưa đối chiếu văn bản gốc Thông tư 22. Nếu tổ hợp có môn không thuộc môn tính điểm của học sinh thì sẽ luôn báo thiếu môn đó.
-- (Thẻ 6) `goals_unique_target` không chặn trùng khi có cột NULL (MySQL); `GoalService` ở nhóm 4 phải tự kiểm trùng bằng code. `GoalProgressService` hiện giả định tối đa một mục tiêu cho mỗi cặp (học kỳ, môn); nếu có nhiều mục tiêu ĐTB chung trong một kỳ thì `trend['goal']` lấy cái đầu tiên.
-- (Thẻ 6) `Goal` và `StudentCombination` chưa có kiểm tra `school_id` khớp trường của học sinh; thêm khi làm phần ghi (nhóm 4).
+- (Thẻ 6) `goals_unique_target` không chặn trùng khi có cột NULL (MySQL); `GoalService` (bước 4a, đã có test) tự chống trùng bằng code và khóa dòng học sinh. `GoalProgressService` hiện giả định tối đa một mục tiêu cho mỗi cặp (học kỳ, môn); nếu có nhiều mục tiêu ĐTB chung trong một kỳ thì `trend['goal']` lấy cái đầu tiên.
+- (Thẻ 6) `GoalService` đã kiểm `school_id` của học kỳ và môn (lấy `school_id` mục tiêu từ học sinh); `StudentCombination` không có `school_id` và `combinations` là danh mục chung nên chỉ kiểm tổ hợp tồn tại.
+- (Thẻ 6, 4a) `StudentPolicy::manage` chưa có test riêng, mới được kiểm gián tiếp qua `GoalServiceTest` và `CombinationChoiceServiceTest` (học sinh khác, phụ huynh, admin, giáo viên bị từ chối); cân nhắc thêm vào `StudentAccessTest` hoặc test mới.
+- (Thẻ 6, 4a) Giới hạn mục tiêu 1,0 đến 10,0, tối đa 3 tổ hợp, và "học kỳ đã kết thúc thì không đặt mục tiêu mới" là lựa chọn của AI, chưa ai duyệt; hai giá trị đầu nằm ở `config/grading.php` (mục `goals`). Kiểm "đã kết thúc" dùng `today()` so với `semesters.end_date`.
+- (Thẻ 6, 4a) Mục tiêu đã đặt cho học kỳ trước vẫn nằm trong CSDL nhưng không hiện (Tổng quan chỉ xét mục tiêu đúng kỳ đang xem); `GoalService::delete` không kiểm học kỳ đã kết thúc nên học sinh vẫn xóa được mục tiêu cũ (4b chưa có trang liệt kê mục tiêu kỳ cũ, cần quyết định).
+- (Thẻ 6, 4a) Lựa chọn tổ hợp luôn lưu `academic_year_id` null, nên cột này chưa dùng trong UI; test `CombinationScoreServiceTest` vẫn kiểm trường hợp có năm học.

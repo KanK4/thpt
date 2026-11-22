@@ -107,7 +107,11 @@ $files = @(
 'app/Models/Goal.php',
 'app/Models/Combination.php',
 'app/Models/StudentCombination.php',
-'app/Enums/ScoreSource.php'
+'app/Enums/ScoreSource.php',
+'app/Services/Goals/GoalService.php',
+'app/Services/Goals/CombinationChoiceService.php',
+'tests/Feature/Goals/GoalServiceTest.php',
+'tests/Feature/Goals/CombinationChoiceServiceTest.php'
 
 )
 
