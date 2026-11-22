@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\StudentAnalysisController;
+use App\Http\Controllers\StudentCombinationController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentGoalController;
 use App\Http\Controllers\TeacherScoreController;
@@ -63,6 +64,26 @@ Route::middleware('auth')->group(function () {
                     ->middleware('throttle:30,1')
                     ->name('student.goals.destroy')
                     ->whereNumber('goal');
+            });
+
+        // Tổ hợp xét tuyển: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+        Route::get('/hoc-sinh/{student}/to-hop', [StudentCombinationController::class, 'index'])
+            ->middleware([
+                EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+                'can:view,student',
+            ])
+            ->name('student.combinations');
+
+        Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+            ->prefix('/hoc-sinh/{student}/to-hop')
+            ->group(function () {
+                Route::post('/', [StudentCombinationController::class, 'store'])
+                    ->middleware('throttle:30,1')
+                    ->name('student.combinations.store');
+                Route::delete('/{choice}', [StudentCombinationController::class, 'destroy'])
+                    ->middleware('throttle:30,1')
+                    ->name('student.combinations.destroy')
+                    ->whereNumber('choice');
             });
 
         // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).

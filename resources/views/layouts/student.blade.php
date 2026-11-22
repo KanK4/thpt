@@ -20,7 +20,7 @@
         ['Phân tích', 'chart', 'student.analysis'],
         ['Bài tập', 'task', null],
         ['Mục tiêu', 'target', 'student.goals'],
-        ['Tổ hợp xét tuyển', 'cap', null],
+        ['Tổ hợp xét tuyển', 'cap', 'student.combinations'],
         ['Trợ lý AI', 'ai', null],
         ['Cá nhân', 'user', null],
     ];
