@@ -17,7 +17,7 @@
         ['Tổng quan', 'home', 'student.dashboard'],
         ['Thời khóa biểu', 'cal', null],
         ['Điểm học tập', 'book', null],
-        ['Phân tích', 'chart', null],
+        ['Phân tích', 'chart', 'student.analysis'],
         ['Bài tập', 'task', null],
         ['Mục tiêu', 'target', null],
         ['Tổ hợp xét tuyển', 'cap', null],

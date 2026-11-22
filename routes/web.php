@@ -10,6 +10,7 @@ use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StudentAnalysisController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -35,6 +36,13 @@ Route::middleware('auth')->group(function () {
                 'can:view,student',
             ])
             ->name('student.dashboard');
+
+        Route::get('/hoc-sinh/{student}/phan-tich', StudentAnalysisController::class)
+            ->middleware([
+                EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+                'can:view,student',
+            ])
+            ->name('student.analysis');
 
         // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
         // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố
