@@ -98,6 +98,17 @@ $files = @(
 'app/Http/Controllers/StudentAnalysisController.php',
 'resources/views/student/analysis.blade.php',
 'tests/Feature/Dashboard/StudentAnalysisTest.php'
+'app/Services/Goals/GoalProgress.php',
+'app/Services/Goals/GoalProgressService.php',
+'app/Services/Goals/CombinationResult.php',
+'app/Services/Goals/CombinationScoreService.php',
+'tests/Feature/Goals/GoalProgressServiceTest.php',
+'tests/Feature/Goals/CombinationScoreServiceTest.php',
+'app/Models/Goal.php',
+'app/Models/Combination.php',
+'app/Models/StudentCombination.php',
+'app/Enums/ScoreSource.php'
+
 )
 
 if ($GonNhe) {
