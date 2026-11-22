@@ -66,14 +66,6 @@ class StudentAccessTest extends TestCase
         $this->get($this->dashboard($student))->assertRedirect(route('login'));
     }
 
-    public function test_tai_khoan_chua_doi_mat_khau_bi_chuyen_sang_trang_doi_mat_khau(): void
-    {
-        $user = User::factory()->student()->create(['school_id' => $this->school->id]);
-        $student = $this->profile('HS001', $user);
-
-        $this->actingAs($user)->get($this->dashboard($student))->assertRedirect(route('password.change'));
-    }
-
     public function test_hoc_sinh_xem_duoc_tong_quan_cua_chinh_minh(): void
     {
         $user = $this->studentUser();

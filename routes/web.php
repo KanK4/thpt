@@ -10,7 +10,6 @@ use App\Http\Controllers\StudentCombinationController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentGoalController;
 use App\Http\Controllers\TeacherScoreController;
-use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
@@ -20,16 +19,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
-    // Đổi mật khẩu và đăng xuất luôn dùng được, kể cả khi bị buộc đổi mật khẩu
     Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
     Route::put('/password/change', [PasswordChangeController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('password.update');
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-
-    // Các trang còn lại chỉ vào được sau khi đã đổi mật khẩu
-    Route::middleware(EnsurePasswordChanged::class)->group(function () {
-        Route::get('/', HomeController::class)->name('home');
+    Route::get('/', HomeController::class)->name('home');
 
         // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
         Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
@@ -138,5 +133,4 @@ Route::middleware('auth')->group(function () {
                     ->name('unlock')
                     ->whereNumber('semester');
             });
-    });
 });

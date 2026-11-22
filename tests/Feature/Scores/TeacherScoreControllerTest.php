@@ -224,13 +224,6 @@ class TeacherScoreControllerTest extends TestCase
         $this->get(route('teacher.scores.index'))->assertRedirect(route('login'));
     }
 
-    public function test_tai_khoan_chua_doi_mat_khau_bi_chuyen_sang_trang_doi_mat_khau(): void
-    {
-        $user = User::factory()->teacher()->create(['school_id' => $this->school->id]);
-
-        $this->actingAs($user)->get(route('teacher.scores.index'))->assertRedirect(route('password.change'));
-    }
-
     public function test_giao_vien_chi_thay_phan_cong_cua_minh_trong_nam_hoc_hien_tai(): void
     {
         // Phân công của giáo viên khác (cùng năm học hiện tại).

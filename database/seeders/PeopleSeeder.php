@@ -12,10 +12,10 @@ use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Database\Seeder;
 
 /**
  * DỮ LIỆU MẪU: 1 admin, 30 giáo viên, 12 lớp (năm hiện tại) + 8 lớp (năm trước),
@@ -24,7 +24,7 @@ use Illuminate\Database\Seeder;
  * Mật khẩu (HỖN HỢP):
  *   admin   -> Admin@12345      GV001 -> Giaovien@12345
  *   HS001   -> Hocsinh@12345    PH001 -> Phuhuynh@12345
- *   mọi tài khoản còn lại -> Demo@12345 (buộc đổi lần đầu)
+ *   mọi tài khoản còn lại -> Demo@12345
  * Đây là mật khẩu mẫu để thử nghiệm, KHÔNG dùng cho dữ liệu thật.
  */
 class PeopleSeeder extends Seeder
@@ -51,7 +51,7 @@ class PeopleSeeder extends Seeder
         $shared = Hash::make('Demo@12345');
         $now = now();
 
-        $this->makeUser($school, 'admin', 'Quản trị trường THPT ABC', Role::Admin, Hash::make('Admin@12345'), false);
+        $this->makeUser($school, 'admin', 'Quản trị trường THPT ABC', Role::Admin, Hash::make('Admin@12345'));
 
         // ----- 30 giáo viên, mỗi người dạy 1 môn (12 môn chia vòng tròn) -----
         $subjects = Subject::orderBy('id')->get();
@@ -61,7 +61,7 @@ class PeopleSeeder extends Seeder
             $fixed = $i === 1;
             $code = sprintf('GV%03d', $i);
             $name = $this->fullName(mt_rand(0, 1) ? 'male' : 'female');
-            $user = $this->makeUser($school, $code, $name, Role::Teacher, $fixed ? Hash::make('Giaovien@12345') : $shared, ! $fixed);
+            $user = $this->makeUser($school, $code, $name, Role::Teacher, $fixed ? Hash::make('Giaovien@12345') : $shared);
             $teacher = Teacher::create([
                 'school_id' => $school->id, 'user_id' => $user->id,
                 'teacher_code' => $code, 'full_name' => $name, 'phone' => $this->phone(),
@@ -108,9 +108,9 @@ class PeopleSeeder extends Seeder
             $family = explode(' ', $name)[0];
             $dob = $fixed ? Carbon::create(2008, 3, 15) : Carbon::create(2020 - $grade, mt_rand(1, 12), mt_rand(1, 28));
 
-            $studentUser = $this->makeUser($school, 'HS' . $code, $name, Role::Student, $fixed ? Hash::make('Hocsinh@12345') : $shared, ! $fixed);
+            $studentUser = $this->makeUser($school, 'HS' . $code, $name, Role::Student, $fixed ? Hash::make('Hocsinh@12345') : $shared);
             $parentName = $fixed ? 'Nguyễn Văn B' : $this->fullName(mt_rand(0, 1) ? 'male' : 'female', $family);
-            $parentUser = $this->makeUser($school, 'PH' . $code, $parentName, Role::Guardian, $fixed ? Hash::make('Phuhuynh@12345') : $shared, ! $fixed);
+            $parentUser = $this->makeUser($school, 'PH' . $code, $parentName, Role::Guardian, $fixed ? Hash::make('Phuhuynh@12345') : $shared);
 
             $student = Student::create([
                 'school_id' => $school->id, 'user_id' => $studentUser->id, 'parent_user_id' => $parentUser->id,
@@ -128,11 +128,11 @@ class PeopleSeeder extends Seeder
         DB::table('class_students')->insert($enroll);
     }
 
-    private function makeUser(School $school, string $username, string $fullName, Role $role, string $hash, bool $mustChange): User
+    private function makeUser(School $school, string $username, string $fullName, Role $role, string $hash): User
     {
         return User::create([
             'school_id' => $school->id, 'username' => $username, 'password' => $hash,
-            'role' => $role, 'full_name' => $fullName, 'must_change_password' => $mustChange, 'is_active' => true,
+            'role' => $role, 'full_name' => $fullName, 'must_change_password' => false, 'is_active' => true,
         ]);
     }
 

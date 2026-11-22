@@ -7,7 +7,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-class ForcePasswordChangeTest extends TestCase
+/**
+ * Đổi mật khẩu là việc TỰ NGUYỆN: không tài khoản nào bị buộc đổi, kể cả khi cột cờ còn true.
+ */
+class PasswordChangeTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -15,8 +18,7 @@ class ForcePasswordChangeTest extends TestCase
 
     private const NEW = 'mat-khau-moi-123';
 
-    /** Tài khoản bị buộc đổi mật khẩu (mặc định của factory). */
-    private function forcedUser(): User
+    private function user(): User
     {
         return User::factory()->create(['password' => self::OLD]);
     }
@@ -35,57 +37,51 @@ class ForcePasswordChangeTest extends TestCase
         $this->get('/password/change')->assertRedirect(route('login'));
     }
 
-    public function test_tai_khoan_bi_buoc_doi_mat_khau_khong_vao_duoc_trang_chu(): void
+    public function test_tai_khoan_moi_khong_bi_buoc_doi_mat_khau(): void
     {
-        $this->actingAs($this->forcedUser());
-
-        $this->get('/')->assertRedirect(route('password.change'));
+        $this->assertFalse($this->user()->must_change_password);
     }
 
-    public function test_tai_khoan_bi_buoc_van_mo_duoc_trang_doi_mat_khau_va_dang_xuat(): void
+    public function test_tai_khoan_con_co_co_cu_van_vao_thang_trang_chu(): void
     {
-        $this->actingAs($this->forcedUser());
+        $user = User::factory()->create(['must_change_password' => true]);
 
-        $this->get('/password/change')->assertOk()->assertSee('Đổi mật khẩu');
-        $this->post('/logout')->assertRedirect(route('login'));
-        $this->assertGuest();
+        $this->actingAs($user)->get('/')->assertOk();
     }
 
-    public function test_tai_khoan_da_doi_mat_khau_vao_duoc_trang_chu(): void
+    public function test_doi_mat_khau_dung_thi_luu_mat_khau_moi(): void
     {
-        $this->actingAs(User::factory()->passwordChanged()->create());
-
-        $this->get('/')->assertOk();
-    }
-
-    public function test_doi_mat_khau_dung_thi_go_co_buoc_doi_va_vao_duoc_trang_chu(): void
-    {
-        $user = $this->forcedUser();
+        $user = $this->user();
         $this->actingAs($user);
 
         $this->change()->assertRedirect(route('home'));
 
-        $fresh = $user->fresh();
-        $this->assertFalse($fresh->must_change_password);
-        $this->assertTrue(Hash::check(self::NEW, $fresh->password));
-        $this->get('/')->assertOk();
+        $this->assertTrue(Hash::check(self::NEW, $user->fresh()->password));
+    }
+
+    public function test_doi_mat_khau_go_co_cu_neu_con(): void
+    {
+        $user = User::factory()->create(['password' => self::OLD, 'must_change_password' => true]);
+        $this->actingAs($user);
+
+        $this->change();
+
+        $this->assertFalse($user->fresh()->must_change_password);
     }
 
     public function test_sai_mat_khau_hien_tai_thi_khong_doi(): void
     {
-        $user = $this->forcedUser();
+        $user = $this->user();
         $this->actingAs($user);
 
         $this->change(['current_password' => 'sai'])->assertSessionHasErrors('current_password');
 
-        $fresh = $user->fresh();
-        $this->assertTrue($fresh->must_change_password);
-        $this->assertTrue(Hash::check(self::OLD, $fresh->password));
+        $this->assertTrue(Hash::check(self::OLD, $user->fresh()->password));
     }
 
     public function test_mat_khau_moi_trung_mat_khau_cu_bi_tu_choi(): void
     {
-        $this->actingAs($this->forcedUser());
+        $this->actingAs($this->user());
 
         $this->change(['password' => self::OLD, 'password_confirmation' => self::OLD])
             ->assertSessionHasErrors('password');
@@ -93,7 +89,7 @@ class ForcePasswordChangeTest extends TestCase
 
     public function test_mat_khau_moi_qua_ngan_bi_tu_choi(): void
     {
-        $this->actingAs($this->forcedUser());
+        $this->actingAs($this->user());
         $short = str_repeat('a', config('security.min_password_length') - 1);
 
         $this->change(['password' => $short, 'password_confirmation' => $short])
@@ -102,11 +98,20 @@ class ForcePasswordChangeTest extends TestCase
 
     public function test_xac_nhan_mat_khau_khong_khop_bi_tu_choi(): void
     {
-        $user = $this->forcedUser();
+        $user = $this->user();
         $this->actingAs($user);
 
         $this->change(['password_confirmation' => 'khac-hoan-toan'])->assertSessionHasErrors('password');
 
-        $this->assertTrue($user->fresh()->must_change_password);
+        $this->assertTrue(Hash::check(self::OLD, $user->fresh()->password));
+    }
+
+    public function test_dang_xuat(): void
+    {
+        $this->actingAs($this->user());
+
+        $this->post('/logout')->assertRedirect(route('login'));
+
+        $this->assertGuest();
     }
 }

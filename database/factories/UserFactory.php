@@ -22,7 +22,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'role' => Role::Student,
             'full_name' => fake()->name(),
-            'must_change_password' => true,
+            'must_change_password' => false,
             'is_active' => true,
         ];
     }
