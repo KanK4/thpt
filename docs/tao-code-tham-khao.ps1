@@ -74,7 +74,7 @@ $files = @(
     'app/Services/Dashboard/StudentReportService.php',
     'tests/Feature/Dashboard/StudentReportServiceTest.php',
     'app/Http/Controllers/StudentDashboardController.php',
-    'app/Services/Dashboard/DemoDashboardData.php',
+
     'resources/views/layouts/student.blade.php',
     'resources/views/student/dashboard.blade.php',
     'public/js/student-dashboard.js',
@@ -86,6 +86,15 @@ $files = @(
     'app/Http/Controllers/HomeController.php',
     'tests/Feature/Authorization/StudentAccessTest.php',
     'tests/Feature/DemoRouteRemovedTest.php'
+
+'app/Services/Dashboard/DashboardService.php'
+'tests/Feature/Dashboard/DashboardServiceTest.php'
+'tests/Feature/Dashboard/StudentDashboardTest.php'
+'tests/Feature/Dashboard/StudentLayoutTest.php'
+'public/css/student.css'
+'app/Enums/InsightKind.php', 
+'app/Services/Analysis/Insight.php', 
+'app/Services/Analysis/InsightDetector.php', 'tests/Feature/Analysis/InsightDetectorTest.php'
 )
 
 if ($GonNhe) {
