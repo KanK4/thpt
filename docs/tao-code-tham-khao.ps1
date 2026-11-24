@@ -2,7 +2,7 @@
 # Ket qua: storage\app\CODE_THAM_KHAO.md (thu muc bi git bo qua nen khong can commit).
 # Chay tu thu muc goc du an:
 #   powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1
-# Ban nhe (bo file test va CSS, dung khi file qua lon):
+# Ban nhe (bo file test, CSS va migration, dung khi file qua lon):
 #   powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1 -GonNhe
 # Khi them file code moi vao danh sach tham khao, sua mang $files ben duoi (cung danh sach voi BOI_CANH.md muc 10).
 param([switch]$GonNhe)
@@ -129,11 +129,43 @@ $files = @(
     'tests/Feature/Auth/PasswordChangeTest.php',
     'app/Http/Controllers/NotificationController.php',
     'resources/views/notifications/index.blade.php',
-    'tests/Feature/Notifications/NotificationPageTest.php'
+    'tests/Feature/Notifications/NotificationPageTest.php',
+    'app/Models/TimetableEntry.php',
+    'app/Models/TimetableChange.php',
+    'app/Models/Period.php',
+    'app/Models/Room.php',
+    'app/Models/Homework.php',
+    'app/Models/HomeworkStatus.php',
+    'app/Models/Announcement.php',
+    'app/Models/AnnouncementRecipient.php',
+    'app/Models/StudentSubject.php',
+    'app/Enums/TimetableChangeType.php',
+    'app/Enums/AnnouncementType.php',
+    'database/seeders/DatabaseSeeder.php',
+    'database/seeders/AcademicSeeder.php',
+    'database/seeders/PeopleSeeder.php',
+    'database/seeders/ScoreSeeder.php',
+    'app/Services/Timetable/TimetableLesson.php',
+    'app/Services/Timetable/TimetableService.php',
+    'tests/Feature/Timetable/TimetableServiceTest.php',
+    'database/seeders/TimetableSeeder.php',
+    # Ngu canh hay phai xin lai (them o lan cap nhat 4 ngay 24/11/2026; file chua ton tai chi bi canh bao)
+    'app/Models/School.php',
+    'database/factories/SchoolFactory.php',
+    'tests/TestCase.php',
+    'app/Models/ActivityLog.php',
+    'app/Models/ScoreAuditLog.php',
+    'app/Enums/StudentStatus.php',
+    'app/Enums/CommentOutcome.php',
+    'config/security.php',
+    'app/Providers/AppServiceProvider.php'
 )
 
+$migrations = @(Get-ChildItem 'database/migrations' -Filter '*.php' | Sort-Object Name | ForEach-Object { 'database/migrations/' + $_.Name })
+$files = @($files) + $migrations
+
 if ($GonNhe) {
-    $files = @($files | Where-Object { $_ -notlike 'tests/*' -and $_ -notlike 'public/css/*' })
+    $files = @($files | Where-Object { $_ -notlike 'tests/*' -and $_ -notlike 'public/css/*' -and $_ -notlike 'database/migrations/*' })
 }
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -146,7 +178,7 @@ $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine("Tao luc $now (gio may tinh), kho o commit $commit, so muc chua commit: $changed.")
 if ($GonNhe) {
-    [void]$sb.AppendLine('Ban nhe: KHONG co file test va CSS. Can mau test thi doc tren o cung.')
+    [void]$sb.AppendLine('Ban nhe: KHONG co file test, CSS va migration. Can mau test hoac schema thi doc tren o cung.')
 }
 [void]$sb.AppendLine('Moi file code nam trong mot khung; dong "## FILE: duong/dan" ghi ro duong dan.')
 [void]$sb.AppendLine('Day la ban chup: neu kho da co commit moi hon commit o tren thi doc lai tren o cung truoc khi sua.')

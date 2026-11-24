@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 3 ngày 24/11/2026**, trạng thái kho sau commit tài liệu `26751b5` và commit code nhóm 3b của Thẻ 6b `2037a18` (Thẻ 6 XONG; Thẻ 6b XONG: nhóm 1, 2, 3a, 3b; kế tiếp Thẻ 7). Commit kế tiếp chỉ chứa hai file tài liệu này (và script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit code mới hơn `2037a18` thì bản này đã cũ.
+Cập nhật lần cuối: **lần 4 ngày 24/11/2026**, trạng thái kho sau commit code nhóm 3b của Thẻ 6b `2037a18` (Thẻ 6 XONG; Thẻ 6b XONG). **Thẻ 7 ĐANG LÀM, nhóm 1 còn dở:** đã tạo `TimetableLesson`, `TimetableService`, `TimetableServiceTest` (369 test qua, người dùng đã chạy thật) nhưng CHƯA rõ đã commit (xem `git status`); còn thiếu `TimetableSeeder` và việc gọi nó trong `DatabaseSeeder`. Nếu `git --no-pager log --oneline -5` có commit code mới hơn `2037a18` mà không phải của Thẻ 7 nhóm 1 thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -68,7 +68,9 @@ Cập nhật lần cuối: **lần 3 ngày 24/11/2026**, trạng thái kho sau c
 - `26751b5` cập nhật tài liệu lần 2 ngày 24/11 (không tính số thứ tự).
 49. `2037a18` Thẻ 6b nhóm 3b: trang Thông báo. `NotificationController` (invokable), view `notifications/index.blade.php` (dùng chung bốn vai trò), route `notifications.index` (GET `/thong-bao`, chỉ cần đăng nhập) trong `routes/web.php`; chuông ở `layouts/student.blade.php` đổi từ `<button>` thành `<a>` trỏ route này; mục "Thông báo" thêm vào menu thả xuống của `layouts/teacher.blade.php` và `layouts/admin.blade.php`; `NotificationPageTest` (9 test). 7 file (3 mới, 4 sửa).
 
-Toàn bộ bộ test: **361 test qua (1078 assertion)**, người dùng đã chạy thật ngày 24/11/2026 sau nhóm 3b của Thẻ 6b (trước đó 352 test, 1053 assertion sau nhóm 3a; tăng 9 test của `NotificationPageTest`).
+50. (CHƯA RÕ ĐÃ COMMIT; kiểm `git status`) Thẻ 7 nhóm 1 DỞ: `app/Services/Timetable/TimetableLesson.php`, `app/Services/Timetable/TimetableService.php`, `tests/Feature/Timetable/TimetableServiceTest.php` (8 test). 3 file mới. Còn thiếu `TimetableSeeder` và dòng gọi trong `DatabaseSeeder`.
+
+Toàn bộ bộ test: **369 test qua**, người dùng đã chạy thật ngày 24/11/2026 sau khi thêm 3 file của Thẻ 7 nhóm 1 (trước đó 361 test, 1078 assertion sau nhóm 3b của Thẻ 6b; tăng 8 test của `TimetableServiceTest`).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -153,11 +155,30 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 
 **Khi chạy serve sẽ thấy (sau nhóm 3b):** đăng nhập `HS001` hoặc `PH001` → bấm biểu tượng chuông ở góc trên phải (giờ là liên kết, huy hiệu vẫn số 0) → vào trang "Thông báo" nằm trong khung menu trái, có thẻ "Thông báo gần đây" ghi "Chưa có thông báo nào."; khi đang ở trang này chuông được đánh dấu đang xem. Đăng nhập `GV001` hoặc `admin`: bấm ô tên góc phải thấy menu có thêm dòng "Thông báo" (giữa "Cá nhân" và "Đổi mật khẩu"), bấm vào mở cùng trang trong khung Bootstrap. Gõ `/thong-bao` khi chưa đăng nhập thì bị chuyển về trang đăng nhập. Thông báo thật chờ Thẻ 7. **Người dùng chưa xem bằng mắt.**
 
+## Thẻ 7 - Thời khóa biểu, bài tập, thông báo: ĐANG LÀM (nhóm 1 dở)
+Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Không thêm bảng hay migration (dùng `timetable_entries`, `timetable_changes`, `periods`, `rooms`, `homeworks`, `homework_statuses`, `announcements`, `announcement_recipients`). Phạm vi: chỉ phía ĐỌC cho học sinh và phụ huynh cộng dữ liệu mẫu; nhập thời khóa biểu thuộc Thẻ 9; giáo viên giao bài và học sinh đánh dấu hoàn thành thuộc thẻ sau.
+- Thời khóa biểu: `TimetableService::forDay(Student, ngày)` trả danh sách `TimetableLesson` (DTO readonly) đã áp `timetable_changes` theo ngày. Lý do chạy theo ngày: khối "Lịch học hôm nay" và trang tuần dùng chung một hàm.
+- Bài tập: `HomeworkService` chia "sắp đến hạn" và "đã quá hạn" cho lớp của học sinh; trang chỉ đọc.
+- Thông báo: `AnnouncementService` (`unreadCount`, `list`, `markRead` chỉ người nhận). Nguồn sinh duy nhất ở Thẻ 7: `ScorePublishService::publishBatch` tạo thông báo `grades_published` cho học sinh và phụ huynh của lớp, cùng transaction, sau khi cập nhật điểm (không đổi thứ tự khóa), nội dung "Môn X có N điểm mới", không kèm số điểm; thu hồi điểm chưa tạo thông báo.
+- Huy hiệu chuông: `DashboardService` nhận thêm `?AnnouncementService` (tham số thứ năm của constructor, mặc định null) và đặt `notifications` bằng số chưa đọc thật.
+
+Các nhóm:
+1. **DỞ:** `TimetableService` + test (đã có, 369 test qua); CÒN `TimetableSeeder` và gọi trong `DatabaseSeeder`.
+2. Chưa làm: trang thời khóa biểu (`student.timetable`) + khối "Lịch học hôm nay" (khóa `today` của `DashboardService`) + test.
+3. Chưa làm: `HomeworkService` + test + `HomeworkSeeder`.
+4. Chưa làm: trang bài tập (`student.homework`) + test.
+5. Chưa làm: `AnnouncementService` + sinh thông báo trong `ScorePublishService` + test.
+6. Chưa làm: trang `/thong-bao` thật, nút đã đọc, huy hiệu chuông, seeder thông báo + test.
+
+**Việc đầu tiên ở chat sau:** chạy `git status --short` để biết 3 file nhóm 1 đã commit chưa; xin bản trên ổ cứng của `database/seeders/DatabaseSeeder.php`, `AcademicSeeder.php` và `PeopleSeeder.php` (đã có trong Project knowledge nhưng cần bản mới nhất); rồi viết `TimetableSeeder` (gợi ý xếp lịch tránh trùng giáo viên, lớp, phòng: xem `BOI_CANH.md` mục 4, bullet Thẻ 7) và thêm vào `DatabaseSeeder`.
+
+**Khi chạy serve sẽ thấy (sau nhóm 1):** chưa có gì mới trên trình duyệt vì nhóm 1 chưa có route hay giao diện. Chỉ có các test mới qua. Sau khi có `TimetableSeeder` và nạp lại dữ liệu mẫu (`php artisan migrate:fresh --seed`, chỉ trên CSDL phát triển) mới có dữ liệu để nhóm 2 hiển thị. **Chưa có gì để xem bằng mắt.**
+
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 5. **Xong:** Phân tích học tập và cảnh báo.
 6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
 6b. **Xong (nhóm 1, 2, 3a, 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
-7. **Kế tiếp:** Thời khóa biểu, bài tập, thông báo (cần thêm dữ liệu mẫu; thay `notifications` luôn 0 và nội dung trang `/thong-bao` hiện "Chưa có thông báo nào.").
+7. **Đang làm (nhóm 1 dở):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; cần thêm dữ liệu mẫu; thay `notifications` luôn 0 và nội dung trang `/thong-bao` hiện "Chưa có thông báo nào.").
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
@@ -166,7 +187,7 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
 1. Commit hai file tài liệu và script gộp, không `git add .`.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: ghi lần 3 ngày 24/11/2026 và nhắc commit `2037a18` (nhóm 3b); `CODE_THAM_KHAO.md` phải có `NotificationController.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 4 ngày 24/11/2026 và nhắc commit `2037a18`; `CODE_THAM_KHAO.md` phải có `TimetableService.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -188,7 +209,7 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 - `StudentPolicy::view` cho giáo viên chỉ xét năm học hiện tại; `ScorePolicy` xét theo năm học của học kỳ; `TeachingAssignmentPolicy` và `SemesterResolver` xét năm học hiện tại.
 - `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (hiện không xảy ra).
 - Dữ liệu mẫu có thể còn điểm 2 chữ số thập phân; `ScoreSeeder` nên sinh 1 chữ số nếu muốn đúng quy chuẩn.
-- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (361 test qua ngày 24/11/2026 là kết quả người dùng chạy thật).
+- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (369 test qua ngày 24/11/2026 là kết quả người dùng chạy thật).
 - Bài học: AI từng gửi gói zip ghi đè nhầm `StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ); luôn đọc bản trên ổ cứng hoặc `git status` trước khi ghi đè. Ngày 15/11/2026 từng có view tồn tại trên ổ cứng (chưa commit) trong khi tài liệu ghi chưa có.
 - Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập, kiểm thẻ đã nằm giữa màn hình chưa.
 - (Thẻ 6b nhóm 1) Không còn tài khoản nào bị buộc đổi mật khẩu; migration vẫn để mặc định `true` (Factory và Seeder luôn đặt false nên không ảnh hưởng).
@@ -226,3 +247,4 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 - (Thẻ 6, 4c) Trang Tổ hợp xét tuyển mới có test HTTP, **người dùng chưa xem bằng mắt**; form HTML thường, không trau chuốt (giao diện làm lại ở Thẻ 11). Ô chọn tổ hợp liệt kê mọi tổ hợp trong danh mục chung (`combinations`), chưa lọc theo môn học sinh có; nguồn "Cả năm" cần đủ điểm cả hai học kỳ nên thường hiện "Chưa đủ điểm" trong học kỳ 1. `StudentCombinationController::index` cũng gọi `DashboardService::build($student)` (tính cả báo cáo điểm, hơi thừa như trang Mục tiêu; cân nhắc tách dữ liệu layout sau). Trang chưa có test riêng cho việc phụ huynh và admin xem được danh sách tổ hợp có điểm (mới kiểm danh sách và ẩn form). `$files` của script gộp đang lặp bốn dòng 4b hai lần; bước 4c thêm bốn dòng mới vào mảng.
 - CSS form đã commit ở `7523c13`, người dùng chưa xem bằng mắt.
 - Bài học (6b): sau `git mv`, đường dẫn cũ không dùng được trong `git add -u` (báo "did not match any files"); chỉ cần `git add` đường dẫn mới. Kiểm lại bằng `git --no-pager log --oneline -4` và `git status --short` trước khi kết luận chưa commit.
+- (Thẻ 7, nhóm 1) `TimetableLesson` dùng hằng chuỗi trùng giá trị enum `TimetableChangeType` và `TimetableService` so khớp bằng `$change->type->value`; nếu đổi giá trị enum phải đổi cả hằng (cân nhắc đổi sang dùng thẳng enum sau). `TimetableService::forDay` lấy lớp từ `class_students` của năm học chứa ngày đó; nếu một học sinh có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (giống `DashboardService::className`, chưa có test). Ngày nằm giữa hai học kỳ hoặc ngoài năm học thì trả danh sách rỗng (nghỉ hè, nghỉ giữa kỳ). Chưa xử lý nhiều thay đổi cho cùng một tiết trong cùng một ngày (ràng buộc `unique(timetable_entry_id, change_date)` đã chặn ở CSDL). Chưa có `TimetableSeeder` nên CSDL phát triển chưa có tiết học nào; khối "Lịch học hôm nay" ở Tổng quan vẫn hiện "Chưa có dữ liệu" cho tới nhóm 2.
