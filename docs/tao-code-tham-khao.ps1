@@ -120,6 +120,13 @@ $files = @(
     'resources/views/student/combinations.blade.php',
     'tests/Feature/Dashboard/StudentCombinationTest.php',
     'database/seeders/GoalSeeder.php'
+    'app/Http/Controllers/ProfileController.php',
+    'app/Http/Controllers/Auth/PasswordChangeController.php',
+    'app/Http/Requests/Auth/ChangePasswordRequest.php',
+    'app/Services/Auth/PasswordChangeService.php',
+    'resources/views/profile/show.blade.php',
+    'tests/Feature/Profile/ProfileTest.php',
+    'tests/Feature/Auth/PasswordChangeTest.php'
 )
 
 if ($GonNhe) {
@@ -160,6 +167,12 @@ foreach ($f in $files) {
     [void]$sb.AppendLine('')
     $count++
 }
+
+
+database/seeders/PeopleSeeder.php
+tests/Feature/Auth/ForcePasswordChangeTest.php
+tests/Feature/Auth/LoginTest.php
+resources/views/layouts/student.blade.php, teacher.blade.php, admin.blade.php
 
 $out = Join-Path $root 'storage\app\CODE_THAM_KHAO.md'
 [System.IO.File]::WriteAllText($out, $sb.ToString(), $utf8)
