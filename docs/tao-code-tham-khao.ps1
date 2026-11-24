@@ -157,6 +157,10 @@ $files = @(
     'app/Services/Homework/HomeworkService.php',
     'tests/Feature/Homework/HomeworkServiceTest.php',
     'database/seeders/HomeworkSeeder.php',
+    # Nhom 4 cua The 7 (trang bai tap)
+    'app/Http/Controllers/StudentHomeworkController.php',
+    'resources/views/student/homework.blade.php',
+    'tests/Feature/Dashboard/StudentHomeworkTest.php',
     # Ngu canh hay phai xin lai (them o lan cap nhat 4 ngay 24/11/2026; file chua ton tai chi bi canh bao)
     'app/Models/School.php',
     'database/factories/SchoolFactory.php',
