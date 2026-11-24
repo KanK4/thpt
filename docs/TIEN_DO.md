@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 1 ngày 24/11/2026**, trạng thái kho sau commit tài liệu `a457677`, commit CSS `7523c13` và commit code nhóm 2 của Thẻ 6b (tên commit bắt đầu bằng "The 6b nhom 2"; Thẻ 6 XONG; Thẻ 6b ĐANG LÀM: nhóm 1 và 2 xong, kế tiếp nhóm 3). Commit kế tiếp chỉ chứa hai file tài liệu này (và script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 6b nhom 2" thì bản này đã cũ.
+Cập nhật lần cuối: **lần 2 ngày 24/11/2026**, trạng thái kho sau commit tài liệu `fa076b2` và commit code nhóm 3a của Thẻ 6b `f6852db` (Thẻ 6 XONG; Thẻ 6b ĐANG LÀM: nhóm 1, 2 và 3a xong, kế tiếp nhóm 3b). Commit kế tiếp chỉ chứa hai file tài liệu này (và script gộp) nên không tính. Nếu `git --no-pager log --oneline -5` có commit code mới hơn `f6852db` thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -63,7 +63,9 @@ Cập nhật lần cuối: **lần 1 ngày 24/11/2026**, trạng thái kho sau c
 - `7523c13` CSS form, danh sách, bộ lọc cho trang Phân tích, Mục tiêu, Tổ hợp (không tính số thứ tự).
 47. (commit "The 6b nhom 2") Thẻ 6b nhóm 2: trang Cá nhân. `ProfileController` (invokable), view `profile/show.blade.php` (dùng chung, `@extends($layout)`), route `profile.show` (GET `/ca-nhan`, chỉ cần đăng nhập), `PasswordChangeController` (GET `/password/change` chuyển hướng về `/ca-nhan`; đổi xong quay về `/ca-nhan` kèm "Đã đổi mật khẩu."), xóa view `auth/change-password.blade.php`, `ProfileTest` (8 test), `PasswordChangeTest` sửa hai chỗ, `routes/web.php` dồn lại thụt lề, `student.css` thêm kiểu ô mật khẩu. 7 file sửa hoặc mới, 1 file xóa.
 
-Toàn bộ bộ test: **350 test qua (1039 assertion)**, người dùng đã chạy thật ngày 24/11/2026 sau nhóm 2 của Thẻ 6b (trước đó 342 test, 1008 assertion sau nhóm 1; tăng 8 test của `ProfileTest`).
+48. `f6852db` Thẻ 6b nhóm 3a: mục "Cá nhân" ở menu trái trỏ `profile.show`; ô tên góc phải của ba layout (`student`, `teacher`, `admin`) thành menu thả xuống `<details>` (Cá nhân, Đổi mật khẩu trỏ `#doi-mat-khau`, Đăng xuất); layout giáo viên và admin bỏ nút Đăng xuất đứng riêng; CSS thêm cuối `student.css` và `teacher.css`; `ProfileTest` thêm 2 test. 6 file sửa, không file mới.
+
+Toàn bộ bộ test: **352 test qua (1053 assertion)**, người dùng đã chạy thật ngày 24/11/2026 sau nhóm 3a của Thẻ 6b (trước đó 350 test, 1039 assertion sau nhóm 2; tăng 2 test của `ProfileTest`).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -135,18 +137,21 @@ Các nhóm:
 ## Thẻ 6 - nhóm 4 bước 4d: XONG, Thẻ 6 XONG
 **Khi chạy serve sẽ thấy:** đăng nhập `HS001` → trang Mục tiêu có mục tiêu ĐTB chung 8,0 và Toán 8,5; trang Tổ hợp xét tuyển có A00 (Học kỳ 1) và D01 (Cả năm, "Chưa đủ điểm"); Tổng quan có thanh tiến độ và điểm tổ hợp. **Người dùng chưa xem bằng mắt.** Giao diện ba trang này (Phân tích, Mục tiêu, Tổ hợp) người dùng thấy xấu và đã đồng ý để Thẻ 11 làm lại.
 
-## Thẻ 6b - Bỏ bắt buộc đổi mật khẩu, thêm trang Cá nhân: ĐANG LÀM (nhóm 1 và 2 xong)
+## Thẻ 6b - Bỏ bắt buộc đổi mật khẩu, thêm trang Cá nhân: ĐANG LÀM (nhóm 1, 2 và 3a xong; kế tiếp 3b)
 Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `Admin@12345`, `Demo@12345`), KHÔNG yêu cầu đổi ngay sau khi đăng nhập. Mỗi vai trò có trang **Cá nhân** với phần đổi mật khẩu tự nguyện. Thiết kế (AI tự quyết, chưa ai duyệt):
 - **Nhóm 1 (xong, `1031efe`):** bỏ bắt buộc đổi mật khẩu (chi tiết ở mục 46 phía trên). Cột `must_change_password` vẫn còn trong CSDL và Model (migration vẫn để mặc định `true` nhưng Factory và Seeder luôn đặt false); `PasswordChangeService` vẫn đặt cờ false khi đổi. Cột này giữ lại để sau này admin đặt lại mật khẩu có thể bật cờ.
 - **Nhóm 2 (xong):** một route chung `/ca-nhan` (`profile.show`) cho mọi người đã đăng nhập, không `EnsureRole`. Học sinh và phụ huynh dùng `layouts.student` (học sinh `$user->student`, phụ huynh `$user->child`, thiếu hồ sơ thì 403), giáo viên `layouts.teacher`, admin `layouts.admin`. Trang hiện họ tên, tên đăng nhập, vai trò, thông tin hồ sơ (học sinh: mã và lớp; phụ huynh: tên và mã con; giáo viên: mã GV; admin: không có thêm) và form đổi mật khẩu (ô `password` thường, không dùng partial `password-field`) gửi tới `password.update`. Phần mật khẩu có `id="doi-mat-khau"` để nhóm 3 trỏ vào.
-- **Nhóm 3:** (theo yêu cầu người dùng 22/11/2026) mục "Cá nhân" ở menu trái trỏ route thật thay cho `href="#"`; bấm ô tên ở góc phải mở menu nhỏ (Cá nhân, Đổi mật khẩu, Đăng xuất; làm bằng `<details>`, không JavaScript; có ở cả layout giáo viên và admin); biểu tượng chuông trỏ trang "Thông báo" tạm, huy hiệu số vẫn là 0 cho đến khi có dữ liệu thông báo thật ở Thẻ 7.
+- **Nhóm 3a (xong, `f6852db`):** (theo yêu cầu người dùng 22/11/2026) mục "Cá nhân" ở menu trái trỏ route thật; bấm ô tên góc phải mở menu thả xuống (Cá nhân, Đổi mật khẩu, Đăng xuất) bằng `<details>`, không JavaScript, có ở cả ba layout; layout giáo viên và admin bỏ nút Đăng xuất đứng riêng (đã nằm trong menu); layout học sinh giữ nút Đăng xuất ở menu trái. 6 file: ba layout, `student.css`, `teacher.css`, `ProfileTest`.
+- **Nhóm 3b (CHƯA LÀM, việc kế tiếp):** route `notifications.index` (GET `/thong-bao`, chỉ cần đăng nhập), `NotificationController` (invokable, học sinh/phụ huynh thiếu hồ sơ thì 403), view `notifications/index.blade.php` dùng chung bốn vai trò (`@extends($layout)`) hiện "Chưa có thông báo nào."; chuông ở layout học sinh thành `<a>` trỏ route này, huy hiệu vẫn 0 tới Thẻ 7; giáo viên và admin thêm mục "Thông báo" vào menu thả xuống (chưa có chuông); `NotificationPageTest`; thêm ba file mới vào mảng `$files` của script gộp. Cần bản trên ổ cứng của `ProfileController.php`, `routes/web.php`, `layouts/student.blade.php`, `layouts/teacher.blade.php`, `layouts/admin.blade.php`. Câu hỏi còn mở: giáo viên và admin có cần chuông ở thanh đầu trang không (mặc định không).
 
 **Khi chạy serve sẽ thấy (sau nhóm 2):** đăng nhập bất kỳ tài khoản mẫu nào, rồi gõ `/ca-nhan` lên thanh địa chỉ (chưa có liên kết bấm được cho tới nhóm 3). Học sinh và phụ huynh thấy trang trong khung menu trái, giáo viên và admin thấy trong khung Bootstrap. Có thẻ "Thông tin tài khoản" và thẻ "Đổi mật khẩu" (ba ô). Đổi đúng thì trang tải lại, báo "Đã đổi mật khẩu."; sai mật khẩu hiện tại hoặc mới quá ngắn thì báo lỗi (ở trang học sinh, phụ huynh lỗi hiện đầu trang; ở trang giáo viên, admin lỗi hiện ở đầu layout). Gõ `/password/change` cũng chuyển về `/ca-nhan`. **Người dùng chưa xem bằng mắt.**
+
+**Khi chạy serve sẽ thấy (sau nhóm 3a):** đăng nhập `HS001` hoặc `PH001` → mục "Cá nhân" ở menu trái bấm được, vào `/ca-nhan` và được đánh dấu đang xem; bấm ô tên góc phải (có mũi tên nhỏ ở màn hình rộng) xổ ra ba dòng: Cá nhân, Đổi mật khẩu (nhảy tới thẻ đổi mật khẩu), Đăng xuất. Đăng nhập `GV001` hoặc `admin`: ô tên ở góc phải có mũi tên, bấm ra cùng menu đó, không còn nút "Đăng xuất" đứng riêng. Chuông chưa đổi (nhóm 3b). **Người dùng chưa xem bằng mắt.**
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 5. **Xong:** Phân tích học tập và cảnh báo.
 6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
-6b. **Đang làm (nhóm 1 và 2 xong, kế tiếp nhóm 3):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
+6b. **Đang làm (nhóm 1, 2 và 3a xong, kế tiếp nhóm 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
 7. Thời khóa biểu, bài tập, thông báo (cần thêm dữ liệu mẫu; thay `notifications` luôn 0).
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
@@ -156,7 +161,7 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
 1. Commit hai file tài liệu và script gộp, không `git add .`.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: ghi lần 1 ngày 24/11/2026 và nhắc commit "The 6b nhom 2"; `CODE_THAM_KHAO.md` phải có `ProfileController.php`.
+3. Kiểm tra: ghi lần 1 ngày 24/11/2026 và nhắc commit `f6852db` (nhóm 3a); `CODE_THAM_KHAO.md` phải có `ProfileController.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -184,13 +189,14 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 - (Thẻ 6b nhóm 1) Không còn tài khoản nào bị buộc đổi mật khẩu; migration vẫn để mặc định `true` (Factory và Seeder luôn đặt false nên không ảnh hưởng).
 - (Thẻ 6b nhóm 2) Học sinh hoặc phụ huynh không có hồ sơ học sinh thì `/ca-nhan` trả 403 (layout học sinh cần hồ sơ).
 - `ProfileController` gọi `DashboardService::build` chỉ để layout có `$d` (hơi thừa, như trang Mục tiêu). Lỗi đổi mật khẩu nằm ở `$errors` mặc định nên ở trang học sinh hiện nhờ khối lỗi trong view; kiểm bằng mắt. Form đổi mật khẩu dùng ô thường, không có nút con mắt (partial `password-field` cần `auth.css` và `password-toggle.js`). Chưa có test kiểm phần lỗi sai mật khẩu hiện ra ở trang Cá nhân (test sai mật khẩu ở `PasswordChangeTest` chỉ kiểm `assertSessionHasErrors`).
+- (Thẻ 6b nhóm 3a) Menu thả xuống `<details>` chưa xem bằng mắt (vị trí xổ ở ba cỡ màn hình, chồng lớp với thanh `.tb` sticky, nút Đăng xuất trong menu); không tự đóng khi bấm ra ngoài (cần JavaScript, Thẻ 11). `StudentLayoutTest` và test menu của `ProfileTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML. Mục "Cá nhân" ở menu trái dùng nhánh riêng trong vòng lặp menu vì `profile.show` không có tham số `student`.
 - Các mục "chưa kiểm chứng" ở `BOI_CANH.md` mục 7 cần được xác nhận; riêng quy tắc làm tròn và "điểm lấy 1 chữ số thập phân" chưa đối chiếu văn bản gốc Thông tư 22.
 - Khi tải file từ chat về, từng đặt nhầm nội dung vào sai file (gây lỗi "Cannot declare class"); kiểm tên file và dòng `namespace`. Khi `git add` nhiều file, đặt tất cả đường dẫn trên một dòng; từng gõ lẫn dòng khi chép nhiều lệnh trong một khung, nên từ nay mỗi lệnh một khung.
 - (Thẻ 4) ĐTB chung chỉ tính các môn có điểm đã công bố; chưa biết học sinh phải học bao nhiêu môn (môn tự chọn theo từng học sinh chưa làm), nên khi mới có vài môn thì ĐTB chung chưa đủ ý nghĩa.
 - (Thẻ 4) Học sinh không có lớp trong một năm học, hoặc môn chưa có số tiết ở khối đó, thì ĐTB môn luôn là tạm tính.
 - (Thẻ 4) Trang Tổng quan và layout mới có test HTTP; **người dùng chưa xem bằng mắt** (biểu đồ Chart.js, hàm `draw()`, hai dãy liên kết lọc, vị trí nút Đăng xuất ở ba cỡ màn hình; test không chạy JavaScript hay CSS). Bộ lọc dùng lại `.filters` và `.btn` của `student.css`, có thể chưa đẹp; không trau chuốt vì giao diện sẽ làm lại (Thẻ 11).
 - (Thẻ 4) `DashboardService` lấy lớp từ `class_students` của năm học chứa kỳ đang xem; nếu có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (chưa có test).
-- (Thẻ 4) Liên kết `.me` ở góc phải vẫn `href="#"` (trang Cá nhân chưa làm). Nhãn nút ở trang chủ vẫn ghi "Xem trang Tổng quan (dữ liệu mẫu)" dù đã dùng số thật: sửa nhãn khi làm giao diện (Thẻ 11) hoặc sớm hơn nếu người dùng muốn.
+- (Thẻ 4) Ô `.me` ở góc phải từ nhóm 3a là `<summary>` của menu thả xuống. Nhãn nút ở trang chủ vẫn ghi "Xem trang Tổng quan (dữ liệu mẫu)" dù đã dùng số thật: sửa nhãn khi làm giao diện (Thẻ 11) hoặc sớm hơn nếu người dùng muốn.
 - (Thẻ 4) Test `StudentLayoutTest` và test menu của `StudentAnalysisTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (ví dụ thuộc tính `aria-hidden="true">TS</span>`, thứ tự `href` rồi `aria-current`); khi làm lại giao diện ở Thẻ 11 phải sửa test cho khớp.
 - (Thẻ 5) Khối "Cần quan tâm" và trang Phân tích dùng lớp `.alert` có sẵn của `student.css` (cùng kiểu với `a-warn`, `a-goal`) và `.a-bad` mới thêm; chưa xem bằng mắt, không trau chuốt vì giao diện làm lại ở Thẻ 11.
 - (Thẻ 5) Trang Phân tích hiện chỉ lặp lại danh sách cảnh báo của Tổng quan kèm dòng tóm tắt; chưa có biểu đồ hay phân tích sâu hơn (xu hướng nhiều kỳ, so với điểm lớp, môn nhận xét). Bộ lọc dùng lại `.filters` và `.btn` nên có thể chưa đẹp.
