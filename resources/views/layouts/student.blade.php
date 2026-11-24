@@ -15,7 +15,7 @@
     // Route 'student.dashboard' cần hồ sơ học sinh ($student do controller truyền vào view).
     $menu = [
         ['Tổng quan', 'home', 'student.dashboard'],
-        ['Thời khóa biểu', 'cal', null],
+        ['Thời khóa biểu', 'cal', 'student.timetable'],
         ['Điểm học tập', 'book', null],
         ['Phân tích', 'chart', 'student.analysis'],
         ['Bài tập', 'task', null],
