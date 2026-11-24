@@ -75,8 +75,31 @@
   </section>
 
   <section class="card" aria-labelledby="h-today">
-    <div class="row"><h2 id="h-today">Lịch học hôm nay</h2></div>
-    <p class="muted">Chưa có dữ liệu</p>
+    <div class="row">
+      <h2 id="h-today">Lịch học hôm nay</h2>
+      <a class="btn" href="{{ route('student.timetable', $student) }}">Xem cả tuần</a>
+    </div>
+    @if ($d['today'] === [])
+      <p class="muted">Hôm nay không có tiết học.</p>
+    @else
+      <ul class="list">
+        @foreach ($d['today'] as $lesson)
+          <li>
+            <div class="row">
+              <b>{{ $lesson['subject'] }}</b>
+              <span class="chip">Tiết {{ $lesson['period'] }} · {{ $lesson['start'] }}–{{ $lesson['end'] }}</span>
+            </div>
+            <small>
+              {{ $lesson['teacher'] }}@if ($lesson['room']) · Phòng {{ $lesson['room'] }}@endif
+              @if ($lesson['status_label']) · <b>{{ $lesson['status_label'] }}</b>@endif
+            </small>
+            @if ($lesson['note'])
+              <small>{{ $lesson['note'] }}</small>
+            @endif
+          </li>
+        @endforeach
+      </ul>
+    @endif
   </section>
 
   <section class="card eq" aria-labelledby="h-alert">

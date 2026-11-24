@@ -2,25 +2,31 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Enums\ScoreSource;
 use App\Enums\ScoreStatus;
 use App\Enums\ScoreType;
 use App\Enums\SubjectType;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
+use App\Models\Combination;
+use App\Models\Goal;
+use App\Models\Period;
+use App\Models\Room;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Models\StudentCombination;
 use App\Models\Subject;
 use App\Models\SubjectLevel;
+use App\Models\Teacher;
+use App\Models\TimetableChange;
+use App\Models\TimetableEntry;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
-use App\Enums\ScoreSource;
-use App\Models\Combination;
-use App\Models\Goal;
-use App\Models\StudentCombination;
 
 /**
  * Trang Tổng quan của học sinh qua HTTP thật, dùng số liệu thật (không còn dữ liệu mẫu).
@@ -94,6 +100,13 @@ class StudentDashboardTest extends TestCase
         SubjectLevel::create(['subject_id' => $this->math->id, 'grade_level' => 12, 'periods_per_year' => self::PERIODS]);
     }
 
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
     // ---------------------------------------------------------------- dựng dữ liệu
 
     private function semesterNumber(int $number): Semester
@@ -132,6 +145,36 @@ class StudentDashboardTest extends TestCase
                 'published_at' => $status === ScoreStatus::Published ? now() : null,
             ]);
         }
+    }
+
+    /** Một tiết thứ Hai (tiết 1, 07:00-07:45) của lớp 12A2 trong học kỳ 1. */
+    private function mondayLesson(): TimetableEntry
+    {
+        $teacherUser = User::factory()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $teacherUser->id,
+            'teacher_code' => 'GV001',
+            'full_name' => 'Giao vien GV001',
+        ]);
+        $room = Room::forceCreate(['school_id' => $this->school->id, 'name' => 'A101']);
+        $period = Period::forceCreate([
+            'school_id' => $this->school->id,
+            'number' => 1,
+            'start_time' => '07:00',
+            'end_time' => '07:45',
+        ]);
+
+        return TimetableEntry::forceCreate([
+            'school_id' => $this->school->id,
+            'semester_id' => $this->semester->id,
+            'class_id' => SchoolClass::query()->where('name', '12A2')->value('id'),
+            'subject_id' => $this->math->id,
+            'teacher_id' => $teacher->id,
+            'room_id' => $room->id,
+            'period_id' => $period->id,
+            'day_of_week' => 1,
+        ]);
     }
 
     private function url(array $query = []): string
@@ -212,7 +255,8 @@ class StudentDashboardTest extends TestCase
             ->assertSee($this->url(['semester' => $this->semester->id]), false)
             ->assertSee($this->url(['semester' => $second->id]), false);
     }
-        public function test_khoi_can_quan_tam_hien_canh_bao_khi_diem_duoi_muc_dat(): void
+
+    public function test_khoi_can_quan_tam_hien_canh_bao_khi_diem_duoi_muc_dat(): void
     {
         $this->fillMath($this->semester);
         Score::query()->update(['value' => '4.00']);
@@ -233,7 +277,8 @@ class StudentDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Chưa có môn nào cần quan tâm.');
     }
-        public function test_khoi_muc_tieu_hien_tien_do_va_con_thieu(): void
+
+    public function test_khoi_muc_tieu_hien_tien_do_va_con_thieu(): void
     {
         $this->fillMath($this->semester); // 7.9
         Goal::create([
@@ -280,5 +325,40 @@ class StudentDashboardTest extends TestCase
             ->assertOk()
             ->assertSee('A01')
             ->assertSee('7,9 / 30,0');
+    }
+
+    public function test_khoi_lich_hoc_hom_nay_hien_tiet_va_nhan_nghi(): void
+    {
+        Carbon::setTestNow('2026-11-23 09:00:00'); // thứ Hai
+        $entry = $this->mondayLesson();
+        TimetableChange::forceCreate([
+            'school_id' => $this->school->id,
+            'timetable_entry_id' => $entry->id,
+            'change_date' => '2026-11-23',
+            'type' => 'cancelled',
+            'note' => 'Giao vien om',
+        ]);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Mon TOAN')
+            ->assertSee('Tiết 1 · 07:00–07:45')
+            ->assertSee('Phòng A101')
+            ->assertSee('Nghỉ')
+            ->assertSee('Giao vien om')
+            ->assertSee(route('student.timetable', $this->student), false);
+    }
+
+    public function test_khong_co_tiet_hom_nay_thi_bao_nhe_nhang(): void
+    {
+        Carbon::setTestNow('2026-11-22 09:00:00'); // Chủ nhật
+        $this->mondayLesson();
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Hôm nay không có tiết học.')
+            ->assertDontSee('Tiết 1 · 07:00–07:45');
     }
 }
