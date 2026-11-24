@@ -11,6 +11,7 @@ use App\Http\Controllers\StudentAnalysisController;
 use App\Http\Controllers\StudentCombinationController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentGoalController;
+use App\Http\Controllers\StudentHomeworkController;
 use App\Http\Controllers\StudentTimetableController;
 use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsureRole;
@@ -57,6 +58,13 @@ Route::middleware('auth')->group(function () {
             'can:view,student',
         ])
         ->name('student.timetable');
+
+    Route::get('/hoc-sinh/{student}/bai-tap', StudentHomeworkController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.homework');
 
     // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
     Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])

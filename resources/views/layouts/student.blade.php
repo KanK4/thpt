@@ -18,7 +18,7 @@
         ['Thời khóa biểu', 'cal', 'student.timetable'],
         ['Điểm học tập', 'book', null],
         ['Phân tích', 'chart', 'student.analysis'],
-        ['Bài tập', 'task', null],
+        ['Bài tập', 'task', 'student.homework'],
         ['Mục tiêu', 'target', 'student.goals'],
         ['Tổ hợp xét tuyển', 'cap', 'student.combinations'],
         ['Trợ lý AI', 'ai', null],
