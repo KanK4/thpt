@@ -2,30 +2,37 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Enums\ScoreSource;
 use App\Enums\ScoreStatus;
 use App\Enums\ScoreType;
 use App\Enums\SubjectType;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
+use App\Models\Combination;
+use App\Models\Goal;
+use App\Models\Period;
+use App\Models\Room;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Models\StudentCombination;
 use App\Models\Subject;
 use App\Models\SubjectLevel;
+use App\Models\Teacher;
+use App\Models\TimetableChange;
+use App\Models\TimetableEntry;
+use App\Models\User;
 use App\Services\Dashboard\DashboardService;
 use App\Services\Dashboard\StudentReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
-use App\Enums\ScoreSource;
-use App\Models\Combination;
-use App\Models\Goal;
-use App\Models\StudentCombination;
 
 /**
- * Dữ liệu trang Tổng quan: chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc.
- * Số kỳ vọng: Toán (8,7,9 / GK 6 / CK 9) = 7.9; Văn (9,9,9 / 9 / 9) = 9.0; (6,6,6 / 6 / 6) = 6.0.
+- Dữ liệu trang Tổng quan: chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc.
+- Số kỳ vọng: Toán (8,7,9 / GK 6 / CK 9) = 7.9; Văn (9,9,9 / 9 / 9) = 9.0; (6,6,6 / 6 / 6) = 6.0.
  */
 class DashboardServiceTest extends TestCase
 {
@@ -278,7 +285,8 @@ class DashboardServiceTest extends TestCase
             $d['terms'],
         );
     }
-        public function test_canh_bao_mon_duoi_muc_dat_va_mon_giam_diem(): void
+
+    public function test_canh_bao_mon_duoi_muc_dat_va_mon_giam_diem(): void
     {
         $this->fill($this->math, $this->oldSemester, ['8', '7', '9'], '6', '9');       // 7.9
         $this->fill($this->literature, $this->oldSemester, ['9', '9', '9'], '9', '9'); // 9.0
@@ -306,7 +314,8 @@ class DashboardServiceTest extends TestCase
         $this->assertTrue($d['has_data']);
         $this->assertSame([], $d['alerts']);
     }
-        private function goalOf(?Subject $subject, string $value, ?Semester $semester = null): void
+
+    private function goalOf(?Subject $subject, string $value, ?Semester $semester = null): void
     {
         Goal::create([
             'school_id' => $this->school->id,
@@ -403,5 +412,78 @@ class DashboardServiceTest extends TestCase
     public function test_chua_chon_to_hop_thi_danh_sach_rong(): void
     {
         $this->assertSame([], $this->service->build($this->student)['combinations']);
+    }
+
+    private function lessonOn(int $day, int $periodNumber): TimetableEntry
+    {
+        $user = User::factory()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $user->id,
+            'teacher_code' => 'GV001',
+            'full_name' => 'Giao vien GV001',
+        ]);
+        $room = Room::forceCreate(['school_id' => $this->school->id, 'name' => 'A101']);
+        $period = Period::forceCreate([
+            'school_id' => $this->school->id,
+            'number' => $periodNumber,
+            'start_time' => '07:00',
+            'end_time' => '07:45',
+        ]);
+
+        return TimetableEntry::forceCreate([
+            'school_id' => $this->school->id,
+            'semester_id' => $this->semester->id,
+            'class_id' => SchoolClass::query()->where('name', '12A2')->value('id'),
+            'subject_id' => $this->math->id,
+            'teacher_id' => $teacher->id,
+            'room_id' => $room->id,
+            'period_id' => $period->id,
+            'day_of_week' => $day,
+        ]);
+    }
+
+    public function test_lich_hom_nay_co_tiet_hoc_ke_ca_khi_chua_co_diem_cong_bo(): void
+    {
+        $this->lessonOn(1, 1);
+
+        $d = $this->service->build($this->student, null, Carbon::parse('2026-11-23')); // thứ Hai
+
+        $this->assertFalse($d['has_data']);
+        $this->assertCount(1, $d['today']);
+        $this->assertSame(1, $d['today'][0]['period']);
+        $this->assertSame('07:00', $d['today'][0]['start']);
+        $this->assertSame('07:45', $d['today'][0]['end']);
+        $this->assertSame('Mon TOAN', $d['today'][0]['subject']);
+        $this->assertSame('Giao vien GV001', $d['today'][0]['teacher']);
+        $this->assertSame('A101', $d['today'][0]['room']);
+        $this->assertSame('normal', $d['today'][0]['status']);
+        $this->assertNull($d['today'][0]['status_label']);
+    }
+
+    public function test_lich_hom_nay_ap_thay_doi_trong_ngay(): void
+    {
+        $entry = $this->lessonOn(1, 1);
+        TimetableChange::forceCreate([
+            'school_id' => $this->school->id,
+            'timetable_entry_id' => $entry->id,
+            'change_date' => '2026-11-23',
+            'type' => 'cancelled',
+            'note' => 'Giao vien om',
+        ]);
+
+        $lesson = $this->service->build($this->student, null, Carbon::parse('2026-11-23'))['today'][0];
+
+        $this->assertSame('cancelled', $lesson['status']);
+        $this->assertSame('Nghỉ', $lesson['status_label']);
+        $this->assertSame('Giao vien om', $lesson['note']);
+    }
+
+    public function test_chu_nhat_hoac_ngay_khong_co_tiet_thi_lich_rong(): void
+    {
+        $this->lessonOn(1, 1); // chỉ có tiết thứ Hai
+
+        $this->assertSame([], $this->service->build($this->student, null, Carbon::parse('2026-11-22'))['today']); // Chủ nhật
+        $this->assertSame([], $this->service->build($this->student, null, Carbon::parse('2026-11-24'))['today']); // thứ Ba
     }
 }

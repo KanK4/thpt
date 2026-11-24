@@ -10,16 +10,18 @@ use App\Services\Goals\CombinationResult;
 use App\Services\Goals\CombinationScoreService;
 use App\Services\Goals\GoalProgress;
 use App\Services\Goals\GoalProgressService;
+use App\Services\Timetable\TimetableLesson;
+use App\Services\Timetable\TimetableService;
 use Carbon\CarbonInterface;
 
 /**
- * Xếp kết quả của StudentReportService thành dữ liệu cho trang Tổng quan của học sinh.
- * Không tính điểm ở đây (mọi phép tính điểm do GradeCalculator qua StudentReportService),
- * chỉ chọn kỳ hiển thị, so sánh với kỳ trước và dựng bộ lọc, biểu đồ.
- * Không kiểm quyền: quyền xem do route (can:view,student).
+- Xếp kết quả của StudentReportService thành dữ liệu cho trang Tổng quan của học sinh.
+- Không tính điểm ở đây (mọi phép tính điểm do GradeCalculator qua StudentReportService),
+- chỉ chọn kỳ hiển thị, so sánh với kỳ trước và dựng bộ lọc, biểu đồ.
+- Không kiểm quyền: quyền xem do route (can:view,student).
  *
- * Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms, kpis, trend, alerts, goals, combinations.
- * Khối chưa có dữ liệu thật (lịch học...) do view tự hiện "Chưa có dữ liệu".
+- Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms, kpis, trend, alerts, goals, combinations, today.
+- Khối chưa có dữ liệu thật do view tự hiện "Chưa có dữ liệu".
  */
 final class DashboardService
 {
@@ -30,11 +32,12 @@ final class DashboardService
         private readonly ?InsightDetector $insights = null,
         private readonly ?GoalProgressService $goalProgress = null,
         private readonly ?CombinationScoreService $combinationScores = null,
+        private readonly ?TimetableService $timetable = null,
     ) {}
 
     /**
-     * @param int|null $requestedSemesterId kỳ học sinh chọn; không thuộc danh sách kỳ có điểm thì bỏ qua
-     * @return array<string, mixed>
+- @param int|null $requestedSemesterId kỳ học sinh chọn; không thuộc danh sách kỳ có điểm thì bỏ qua
+- @return array<string, mixed>
      */
     public function build(Student $student, ?int $requestedSemesterId = null, ?CarbonInterface $today = null): array
     {
@@ -64,13 +67,14 @@ final class DashboardService
             'alerts' => $current === null ? [] : $this->alerts($current, $previous),
             'goals' => $this->goalRows($goals),
             'combinations' => $this->combinations($student, $reports),
+            'today' => $this->today($student, $today),
         ];
     }
 
     /**
-     * Những môn cần quan tâm của kỳ đang xem (so với kỳ liền trước nếu có).
+- Những môn cần quan tâm của kỳ đang xem (so với kỳ liền trước nếu có).
      *
-     * @return list<array{kind: string, level: string, label: string, message: string, subject_id: int}>
+- @return list<array{kind: string, level: string, label: string, message: string, subject_id: int}>
      */
     private function alerts(SemesterReport $current, ?SemesterReport $previous): array
     {
@@ -95,8 +99,8 @@ final class DashboardService
     }
 
     /**
-     * @param list<GoalProgress> $goals
-     * @return list<array<string, mixed>>
+- @param list<GoalProgress> $goals
+- @return list<array<string, mixed>>
      */
     private function goalRows(array $goals): array
     {
@@ -114,8 +118,8 @@ final class DashboardService
     }
 
     /**
-     * @param list<SemesterReport> $reports
-     * @return list<array<string, mixed>>
+- @param list<SemesterReport> $reports
+- @return list<array<string, mixed>>
      */
     private function combinations(Student $student, array $reports): array
     {
@@ -134,6 +138,27 @@ final class DashboardService
             'provisional' => $result->provisional,
             'complete' => $result->complete(),
         ], $service->forStudent($student, $reports));
+    }
+
+    /**
+- Các tiết học của ngày hôm nay (đã áp thay đổi theo ngày). Không phụ thuộc điểm đã công bố.
+     *
+- @return list<array<string, mixed>>
+     */
+    private function today(Student $student, CarbonInterface $today): array
+    {
+        return array_map(fn (TimetableLesson $lesson): array => [
+            'entry_id' => $lesson->entryId,
+            'period' => $lesson->periodNumber,
+            'start' => $lesson->startTime,
+            'end' => $lesson->endTime,
+            'subject' => $lesson->subjectName,
+            'teacher' => $lesson->teacherName,
+            'room' => $lesson->roomName,
+            'status' => $lesson->status,
+            'status_label' => $lesson->statusLabel(),
+            'note' => $lesson->note,
+        ], ($this->timetable ?? new TimetableService())->forDay($student, $today));
     }
 
     /** @param list<SemesterReport> $reports */
@@ -194,10 +219,10 @@ final class DashboardService
     }
 
     /**
-     * Năm học (mới nhất trước) và học kỳ của năm đang xem, dạng liên kết tới một kỳ có điểm.
+- Năm học (mới nhất trước) và học kỳ của năm đang xem, dạng liên kết tới một kỳ có điểm.
      *
-     * @param list<SemesterReport> $reports
-     * @return array{years: list<array<string, mixed>>, terms: list<array<string, mixed>>}
+- @param list<SemesterReport> $reports
+- @return array{years: list<array<string, mixed>>, terms: list<array<string, mixed>>}
      */
     private function filters(array $reports, ?SemesterReport $current): array
     {
@@ -323,9 +348,9 @@ final class DashboardService
     }
 
     /**
-     * @param list<SemesterReport> $reports
-     * @param list<GoalProgress> $goals
-     * @return array{labels: list<list<string>>, values: list<float>, goal: float|null, has_provisional: bool}
+- @param list<SemesterReport> $reports
+- @param list<GoalProgress> $goals
+- @return array{labels: list<list<string>>, values: list<float>, goal: float|null, has_provisional: bool}
      */
     private function trend(array $reports, array $goals): array
     {
