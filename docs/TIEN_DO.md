@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 5 ngày 24/11/2026**, trạng thái kho sau commit code nhóm 1 của Thẻ 7 (commit "The 7 nhom 1", ngay sau `1e514a3`; Thẻ 6 XONG; Thẻ 6b XONG). **Thẻ 7 ĐANG LÀM, nhóm 1 XONG, kế tiếp nhóm 2** (trang thời khóa biểu và khối "Lịch học hôm nay"). Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 7 nhom 1" thì bản này đã cũ.
+Cập nhật lần cuối: **lần 6 ngày 24/11/2026**, trạng thái kho sau commit code bước 2a của Thẻ 7 (commit "The 7 nhom 2a", ngay sau `e62fb8f` và commit xóa hai file ghi nhớ cũ; Thẻ 6 XONG; Thẻ 6b XONG). **Thẻ 7 ĐANG LÀM, nhóm 1 và bước 2a XONG, kế tiếp bước 2b** (khối "Lịch học hôm nay" ở Tổng quan). Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 7 nhom 2a" thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -69,8 +69,10 @@ Cập nhật lần cuối: **lần 5 ngày 24/11/2026**, trạng thái kho sau c
 49. `2037a18` Thẻ 6b nhóm 3b: trang Thông báo. `NotificationController` (invokable), view `notifications/index.blade.php` (dùng chung bốn vai trò), route `notifications.index` (GET `/thong-bao`, chỉ cần đăng nhập) trong `routes/web.php`; chuông ở `layouts/student.blade.php` đổi từ `<button>` thành `<a>` trỏ route này; mục "Thông báo" thêm vào menu thả xuống của `layouts/teacher.blade.php` và `layouts/admin.blade.php`; `NotificationPageTest` (9 test). 7 file (3 mới, 4 sửa).
 
 50. (commit "The 7 nhom 1") Thẻ 7 nhóm 1: `app/Services/Timetable/TimetableLesson.php`, `app/Services/Timetable/TimetableService.php`, `tests/Feature/Timetable/TimetableServiceTest.php` (8 test), `database/seeders/TimetableSeeder.php` (mới), `database/seeders/DatabaseSeeder.php` (gọi thêm `TimetableSeeder`). 5 file (4 mới, 1 sửa). Người dùng đã chạy `db:seed --class=TimetableSeeder` (600 tiết) và toàn bộ test (369 qua).
+- Commit xóa hai file ghi nhớ cũ `docs/BOI_CANH_2011.md`, `docs/TIEN_DO_2011.md` (không tính số thứ tự).
+51. (commit "The 7 nhom 2a") Thẻ 7 nhóm 2 bước 2a: trang Thời khóa biểu theo tuần. `StudentTimetableController` (mới), view `student/timetable.blade.php` (mới), route `student.timetable` trong `routes/web.php`, mục menu "Thời khóa biểu" trỏ route thật trong `layouts/student.blade.php`, `StudentTimetableTest` (9 test, mới). 5 file (3 mới, 2 sửa).
 
-Toàn bộ bộ test: **369 test qua (1099 assertion)**, người dùng đã chạy thật ngày 24/11/2026 sau khi thêm 3 file của Thẻ 7 nhóm 1 (trước đó 361 test, 1078 assertion sau nhóm 3b của Thẻ 6b; tăng 8 test của `TimetableServiceTest`).
+Toàn bộ bộ test: **378 test qua**, người dùng đã chạy thật ngày 24/11/2026 sau bước 2a của Thẻ 7 (trước đó 369 test, 1099 assertion sau nhóm 1; tăng 9 test của `StudentTimetableTest`).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -155,7 +157,7 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 
 **Khi chạy serve sẽ thấy (sau nhóm 3b):** đăng nhập `HS001` hoặc `PH001` → bấm biểu tượng chuông ở góc trên phải (giờ là liên kết, huy hiệu vẫn số 0) → vào trang "Thông báo" nằm trong khung menu trái, có thẻ "Thông báo gần đây" ghi "Chưa có thông báo nào."; khi đang ở trang này chuông được đánh dấu đang xem. Đăng nhập `GV001` hoặc `admin`: bấm ô tên góc phải thấy menu có thêm dòng "Thông báo" (giữa "Cá nhân" và "Đổi mật khẩu"), bấm vào mở cùng trang trong khung Bootstrap. Gõ `/thong-bao` khi chưa đăng nhập thì bị chuyển về trang đăng nhập. Thông báo thật chờ Thẻ 7. **Người dùng chưa xem bằng mắt.**
 
-## Thẻ 7 - Thời khóa biểu, bài tập, thông báo: ĐANG LÀM (nhóm 1 xong)
+## Thẻ 7 - Thời khóa biểu, bài tập, thông báo: ĐANG LÀM (nhóm 1 và bước 2a xong)
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Không thêm bảng hay migration (dùng `timetable_entries`, `timetable_changes`, `periods`, `rooms`, `homeworks`, `homework_statuses`, `announcements`, `announcement_recipients`). Phạm vi: chỉ phía ĐỌC cho học sinh và phụ huynh cộng dữ liệu mẫu; nhập thời khóa biểu thuộc Thẻ 9; giáo viên giao bài và học sinh đánh dấu hoàn thành thuộc thẻ sau.
 - Thời khóa biểu: `TimetableService::forDay(Student, ngày)` trả danh sách `TimetableLesson` (DTO readonly) đã áp `timetable_changes` theo ngày. Lý do chạy theo ngày: khối "Lịch học hôm nay" và trang tuần dùng chung một hàm.
 - Bài tập: `HomeworkService` chia "sắp đến hạn" và "đã quá hạn" cho lớp của học sinh; trang chỉ đọc.
@@ -164,21 +166,23 @@ Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường d
 
 Các nhóm:
 1. **Xong (commit "The 7 nhom 1"):** `TimetableService` + test + `TimetableSeeder` + gọi trong `DatabaseSeeder`. Seeder xếp 12 lớp x 2 học kỳ, 25 tiết mỗi lớp mỗi tuần (số tiết tuần = số tiết cả năm chia 35), mỗi lớp một phòng cố định, tránh trùng lớp và giáo viên, kèm 3 thay đổi mẫu (nghỉ, dạy thay, đổi phòng) cho lớp đầu tiên vào ngày hôm nay.
-2. Chưa làm: trang thời khóa biểu (`student.timetable`) + khối "Lịch học hôm nay" (khóa `today` của `DashboardService`) + test.
+2. **Đang làm (chia hai bước):** **2a xong (commit "The 7 nhom 2a")**: trang thời khóa biểu theo tuần (`student.timetable`, `StudentTimetableController`, view, menu, `StudentTimetableTest` 9 test). **2b chưa làm**: khóa `today` của `DashboardService` + khối "Lịch học hôm nay" ở Tổng quan + test.
 3. Chưa làm: `HomeworkService` + test + `HomeworkSeeder`.
 4. Chưa làm: trang bài tập (`student.homework`) + test.
 5. Chưa làm: `AnnouncementService` + sinh thông báo trong `ScorePublishService` + test.
 6. Chưa làm: trang `/thong-bao` thật, nút đã đọc, huy hiệu chuông, seeder thông báo + test.
 
-**Việc đầu tiên ở chat sau (nhóm 2):** xin bản trên ổ cứng của `routes/web.php`, `app/Services/Dashboard/DashboardService.php`, `resources/views/layouts/student.blade.php`, `resources/views/student/dashboard.blade.php`, `public/css/student.css`, `app/Http/Controllers/StudentDashboardController.php`, `tests/Feature/Dashboard/DashboardServiceTest.php`; rồi làm trang thời khóa biểu (`StudentTimetableController`, route `student.timetable`, view, mục menu "Thời khóa biểu" trỏ route thật) và khối "Lịch học hôm nay" ở Tổng quan (khóa `today` trong `DashboardService`, dùng `TimetableService::forDay`) kèm test; cân nhắc chia hai bước nhỏ, mỗi bước một commit.
+**Việc đầu tiên ở chat sau (bước 2b):** xin bản trên ổ cứng của `app/Services/Dashboard/DashboardService.php`, `resources/views/student/dashboard.blade.php`, `tests/Feature/Dashboard/DashboardServiceTest.php`, `tests/Feature/Dashboard/StudentDashboardTest.php`, `public/css/student.css`; rồi thêm khóa `today` vào `DashboardService::build` (danh sách tiết của hôm nay qua `TimetableService::forDay`, nhận `?TimetableService` làm tham số thứ năm của constructor, mặc định null thì tự tạo; cần nhớ `DashboardService` hiện có bốn tham số constructor và bước 5 của Thẻ 7 sẽ thêm `?AnnouncementService`, nên đặt thứ tự cho nhất quán), thay câu "Chưa có dữ liệu" ở khối "Lịch học hôm nay" bằng danh sách tiết (giờ, môn, giáo viên, phòng, nhãn Nghỉ, Dạy thay, Đổi phòng; không có tiết thì "Hôm nay không có tiết học.") kèm test; mỗi bước một commit.
 
 **Khi chạy serve sẽ thấy (sau nhóm 1):** chưa có gì mới trên trình duyệt vì nhóm 1 chưa có route hay giao diện (trang Tổng quan vẫn hiện "Chưa có dữ liệu" ở khối lịch học). Dữ liệu đã sẵn trong CSDL phát triển: 600 tiết thời khóa biểu cho 12 lớp năm 2026-2027 và 3 thay đổi mẫu của lớp 12A1 trong ngày chạy seeder. Kiểm bằng lệnh: `php artisan tinker --execute="echo count(app(App\Services\Timetable\TimetableService::class)->forDay(App\Models\Student::first(), now()));"` (người dùng đã chạy ra 4). **Chưa có gì để xem bằng mắt.**
+
+**Khi chạy serve sẽ thấy (sau bước 2a):** đăng nhập `HS001` (hoặc `PH001`) → mục "Thời khóa biểu" ở menu trái giờ bấm được và được đánh dấu đang xem → trang "Thời khóa biểu" có dòng "Tuần dd/mm/yyyy – dd/mm/yyyy", ba liên kết Tuần trước, Tuần này, Tuần sau, và sáu thẻ thứ Hai đến thứ Bảy (thẻ hôm nay ghi "(hôm nay)"). Mỗi tiết hiện tên môn, "Tiết N · 07:00–07:45", giáo viên, phòng; lớp 12A1 trong ngày chạy seeder có ba tiết đặc biệt (một tiết "Nghỉ" kèm ghi chú, một tiết "Dạy thay", một tiết "Đổi phòng"). Tuần nằm ngoài học kỳ hoặc chủ nhật thì hiện "Không có tiết học." Gõ `?date=2026-11-23` vào địa chỉ để xem tuần chứa ngày đó; ngày sai thì dùng tuần này. Khối "Lịch học hôm nay" ở Tổng quan vẫn "Chưa có dữ liệu" cho tới bước 2b. **Người dùng chưa xem bằng mắt.**
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 5. **Xong:** Phân tích học tập và cảnh báo.
 6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
 6b. **Xong (nhóm 1, 2, 3a, 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
-7. **Đang làm (nhóm 1 xong):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; cần thêm dữ liệu mẫu; thay `notifications` luôn 0 và nội dung trang `/thong-bao` hiện "Chưa có thông báo nào.").
+7. **Đang làm (nhóm 1 và bước 2a xong):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; cần thêm dữ liệu mẫu; thay `notifications` luôn 0 và nội dung trang `/thong-bao` hiện "Chưa có thông báo nào.").
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
@@ -187,7 +191,7 @@ Các nhóm:
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
 1. Commit hai file tài liệu và script gộp, không `git add .`.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: dòng đầu ghi lần 5 ngày 24/11/2026 và nhắc commit "The 7 nhom 1"; `CODE_THAM_KHAO.md` phải có `TimetableService.php` và `TimetableSeeder.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 6 ngày 24/11/2026 và nhắc commit "The 7 nhom 2a"; `CODE_THAM_KHAO.md` phải có `StudentTimetableController.php` và `timetable.blade.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -209,7 +213,7 @@ Các nhóm:
 - `StudentPolicy::view` cho giáo viên chỉ xét năm học hiện tại; `ScorePolicy` xét theo năm học của học kỳ; `TeachingAssignmentPolicy` và `SemesterResolver` xét năm học hiện tại.
 - `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (hiện không xảy ra).
 - Dữ liệu mẫu có thể còn điểm 2 chữ số thập phân; `ScoreSeeder` nên sinh 1 chữ số nếu muốn đúng quy chuẩn.
-- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (369 test qua ngày 24/11/2026 là kết quả người dùng chạy thật).
+- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (378 test qua ngày 24/11/2026 là kết quả người dùng chạy thật).
 - Bài học: AI từng gửi gói zip ghi đè nhầm `StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ); luôn đọc bản trên ổ cứng hoặc `git status` trước khi ghi đè. Ngày 15/11/2026 từng có view tồn tại trên ổ cứng (chưa commit) trong khi tài liệu ghi chưa có.
 - Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập, kiểm thẻ đã nằm giữa màn hình chưa.
 - (Thẻ 6b nhóm 1) Không còn tài khoản nào bị buộc đổi mật khẩu; migration vẫn để mặc định `true` (Factory và Seeder luôn đặt false nên không ảnh hưởng).
@@ -248,3 +252,4 @@ Các nhóm:
 - CSS form đã commit ở `7523c13`, người dùng chưa xem bằng mắt.
 - Bài học (6b): sau `git mv`, đường dẫn cũ không dùng được trong `git add -u` (báo "did not match any files"); chỉ cần `git add` đường dẫn mới. Kiểm lại bằng `git --no-pager log --oneline -4` và `git status --short` trước khi kết luận chưa commit.
 - (Thẻ 7, nhóm 1) `TimetableLesson` dùng hằng chuỗi trùng giá trị enum `TimetableChangeType` và `TimetableService` so khớp bằng `$change->type->value`; nếu đổi giá trị enum phải đổi cả hằng (cân nhắc đổi sang dùng thẳng enum sau). `TimetableService::forDay` lấy lớp từ `class_students` của năm học chứa ngày đó; nếu một học sinh có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (giống `DashboardService::className`, chưa có test). Ngày nằm giữa hai học kỳ hoặc ngoài năm học thì trả danh sách rỗng (nghỉ hè, nghỉ giữa kỳ). Chưa xử lý nhiều thay đổi cho cùng một tiết trong cùng một ngày (ràng buộc `unique(timetable_entry_id, change_date)` đã chặn ở CSDL). `TimetableSeeder` đã nạp 600 tiết; khối "Lịch học hôm nay" ở Tổng quan vẫn hiện "Chưa có dữ liệu" cho tới nhóm 2. Ba thay đổi mẫu gắn với ngày chạy seeder (hôm sau không còn hiện; chạy lại seeder để có ngày mới). Seeder chưa có test riêng. Intelephense báo nhầm P1006 ở `$entry->changes` (Model có thuộc tính `$changes`), chạy thật đúng; có thể đổi sang `getRelation('changes')` nếu muốn hết báo đỏ.
+- (Thẻ 7, bước 2a) Trang Thời khóa biểu mới có test HTTP, **người dùng chưa xem bằng mắt**; dùng lại `.grid`, `.card`, `.list`, `.chip`, `.filters`, `.btn` của `student.css`, không trau chuốt (Thẻ 11). Chỉ hiện thứ Hai đến thứ Sáu và thứ Bảy (không có Chủ nhật vì seeder không xếp). Controller gọi `forDay` sáu lần mỗi lần mở trang (mỗi lần vài truy vấn; chấp nhận được, có thể gộp sau). Tuần nằm giữa hai học kỳ hoặc ngoài năm học hiện rỗng. `?date=` sai thì dùng hôm nay, không báo lỗi.
