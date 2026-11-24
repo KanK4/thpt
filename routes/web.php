@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentAnalysisController;
 use App\Http\Controllers\StudentCombinationController;
@@ -30,6 +31,9 @@ Route::middleware('auth')->group(function () {
 
     // Trang Cá nhân của mọi vai trò (chỉ cần đăng nhập).
     Route::get('/ca-nhan', ProfileController::class)->name('profile.show');
+
+    // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
 
     // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
     Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
