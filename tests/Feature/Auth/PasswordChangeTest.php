@@ -25,7 +25,7 @@ class PasswordChangeTest extends TestCase
 
     private function change(array $overrides = [])
     {
-        return $this->from('/password/change')->put('/password/change', array_merge([
+        return $this->from(route('profile.show'))->put('/password/change', array_merge([
             'current_password' => self::OLD,
             'password' => self::NEW,
             'password_confirmation' => self::NEW,
@@ -54,7 +54,7 @@ class PasswordChangeTest extends TestCase
         $user = $this->user();
         $this->actingAs($user);
 
-        $this->change()->assertRedirect(route('home'));
+        $this->change()->assertRedirect(route('profile.show'))->assertSessionHas('status', 'Đã đổi mật khẩu.');
 
         $this->assertTrue(Hash::check(self::NEW, $user->fresh()->password));
     }

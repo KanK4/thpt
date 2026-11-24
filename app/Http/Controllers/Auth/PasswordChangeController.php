@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ChangePasswordRequest;
 use App\Services\Auth\PasswordChangeService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 
+/**
+ * Đổi mật khẩu tự nguyện. Form nằm ở trang Cá nhân (profile.show); đường dẫn cũ /password/change chỉ chuyển hướng về đó.
+ */
 class PasswordChangeController extends Controller
 {
-    public function edit(): View
+    public function edit(): RedirectResponse
     {
-        return view('auth.change-password');
+        return redirect()->route('profile.show');
     }
 
     public function update(ChangePasswordRequest $request, PasswordChangeService $service): RedirectResponse
@@ -20,6 +22,6 @@ class PasswordChangeController extends Controller
         $service->change($request->user(), $request->validated('password'));
         $request->session()->regenerate();
 
-        return redirect()->route('home');
+        return redirect()->route('profile.show')->with('status', 'Đã đổi mật khẩu.');
     }
 }

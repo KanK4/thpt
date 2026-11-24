@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentAnalysisController;
 use App\Http\Controllers\StudentCombinationController;
 use App\Http\Controllers\StudentDashboardController;
@@ -19,6 +20,7 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // Đổi mật khẩu tự nguyện: form nằm ở trang Cá nhân; GET /password/change chỉ chuyển hướng về đó.
     Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
     Route::put('/password/change', [PasswordChangeController::class, 'update'])
         ->middleware('throttle:6,1')
@@ -26,111 +28,114 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('/', HomeController::class)->name('home');
 
-        // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
-        Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
-            ->middleware([
-                EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
-                'can:view,student',
-            ])
-            ->name('student.dashboard');
+    // Trang Cá nhân của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/ca-nhan', ProfileController::class)->name('profile.show');
 
-        Route::get('/hoc-sinh/{student}/phan-tich', StudentAnalysisController::class)
-            ->middleware([
-                EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
-                'can:view,student',
-            ])
-            ->name('student.analysis');
+    // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
+    Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.dashboard');
 
-        // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
-        Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])
-            ->middleware([
-                EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
-                'can:view,student',
-            ])
-            ->name('student.goals');
+    Route::get('/hoc-sinh/{student}/phan-tich', StudentAnalysisController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.analysis');
 
-        Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
-            ->prefix('/hoc-sinh/{student}/muc-tieu')
-            ->group(function () {
-                Route::post('/', [StudentGoalController::class, 'store'])
+    // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.goals');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/muc-tieu')
+        ->group(function () {
+            Route::post('/', [StudentGoalController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.store');
+            Route::delete('/{goal}', [StudentGoalController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.destroy')
+                ->whereNumber('goal');
+        });
+
+    // Tổ hợp xét tuyển: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/to-hop', [StudentCombinationController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.combinations');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/to-hop')
+        ->group(function () {
+            Route::post('/', [StudentCombinationController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.store');
+            Route::delete('/{choice}', [StudentCombinationController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.destroy')
+                ->whereNumber('choice');
+        });
+
+    // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
+    // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố
+    // do ScorePublishService kiểm bằng ScorePolicy.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/nhap-diem')
+        ->name('teacher.scores.')
+        ->controller(TeacherScoreController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::middleware('can:view,assignment')->group(function () {
+                Route::get('/{assignment}', 'show')->name('show')->whereNumber('assignment');
+                Route::post('/{assignment}/diem', 'store')
+                    ->middleware('throttle:120,1')
+                    ->name('store')
+                    ->whereNumber('assignment');
+                Route::delete('/{assignment}/diem/{score}', 'destroy')
+                    ->name('destroy')
+                    ->whereNumber(['assignment', 'score']);
+
+                Route::post('/{assignment}/cong-bo', 'publish')
                     ->middleware('throttle:30,1')
-                    ->name('student.goals.store');
-                Route::delete('/{goal}', [StudentGoalController::class, 'destroy'])
-                    ->middleware('throttle:30,1')
-                    ->name('student.goals.destroy')
-                    ->whereNumber('goal');
+                    ->name('publish')
+                    ->whereNumber('assignment');
+                Route::get('/{assignment}/diem/{score}/thu-hoi', 'confirmUnpublish')
+                    ->name('unpublish.form')
+                    ->whereNumber(['assignment', 'score']);
+                Route::post('/{assignment}/diem/{score}/thu-hoi', 'unpublish')
+                    ->middleware('throttle:60,1')
+                    ->name('unpublish')
+                    ->whereNumber(['assignment', 'score']);
             });
+        });
 
-        // Tổ hợp xét tuyển: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
-        Route::get('/hoc-sinh/{student}/to-hop', [StudentCombinationController::class, 'index'])
-            ->middleware([
-                EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
-                'can:view,student',
-            ])
-            ->name('student.combinations');
+    // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
+    // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-ky')
+        ->name('admin.semesters.')
+        ->controller(SemesterController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
 
-        Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
-            ->prefix('/hoc-sinh/{student}/to-hop')
-            ->group(function () {
-                Route::post('/', [StudentCombinationController::class, 'store'])
-                    ->middleware('throttle:30,1')
-                    ->name('student.combinations.store');
-                Route::delete('/{choice}', [StudentCombinationController::class, 'destroy'])
-                    ->middleware('throttle:30,1')
-                    ->name('student.combinations.destroy')
-                    ->whereNumber('choice');
-            });
-
-        // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
-        // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố
-        // do ScorePublishService kiểm bằng ScorePolicy.
-        Route::middleware(EnsureRole::allow(Role::Teacher))
-            ->prefix('giao-vien/nhap-diem')
-            ->name('teacher.scores.')
-            ->controller(TeacherScoreController::class)
-            ->group(function () {
-                Route::get('/', 'index')->name('index');
-
-                Route::middleware('can:view,assignment')->group(function () {
-                    Route::get('/{assignment}', 'show')->name('show')->whereNumber('assignment');
-                    Route::post('/{assignment}/diem', 'store')
-                        ->middleware('throttle:120,1')
-                        ->name('store')
-                        ->whereNumber('assignment');
-                    Route::delete('/{assignment}/diem/{score}', 'destroy')
-                        ->name('destroy')
-                        ->whereNumber(['assignment', 'score']);
-
-                    Route::post('/{assignment}/cong-bo', 'publish')
-                        ->middleware('throttle:30,1')
-                        ->name('publish')
-                        ->whereNumber('assignment');
-                    Route::get('/{assignment}/diem/{score}/thu-hoi', 'confirmUnpublish')
-                        ->name('unpublish.form')
-                        ->whereNumber(['assignment', 'score']);
-                    Route::post('/{assignment}/diem/{score}/thu-hoi', 'unpublish')
-                        ->middleware('throttle:60,1')
-                        ->name('unpublish')
-                        ->whereNumber(['assignment', 'score']);
-                });
-            });
-
-        // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
-        // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
-        Route::middleware(EnsureRole::allow(Role::Admin))
-            ->prefix('quan-tri/hoc-ky')
-            ->name('admin.semesters.')
-            ->controller(SemesterController::class)
-            ->group(function () {
-                Route::get('/', 'index')->name('index');
-
-                Route::post('/{semester}/khoa', 'lock')
-                    ->middleware(['can:lock,semester', 'throttle:20,1'])
-                    ->name('lock')
-                    ->whereNumber('semester');
-                Route::post('/{semester}/mo-khoa', 'unlock')
-                    ->middleware(['can:unlock,semester', 'throttle:20,1'])
-                    ->name('unlock')
-                    ->whereNumber('semester');
-            });
+            Route::post('/{semester}/khoa', 'lock')
+                ->middleware(['can:lock,semester', 'throttle:20,1'])
+                ->name('lock')
+                ->whereNumber('semester');
+            Route::post('/{semester}/mo-khoa', 'unlock')
+                ->middleware(['can:unlock,semester', 'throttle:20,1'])
+                ->name('unlock')
+                ->whereNumber('semester');
+        });
 });
