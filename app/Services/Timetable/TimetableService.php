@@ -63,7 +63,7 @@ final class TimetableService
     private function lesson(TimetableEntry $entry): TimetableLesson
     {
         /** @var TimetableChange|null $change */
-        $change = $entry->changes->first();
+        $change = $entry->getRelation('changes')->first();
 
         $status = TimetableLesson::NORMAL;
         $teacher = $entry->teacher->full_name;

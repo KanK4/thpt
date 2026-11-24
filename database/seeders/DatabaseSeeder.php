@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             PeopleSeeder::class,
             ScoreSeeder::class,
             GoalSeeder::class,
+            TimetableSeeder::class,
         ]);
     }
 }
