@@ -15,52 +15,63 @@
 
 <header class="tch-header">
   <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
-    <div class="d-flex align-items-center gap-4">
+    <div class="d-flex align-items-center gap-3 gap-md-4">
       <a class="tch-brand" href="{{ route('home') }}">
         <span class="tch-brand-mark" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" focusable="false">
-            <path d="M8 1.5L1 5l7 3.5L15 5 8 1.5z" fill="currentColor"/>
-            <path d="M3.5 7.25v3.5C3.5 12.25 5.5 13.5 8 13.5s4.5-1.25 4.5-2.75v-3.5L8 9.5 3.5 7.25z" fill="currentColor" opacity="0.85"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="currentColor"/>
+            <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor" opacity="0.85"/>
           </svg>
         </span>
-        <span>THPT ABC <span class="tch-brand-sub">· Cổng học tập</span></span>
+        <span class="tch-brand-text">
+          <span class="tch-brand-title">THPT ABC</span>
+          <span class="tch-brand-sub">Cổng giáo viên</span>
+        </span>
       </a>
 
       <nav class="d-flex align-items-center gap-2" aria-label="Menu giáo viên">
         <a class="tch-link" href="{{ route('teacher.scores.index') }}" @if (request()->routeIs('teacher.scores.*')) aria-current="page" @endif>
-          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
             <path fill="currentColor" d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-11zm3 2a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 3a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 3a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1H5z"/>
           </svg>
-          Nhập điểm
+          <span>Nhập điểm</span>
         </a>
       </nav>
     </div>
 
     <div class="d-flex align-items-center gap-2">
-      <div class="tch-user-chip">
-        <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
-        <span class="tch-user-role">{{ auth()->user()->role->label() }}</span>
-      </div>
-      <form method="POST" action="{{ route('logout') }}" class="m-0">
-        @csrf
-        <button class="btn btn-sm btn-outline-primary tch-logout-btn" type="submit">Đăng xuất</button>
-      </form>
+      <details class="tch-user-menu">
+        <summary class="tch-user-chip">
+          <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
+          <span class="tch-user-role">{{ auth()->user()->role->label() }}</span>
+        </summary>
+        <ul class="tch-user-list">
+          <li><a href="{{ route('profile.show') }}">Cá nhân</a></li>
+          <li><a href="{{ route('profile.show') }}#doi-mat-khau">Đổi mật khẩu</a></li>
+          <li>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit">Đăng xuất</button>
+            </form>
+          </li>
+        </ul>
+      </details>
     </div>
   </div>
 </header>
 
 <main id="main" class="container-xxl py-4">
   @if (session('status'))
-    <div class="alert alert-success tch-alert d-flex align-items-center gap-2" role="status">
+    <div class="alert alert-success tch-alert d-flex align-items-center gap-2 mb-3" role="status">
       <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         <path fill="currentColor" d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
       </svg>
-      <div>{{ session('status') }}</div>
+      <div class="fw-medium">{{ session('status') }}</div>
     </div>
   @endif
 
   @if ($errors->any())
-    <div class="alert alert-danger tch-alert" role="alert">
+    <div class="alert alert-danger tch-alert mb-3" role="alert">
       <p class="fw-semibold mb-1 d-flex align-items-center gap-2">
         <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path fill="currentColor" d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>

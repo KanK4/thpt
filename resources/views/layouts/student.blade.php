@@ -22,7 +22,7 @@
         ['Mục tiêu', 'target', 'student.goals'],
         ['Tổ hợp xét tuyển', 'cap', 'student.combinations'],
         ['Trợ lý AI', 'ai', null],
-        ['Cá nhân', 'user', null],
+        ['Cá nhân', 'user', 'profile.show'],
     ];
 
     // Khối người dùng: luôn là NGƯỜI ĐĂNG NHẬP. $d['student'] là học sinh đang xem (có thể là con của phụ huynh).
@@ -48,7 +48,10 @@
   <div class="brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span><div><b>THPT ABC</b><small>Cổng học tập</small></div></div>
   <ul>
     @foreach ($menu as [$label, $icon, $route])
-      <li><a href="{{ $route ? route($route, $student) : '#' }}" @if ($route && request()->routeIs($route)) aria-current="page" @endif><svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span class="lbl">{{ $label }}</span></a></li>
+      @php
+          $url = $route === null ? '#' : ($route === 'profile.show' ? route($route) : route($route, $student));
+      @endphp
+      <li><a href="{{ $url }}" @if ($route && request()->routeIs($route)) aria-current="page" @endif><svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span class="lbl">{{ $label }}</span></a></li>
     @endforeach
     <li class="out">
       <form method="POST" action="{{ route('logout') }}">
@@ -63,7 +66,19 @@
 <header class="tb">
   <span class="tb-brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;border-radius:10px"><svg class="i" style="width:18px;height:18px"><use href="#cap"/></svg></span>THPT ABC</span>
   <button class="bell" type="button" aria-label="Thông báo, {{ $d['notifications'] }} chưa đọc"><svg class="i" aria-hidden="true"><use href="#bell"/></svg><span class="n" aria-hidden="true">{{ $d['notifications'] }}</span></button>
-  <a class="me" href="#" aria-label="{{ $meLabel }}"><span class="av" aria-hidden="true">{{ $initials }}</span><div><b>{{ $user->full_name }}</b><small>{{ $meSub }}</small></div></a>
+  <details class="me-menu">
+    <summary class="me" aria-label="{{ $meLabel }}"><span class="av" aria-hidden="true">{{ $initials }}</span><div><b>{{ $user->full_name }}</b><small>{{ $meSub }}</small></div><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg></summary>
+    <ul class="me-list">
+      <li><a href="{{ route('profile.show') }}">Cá nhân</a></li>
+      <li><a href="{{ route('profile.show') }}#doi-mat-khau">Đổi mật khẩu</a></li>
+      <li>
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit">Đăng xuất</button>
+        </form>
+      </li>
+    </ul>
+  </details>
 </header>
 
 <main id="main">

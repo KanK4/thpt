@@ -149,4 +149,32 @@ class ProfileTest extends TestCase
 
         $this->get(route('profile.show'))->assertOk()->assertSee('Đã đổi mật khẩu.');
     }
+        public function test_muc_ca_nhan_o_menu_trai_tro_toi_route_that_va_duoc_danh_dau(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+
+        $content = $this->actingAs($user)->get(route('profile.show'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/href="'.preg_quote(route('profile.show'), '/').'"\s+aria-current="page"/',
+            $content,
+        );
+    }
+
+    public function test_menu_ten_o_goc_phai_co_lien_ket_doi_mat_khau_cho_ca_bon_vai_tro(): void
+    {
+        $student = $this->user('student', 'Nguyen Van An');
+        $guardian = $this->user('guardian', 'Tran Thi Mai');
+        $this->profileOf($student, $guardian);
+        $users = [$student, $guardian, $this->user('teacher', 'Le Van Binh'), $this->user('admin', 'Quan Tri Vien')];
+
+        foreach ($users as $user) {
+            $this->actingAs($user)
+                ->get(route('profile.show'))
+                ->assertOk()
+                ->assertSee('<details', false)
+                ->assertSee(route('profile.show').'#doi-mat-khau', false);
+        }
+    }
 }

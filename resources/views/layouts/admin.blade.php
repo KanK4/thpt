@@ -24,14 +24,22 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-      <div class="tch-user-chip">
-        <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
-        <span class="tch-user-role">{{ auth()->user()->role->label() }}</span>
-      </div>
-      <form method="POST" action="{{ route('logout') }}" class="m-0">
-        @csrf
-        <button class="btn btn-sm btn-outline-primary tch-logout-btn" type="submit">Đăng xuất</button>
-      </form>
+      <details class="tch-user-menu">
+        <summary class="tch-user-chip">
+          <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
+          <span class="tch-user-role">{{ auth()->user()->role->label() }}</span>
+        </summary>
+        <ul class="tch-user-list">
+          <li><a href="{{ route('profile.show') }}">Cá nhân</a></li>
+          <li><a href="{{ route('profile.show') }}#doi-mat-khau">Đổi mật khẩu</a></li>
+          <li>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit">Đăng xuất</button>
+            </form>
+          </li>
+        </ul>
+      </details>
     </div>
   </div>
 </header>

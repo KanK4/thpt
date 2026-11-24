@@ -935,3 +935,14 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Menu thả xuống ở ô tên (Thẻ 6b nhóm 3) */
+.tch-user-menu{position:relative}
+.tch-user-menu>summary{list-style:none;cursor:pointer}
+.tch-user-menu>summary::-webkit-details-marker{display:none}
+.tch-user-menu>summary::after{content:"";width:.45rem;height:.45rem;margin-left:.25rem;border-right:2px solid #595959;border-bottom:2px solid #595959;transform:rotate(45deg) translateY(-2px)}
+.tch-user-menu[open]>summary::after{transform:rotate(-135deg)}
+.tch-user-list{position:absolute;right:0;top:calc(100% + .5rem);z-index:1030;min-width:12rem;margin:0;padding:.4rem;list-style:none;background:#ffffff;border:1px solid var(--tch-border);border-radius:14px;box-shadow:0 8px 24px rgba(24,32,58,.12)}
+.tch-user-list form{margin:0}
+.tch-user-list a,.tch-user-list button{display:block;width:100%;padding:.5rem .75rem;border:0;border-radius:10px;background:none;color:#18203a;font:inherit;font-size:.9rem;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.tch-user-list a:hover,.tch-user-list button:hover{background:var(--tch-primary-soft);color:#2c4fd9}
