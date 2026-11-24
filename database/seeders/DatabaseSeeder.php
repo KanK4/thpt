@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             ScoreSeeder::class,
             GoalSeeder::class,
             TimetableSeeder::class,
+            HomeworkSeeder::class,
         ]);
     }
 }
