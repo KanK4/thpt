@@ -153,6 +153,10 @@ $files = @(
     'app/Http/Controllers/StudentTimetableController.php',
     'resources/views/student/timetable.blade.php',
     'tests/Feature/Dashboard/StudentTimetableTest.php',
+    'app/Services/Homework/HomeworkItem.php',
+    'app/Services/Homework/HomeworkService.php',
+    'tests/Feature/Homework/HomeworkServiceTest.php',
+    'database/seeders/HomeworkSeeder.php',
     # Ngu canh hay phai xin lai (them o lan cap nhat 4 ngay 24/11/2026; file chua ton tai chi bi canh bao)
     'app/Models/School.php',
     'database/factories/SchoolFactory.php',
