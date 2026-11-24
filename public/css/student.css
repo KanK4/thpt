@@ -81,3 +81,23 @@ main{padding:8px clamp(16px,3vw,40px) 40px;max-width:1280px}
 @media(max-width:1023px){.side .out button{justify-content:center}}
 @media(max-width:699px){.side .out button{flex-direction:column;gap:2px;padding:6px 10px;min-width:72px;text-align:center}}
 .a-bad{background:var(--red-bg);color:var(--red)}
+/* Form, danh sách, bộ lọc cho trang Phân tích, Mục tiêu, Tổ hợp (thêm cuối file) */
+main>.card{margin-bottom:16px}
+main>.alert{margin-bottom:16px}
+main form p{margin:0 0 14px}
+main label{display:inline-block;margin-bottom:6px;font-size:.875rem;font-weight:600;color:var(--muted)}
+main select,main input[type="text"]{width:100%;max-width:360px;min-height:44px;font:inherit;color:var(--text);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;transition:border-color .2s}
+main select:hover,main input[type="text"]:hover{border-color:var(--primary)}
+main form button[type="submit"]{min-height:44px;padding:10px 20px;border:0;border-radius:14px;font:inherit;font-weight:600;background:var(--primary);color:var(--surface);cursor:pointer;transition:transform .2s,box-shadow .2s}
+main form button[type="submit"]:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+main form button[type="submit"]:active{transform:scale(.97)}
+main .list>li{display:grid;gap:8px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+main .list>li .row{margin-bottom:0}
+main .list>li .row span{padding:4px 12px;border-radius:10px;background:var(--soft);color:var(--primary);font-weight:600;font-size:.875rem}
+main .list form button[type="submit"]{min-height:36px;padding:6px 14px;font-size:.875rem;background:var(--red-bg);color:var(--red);box-shadow:none}
+main .list form button[type="submit"]:hover{background:var(--red);color:var(--surface)}
+.filters nav{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--chip)}
+.filters .btn{padding:8px 14px;border-radius:10px;font-size:.875rem;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
+.filters .btn:hover{color:var(--text)}
+.filters .btn[aria-current="true"]{background:var(--surface);color:var(--primary);box-shadow:var(--shadow)}
+@media(max-width:699px){main select,main input[type="text"]{max-width:none}}
