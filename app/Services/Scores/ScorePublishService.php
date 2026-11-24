@@ -2,15 +2,19 @@
 
 namespace App\Services\Scores;
 
+use App\Enums\AnnouncementType;
 use App\Enums\ScoreAuditAction;
 use App\Enums\ScoreStatus;
 use App\Models\ClassStudent;
 use App\Models\Score;
 use App\Models\ScoreAuditLog;
 use App\Models\Semester;
+use App\Models\Student;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use App\Services\Announcements\AnnouncementService;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -29,6 +33,10 @@ final class ScorePublishService
     public const REASON_MAX = 255;
 
     private const BATCH_SIZE = 500;
+
+    public function __construct(
+        private readonly ?AnnouncementService $announcements = null,
+    ) {}
 
     /**
      * Công bố mọi điểm nháp của một phân công (lớp + môn) trong một học kỳ.
@@ -83,6 +91,8 @@ final class ScorePublishService
                 );
             }
 
+            $this->announceGrades($actor, $assignment, $semester, $drafts);
+
             return $drafts->count();
         });
     }
@@ -135,6 +145,38 @@ final class ScorePublishService
         }
 
         return $reason;
+    }
+
+    /**
+     * Một thông báo "điểm mới" cho cả lớp (không kèm số điểm), gửi tới tài khoản học sinh và phụ huynh
+     * của những học sinh có điểm vừa được công bố. Chạy trong transaction của publishBatch.
+     *
+     * @param Collection<int, Score> $drafts các điểm vừa công bố
+     */
+    private function announceGrades(User $actor, TeachingAssignment $assignment, Semester $semester, Collection $drafts): void
+    {
+        $assignment->loadMissing(['schoolClass', 'subject']);
+        $subject = $assignment->subject->name;
+
+        $userIds = [];
+
+        foreach (Student::query()->whereIn('id', $drafts->pluck('student_id')->unique()->all())->get(['id', 'user_id', 'parent_user_id']) as $student) {
+            foreach ([$student->user_id, $student->parent_user_id] as $userId) {
+                if ($userId !== null) {
+                    $userIds[] = (int) $userId;
+                }
+            }
+        }
+
+        ($this->announcements ?? new AnnouncementService())->createForUsers(
+            $assignment->school_id,
+            $actor->id,
+            AnnouncementType::GradesPublished,
+            "Điểm mới: {$subject}",
+            "Lớp {$assignment->schoolClass->name} có điểm mới môn {$subject} học kỳ {$semester->number}.",
+            $assignment->class_id,
+            $userIds,
+        );
     }
 
     /**

@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Scores;
 
+use App\Enums\AnnouncementType;
 use App\Enums\ScoreAuditAction;
 use App\Enums\ScoreStatus;
 use App\Enums\ScoreType;
 use App\Enums\SubjectType;
 use App\Models\AcademicYear;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
 use App\Models\ClassStudent;
 use App\Models\School;
 use App\Models\SchoolClass;
@@ -154,6 +157,30 @@ class ScorePublishServiceTest extends TestCase
 
         ClassStudent::create([
             'class_id' => $class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $this->year->id,
+        ]);
+
+        return $student;
+    }
+
+    /** Học sinh có cả tài khoản học sinh và tài khoản phụ huynh. */
+    private function studentWithAccounts(string $code, ?SchoolClass $class = null): Student
+    {
+        $studentUser = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+        $guardianUser = User::factory()->passwordChanged()->guardian()->create(['school_id' => $this->school->id]);
+
+        $student = Student::create([
+            'school_id' => $this->school->id,
+            'user_id' => $studentUser->id,
+            'parent_user_id' => $guardianUser->id,
+            'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}",
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::create([
+            'class_id' => ($class ?? $this->class)->id,
             'student_id' => $student->id,
             'academic_year_id' => $this->year->id,
         ]);
@@ -449,5 +476,100 @@ class ScorePublishServiceTest extends TestCase
             ['published', 'unpublished', 'updated', 'published'],
             ScoreAuditLog::query()->orderBy('id')->pluck('action')->all(),
         );
+    }
+
+    // ---------------------------------------------------------------- thông báo khi công bố
+
+    public function test_cong_bo_tao_mot_thong_bao_cho_hoc_sinh_va_phu_huynh(): void
+    {
+        $student = $this->studentWithAccounts('HS010');
+        $this->scoreOf($student, $this->math, $this->semester);
+
+        $this->publishAll();
+
+        $announcement = Announcement::query()->sole();
+        $this->assertSame(AnnouncementType::GradesPublished, $announcement->type);
+        $this->assertSame($this->class->id, $announcement->class_id);
+        $this->assertSame($this->teacherUser->id, $announcement->created_by);
+        $this->assertSame($this->school->id, $announcement->school_id);
+        $this->assertSame('Điểm mới: Mon TOAN', $announcement->title);
+        $this->assertSame('Lớp 12A1 có điểm mới môn Mon TOAN học kỳ 1.', $announcement->body);
+
+        $this->assertEquals(
+            collect([$student->user_id, $student->parent_user_id])->sort()->values()->all(),
+            AnnouncementRecipient::query()->pluck('user_id')->sort()->values()->all(),
+        );
+    }
+
+    public function test_nhieu_diem_cua_cung_hoc_sinh_chi_tao_mot_thong_bao(): void
+    {
+        $student = $this->studentWithAccounts('HS010');
+        $this->scoreOf($student, $this->math, $this->semester, ScoreType::Regular, 1);
+        $this->scoreOf($student, $this->math, $this->semester, ScoreType::Regular, 2);
+        $this->scoreOf($student, $this->math, $this->semester, ScoreType::Midterm, 1, '8.00');
+
+        $this->assertSame(3, $this->publishAll());
+
+        $this->assertSame(1, Announcement::query()->count());
+        $this->assertSame(2, AnnouncementRecipient::query()->count());
+    }
+
+    public function test_chi_gui_cho_hoc_sinh_co_diem_vua_cong_bo(): void
+    {
+        $withDraft = $this->studentWithAccounts('HS010');
+        $withPublishedOnly = $this->studentWithAccounts('HS011');
+        $this->scoreOf($withDraft, $this->math, $this->semester);
+        $this->scoreOf($withPublishedOnly, $this->math, $this->semester, status: ScoreStatus::Published);
+
+        $this->publishAll();
+
+        $recipients = AnnouncementRecipient::query()->pluck('user_id')->all();
+
+        $this->assertEqualsCanonicalizing([$withDraft->user_id, $withDraft->parent_user_id], $recipients);
+    }
+
+    public function test_hoc_sinh_chua_co_tai_khoan_thi_khong_tao_thong_bao(): void
+    {
+        $this->scoreOf($this->student, $this->math, $this->semester);
+
+        $this->assertSame(1, $this->publishAll());
+
+        $this->assertSame(0, Announcement::query()->count());
+        $this->assertSame(0, AnnouncementRecipient::query()->count());
+    }
+
+    public function test_khong_co_diem_nhap_thi_khong_tao_thong_bao(): void
+    {
+        $student = $this->studentWithAccounts('HS010');
+        $this->scoreOf($student, $this->math, $this->semester, status: ScoreStatus::Published);
+
+        $this->assertSame(0, $this->publishAll());
+
+        $this->assertSame(0, Announcement::query()->count());
+    }
+
+    public function test_thu_hoi_khong_tao_thong_bao(): void
+    {
+        $student = $this->studentWithAccounts('HS010');
+        $score = $this->scoreOf($student, $this->math, $this->semester, status: ScoreStatus::Published);
+
+        $this->service->unpublish($this->teacherUser, $score, 'Nhap nham diem');
+
+        $this->assertSame(0, Announcement::query()->count());
+    }
+
+    public function test_khong_co_quyen_cong_bo_thi_khong_tao_thong_bao(): void
+    {
+        [$otherUser] = $this->teacher('GV002');
+        $student = $this->studentWithAccounts('HS010');
+        $this->scoreOf($student, $this->math, $this->semester);
+
+        $this->assertRaises(
+            AuthorizationException::class,
+            fn () => $this->publishAll($otherUser),
+            'Giao vien khong duoc phan cong khong duoc cong bo',
+        );
+
+        $this->assertSame(0, Announcement::query()->count());
     }
 }
