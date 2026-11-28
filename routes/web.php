@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationReadController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudentAiController;
 use App\Http\Controllers\StudentAnalysisController;
 use App\Http\Controllers\StudentCombinationController;
 use App\Http\Controllers\StudentDashboardController;
@@ -70,6 +71,16 @@ Route::middleware('auth')->group(function () {
             'can:view,student',
         ])
         ->name('student.homework');
+
+    // Trợ lý AI: chỉ chính học sinh (xem lịch sử và gửi tin).
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:chat,student'])
+        ->prefix('/hoc-sinh/{student}/tro-ly-ai')
+        ->group(function () {
+            Route::get('/', [StudentAiController::class, 'index'])->name('student.ai');
+            Route::post('/', [StudentAiController::class, 'send'])
+                ->middleware('throttle:'.config('ai.limits.throttle_per_minute').',1')
+                ->name('student.ai.send');
+        });
 
     // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
     Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])

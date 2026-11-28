@@ -21,7 +21,7 @@
         ['Bài tập', 'task', 'student.homework'],
         ['Mục tiêu', 'target', 'student.goals'],
         ['Tổ hợp xét tuyển', 'cap', 'student.combinations'],
-        ['Trợ lý AI', 'ai', null],
+        ['Trợ lý AI', 'ai', 'student.ai'],
         ['Cá nhân', 'user', 'profile.show'],
     ];
 
