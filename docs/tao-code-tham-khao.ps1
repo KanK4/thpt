@@ -201,6 +201,11 @@ $files = @(
     'app/Services/Ai/AiChatService.php',
     'tests/Feature/Ai/AiChatServiceTest.php',
     'tests/Feature/Authorization/StudentChatPolicyTest.php',
+    'app/Http/Requests/Ai/SendAiMessageRequest.php',
+    'app/Http/Controllers/StudentAiController.php',
+    'resources/views/student/ai.blade.php',
+    'tests/Feature/Dashboard/StudentAiTest.php',
+    'public/js/student-ai.js',
     'composer.json',
     'phpunit.xml',
     '.env.example'

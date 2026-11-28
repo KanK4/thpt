@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 7 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 3"; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1, 2, 3 XONG; nhóm 4 XONG.** Nếu `git status --short` không còn 3 file nhóm 4 chưa theo dõi/chưa commit hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 8 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 5"; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1 đến 5 XONG; còn nhóm 6.** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -166,9 +166,13 @@ Cập nhật lần cuối: **lần 7 ngày 28/11/2026**, trạng thái kho ở c
 
 64. (commit "The 8 nhom 3") Thẻ 8 nhóm 3: `AiChatMessage`, `AiException`, `AiClient`, `GeminiClient`, `FakeAiClient`, `GeminiClientTest` (9), `FakeAiClientTest` (3), sửa `config/ai.php` (`thinking_level`, model `gemini-3.8-flash`), `.env.example`, script gộp. 455 test qua (1367 assertion). Bài học: `Http::fake` bằng arrow function bắt biến theo giá trị, vòng lặp đổi mã phải dùng `function () use (&$biến)`.
 
-65. (CHƯA CHẠY TEST, CHƯA COMMIT) Thẻ 8 nhóm 4: `app/Services/Ai/AiChatService.php` (mới), `app/Providers/AppServiceProvider.php` (sửa: `bind(AiClient::class, fn () => GeminiClient::fromConfig())`), `tests/Feature/Ai/AiChatServiceTest.php` (mới, kỳ vọng 9 test, tổng khoảng 464), script gộp thêm 2 dòng.
+65. (commit "The 8 nhom 4") Thẻ 8 nhóm 4: `AiChatService`, `AppServiceProvider` (bind `AiClient` với `GeminiClient::fromConfig()`), `AiChatServiceTest` (9 test). 3 file. Test qua.
 
-Toàn bộ bộ test: người dùng đã chạy sau nhóm 3 ngày 28/11/2026: **455 test qua (1367 assertion)**; nhóm 4 chưa chạy (kỳ vọng khoảng 464).
+- `ff3a5de`, `73009e7` cập nhật tài liệu lần 7 ngày 28/11 (không tính số thứ tự).
+
+66. (commit "The 8 nhom 5") Thẻ 8 nhóm 5: `SendAiMessageRequest`, `StudentAiController`, view `student/ai.blade.php`, 2 route `student.ai` và `student.ai.send` trong `routes/web.php`, mục menu "Trợ lý AI" trỏ route thật trong `layouts/student.blade.php`, `StudentAiTest` (15 test). 6 file (3 mới + test mới, 2 sửa). **479 test qua (1462 assertion).**
+
+Toàn bộ bộ test: người dùng đã chạy sau nhóm 5 ngày 28/11/2026: **479 test qua (1462 assertion)**.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -338,13 +342,11 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau nhóm 5):** chưa có gì mới trên trình duyệt: trang `/thong-bao` vẫn ghi "Chưa có thông báo nào." và chuông vẫn số 0 (nhóm 6 mới làm). Dữ liệu được sinh ngầm: đăng nhập `GV001`, mở bảng điểm có điểm nháp, bấm "Công bố N điểm nháp", rồi kiểm bằng lệnh `php artisan tinker --execute="echo App\Models\AnnouncementRecipient::count();"` (số người nhận bằng số tài khoản học sinh và phụ huynh có điểm vừa công bố, tối đa 2 mỗi học sinh). **Chưa có gì để xem bằng mắt.**
 
-## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1, 2, 3 XONG; nhóm 4 viết xong chưa chạy)
+## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1 đến 5 XONG; còn nhóm 6)
 
-Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG (commit "The 8 nhom 3"); 4 `AiChatService` + test (đã viết, chờ chạy test và commit); 5 controller, route, view chat, menu + test HTTP; 6 trang admin bật/tắt AI, seeder, test.
+Các nhóm: 1 XONG (`bc018ce`: `config/ai.php`, `AiSettings`, `StudentPolicy::chat`); 2 XONG (`f1e2230`: `StudentAiContext`); 3 XONG (`AiClient`, `GeminiClient`, `FakeAiClient`); 4 XONG (`AiChatService`, bind `AiClient`); 5 XONG (trang chat, route, menu); **6 CÒN LẠI:** trang admin bật/tắt AI (layout admin), seeder bật AI cho dữ liệu mẫu, test. Thiết kế nhóm 6 (AI tự quyết, chưa ai duyệt): bật/tắt ghi vào bảng `settings` (khóa `ai.enabled`, dòng của trường); thêm case vào enum `ActivityAction` và ghi `activity_logs` khi bật hoặc tắt; quyền chỉ admin cùng trường; nếu quá 6 file thì chia 6a (service + test) và 6b (trang admin, route, menu admin, seeder, test).
 
-**Việc đầu tiên ở chat mới:** (1) `git status --short`; (2) nếu đủ 3 file nhóm 4 thì chạy `php artisan test tests/Feature/Ai/AiChatServiceTest.php` rồi `php artisan test`, sửa nếu đỏ; (3) commit nhóm 4 (`git add` đường dẫn cụ thể, `commit` không dấu); (4) làm nhóm 5 (controller, route, view chat, đổi mục menu "Trợ lý AI" từ `#` sang route thật + test HTTP).
-
-**Khi chạy serve sẽ thấy:** chưa có gì mới (nhóm 4 chưa có route hay giao diện). Kiểm thử bằng lệnh sau khi có khóa trong `.env`: `php artisan tinker --execute="echo app()->make(App\Services\Ai\GeminiClient::class, ['config' => config('ai.gemini')])->generate('Tra loi ngan', [new App\Services\Ai\AiChatMessage(App\Enums\MessageRole::User, 'Xin chao')]);"` (chạy thật mới gọi mạng; nếu lỗi `cURL error 60` thì đặt `curl.cainfo` trong `php.ini`).
+**Khi chạy serve sẽ thấy (sau nhóm 5):** mục "Trợ lý AI" ở menu trái của học sinh bấm được và được đánh dấu đang xem. Khi chưa có dòng `ai.enabled`, trang chỉ ghi "Trợ lý AI đang tắt.". Để thử chat thật, bật công tắc bằng một lệnh tinker (xem lệnh ở dưới), đăng nhập `HS001`, mở "Trợ lý AI", gõ câu hỏi, bấm "Gửi": trang tải lại kèm câu trả lời của Gemini và cuộc trò chuyện hiện ở danh sách cuối trang. Phụ huynh (`PH001`) không có mục chat hoạt động: gõ thẳng địa chỉ thì 403. Nếu hiện "Trợ lý AI đang bận..." thì xem `storage/logs/laravel.log` (dòng "Tro ly AI loi"): lỗi 400/403 thường do khóa hoặc tên mô hình, lỗi `cURL error 60` thì đặt `curl.cainfo` trong `php.ini`. **Người dùng chưa xem bằng mắt và chưa gọi Gemini thật.**
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
@@ -355,7 +357,7 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG (commit "The 8 nhom 3
 
  7. **Xong (nhóm 1 đến 6):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; có thời khóa biểu, bài tập, thông báo mẫu).
 
- 8. **ĐANG LÀM (nhóm 1, 2, 3 XONG; nhóm 4 viết xong chưa chạy):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
+ 8. **ĐANG LÀM (nhóm 1 đến 5 XONG; còn nhóm 6):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 
  9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 
@@ -369,7 +371,7 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG (commit "The 8 nhom 3
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 7 ngày 28/11/2026; `CODE_THAM_KHAO.md` phải có `AiChatService.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 8 ngày 28/11/2026; `CODE_THAM_KHAO.md` phải có `StudentAiController.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -520,3 +522,5 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG (commit "The 8 nhom 3
 * (Thẻ 8, nhóm 3) Mô hình mặc định đổi sang `gemini-3.8-flash` (AI chưa kiểm được tên này có trong danh sách của khóa người dùng; kiểm trên Google AI Studio). `thinking_level` `low` có thể bị mô hình khác từ chối (lỗi 400): đặt `GEMINI_THINKING_LEVEL=` để trống thì không gửi. `GeminiClient` chưa có thử lại khi lỗi 429 hay 5xx (AI tự quyết, để `AiChatService` báo lỗi nhẹ nhàng). `AiException` cố ý không chứa khóa API hay nội dung phản hồi. Các test dùng `Http::fake` nên chưa từng gọi Gemini thật; chưa ai thử gọi thật. Nếu `.env` thật còn `GEMINI_MODEL=gemini-2.5-flash` thì sửa lại.
 
 * (Thẻ 8, nhóm 4) `AiChatService` gọi mô hình NGOÀI transaction, chỉ lưu hội thoại và hai tin sau khi có câu trả lời (lỗi thì không lưu gì, không tính vào giới hạn ngày). Hai yêu cầu cùng lúc có thể vượt giới hạn ngày vài tin (không khóa). Tiêu đề hội thoại là 60 ký tự đầu của tin đầu tiên. Lịch sử gửi kèm cắt theo `history_messages` và bỏ tin trợ lý nằm đầu. System prompt tiếng Việt do AI tự soạn, chưa thử với Gemini thật; chưa ai gọi Gemini thật. Lỗi mô hình ghi vào log (`Log::warning`) không kèm khóa.
+
+* (Thẻ 8, nhóm 5) Trang chat mới có test HTTP với `FakeAiClient`; **người dùng chưa xem bằng mắt và chưa gọi Gemini thật**. Form gửi tin tải lại cả trang (không JavaScript, chờ vài giây khi mô hình trả lời; có thể quá `timeout` 20 giây). Lịch sử hiện toàn bộ tin của cuộc đang mở (chưa phân trang), danh sách cuộc trò chuyện tối đa 20. Chưa có nút xóa cuộc trò chuyện. `index` gọi `DashboardService::build` chỉ để layout có `$d` (hơi thừa, như các trang khác). `throttle` đọc `config('ai.limits.throttle_per_minute')` lúc nạp route nên test không kiểm được giới hạn này. Test "lỗi hiện ở đầu trang" dựa vào flash session còn lại ở lần `get` kế tiếp (đã qua). Test của trang kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp).
