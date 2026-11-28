@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 3 ngày 28/11/2026**, trạng thái kho sau commit code bước 6c của Thẻ 7 (`81dcef9`; tài liệu lần 2 ở `beb31a7` và `0f1d752`; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): mới chốt thiết kế, chưa có code.** Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 7 nhom 6c" thì bản này đã cũ.
+Cập nhật lần cuối: **lần 4 ngày 28/11/2026**, trạng thái kho sau commit code nhóm 1 của Thẻ 8 (`7a0ba59`; tài liệu lần 3 ở `8574534`; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1 XONG, kế tiếp nhóm 2.** Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 8 nhom 1" thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -86,8 +86,9 @@ Cập nhật lần cuối: **lần 3 ngày 28/11/2026**, trạng thái kho sau c
 
 - `cc305d9` cập nhật tài liệu lần 1 ngày 28/11 (không tính số thứ tự).
 61. `81dcef9` Thẻ 7 nhóm 6 bước 6c: `database/seeders/AnnouncementSeeder.php` (mới; 4 thông báo mẫu cho 5 học sinh đầu và phụ huynh, `HS001` đã đọc 2, chạy lại được) và `DatabaseSeeder` gọi thêm `AnnouncementSeeder` sau `HomeworkSeeder`; script gộp thêm dòng `AnnouncementSeeder.php`. 3 file (1 mới, 2 sửa). Người dùng đã chạy seeder hai lần (`4 / 16`), 424 test vẫn qua, và đã chạy `php artisan serve` thấy chức năng ổn. **Thẻ 7 XONG.**
+62. `7a0ba59` Thẻ 8 nhóm 1: `config/ai.php`, `app/Services/Ai/AiSettings.php` (công tắc bật/tắt AI, mặc định tắt), `StudentPolicy::chat` (chỉ chính học sinh), `.env.example` thêm hai biến Gemini, `AiSettingsTest` (6 test), `StudentChatPolicyTest` (5 test). 6 file (4 mới, 2 sửa). 435 test qua.
 
-Toàn bộ bộ test: người dùng đã chạy sau 6b ngày 28/11/2026: **424 test qua (1290 assertion)** (416 cũ + 2 của 6a + 6 của 6b).
+Toàn bộ bộ test: người dùng đã chạy sau nhóm 1 của Thẻ 8 ngày 28/11/2026: **435 test qua (1303 assertion)** (424 cũ + 6 + 5).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -146,11 +147,11 @@ Các nhóm:
 2. **Xong, `6fa6b9c`:** `CombinationResult`, `CombinationScoreService`, test.
 3. **Xong, `75b7a66`:** gắn vào `DashboardService`, view Tổng quan, `student-dashboard.js`; test.
 4. **Xong (bước 4a, 4b, 4c, 4d):** trang học sinh đặt mục tiêu và chọn tổ hợp. Thiết kế (AI tự quyết, chưa ai duyệt):
-   - Quyền: chỉ chính học sinh được ghi (`StudentPolicy::manage`); phụ huynh, giáo viên, admin chỉ xem. Route ghi dùng `EnsureRole::allow(Student)` cộng `can:manage,student`; hai trang đọc dùng `EnsureRole::allow(Student, Guardian, Admin)` cộng `can:view,student`.
-   - Hai trang ứng với hai mục menu (mục "Mục tiêu" đã trỏ route thật từ 4b, mục "Tổ hợp xét tuyển" trỏ route thật từ 4c): "Mục tiêu" (`student.goals`, `StudentGoalController` với `index`, `store`, `destroy`) và "Tổ hợp xét tuyển" (`student.combinations`, `StudentCombinationController` với `index`, `store`, `destroy`). Chỉ dùng form HTML thường, không JavaScript, nhận dấu phẩy; thông báo và lỗi hiện ở đầu hai view mới (layout student chưa hiển thị `session('status')`).
-   - `GoalService`: khóa dòng học sinh làm mutex rồi tìm mục tiêu theo (học sinh, năm học, học kỳ, môn hoặc `whereNull`) để chống trùng; `school_id` và `academic_year_id` lấy từ học kỳ; môn phải cùng trường và là môn tính điểm; học sinh phải có lớp trong năm học của học kỳ; học kỳ đã kết thúc (`end_date` trước hôm nay) thì không đặt mới; mục tiêu từ 1,0 đến 10,0, tối đa 1 chữ số thập phân (đọc từ `config('grading.goals')`).
-   - `CombinationChoiceService`: mỗi học sinh một lựa chọn cho mỗi tổ hợp, chọn lại thì đổi nguồn điểm; luôn lưu `academic_year_id` null (nghĩa là năm mới nhất có điểm); tối đa 3 tổ hợp.
-   - Các bước: **4a xong** (config, `StudentPolicy::manage`, hai service, hai test); **4b xong** (`SaveGoalRequest`, `StudentGoalController`, 3 route, view mục tiêu, menu "Mục tiêu", `StudentGoalTest`); **4c xong** (`SaveCombinationRequest`, `StudentCombinationController`, 3 route `student.combinations*`, view tổ hợp, menu "Tổ hợp xét tuyển", `StudentCombinationTest`); **4d** `GoalSeeder` (mục tiêu ĐTB chung kỳ đang chạy và 1 đến 2 tổ hợp cho vài học sinh mẫu, gồm `HS001`) và `DatabaseSeeder`.
+  - Quyền: chỉ chính học sinh được ghi (`StudentPolicy::manage`); phụ huynh, giáo viên, admin chỉ xem. Route ghi dùng `EnsureRole::allow(Student)` cộng `can:manage,student`; hai trang đọc dùng `EnsureRole::allow(Student, Guardian, Admin)` cộng `can:view,student`.
+  - Hai trang ứng với hai mục menu (mục "Mục tiêu" đã trỏ route thật từ 4b, mục "Tổ hợp xét tuyển" trỏ route thật từ 4c): "Mục tiêu" (`student.goals`, `StudentGoalController` với `index`, `store`, `destroy`) và "Tổ hợp xét tuyển" (`student.combinations`, `StudentCombinationController` với `index`, `store`, `destroy`). Chỉ dùng form HTML thường, không JavaScript, nhận dấu phẩy; thông báo và lỗi hiện ở đầu hai view mới (layout student chưa hiển thị `session('status')`).
+  - `GoalService`: khóa dòng học sinh làm mutex rồi tìm mục tiêu theo (học sinh, năm học, học kỳ, môn hoặc `whereNull`) để chống trùng; `school_id` và `academic_year_id` lấy từ học kỳ; môn phải cùng trường và là môn tính điểm; học sinh phải có lớp trong năm học của học kỳ; học kỳ đã kết thúc (`end_date` trước hôm nay) thì không đặt mới; mục tiêu từ 1,0 đến 10,0, tối đa 1 chữ số thập phân (đọc từ `config('grading.goals')`).
+  - `CombinationChoiceService`: mỗi học sinh một lựa chọn cho mỗi tổ hợp, chọn lại thì đổi nguồn điểm; luôn lưu `academic_year_id` null (nghĩa là năm mới nhất có điểm); tối đa 3 tổ hợp.
+  - Các bước: **4a xong** (config, `StudentPolicy::manage`, hai service, hai test); **4b xong** (`SaveGoalRequest`, `StudentGoalController`, 3 route, view mục tiêu, menu "Mục tiêu", `StudentGoalTest`); **4c xong** (`SaveCombinationRequest`, `StudentCombinationController`, 3 route `student.combinations*`, view tổ hợp, menu "Tổ hợp xét tuyển", `StudentCombinationTest`); **4d** `GoalSeeder` (mục tiêu ĐTB chung kỳ đang chạy và 1 đến 2 tổ hợp cho vài học sinh mẫu, gồm `HS001`) và `DatabaseSeeder`.
 
 **Khi chạy serve sẽ thấy (sau 4c):** đăng nhập `HS001` → bấm mục "Mục tiêu" ở menu trái (giờ đã bấm được, được đánh dấu đang xem) → trang "Mục tiêu học tập" có dòng "Đang xem: Học kỳ N", thẻ "Mục tiêu của học kỳ N" (hiện "Bạn chưa đặt mục tiêu cho học kỳ này." nếu chưa có) và form "Đặt hoặc sửa mục tiêu": chọn "Điểm trung bình chung" hoặc một môn, nhập số từ 1,0 đến 10,0 (nhận dấu phẩy), bấm "Lưu mục tiêu" → trang tải lại có thông báo "Đã lưu mục tiêu." và mục tiêu hiện trong danh sách kèm nút "Xóa". Đặt lại cho cùng một môn thì thay mục tiêu cũ. Nhập sai (chữ, quá 10, hơn 1 chữ số thập phân) thì hiện lỗi ở đầu trang. Sang trang Tổng quan: khối "Mục tiêu học kỳ" hiện thanh tiến độ khi kỳ đó đã có điểm công bố, và biểu đồ có đường mục tiêu nét đứt nếu có mục tiêu ĐTB chung. Đăng nhập `PH001` vào cùng trang chỉ thấy danh sách, không có form hay nút xóa. Học kỳ đã kết thúc thì không có form (chỉ xem). Khối "Điểm tổ hợp tham khảo" hiện "Bạn chưa chọn tổ hợp nào." cho đến khi bạn chọn tổ hợp ở trang Tổ hợp xét tuyển (xem bên dưới). **Người dùng chưa xem bằng mắt** (bố cục form, thông báo, thanh tiến độ).
 
@@ -205,24 +206,21 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau nhóm 5):** chưa có gì mới trên trình duyệt: trang `/thong-bao` vẫn ghi "Chưa có thông báo nào." và chuông vẫn số 0 (nhóm 6 mới làm). Dữ liệu được sinh ngầm: đăng nhập `GV001`, mở bảng điểm có điểm nháp, bấm "Công bố N điểm nháp", rồi kiểm bằng lệnh `php artisan tinker --execute="echo App\Models\AnnouncementRecipient::count();"` (số người nhận bằng số tài khoản học sinh và phụ huynh có điểm vừa công bố, tối đa 2 mỗi học sinh). **Chưa có gì để xem bằng mắt.**
 
-## Thẻ 8 - Trợ lý AI: ĐANG LÀM (đã chốt thiết kế, chưa có code)
+## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1 XONG)
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Chi tiết đầy đủ ở `BOI_CANH.md` mục 4 (bullet Thẻ 8). Tóm tắt: dùng Google Gemini qua REST; không thêm bảng (dùng `ai_conversations`, `ai_messages`, `settings`); chỉ học sinh chat; ngữ cảnh chỉ từ dữ liệu đã công bố qua `DashboardService`, không gửi định danh; công tắc `ai.enabled` mặc định tắt; `AiClient` có bản giả cho test.
 
-Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `StudentAiContext` + test; 3 `AiClient`, `GeminiClient`, `FakeAiClient` + test; 4 `AiChatService` + test; 5 controller, route, view chat, menu + test HTTP; 6 trang admin bật/tắt AI, seeder, test. Chưa nhóm nào xong.
+Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `StudentAiContext` + test; 3 `AiClient`, `GeminiClient`, `FakeAiClient` + test; 4 `AiChatService` + test; 5 controller, route, view chat, menu + test HTTP; 6 trang admin bật/tắt AI, seeder, test. Nhóm 1 XONG (`7a0ba59`); kế tiếp nhóm 2.
 
-**Việc đầu tiên ở chat mới (người dùng làm trước khi AI viết code):**
-1. Tạo khóa Gemini mới trên AI Studio (khóa cũ đã lộ trong chat), xóa khóa cũ, dán vào `.env` dòng `GEMINI_API_KEY=...` (và có thể `GEMINI_MODEL=gemini-2.5-flash`). Không đưa khóa vào chat hay tài liệu.
-2. Chạy lệnh thử mạng từ PHP (kết quả 200 hoặc 404 đều là mạng ổn; lỗi `cURL error 60` nghĩa là thiếu CA, cần đặt `curl.cainfo` trong `php.ini`): `php artisan tinker --execute="echo Illuminate\Support\Facades\Http::get('https://generativelanguage.googleapis.com')->status();"`
-3. Chạy lại script gộp để Project knowledge có `AiConversation`, `AiMessage`, `Setting`, `config/services.php`, `config/app.php`, `bootstrap/app.php`, `composer.json`, `phpunit.xml`, `.env.example` (script đã thêm sẵn các dòng này).
+**Việc đầu tiên ở chat mới:** làm nhóm 2 (`StudentAiContext`: dựng ngữ cảnh gửi cho mô hình từ `DashboardService::build`, chỉ điểm đã công bố, không họ tên, mã học sinh hay tên giáo viên) + test.
 
-**Khi chạy serve sẽ thấy:** chưa có gì mới (chưa có code). Mục menu "Trợ lý AI" vẫn trỏ `#`.
+**Khi chạy serve sẽ thấy:** chưa có gì mới (nhóm 1 chưa có route hay giao diện). Mục menu "Trợ lý AI" vẫn trỏ `#`. Công tắc AI mặc định TẮT; muốn thử bằng lệnh: `php artisan tinker --execute="echo (int) app(App\Services\Ai\AiSettings::class)->isEnabled(1);"` (ra 0 khi chưa có dòng nào).
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 5. **Xong:** Phân tích học tập và cảnh báo.
 6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
 6b. **Xong (nhóm 1, 2, 3a, 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
 7. **Xong (nhóm 1 đến 6):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; có thời khóa biểu, bài tập, thông báo mẫu).
-8. **ĐANG LÀM (đã chốt thiết kế, chưa có code):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
+8. **ĐANG LÀM (nhóm 1 XONG):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
@@ -230,7 +228,7 @@ Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
 1. Commit hai file tài liệu và script gộp, không `git add .`.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: dòng đầu ghi lần 3 ngày 28/11/2026 và nhắc commit "The 7 nhom 6c" `81dcef9`; `CODE_THAM_KHAO.md` phải có `AnnouncementSeeder.php` (tìm chữ `AnnouncementSeeder`). Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 4 ngày 28/11/2026 và nhắc commit "The 8 nhom 1" `7a0ba59`; `CODE_THAM_KHAO.md` phải có `AnnouncementSeeder.php` (tìm chữ `AnnouncementSeeder`). Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -304,3 +302,4 @@ Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `
 - (Thẻ 7, 6c) `AnnouncementSeeder` xóa mọi thông báo của trường có `created_by` null rồi nạp lại: nếu sau này có thông báo hệ thống thật cũng để `created_by` null thì chạy seeder sẽ xóa luôn (chỉ ảnh hưởng môi trường phát triển vì seeder từ chối chạy ở production). `AnnouncementSeeder` chưa có test riêng. Nội dung thông báo mẫu cố định (Toán, học kỳ 1), không bám dữ liệu thật của lớp. `git add` vẫn cảnh báo CRLF thành LF với file mới (chỉ là cảnh báo).
 - Cả Thẻ 7 (thời khóa biểu, bài tập, thông báo) do AI tự thiết kế, chưa được giáo viên hay nhà trường duyệt; giao diện làm lại ở Thẻ 11.
 - (Thẻ 8) Khóa Gemini đầu tiên đã lỡ dán vào chat (28/11/2026): phải tạo khóa mới. Gói miễn phí Gemini có hạn mức và điều khoản dữ liệu chưa xác nhận; vì vậy không gửi họ tên, mã học sinh hay tên giáo viên. Tên mô hình `gemini-2.5-flash` và cách gọi REST AI chưa kiểm với tài liệu hiện hành; khóa dạng `AQ.` khác dạng `AIza` thường gặp, nếu gọi lỗi 400 hoặc 403 thì kiểm lại khóa.
+- (Thẻ 8, nhóm 1) `AiSettings::isEnabled` chạy một truy vấn mỗi lần gọi (chưa có cache, ổn vì chỉ gọi ở trang chat và lúc gửi tin). Các giới hạn trong `config/ai.php` là giá trị tạm của AI, chưa ai duyệt. Hai biến `.env` mới cần có ở máy thật; thiếu `GEMINI_API_KEY` thì `GeminiClient` (nhóm 3) phải báo lỗi nhẹ nhàng thay vì gọi mạng.

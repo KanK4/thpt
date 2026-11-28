@@ -185,6 +185,11 @@ $files = @(
     'config/services.php',
     'config/app.php',
     'bootstrap/app.php',
+    'app/Enums/MessageRole.php',
+    'config/ai.php',
+    'app/Services/Ai/AiSettings.php',
+    'tests/Feature/Ai/AiSettingsTest.php',
+    'tests/Feature/Authorization/StudentChatPolicyTest.php',
     'composer.json',
     'phpunit.xml',
     '.env.example'
