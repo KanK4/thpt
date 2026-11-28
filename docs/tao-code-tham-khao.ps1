@@ -161,6 +161,10 @@ $files = @(
     'app/Http/Controllers/StudentHomeworkController.php',
     'resources/views/student/homework.blade.php',
     'tests/Feature/Dashboard/StudentHomeworkTest.php',
+    # Nhom 5 cua The 7 (thong bao khi cong bo diem)
+    'app/Services/Announcements/AnnouncementItem.php',
+    'app/Services/Announcements/AnnouncementService.php',
+    'tests/Feature/Announcements/AnnouncementServiceTest.php',
     # Ngu canh hay phai xin lai (them o lan cap nhat 4 ngay 24/11/2026; file chua ton tai chi bi canh bao)
     'app/Models/School.php',
     'database/factories/SchoolFactory.php',
