@@ -177,7 +177,17 @@ $files = @(
     'app/Enums/CommentOutcome.php',
     'config/security.php',
     'app/Providers/AppServiceProvider.php',
-    'database/seeders/AnnouncementSeeder.php'
+    'database/seeders/AnnouncementSeeder.php',
+    # Thẻ 8 (Trợ lý AI): ngữ cảnh cần thiết; KHÔNG BAO GIỜ thêm .env vào đây (chứa khóa API)
+    'app/Models/AiConversation.php',
+    'app/Models/AiMessage.php',
+    'app/Models/Setting.php',
+    'config/services.php',
+    'config/app.php',
+    'bootstrap/app.php',
+    'composer.json',
+    'phpunit.xml',
+    '.env.example'
 )
 
 $migrations = @(Get-ChildItem 'database/migrations' -Filter '*.php' | Sort-Object Name | ForEach-Object { 'database/migrations/' + $_.Name })
@@ -213,6 +223,9 @@ foreach ($f in $files) {
     $lang = 'php'
     if ($f.EndsWith('.css')) { $lang = 'css' }
     elseif ($f.EndsWith('.js')) { $lang = 'js' }
+    elseif ($f.EndsWith('.json')) { $lang = 'json' }
+    elseif ($f.EndsWith('.xml')) { $lang = 'xml' }
+    elseif ($f.EndsWith('.example')) { $lang = 'ini' }
     $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
     [void]$sb.AppendLine("## FILE: $f")
     [void]$sb.AppendLine('````' + $lang)
