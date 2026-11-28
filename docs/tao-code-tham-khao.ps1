@@ -205,6 +205,10 @@ $files = @(
     'app/Http/Controllers/StudentAiController.php',
     'resources/views/student/ai.blade.php',
     'tests/Feature/Dashboard/StudentAiTest.php',
+    'app/Policies/SchoolPolicy.php',
+    'app/Services/Ai/AiToggleService.php',
+    'tests/Feature/Ai/AiToggleServiceTest.php',
+    'database/seeders/AiSeeder.php',
     'composer.json',
     'phpunit.xml',
     '.env.example'

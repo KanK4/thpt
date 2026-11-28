@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 8 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 5"; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1 đến 5 XONG; còn nhóm 6.** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 9 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 6a"; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1 đến 5 và 6a XONG; còn 6b (trang admin).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -168,11 +168,13 @@ Cập nhật lần cuối: **lần 8 ngày 28/11/2026**, trạng thái kho ở c
 
 65. (commit "The 8 nhom 4") Thẻ 8 nhóm 4: `AiChatService`, `AppServiceProvider` (bind `AiClient` với `GeminiClient::fromConfig()`), `AiChatServiceTest` (9 test). 3 file. Test qua.
 
-- `ff3a5de`, `73009e7` cập nhật tài liệu lần 7 ngày 28/11 (không tính số thứ tự).
+* `ff3a5de`, `73009e7` cập nhật tài liệu lần 7 ngày 28/11 (không tính số thứ tự).
 
 66. (commit "The 8 nhom 5") Thẻ 8 nhóm 5: `SendAiMessageRequest`, `StudentAiController`, view `student/ai.blade.php`, 2 route `student.ai` và `student.ai.send` trong `routes/web.php`, mục menu "Trợ lý AI" trỏ route thật trong `layouts/student.blade.php`, `StudentAiTest` (15 test). 6 file (3 mới + test mới, 2 sửa). **479 test qua (1462 assertion).**
 
-Toàn bộ bộ test: người dùng đã chạy sau nhóm 5 ngày 28/11/2026: **479 test qua (1462 assertion)**.
+67. (commit "The 8 nhom 6a") Thẻ 8 nhóm 6a: `ActivityAction` thêm `AiEnabled`, `AiDisabled`; `SchoolPolicy` (mới, `manageAi`); `AiToggleService` (mới); `AiSeeder` (mới); `DatabaseSeeder` gọi thêm `AiSeeder`; `AiToggleServiceTest` (7 test, mới). 6 file (4 mới, 2 sửa). **486 test qua (1495 assertion).**
+
+Toàn bộ bộ test: người dùng đã chạy sau nhóm 6a ngày 28/11/2026: **486 test qua (1495 assertion)**.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -342,11 +344,13 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau nhóm 5):** chưa có gì mới trên trình duyệt: trang `/thong-bao` vẫn ghi "Chưa có thông báo nào." và chuông vẫn số 0 (nhóm 6 mới làm). Dữ liệu được sinh ngầm: đăng nhập `GV001`, mở bảng điểm có điểm nháp, bấm "Công bố N điểm nháp", rồi kiểm bằng lệnh `php artisan tinker --execute="echo App\Models\AnnouncementRecipient::count();"` (số người nhận bằng số tài khoản học sinh và phụ huynh có điểm vừa công bố, tối đa 2 mỗi học sinh). **Chưa có gì để xem bằng mắt.**
 
-## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1 đến 5 XONG; còn nhóm 6)
+## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1 đến 5 và 6a XONG; còn 6b)
 
-Các nhóm: 1 XONG (`bc018ce`: `config/ai.php`, `AiSettings`, `StudentPolicy::chat`); 2 XONG (`f1e2230`: `StudentAiContext`); 3 XONG (`AiClient`, `GeminiClient`, `FakeAiClient`); 4 XONG (`AiChatService`, bind `AiClient`); 5 XONG (trang chat, route, menu); **6 CÒN LẠI:** trang admin bật/tắt AI (layout admin), seeder bật AI cho dữ liệu mẫu, test. Thiết kế nhóm 6 (AI tự quyết, chưa ai duyệt): bật/tắt ghi vào bảng `settings` (khóa `ai.enabled`, dòng của trường); thêm case vào enum `ActivityAction` và ghi `activity_logs` khi bật hoặc tắt; quyền chỉ admin cùng trường; nếu quá 6 file thì chia 6a (service + test) và 6b (trang admin, route, menu admin, seeder, test).
+Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG; 4 XONG; 5 XONG (trang chat); **6 chia hai phần:** **6a XONG** (`AiToggleService`, `SchoolPolicy::manageAi`, nhật ký, `AiSeeder`, 7 test); **6b CÒN LẠI:** trang admin bật/tắt AI (request, controller, route `admin.ai.*`, view `admin/ai/index`, mục menu admin, `AdminAiSettingsTest`). Thiết kế 6a (AI tự quyết, chưa ai duyệt): bật hoặc tắt luôn ghi dòng `settings` riêng của trường (ghi đè dòng chung); nhật ký `activity_logs` chỉ ghi khi giá trị hiệu lực thật sự đổi; quyền chỉ admin cùng trường.
 
 **Khi chạy serve sẽ thấy (sau nhóm 5):** mục "Trợ lý AI" ở menu trái của học sinh bấm được và được đánh dấu đang xem. Khi chưa có dòng `ai.enabled`, trang chỉ ghi "Trợ lý AI đang tắt.". Để thử chat thật, bật công tắc bằng một lệnh tinker (xem lệnh ở dưới), đăng nhập `HS001`, mở "Trợ lý AI", gõ câu hỏi, bấm "Gửi": trang tải lại kèm câu trả lời của Gemini và cuộc trò chuyện hiện ở danh sách cuối trang. Phụ huynh (`PH001`) không có mục chat hoạt động: gõ thẳng địa chỉ thì 403. Nếu hiện "Trợ lý AI đang bận..." thì xem `storage/logs/laravel.log` (dòng "Tro ly AI loi"): lỗi 400/403 thường do khóa hoặc tên mô hình, lỗi `cURL error 60` thì đặt `curl.cainfo` trong `php.ini`. **Người dùng chưa xem bằng mắt và chưa gọi Gemini thật.**
+
+**Khi chạy serve sẽ thấy (sau nhóm 6a):** vì đã chạy `AiSeeder`, trang "Trợ lý AI" của `HS001` không còn ghi "Trợ lý AI đang tắt." mà hiện khung chat và form "Gửi câu hỏi"; gõ câu hỏi, bấm "Gửi" thì gọi Gemini thật (cần `GEMINI_API_KEY` và `GEMINI_MODEL` đúng trong `.env`; lỗi thì xem `storage/logs/laravel.log`). Chưa có trang admin để bật hoặc tắt (nhóm 6b). Muốn tắt tạm: `php artisan tinker --execute="App\Models\Setting::where('setting_key','ai.enabled')->update(['setting_value'=>'0']);"`. **Người dùng chưa xem bằng mắt và chưa gọi Gemini thật.**
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
@@ -357,7 +361,7 @@ Các nhóm: 1 XONG (`bc018ce`: `config/ai.php`, `AiSettings`, `StudentPolicy::ch
 
  7. **Xong (nhóm 1 đến 6):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; có thời khóa biểu, bài tập, thông báo mẫu).
 
- 8. **ĐANG LÀM (nhóm 1 đến 5 XONG; còn nhóm 6):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
+ 8. **ĐANG LÀM (nhóm 1 đến 5 và 6a XONG; còn 6b):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 
  9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 
@@ -371,7 +375,7 @@ Các nhóm: 1 XONG (`bc018ce`: `config/ai.php`, `AiSettings`, `StudentPolicy::ch
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 8 ngày 28/11/2026; `CODE_THAM_KHAO.md` phải có `StudentAiController.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 9 ngày 28/11/2026; `CODE_THAM_KHAO.md` phải có `AiToggleService.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -524,3 +528,5 @@ Các nhóm: 1 XONG (`bc018ce`: `config/ai.php`, `AiSettings`, `StudentPolicy::ch
 * (Thẻ 8, nhóm 4) `AiChatService` gọi mô hình NGOÀI transaction, chỉ lưu hội thoại và hai tin sau khi có câu trả lời (lỗi thì không lưu gì, không tính vào giới hạn ngày). Hai yêu cầu cùng lúc có thể vượt giới hạn ngày vài tin (không khóa). Tiêu đề hội thoại là 60 ký tự đầu của tin đầu tiên. Lịch sử gửi kèm cắt theo `history_messages` và bỏ tin trợ lý nằm đầu. System prompt tiếng Việt do AI tự soạn, chưa thử với Gemini thật; chưa ai gọi Gemini thật. Lỗi mô hình ghi vào log (`Log::warning`) không kèm khóa.
 
 * (Thẻ 8, nhóm 5) Trang chat mới có test HTTP với `FakeAiClient`; **người dùng chưa xem bằng mắt và chưa gọi Gemini thật**. Form gửi tin tải lại cả trang (không JavaScript, chờ vài giây khi mô hình trả lời; có thể quá `timeout` 20 giây). Lịch sử hiện toàn bộ tin của cuộc đang mở (chưa phân trang), danh sách cuộc trò chuyện tối đa 20. Chưa có nút xóa cuộc trò chuyện. `index` gọi `DashboardService::build` chỉ để layout có `$d` (hơi thừa, như các trang khác). `throttle` đọc `config('ai.limits.throttle_per_minute')` lúc nạp route nên test không kiểm được giới hạn này. Test "lỗi hiện ở đầu trang" dựa vào flash session còn lại ở lần `get` kế tiếp (đã qua). Test của trang kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp).
+
+* (Thẻ 8, nhóm 6a) Bật hoặc tắt luôn tạo dòng `settings` riêng của trường, nên sau lần đầu dòng chung (`school_id` null) không còn tác dụng với trường đó. `AiToggleService` khóa dòng trường nhưng `AiSettings::isEnabled` đọc không khóa (đủ dùng vì chỉ admin của trường thao tác). `AiSeeder` chưa có test riêng. Nhật ký bật/tắt chưa có chỗ xem trên giao diện.
