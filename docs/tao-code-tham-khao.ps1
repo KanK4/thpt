@@ -165,6 +165,8 @@ $files = @(
     'app/Services/Announcements/AnnouncementItem.php',
     'app/Services/Announcements/AnnouncementService.php',
     'tests/Feature/Announcements/AnnouncementServiceTest.php',
+    # Nhom 6 cua The 7 (trang thong bao that, nut da doc)
+    'app/Http/Controllers/NotificationReadController.php',
     # Ngu canh hay phai xin lai (them o lan cap nhat 4 ngay 24/11/2026; file chua ton tai chi bi canh bao)
     'app/Models/School.php',
     'database/factories/SchoolFactory.php',
