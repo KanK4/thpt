@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             GoalSeeder::class,
             TimetableSeeder::class,
             HomeworkSeeder::class,
+            AnnouncementSeeder::class,
         ]);
     }
 }
