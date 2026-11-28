@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 7 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 3"; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1, 2, 3 XONG; nhóm 4 ĐÃ VIẾT NHƯNG CHƯA CHẠY TEST VÀ CHƯA COMMIT (3 file ở mục 65).** Nếu `git status --short` không còn 3 file nhóm 4 chưa theo dõi/chưa commit hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 7 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 3"; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1, 2, 3 XONG; nhóm 4 XONG.** Nếu `git status --short` không còn 3 file nhóm 4 chưa theo dõi/chưa commit hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
