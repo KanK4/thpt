@@ -176,9 +176,8 @@ $files = @(
     'app/Enums/StudentStatus.php',
     'app/Enums/CommentOutcome.php',
     'config/security.php',
-    'app/Providers/AppServiceProvider.php'
-
-        'database/seeders/AnnouncementSeeder.php',
+    'app/Providers/AppServiceProvider.php',
+    'database/seeders/AnnouncementSeeder.php'
 )
 
 $migrations = @(Get-ChildItem 'database/migrations' -Filter '*.php' | Sort-Object Name | ForEach-Object { 'database/migrations/' + $_.Name })
