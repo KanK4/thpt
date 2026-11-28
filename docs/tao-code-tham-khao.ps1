@@ -205,7 +205,6 @@ $files = @(
     'app/Http/Controllers/StudentAiController.php',
     'resources/views/student/ai.blade.php',
     'tests/Feature/Dashboard/StudentAiTest.php',
-    'public/js/student-ai.js',
     'composer.json',
     'phpunit.xml',
     '.env.example'
