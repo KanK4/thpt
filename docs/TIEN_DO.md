@@ -1,175 +1,294 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 6 ngày 28/11/2026**, trạng thái kho ở commit `2a7a6c9` (tài liệu lần 5; code mới nhất `f1e2230` là Thẻ 8 nhóm 2; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1 và 2 XONG, nhóm 3 ĐÃ VIẾT NHƯNG CHƯA CHẠY TEST VÀ CHƯA COMMIT.** Nếu `git status --short` không còn 8 file nhóm 3 chưa theo dõi (xem mục 64) hoặc `git --no-pager log --oneline -5` có commit mới hơn `2a7a6c9` thì bản này đã cũ.
+Cập nhật lần cuối: **lần 7 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 3"; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1, 2, 3 XONG; nhóm 4 ĐÃ VIẾT NHƯNG CHƯA CHẠY TEST VÀ CHƯA COMMIT (3 file ở mục 65).** Nếu `git status --short` không còn 3 file nhóm 4 chưa theo dõi/chưa commit hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
-1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
-2. `39ed399` Khung giao diện học sinh bằng Blade, trang Tổng quan dùng dữ liệu mẫu (route tạm `/demo/tong-quan`).
-3. `a1ddbae` Thay `User`, `UserFactory`, `DatabaseSeeder` mặc định; thêm `School`, `Student`, `Teacher`.
-4. `1e3352b` Thêm 27 Model, 9 Enum, lệnh `dev:check-models`.
-5. `3637c97` Seeder dữ liệu mẫu (450 học sinh, 30 giáo viên, 51.362 điểm).
-6. `22a3785` `GradeCalculator` (số nguyên, 10 test), `ScoreSeeder` dùng `GradeCalculator`.
-7. `a931e2e` CSDL test riêng `hoc_tap_thpt_test`, chốt chặn trong `tests/TestCase.php`, 3 test nền.
-8. `e135861` Đăng nhập: `LoginService` + `LoginResult`, `LoginController`, `LoginRequest`, `config/security.php`, trang đăng nhập, trang chủ tạm `home`, `LoginTest` (11 test). Đưa `docs/BOI_CANH.md` và `docs/TIEN_DO.md` vào Git.
-9. `ec46ebd` Xóa `tests/Feature/ExampleTest.php` mặc định.
+
+ 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
+
+ 2. `39ed399` Khung giao diện học sinh bằng Blade, trang Tổng quan dùng dữ liệu mẫu (route tạm `/demo/tong-quan`).
+
+ 3. `a1ddbae` Thay `User`, `UserFactory`, `DatabaseSeeder` mặc định; thêm `School`, `Student`, `Teacher`.
+
+ 4. `1e3352b` Thêm 27 Model, 9 Enum, lệnh `dev:check-models`.
+
+ 5. `3637c97` Seeder dữ liệu mẫu (450 học sinh, 30 giáo viên, 51.362 điểm).
+
+ 6. `22a3785` `GradeCalculator` (số nguyên, 10 test), `ScoreSeeder` dùng `GradeCalculator`.
+
+ 7. `a931e2e` CSDL test riêng `hoc_tap_thpt_test`, chốt chặn trong `tests/TestCase.php`, 3 test nền.
+
+ 8. `e135861` Đăng nhập: `LoginService` + `LoginResult`, `LoginController`, `LoginRequest`, `config/security.php`, trang đăng nhập, trang chủ tạm `home`, `LoginTest` (11 test). Đưa `docs/BOI_CANH.md` và `docs/TIEN_DO.md` vào Git.
+
+ 9. `ec46ebd` Xóa `tests/Feature/ExampleTest.php` mặc định.
+
 10. `6743b2c` State `passwordChanged()` cho `UserFactory`.
+
 11. `14ecba6` Buộc đổi mật khẩu lần đầu: `EnsurePasswordChanged`, `PasswordChangeController`, `PasswordChangeService`, `ChangePasswordRequest`, trang `auth/change-password`, `ForcePasswordChangeTest` (9 test).
+
 12. `57701cd` Sửa giao diện auth (icon con mắt, viền focus, nút Đăng xuất outline, căn giữa thẻ).
+
 13. `ed0c21c` Phân quyền hai lớp: `EnsureRole`, `StudentPolicy`, `StudentDashboardController`, route `student.dashboard`, `StudentAccessTest` (9 test).
+
 14. `3ce495b` Trang chủ: `HomeController` truyền `$student`, nút Tổng quan trỏ route thật, `HomeLinkTest` (4 test).
+
 15. `e091f30` Bỏ route tạm `/demo/tong-quan`; menu "Tổng quan" trỏ `student.dashboard`; `DemoRouteRemovedTest` (2 test).
+
 16. `d342017` Mở `StudentPolicy::view` cho giáo viên (cùng trường; chủ nhiệm hoặc có phân công ở lớp của học sinh, trong năm học hiện tại); `TeacherStudentPolicyTest` (4 test).
+
 17. `69d224f` `ScorePolicy` (`create`, `update`, `delete`); `ScorePolicyTest`.
+
 18. `7da8f30` `ScoreEntryService` (tạo, sửa, xóa điểm; kiểm quyền; kiểm cột `seq`; ghi `score_audit_logs` cùng transaction); 11 test.
+
 19. `e454124` `SaveScoreRequest` (0 đến 10, tối đa 1 chữ số thập phân, đổi dấu phẩy); 9 test.
-- `015c032` cập nhật tài liệu (không tính số thứ tự).
+
+* `015c032` cập nhật tài liệu (không tính số thứ tự).
+
 20. `13ab1a9` `Teacher::teachingAssignments` và `SemesterResolver`; 8 test.
+
 21. `12dd3a7` `TeachingAssignmentPolicy`; 5 test.
+
 22. `86b9a70` `ScoreSheet` + `ScoreSheetService`; 8 test.
+
 23. `1140dee` `TeacherScoreController` (`index`, `show`, `store`, `destroy`) và 4 route `teacher.scores.*`.
-- `2e5b121`, `6776834` cập nhật tài liệu.
+
+* `2e5b121`, `6776834` cập nhật tài liệu.
+
 24. `43b7e7f` Giao diện giáo viên và trang nhập điểm (`layouts/teacher`, `teacher/scores/{index,sheet}`, `teacher.css`, `errors/403`, nút "Nhập điểm" ở trang chủ). Người dùng đã chạy thật trên trình duyệt. Bản đã commit là bản người dùng tự đổi giao diện.
+
 25. `dad91d4` `TeacherScoreControllerTest` (30 test HTTP).
+
 26. `d9a5bd6` Enum `ScoreAuditAction`; `ScoreAuditActionTest` (3 test).
+
 27. `8658a05` `ScorePolicy::publish` và `unpublish`; `ScorePolicyTest` tổng 21 test.
+
 28. `203f2d6` `ScorePublishService` (`publishBatch`, `unpublish` kèm lý do); 15 test.
+
 29. `d6c3cf5` Công bố và thu hồi qua HTTP (`PublishScoresRequest`, `UnpublishScoreRequest`, 3 route, view `unpublish`, `ScoreSheet::draftCount()`); `TeacherScorePublishTest` (25 test).
+
 30. `3829cb7` `SemesterPolicy`, `SemesterLockService`, enum `ActivityAction`; 15 test.
+
 31. `db363de` Trang admin khóa và mở khóa học kỳ (`Admin\SemesterController`, `UnlockSemesterRequest`, 3 route, `layouts/admin`, `admin/semesters/index`); `AdminSemesterLockTest` (16 test).
-- `dfec0cc`, `40d7b97`, `85a167e`, `ea82806` cập nhật tài liệu và script gộp (không tính số thứ tự).
+
+* `dfec0cc`, `40d7b97`, `85a167e`, `ea82806` cập nhật tài liệu và script gộp (không tính số thứ tự).
+
 32. `a053df6` Thẻ 4 bước 1: `StudentReportService`, `SemesterReport`, `SubjectAverage`; 9 test.
-- `ddb2384`, `1da2915` cập nhật tài liệu và script.
+
+* `ddb2384`, `1da2915` cập nhật tài liệu và script.
+
 33. `f9ae151` Thẻ 4 bước 2: `DashboardService`, `StudentDashboardController`, `student/dashboard.blade.php`, `student-dashboard.js` dùng số liệu thật; 13 test mới (7 + 6).
-- `8d98377` cập nhật tài liệu sau bước 2.
+
+* `8d98377` cập nhật tài liệu sau bước 2.
+
 34. `1c23c09` Thẻ 4 bước 3: `layouts/student.blade.php` lấy người dùng từ `auth()->user()`, nút Đăng xuất là form POST có `@csrf`; `student.css` thêm khối nút Đăng xuất ở cuối file; `StudentLayoutTest` (3 test); `StudentDashboardTest` sửa một dòng assert. 4 file.
+
 35. `e0cffcd` Thẻ 4 bước 4: xóa `app/Services/Dashboard/DemoDashboardData.php` (không còn nơi dùng).
-- `857d621` cập nhật tài liệu và script sau Thẻ 4 (không tính số thứ tự).
+
+* `857d621` cập nhật tài liệu và script sau Thẻ 4 (không tính số thứ tự).
+
 36. `913df98` Thẻ 5 bước 1: enum `InsightKind`, `Insight`, `InsightDetector` (lớp thuần phát hiện môn cần quan tâm từ `SemesterReport`), `InsightDetectorTest` (10 test). 4 file mới.
-- `16c6b06` cập nhật tài liệu sau Thẻ 5 bước 1 (không tính số thứ tự).
+
+* `16c6b06` cập nhật tài liệu sau Thẻ 5 bước 1 (không tính số thứ tự).
+
 37. `247c273` Thẻ 5 bước 2: `DashboardService` thêm khóa `alerts` (dùng `InsightDetector`), khối "Cần quan tâm" ở `student/dashboard.blade.php`, `.a-bad` ở cuối `student.css`, thêm test vào `DashboardServiceTest` và `StudentDashboardTest` (4 test mới). 5 file.
-- `bba8e82` cập nhật tài liệu lần 3 sau Thẻ 5 bước 2 (không tính số thứ tự).
+
+* `bba8e82` cập nhật tài liệu lần 3 sau Thẻ 5 bước 2 (không tính số thứ tự).
+
 38. `9c5698d` Thẻ 5 bước 3: trang Phân tích riêng: `StudentAnalysisController`, view `student/analysis.blade.php`, route `student.analysis` trong `routes/web.php`, mục menu "Phân tích" trong `layouts/student.blade.php`, `StudentAnalysisTest` (9 test). 5 file (3 mới, 2 sửa).
-- `199059d` cập nhật tài liệu lần 4 và script (không tính số thứ tự).
+
+* `199059d` cập nhật tài liệu lần 4 và script (không tính số thứ tự).
+
 39. `c288ae5` Thẻ 6 nhóm 1: `GoalProgress`, `GoalProgressService` (tiến độ mục tiêu học kỳ), `GoalProgressServiceTest` (7 test). 3 file mới.
+
 40. `6fa6b9c` Thẻ 6 nhóm 2: `CombinationResult`, `CombinationScoreService` (điểm tổ hợp tham khảo), `CombinationScoreServiceTest` (10 test). 3 file mới.
+
 41. `75b7a66` Thẻ 6 nhóm 3: `DashboardService` thêm khóa `goals` và `combinations` (hai service Thẻ 6 nhận qua constructor, mặc định null), `trend['goal']` lấy từ mục tiêu ĐTB chung của kỳ đang xem; view Tổng quan hiện khối "Mục tiêu học kỳ" (thanh tiến độ) và "Điểm tổ hợp tham khảo"; `student-dashboard.js` tính trục dưới theo cả mục tiêu và sửa nhãn tooltip; 9 test mới (6 + 3). 5 file sửa.
+
 42. (commit "The 6 nhom 4a") Thẻ 6 nhóm 4 bước 4a: `config/grading.php` thêm mục `goals` (`min` "1.0", `max` "10.0", `max_combinations` 3); `StudentPolicy::manage` (chỉ chính học sinh); `GoalService` (`save`, `delete`); `CombinationChoiceService` (`save`, `remove`); `GoalServiceTest` (12 test); `CombinationChoiceServiceTest` (7 test). 6 file (4 mới, 2 sửa). Chưa có route hay giao diện.
-- `1ab60f6` cập nhật tài liệu lần 7 (không tính số thứ tự).
+
+* `1ab60f6` cập nhật tài liệu lần 7 (không tính số thứ tự).
+
 43. `db83830` Thẻ 6 nhóm 4 bước 4b: `SaveGoalRequest`, `StudentGoalController` (`index`, `store`, `destroy`), view `student/goals.blade.php`, 3 route (`student.goals`, `student.goals.store`, `student.goals.destroy`) trong `routes/web.php`, mục menu "Mục tiêu" trỏ route thật trong `layouts/student.blade.php`, `StudentGoalTest` (15 test). 6 file (4 mới, 2 sửa).
-- `144e9e5` cập nhật tài liệu lần 8 (không tính số thứ tự).
+
+* `144e9e5` cập nhật tài liệu lần 8 (không tính số thứ tự).
+
 44. (commit "The 6 nhom 4c") Thẻ 6 nhóm 4 bước 4c: `SaveCombinationRequest`, `StudentCombinationController` (`index`, `store`, `destroy`), view `student/combinations.blade.php`, 3 route (`student.combinations`, `student.combinations.store`, `student.combinations.destroy`) trong `routes/web.php`, mục menu "Tổ hợp xét tuyển" trỏ route thật trong `layouts/student.blade.php`, `StudentCombinationTest` (15 test). 6 file (4 mới, 2 sửa).
+
 45. (commit "The 6 nhom 4d") Thẻ 6 nhóm 4 bước 4d: `GoalSeeder` (mới), `DatabaseSeeder` gọi thêm `GoalSeeder`. 2 file. Người dùng đã chạy `db:seed --class=GoalSeeder` không báo lỗi; toàn bộ 343 test vẫn qua (1017 assertion).
+
 46. `1031efe` Thẻ 6b nhóm 1: bỏ bắt buộc đổi mật khẩu. Xóa `app/Http/Middleware/EnsurePasswordChanged.php` và gỡ khỏi `routes/web.php` (các route đăng nhập xong nay nằm thẳng trong nhóm `auth`); `UserFactory` mặc định `must_change_password = false`; `PeopleSeeder` bỏ tham số `$mustChange` (mọi tài khoản mẫu đặt cờ false); `ForcePasswordChangeTest` đổi tên và viết lại thành `PasswordChangeTest` (10 test); xóa test "chưa đổi mật khẩu bị chuyển sang trang đổi mật khẩu" ở `StudentAccessTest` và `TeacherScoreControllerTest`. 7 file (1 xóa, 1 đổi tên, 5 sửa). Người dùng đã đặt cờ false cho CSDL phát triển bằng tinker; 342 test qua.
-- `7523c13` CSS form, danh sách, bộ lọc cho trang Phân tích, Mục tiêu, Tổ hợp (không tính số thứ tự).
+
+* `7523c13` CSS form, danh sách, bộ lọc cho trang Phân tích, Mục tiêu, Tổ hợp (không tính số thứ tự).
+
 47. (commit "The 6b nhom 2") Thẻ 6b nhóm 2: trang Cá nhân. `ProfileController` (invokable), view `profile/show.blade.php` (dùng chung, `@extends($layout)`), route `profile.show` (GET `/ca-nhan`, chỉ cần đăng nhập), `PasswordChangeController` (GET `/password/change` chuyển hướng về `/ca-nhan`; đổi xong quay về `/ca-nhan` kèm "Đã đổi mật khẩu."), xóa view `auth/change-password.blade.php`, `ProfileTest` (8 test), `PasswordChangeTest` sửa hai chỗ, `routes/web.php` dồn lại thụt lề, `student.css` thêm kiểu ô mật khẩu. 7 file sửa hoặc mới, 1 file xóa.
 
 48. `f6852db` Thẻ 6b nhóm 3a: mục "Cá nhân" ở menu trái trỏ `profile.show`; ô tên góc phải của ba layout (`student`, `teacher`, `admin`) thành menu thả xuống `<details>` (Cá nhân, Đổi mật khẩu trỏ `#doi-mat-khau`, Đăng xuất); layout giáo viên và admin bỏ nút Đăng xuất đứng riêng; CSS thêm cuối `student.css` và `teacher.css`; `ProfileTest` thêm 2 test. 6 file sửa, không file mới.
 
-- `26751b5` cập nhật tài liệu lần 2 ngày 24/11 (không tính số thứ tự).
+* `26751b5` cập nhật tài liệu lần 2 ngày 24/11 (không tính số thứ tự).
+
 49. `2037a18` Thẻ 6b nhóm 3b: trang Thông báo. `NotificationController` (invokable), view `notifications/index.blade.php` (dùng chung bốn vai trò), route `notifications.index` (GET `/thong-bao`, chỉ cần đăng nhập) trong `routes/web.php`; chuông ở `layouts/student.blade.php` đổi từ `<button>` thành `<a>` trỏ route này; mục "Thông báo" thêm vào menu thả xuống của `layouts/teacher.blade.php` và `layouts/admin.blade.php`; `NotificationPageTest` (9 test). 7 file (3 mới, 4 sửa).
 
 50. (commit "The 7 nhom 1") Thẻ 7 nhóm 1: `app/Services/Timetable/TimetableLesson.php`, `app/Services/Timetable/TimetableService.php`, `tests/Feature/Timetable/TimetableServiceTest.php` (8 test), `database/seeders/TimetableSeeder.php` (mới), `database/seeders/DatabaseSeeder.php` (gọi thêm `TimetableSeeder`). 5 file (4 mới, 1 sửa). Người dùng đã chạy `db:seed --class=TimetableSeeder` (600 tiết) và toàn bộ test (369 qua).
-- Commit xóa hai file ghi nhớ cũ `docs/BOI_CANH_2011.md`, `docs/TIEN_DO_2011.md` (không tính số thứ tự).
+
+* Commit xóa hai file ghi nhớ cũ `docs/BOI_CANH_2011.md`, `docs/TIEN_DO_2011.md` (không tính số thứ tự).
+
 51. (commit "The 7 nhom 2a") Thẻ 7 nhóm 2 bước 2a: trang Thời khóa biểu theo tuần. `StudentTimetableController` (mới), view `student/timetable.blade.php` (mới), route `student.timetable` trong `routes/web.php`, mục menu "Thời khóa biểu" trỏ route thật trong `layouts/student.blade.php`, `StudentTimetableTest` (9 test, mới). 5 file (3 mới, 2 sửa).
+
 52. (hai commit "The 7 nhom 2b-1" và "The 7 nhom 2b-2") Thẻ 7 nhóm 2 bước 2b: khối "Lịch học hôm nay" ở Tổng quan. 2b-1: `DashboardService` thêm khóa `today` (nhận `?TimetableService` làm tham số thứ năm của constructor, mặc định null) và 3 test ở `DashboardServiceTest`. 2b-2: `student/dashboard.blade.php` hiện danh sách tiết (giờ, môn, giáo viên, phòng, nhãn Nghỉ, Dạy thay, Đổi phòng, ghi chú; không có tiết thì "Hôm nay không có tiết học.") kèm liên kết "Xem cả tuần", và 2 test ở `StudentDashboardTest`. 4 file sửa, không file mới.
 
 53. `The 7 nhom 3a` Thẻ 7 nhóm 3 bước 3a: `app/Services/Homework/HomeworkItem.php`, `app/Services/Homework/HomeworkService.php` (bài tập của lớp học sinh, chia sắp đến hạn và đã quá hạn, chỉ đọc), `tests/Feature/Homework/HomeworkServiceTest.php` (8 test). 3 file mới.
+
 54. `The 7 nhom 3b` Thẻ 7 nhóm 3 bước 3b: `database/seeders/HomeworkSeeder.php` (mới; 108 bài tập mẫu cho 12 lớp kèm trạng thái hoàn thành), `database/seeders/DatabaseSeeder.php` (gọi thêm `HomeworkSeeder` sau `TimetableSeeder`). 2 file (1 mới, 1 sửa). Người dùng đã chạy `db:seed --class=HomeworkSeeder` (108 bài, học sinh đầu có 5 bài sắp đến hạn).
+
 55. `The 7 nhom 4a` Thẻ 7 nhóm 4 bước 4a: trang Bài tập của học sinh (chỉ đọc). `StudentHomeworkController` (invokable; gọi `HomeworkService::forStudent` và `DashboardService::build` chỉ để layout có `$d`), view `student/homework.blade.php` (hai thẻ "Sắp đến hạn" và "Đã quá hạn"), route `student.homework` trong `routes/web.php`, mục menu "Bài tập" trỏ route thật trong `layouts/student.blade.php`. 4 file (2 mới, 2 sửa). Có một commit sửa lỗi cú pháp Blade ở dòng tiêu đề view (đã sửa).
+
 56. `The 7 nhom 4b` Thẻ 7 nhóm 4 bước 4b: `tests/Feature/Dashboard/StudentHomeworkTest.php` (10 test, mới). 1 file mới.
 
 57. `The 7 nhom 5a` Thẻ 7 nhóm 5 bước 5a: `app/Services/Announcements/AnnouncementItem.php`, `app/Services/Announcements/AnnouncementService.php` (`createForUsers`, `unreadCount`, `list`, `markRead`), `tests/Feature/Announcements/AnnouncementServiceTest.php` (8 test). 3 file mới.
+
 58. `The 7 nhom 5b` Thẻ 7 nhóm 5 bước 5b: `ScorePublishService` có constructor `__construct(?AnnouncementService $announcements = null)` và method `announceGrades`; `publishBatch` tạo thông báo `grades_published` cho học sinh và phụ huynh của những học sinh có điểm vừa công bố; `ScorePublishServiceTest` thêm helper `studentWithAccounts` và 7 test. 2 file sửa.
 
 59. `ff1c734` Thẻ 7 nhóm 6 bước 6a: huy hiệu chuông. `DashboardService` nhận `?AnnouncementService` (tham số thứ sáu của constructor, mặc định null), `notifications` bằng số thông báo chưa đọc của người đăng nhập (`Auth::user()`, 0 nếu không đăng nhập); `DashboardServiceTest` thêm 2 test. 2 file sửa.
+
 60. `a172c40` Thẻ 7 nhóm 6 bước 6b: trang `/thong-bao` thật và nút đã đọc. `NotificationReadController` (mới, invokable), route POST `notifications.read` trong `routes/web.php`, `NotificationController` thêm khóa `items`, view `notifications/index.blade.php` viết lại (danh sách, nhãn chữ Chưa đọc/Đã đọc, form POST đánh dấu đã đọc), `NotificationPageTest` thêm 6 test. 5 file (1 mới, 4 sửa).
 
-- `cc305d9` cập nhật tài liệu lần 1 ngày 28/11 (không tính số thứ tự).
-61. `81dcef9` Thẻ 7 nhóm 6 bước 6c: `database/seeders/AnnouncementSeeder.php` (mới; 4 thông báo mẫu cho 5 học sinh đầu và phụ huynh, `HS001` đã đọc 2, chạy lại được) và `DatabaseSeeder` gọi thêm `AnnouncementSeeder` sau `HomeworkSeeder`; script gộp thêm dòng `AnnouncementSeeder.php`. 3 file (1 mới, 2 sửa). Người dùng đã chạy seeder hai lần (`4 / 16`), 424 test vẫn qua, và đã chạy `php artisan serve` thấy chức năng ổn. **Thẻ 7 XONG.**
-62. `bc018ce` Thẻ 8 nhóm 1: `config/ai.php`, `app/Services/Ai/AiSettings.php` (công tắc bật/tắt AI, mặc định tắt), `StudentPolicy::chat` (chỉ chính học sinh), `.env.example` thêm hai biến Gemini, `AiSettingsTest` (6 test), `StudentChatPolicyTest` (5 test). 6 file (4 mới, 2 sửa). 435 test qua.
-- `9972473` cập nhật tài liệu lần 4 ngày 28/11 (không tính số thứ tự).
-63. `f1e2230` (commit "The 8 nhom 2") Thẻ 8 nhóm 2: `app/Services/Ai/StudentAiContext.php` (dựng ngữ cảnh văn bản từ `DashboardService`, không định danh), `tests/Feature/Ai/StudentAiContextTest.php` (8 test). 2 file mới, kèm script gộp. 443 test qua.
-- `2a7a6c9` cập nhật tài liệu lần 5 ngày 28/11 (không tính số thứ tự).
-64. (CHƯA COMMIT, CHƯA CHẠY TEST) Thẻ 8 nhóm 3: 8 file do AI viết trong chat, người dùng tự tạo; **chưa biết đã tạo đủ chưa**. Mới: `app/Services/Ai/{AiChatMessage, AiException, AiClient, GeminiClient, FakeAiClient}.php`, `tests/Feature/Ai/{GeminiClientTest, FakeAiClientTest}.php` (kỳ vọng 9 + 3 = 12 test, số AI đếm tay). Sửa: `config/ai.php` (thêm `gemini.thinking_level` = `env('GEMINI_THINKING_LEVEL', 'low')`, đổi mặc định `gemini.model` sang `env('GEMINI_MODEL', 'gemini-3.8-flash')`), `.env.example` (đổi `GEMINI_MODEL`, thêm `GEMINI_THINKING_LEVEL=low`). Đã kiểm tài liệu Gemini ngày 28/11/2026: cách gọi REST không đổi; `gemini-2.5-flash` bị coi là mô hình cũ, tài liệu mới khuyên `gemini-3.8-flash` hoặc `gemini-3.5-flash-lite` (các bản chụp trang lệch nhau về ngày ngừng hỗ trợ). Kỳ vọng sau khi chạy: 443 + 12 = khoảng 455 test qua.
+* `cc305d9` cập nhật tài liệu lần 1 ngày 28/11 (không tính số thứ tự).
 
-Toàn bộ bộ test: người dùng đã chạy sau nhóm 2 của Thẻ 8 ngày 28/11/2026: **443 test qua (1328 assertion)** (435 cũ + 8). Nhóm 3 (kỳ vọng khoảng 455 test) chưa chạy.
+61. `81dcef9` Thẻ 7 nhóm 6 bước 6c: `database/seeders/AnnouncementSeeder.php` (mới; 4 thông báo mẫu cho 5 học sinh đầu và phụ huynh, `HS001` đã đọc 2, chạy lại được) và `DatabaseSeeder` gọi thêm `AnnouncementSeeder` sau `HomeworkSeeder`; script gộp thêm dòng `AnnouncementSeeder.php`. 3 file (1 mới, 2 sửa). Người dùng đã chạy seeder hai lần (`4 / 16`), 424 test vẫn qua, và đã chạy `php artisan serve` thấy chức năng ổn. **Thẻ 7 XONG.**
+
+62. `bc018ce` Thẻ 8 nhóm 1: `config/ai.php`, `app/Services/Ai/AiSettings.php` (công tắc bật/tắt AI, mặc định tắt), `StudentPolicy::chat` (chỉ chính học sinh), `.env.example` thêm hai biến Gemini, `AiSettingsTest` (6 test), `StudentChatPolicyTest` (5 test). 6 file (4 mới, 2 sửa). 435 test qua.
+
+* `9972473` cập nhật tài liệu lần 4 ngày 28/11 (không tính số thứ tự).
+
+63. `f1e2230` (commit "The 8 nhom 2") Thẻ 8 nhóm 2: `app/Services/Ai/StudentAiContext.php` (dựng ngữ cảnh văn bản từ `DashboardService`, không định danh), `tests/Feature/Ai/StudentAiContextTest.php` (8 test). 2 file mới, kèm script gộp. 443 test qua.
+
+* `2a7a6c9` cập nhật tài liệu lần 5 ngày 28/11 (không tính số thứ tự).
+
+64. (commit "The 8 nhom 3") Thẻ 8 nhóm 3: `AiChatMessage`, `AiException`, `AiClient`, `GeminiClient`, `FakeAiClient`, `GeminiClientTest` (9), `FakeAiClientTest` (3), sửa `config/ai.php` (`thinking_level`, model `gemini-3.8-flash`), `.env.example`, script gộp. 455 test qua (1367 assertion). Bài học: `Http::fake` bằng arrow function bắt biến theo giá trị, vòng lặp đổi mã phải dùng `function () use (&$biến)`.
+
+65. (CHƯA CHẠY TEST, CHƯA COMMIT) Thẻ 8 nhóm 4: `app/Services/Ai/AiChatService.php` (mới), `app/Providers/AppServiceProvider.php` (sửa: `bind(AiClient::class, fn () => GeminiClient::fromConfig())`), `tests/Feature/Ai/AiChatServiceTest.php` (mới, kỳ vọng 9 test, tổng khoảng 464), script gộp thêm 2 dòng.
+
+Toàn bộ bộ test: người dùng đã chạy sau nhóm 3 ngày 28/11/2026: **455 test qua (1367 assertion)**; nhóm 4 chưa chạy (kỳ vọng khoảng 464).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
+
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
 
 **Khi chạy serve sẽ thấy:** đăng nhập bằng tài khoản mẫu, bị buộc đổi mật khẩu nếu còn cờ, vào trang chủ có nút theo vai trò; truy cập chéo hồ sơ thì thấy trang 403 có nút Về trang chủ và Đăng xuất.
 
 ## Thẻ 2 - Nhập điểm của giáo viên: XONG (commit 16 đến 25)
+
 Giáo viên đăng nhập, bấm "Nhập điểm" ở trang chủ, chọn lớp và môn, chọn học kỳ, nhập hoặc xóa điểm nháp từng ô; điểm đã công bố, học kỳ đã khóa và môn nhận xét chỉ xem được. Giao diện giáo viên chưa có chế độ tối (làm lại ở Thẻ 11).
 
 **Khi chạy serve sẽ thấy:** `GV001` → "Nhập điểm" → danh sách lớp/môn → bảng điểm; mỗi ô là một form nhỏ có nút Lưu và Xóa; lưu xong trang tải lại có thông báo.
 
 ## Thẻ 3 - Công bố điểm và khóa học kỳ: XONG (commit 26 đến 31)
+
 Giáo viên công bố điểm nháp theo lô (một lớp, một môn, một học kỳ) và thu hồi từng ô (bắt buộc có lý do); admin khóa và mở khóa học kỳ (mở khóa bắt buộc có lý do). Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt:
-- Ai nhập điểm thì người đó công bố và thu hồi. Không ai sửa trực tiếp điểm đã công bố: phải thu hồi (có lý do), sửa, công bố lại. Admin không nhập, sửa hay công bố điểm.
-- Học kỳ đã khóa thì không ai (kể cả admin) nhập, sửa, xóa, công bố hay thu hồi điểm; muốn sửa phải mở khóa. Khóa không tự công bố điểm nháp (trang admin hiện số ô nháp còn lại).
-- Nhật ký: `score_audit_logs` (`published`, `unpublished` kèm `reason`); `activity_logs` (`semester.locked`, `semester.unlocked`).
-- Học sinh, phụ huynh, biểu đồ, thông báo, AI chỉ được đọc điểm bằng `->published()`; điểm bị thu hồi quay về nháp nên biến mất khỏi các trang đó.
+
+* Ai nhập điểm thì người đó công bố và thu hồi. Không ai sửa trực tiếp điểm đã công bố: phải thu hồi (có lý do), sửa, công bố lại. Admin không nhập, sửa hay công bố điểm.
+
+* Học kỳ đã khóa thì không ai (kể cả admin) nhập, sửa, xóa, công bố hay thu hồi điểm; muốn sửa phải mở khóa. Khóa không tự công bố điểm nháp (trang admin hiện số ô nháp còn lại).
+
+* Nhật ký: `score_audit_logs` (`published`, `unpublished` kèm `reason`); `activity_logs` (`semester.locked`, `semester.unlocked`).
+
+* Học sinh, phụ huynh, biểu đồ, thông báo, AI chỉ được đọc điểm bằng `->published()`; điểm bị thu hồi quay về nháp nên biến mất khỏi các trang đó.
 
 **Khi chạy serve sẽ thấy:** ở bảng điểm có nút "Công bố N điểm nháp" và nút "Thu hồi" ở ô đã công bố (dẫn tới trang nhập lý do); admin vào "Khóa điểm học kỳ" thấy bảng học kỳ với nút Khóa hoặc ô lý do và nút Mở khóa. (Người dùng chưa xem bằng mắt phần này.)
 
 ## Thẻ 4 - Trang Tổng quan dùng số liệu thật: XONG (commit 32 đến 35)
+
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt:
-- Tách tính toán và trình bày: `StudentReportService` tính ĐTB môn và ĐTB chung theo học kỳ (chỉ `Score::published()`, chỉ môn tính điểm, qua `GradeCalculator`); `DashboardService` xếp thành dữ liệu cho view.
-- ĐTB môn chính thức khi đủ cột TX, GK, CK; ngược lại tạm tính (cờ `provisional`, ghi "tạm tính" ở thẻ chỉ số và dấu `*` ở biểu đồ). ĐTB chung tạm tính nếu có môn tạm tính.
-- Kỳ hiển thị mặc định: học kỳ mới nhất có điểm đã công bố; chọn kỳ khác bằng `?semester=ID` (ngoài danh sách thì dùng mặc định). "So với học kỳ trước" là kỳ liền trước trong danh sách kỳ có điểm. Bộ lọc năm học và học kỳ là dãy liên kết, không cần JavaScript. "Môn thấp nhất" chỉ hiện khi kỳ đó từ 2 môn.
-- Khối chưa có dữ liệu thật (lịch học: Thẻ 7; thông báo: Thẻ 7) hiện "Chưa có dữ liệu", không giữ số giả. Khối "Cần quan tâm" có số thật từ Thẻ 5; mục tiêu và tổ hợp có số thật từ Thẻ 6 nhóm 3.
-- Layout học sinh: khối người dùng ở góc phải là **người đăng nhập** (`auth()->user()->full_name`). Học sinh thấy "mã · lớp" của mình; phụ huynh (và admin) thấy tên mình kèm "Xem: tên học sinh". Đăng xuất là form POST có CSRF, `student.css` chỉ được thêm khối nút ở cuối file.
-- Đã xóa `DemoDashboardData` (không còn dùng).
+
+* Tách tính toán và trình bày: `StudentReportService` tính ĐTB môn và ĐTB chung theo học kỳ (chỉ `Score::published()`, chỉ môn tính điểm, qua `GradeCalculator`); `DashboardService` xếp thành dữ liệu cho view.
+
+* ĐTB môn chính thức khi đủ cột TX, GK, CK; ngược lại tạm tính (cờ `provisional`, ghi "tạm tính" ở thẻ chỉ số và dấu `*` ở biểu đồ). ĐTB chung tạm tính nếu có môn tạm tính.
+
+* Kỳ hiển thị mặc định: học kỳ mới nhất có điểm đã công bố; chọn kỳ khác bằng `?semester=ID` (ngoài danh sách thì dùng mặc định). "So với học kỳ trước" là kỳ liền trước trong danh sách kỳ có điểm. Bộ lọc năm học và học kỳ là dãy liên kết, không cần JavaScript. "Môn thấp nhất" chỉ hiện khi kỳ đó từ 2 môn.
+
+* Khối chưa có dữ liệu thật (lịch học: Thẻ 7; thông báo: Thẻ 7) hiện "Chưa có dữ liệu", không giữ số giả. Khối "Cần quan tâm" có số thật từ Thẻ 5; mục tiêu và tổ hợp có số thật từ Thẻ 6 nhóm 3.
+
+* Layout học sinh: khối người dùng ở góc phải là **người đăng nhập** (`auth()->user()->full_name`). Học sinh thấy "mã · lớp" của mình; phụ huynh (và admin) thấy tên mình kèm "Xem: tên học sinh". Đăng xuất là form POST có CSRF, `student.css` chỉ được thêm khối nút ở cuối file.
+
+* Đã xóa `DemoDashboardData` (không còn dùng).
 
 **Khi chạy serve sẽ thấy:** đăng nhập `HS001` (sau khi đổi mật khẩu) → "Xem trang Tổng quan" → trang dùng điểm đã công bố thật (không còn "Nguyễn Văn A" cứng): ba thẻ chỉ số, biểu đồ xu hướng, hai dãy liên kết năm học/học kỳ, góc phải hiện tên mình và "HS001 · lớp". Đăng nhập `PH001` thấy cùng số liệu của con, góc phải hiện tên phụ huynh kèm "Xem: tên con". Bấm "Đăng xuất" ở menu trái là thoát thật. Nếu học sinh chưa có điểm đã công bố thì các khối hiện "Chưa có dữ liệu" (dữ liệu mẫu có điểm nháp lẫn đã công bố, nên cần công bố điểm trước bằng tài khoản giáo viên để thấy số). **Người dùng chưa xem bằng mắt trên trình duyệt** (biểu đồ Chart.js, liên kết lọc, nút Đăng xuất ở ba cỡ màn hình).
 
 ## Thẻ 5 - Phân tích học tập và cảnh báo: XONG (commit 36 đến 38)
+
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt:
-- Tách tính toán và trình bày như Thẻ 4. `InsightDetector` là lớp thuần (không đụng CSDL, không kiểm quyền), chỉ nhận `SemesterReport` từ `StudentReportService` nên chỉ có điểm đã công bố.
-- Ba loại, mỗi môn tối đa MỘT, ưu tiên từ trên xuống: **Dưới mức đạt** (đỏ; ĐTB môn dưới `pass_score` 5,0), **Điểm giảm** (vàng; giảm từ `decline_threshold` 0,5 trở lên so với kỳ liền trước), **Gần mức đạt** (xanh dương; từ 5,0 đến dưới 5,5, tức `pass_score + near_pass_margin`).
-- Môn không có ở kỳ trước không bị coi là giảm. Điểm tạm tính vẫn được xét và lời nhắn ghi "(tạm tính)". Ngưỡng đọc từ `config('grading.analysis')`, so sánh bằng số nguyên theo phần mười; cấu hình sai dạng thì `LogicException`. Sắp xếp theo ưu tiên rồi theo tên môn.
-- Lời nhắn nhẹ nhàng, dùng dấu phẩy (ví dụ "Mon 1: điểm trung bình giảm 0,7 so với học kỳ trước (8,3 xuống 7,6).").
-- Trang Phân tích riêng dùng lại `DashboardService::build` (khóa `alerts`, `semester`, `years`, `terms`), không tính điểm thêm; quyền như trang Tổng quan (`EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`).
+
+* Tách tính toán và trình bày như Thẻ 4. `InsightDetector` là lớp thuần (không đụng CSDL, không kiểm quyền), chỉ nhận `SemesterReport` từ `StudentReportService` nên chỉ có điểm đã công bố.
+
+* Ba loại, mỗi môn tối đa MỘT, ưu tiên từ trên xuống: **Dưới mức đạt** (đỏ; ĐTB môn dưới `pass_score` 5,0), **Điểm giảm** (vàng; giảm từ `decline_threshold` 0,5 trở lên so với kỳ liền trước), **Gần mức đạt** (xanh dương; từ 5,0 đến dưới 5,5, tức `pass_score + near_pass_margin`).
+
+* Môn không có ở kỳ trước không bị coi là giảm. Điểm tạm tính vẫn được xét và lời nhắn ghi "(tạm tính)". Ngưỡng đọc từ `config('grading.analysis')`, so sánh bằng số nguyên theo phần mười; cấu hình sai dạng thì `LogicException`. Sắp xếp theo ưu tiên rồi theo tên môn.
+
+* Lời nhắn nhẹ nhàng, dùng dấu phẩy (ví dụ "Mon 1: điểm trung bình giảm 0,7 so với học kỳ trước (8,3 xuống 7,6).").
+
+* Trang Phân tích riêng dùng lại `DashboardService::build` (khóa `alerts`, `semester`, `years`, `terms`), không tính điểm thêm; quyền như trang Tổng quan (`EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`).
 
 Các bước (đều xong):
+
 1. `913df98`: `InsightKind`, `Insight`, `InsightDetector`, `InsightDetectorTest` (10 test).
+
 2. `247c273`: khóa `alerts` trong `DashboardService::build` (mỗi phần tử: `kind`, `level`, `label`, `message`, `subject_id`); khối "Cần quan tâm" ở Tổng quan có ba trạng thái; 4 test mới.
+
 3. `9c5698d`: trang "Phân tích" riêng (route `student.analysis` tại `/hoc-sinh/{student}/phan-tich`, `StudentAnalysisController`, view `student/analysis.blade.php`, mục menu "Phân tích" trỏ route thật, `StudentAnalysisTest` 9 test).
 
 **Khi chạy serve sẽ thấy:** đăng nhập `HS001` hoặc `PH001` → bấm mục "Phân tích" ở menu trái (giờ đã bấm được, được đánh dấu đang xem) → trang "Phân tích học tập" có dòng "Đang xem: học kỳ ...", hai dãy liên kết chọn năm học và học kỳ (bấm thì tải lại cùng trang với kỳ khác), và thẻ "Môn cần quan tâm". Thẻ này hiện "Chưa có dữ liệu" nếu học sinh chưa có điểm công bố; "Chưa có môn nào cần quan tâm." nếu điểm tốt; còn lại là dòng tóm tắt ví dụ "Có 2 môn cần quan tâm: 1 môn Dưới mức đạt, 1 môn Điểm giảm." rồi từng khối cảnh báo có nhãn chữ và màu đỏ/vàng/xanh dương. Khối "Cần quan tâm" ở trang Tổng quan vẫn giữ nguyên. Dữ liệu mẫu có thể không có môn nào dưới 5,5 nên có thể chỉ thấy câu nhẹ nhàng; muốn thấy cảnh báo thì sửa vài điểm mẫu xuống thấp rồi công bố bằng tài khoản giáo viên. **Người dùng chưa xem bằng mắt.**
 
 ## Thẻ 6 - Mục tiêu học tập và điểm tổ hợp: XONG (nhóm 1 đến 4 đều xong; commit 39 đến 45)
+
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Dùng các bảng có sẵn (`goals`, `student_combinations`, `combination_subjects`, `combinations`), không thêm migration:
-- Mục tiêu: chỉ xét mục tiêu theo học kỳ. `subject_id` null là mục tiêu ĐTB chung, ngược lại là mục tiêu một môn. Tiến độ so ĐTB đã công bố của kỳ đang xem với mục tiêu (đạt hay chưa, phần trăm, còn thiếu bao nhiêu). Mục tiêu cả năm để sau.
-- Điểm tổ hợp: nguồn điểm `semester_1`, `semester_2` hoặc `year` do học sinh chọn. Cả năm = (HK1 + 2 HK2) / 3 qua `GradeCalculator::yearAverage`; tổng qua `combinationTotal` (tối đa 30). Thiếu điểm môn nào thì không có tổng và báo tên môn thiếu; có môn tạm tính thì ghi cờ.
-- Hai service chỉ nhận `SemesterReport` (chỉ điểm đã công bố), không kiểm quyền.
-- Nhóm 3: `DashboardService` có thêm khóa `goals` và `combinations`; `trend['goal']` là mục tiêu ĐTB chung của kỳ đang xem (float) hoặc null; view Tổng quan có ba trạng thái cho mỗi khối.
+
+* Mục tiêu: chỉ xét mục tiêu theo học kỳ. `subject_id` null là mục tiêu ĐTB chung, ngược lại là mục tiêu một môn. Tiến độ so ĐTB đã công bố của kỳ đang xem với mục tiêu (đạt hay chưa, phần trăm, còn thiếu bao nhiêu). Mục tiêu cả năm để sau.
+
+* Điểm tổ hợp: nguồn điểm `semester_1`, `semester_2` hoặc `year` do học sinh chọn. Cả năm = (HK1 + 2 HK2) / 3 qua `GradeCalculator::yearAverage`; tổng qua `combinationTotal` (tối đa 30). Thiếu điểm môn nào thì không có tổng và báo tên môn thiếu; có môn tạm tính thì ghi cờ.
+
+* Hai service chỉ nhận `SemesterReport` (chỉ điểm đã công bố), không kiểm quyền.
+
+* Nhóm 3: `DashboardService` có thêm khóa `goals` và `combinations`; `trend['goal']` là mục tiêu ĐTB chung của kỳ đang xem (float) hoặc null; view Tổng quan có ba trạng thái cho mỗi khối.
 
 Các nhóm:
+
 1. **Xong, `c288ae5`:** `GoalProgress`, `GoalProgressService`, test.
+
 2. **Xong, `6fa6b9c`:** `CombinationResult`, `CombinationScoreService`, test.
+
 3. **Xong, `75b7a66`:** gắn vào `DashboardService`, view Tổng quan, `student-dashboard.js`; test.
+
 4. **Xong (bước 4a, 4b, 4c, 4d):** trang học sinh đặt mục tiêu và chọn tổ hợp. Thiết kế (AI tự quyết, chưa ai duyệt):
-  - Quyền: chỉ chính học sinh được ghi (`StudentPolicy::manage`); phụ huynh, giáo viên, admin chỉ xem. Route ghi dùng `EnsureRole::allow(Student)` cộng `can:manage,student`; hai trang đọc dùng `EnsureRole::allow(Student, Guardian, Admin)` cộng `can:view,student`.
-  - Hai trang ứng với hai mục menu (mục "Mục tiêu" đã trỏ route thật từ 4b, mục "Tổ hợp xét tuyển" trỏ route thật từ 4c): "Mục tiêu" (`student.goals`, `StudentGoalController` với `index`, `store`, `destroy`) và "Tổ hợp xét tuyển" (`student.combinations`, `StudentCombinationController` với `index`, `store`, `destroy`). Chỉ dùng form HTML thường, không JavaScript, nhận dấu phẩy; thông báo và lỗi hiện ở đầu hai view mới (layout student chưa hiển thị `session('status')`).
-  - `GoalService`: khóa dòng học sinh làm mutex rồi tìm mục tiêu theo (học sinh, năm học, học kỳ, môn hoặc `whereNull`) để chống trùng; `school_id` và `academic_year_id` lấy từ học kỳ; môn phải cùng trường và là môn tính điểm; học sinh phải có lớp trong năm học của học kỳ; học kỳ đã kết thúc (`end_date` trước hôm nay) thì không đặt mới; mục tiêu từ 1,0 đến 10,0, tối đa 1 chữ số thập phân (đọc từ `config('grading.goals')`).
-  - `CombinationChoiceService`: mỗi học sinh một lựa chọn cho mỗi tổ hợp, chọn lại thì đổi nguồn điểm; luôn lưu `academic_year_id` null (nghĩa là năm mới nhất có điểm); tối đa 3 tổ hợp.
-  - Các bước: **4a xong** (config, `StudentPolicy::manage`, hai service, hai test); **4b xong** (`SaveGoalRequest`, `StudentGoalController`, 3 route, view mục tiêu, menu "Mục tiêu", `StudentGoalTest`); **4c xong** (`SaveCombinationRequest`, `StudentCombinationController`, 3 route `student.combinations*`, view tổ hợp, menu "Tổ hợp xét tuyển", `StudentCombinationTest`); **4d** `GoalSeeder` (mục tiêu ĐTB chung kỳ đang chạy và 1 đến 2 tổ hợp cho vài học sinh mẫu, gồm `HS001`) và `DatabaseSeeder`.
+
+* Quyền: chỉ chính học sinh được ghi (`StudentPolicy::manage`); phụ huynh, giáo viên, admin chỉ xem. Route ghi dùng `EnsureRole::allow(Student)` cộng `can:manage,student`; hai trang đọc dùng `EnsureRole::allow(Student, Guardian, Admin)` cộng `can:view,student`.
+
+* Hai trang ứng với hai mục menu (mục "Mục tiêu" đã trỏ route thật từ 4b, mục "Tổ hợp xét tuyển" trỏ route thật từ 4c): "Mục tiêu" (`student.goals`, `StudentGoalController` với `index`, `store`, `destroy`) và "Tổ hợp xét tuyển" (`student.combinations`, `StudentCombinationController` với `index`, `store`, `destroy`). Chỉ dùng form HTML thường, không JavaScript, nhận dấu phẩy; thông báo và lỗi hiện ở đầu hai view mới (layout student chưa hiển thị `session('status')`).
+
+* `GoalService`: khóa dòng học sinh làm mutex rồi tìm mục tiêu theo (học sinh, năm học, học kỳ, môn hoặc `whereNull`) để chống trùng; `school_id` và `academic_year_id` lấy từ học kỳ; môn phải cùng trường và là môn tính điểm; học sinh phải có lớp trong năm học của học kỳ; học kỳ đã kết thúc (`end_date` trước hôm nay) thì không đặt mới; mục tiêu từ 1,0 đến 10,0, tối đa 1 chữ số thập phân (đọc từ `config('grading.goals')`).
+
+* `CombinationChoiceService`: mỗi học sinh một lựa chọn cho mỗi tổ hợp, chọn lại thì đổi nguồn điểm; luôn lưu `academic_year_id` null (nghĩa là năm mới nhất có điểm); tối đa 3 tổ hợp.
+
+* Các bước: **4a xong** (config, `StudentPolicy::manage`, hai service, hai test); **4b xong** (`SaveGoalRequest`, `StudentGoalController`, 3 route, view mục tiêu, menu "Mục tiêu", `StudentGoalTest`); **4c xong** (`SaveCombinationRequest`, `StudentCombinationController`, 3 route `student.combinations*`, view tổ hợp, menu "Tổ hợp xét tuyển", `StudentCombinationTest`); **4d** `GoalSeeder` (mục tiêu ĐTB chung kỳ đang chạy và 1 đến 2 tổ hợp cho vài học sinh mẫu, gồm `HS001`) và `DatabaseSeeder`.
 
 **Khi chạy serve sẽ thấy (sau 4c):** đăng nhập `HS001` → bấm mục "Mục tiêu" ở menu trái (giờ đã bấm được, được đánh dấu đang xem) → trang "Mục tiêu học tập" có dòng "Đang xem: Học kỳ N", thẻ "Mục tiêu của học kỳ N" (hiện "Bạn chưa đặt mục tiêu cho học kỳ này." nếu chưa có) và form "Đặt hoặc sửa mục tiêu": chọn "Điểm trung bình chung" hoặc một môn, nhập số từ 1,0 đến 10,0 (nhận dấu phẩy), bấm "Lưu mục tiêu" → trang tải lại có thông báo "Đã lưu mục tiêu." và mục tiêu hiện trong danh sách kèm nút "Xóa". Đặt lại cho cùng một môn thì thay mục tiêu cũ. Nhập sai (chữ, quá 10, hơn 1 chữ số thập phân) thì hiện lỗi ở đầu trang. Sang trang Tổng quan: khối "Mục tiêu học kỳ" hiện thanh tiến độ khi kỳ đó đã có điểm công bố, và biểu đồ có đường mục tiêu nét đứt nếu có mục tiêu ĐTB chung. Đăng nhập `PH001` vào cùng trang chỉ thấy danh sách, không có form hay nút xóa. Học kỳ đã kết thúc thì không có form (chỉ xem). Khối "Điểm tổ hợp tham khảo" hiện "Bạn chưa chọn tổ hợp nào." cho đến khi bạn chọn tổ hợp ở trang Tổ hợp xét tuyển (xem bên dưới). **Người dùng chưa xem bằng mắt** (bố cục form, thông báo, thanh tiến độ).
 
 **Trang Tổ hợp xét tuyển (4c):** đăng nhập `HS001` → bấm mục "Tổ hợp xét tuyển" ở menu trái (giờ đã bấm được, được đánh dấu đang xem) → trang "Tổ hợp xét tuyển" có thẻ "Tổ hợp đã chọn" (hiện "Bạn chưa chọn tổ hợp nào." nếu chưa có) và form "Chọn tổ hợp hoặc đổi nguồn điểm": chọn một trong 5 tổ hợp (A00, A01, B00, C00, D01) và nguồn điểm (Học kỳ 1, Học kỳ 2, Cả năm), bấm "Lưu tổ hợp" → trang tải lại có thông báo "Đã lưu tổ hợp." và tổ hợp hiện trong danh sách kèm nguồn điểm, nút "Bỏ tổ hợp", và tổng dạng "7,9 / 30,0" hoặc "Chưa đủ điểm" kèm tên môn còn thiếu (dữ liệu mẫu chỉ có điểm nháp và đã công bố lẫn lộn, nên có thể thấy "Chưa đủ điểm" tới khi công bố đủ điểm). Chọn lại tổ hợp đã có thì chỉ đổi nguồn điểm; chọn tổ hợp thứ 4 thì hiện lỗi "Bạn chỉ chọn được tối đa 3 tổ hợp." Sang trang Tổng quan: khối "Điểm tổ hợp tham khảo" hiện các tổ hợp vừa chọn. Đăng nhập `PH001` vào cùng trang chỉ thấy danh sách, không có form hay nút bỏ. **Người dùng chưa xem bằng mắt.**
 
 ## Thẻ 6 - nhóm 4 bước 4d: XONG, Thẻ 6 XONG
+
 **Khi chạy serve sẽ thấy:** đăng nhập `HS001` → trang Mục tiêu có mục tiêu ĐTB chung 8,0 và Toán 8,5; trang Tổ hợp xét tuyển có A00 (Học kỳ 1) và D01 (Cả năm, "Chưa đủ điểm"); Tổng quan có thanh tiến độ và điểm tổ hợp. **Người dùng chưa xem bằng mắt.** Giao diện ba trang này (Phân tích, Mục tiêu, Tổ hợp) người dùng thấy xấu và đã đồng ý để Thẻ 11 làm lại.
 
 ## Thẻ 6b - Bỏ bắt buộc đổi mật khẩu, thêm trang Cá nhân: XONG (nhóm 1, 2, 3a và 3b; commit 46 đến 49)
+
 Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `Admin@12345`, `Demo@12345`), KHÔNG yêu cầu đổi ngay sau khi đăng nhập. Mỗi vai trò có trang **Cá nhân** với phần đổi mật khẩu tự nguyện. Thiết kế (AI tự quyết, chưa ai duyệt):
-- **Nhóm 1 (xong, `1031efe`):** bỏ bắt buộc đổi mật khẩu (chi tiết ở mục 46 phía trên). Cột `must_change_password` vẫn còn trong CSDL và Model (migration vẫn để mặc định `true` nhưng Factory và Seeder luôn đặt false); `PasswordChangeService` vẫn đặt cờ false khi đổi. Cột này giữ lại để sau này admin đặt lại mật khẩu có thể bật cờ.
-- **Nhóm 2 (xong):** một route chung `/ca-nhan` (`profile.show`) cho mọi người đã đăng nhập, không `EnsureRole`. Học sinh và phụ huynh dùng `layouts.student` (học sinh `$user->student`, phụ huynh `$user->child`, thiếu hồ sơ thì 403), giáo viên `layouts.teacher`, admin `layouts.admin`. Trang hiện họ tên, tên đăng nhập, vai trò, thông tin hồ sơ (học sinh: mã và lớp; phụ huynh: tên và mã con; giáo viên: mã GV; admin: không có thêm) và form đổi mật khẩu (ô `password` thường, không dùng partial `password-field`) gửi tới `password.update`. Phần mật khẩu có `id="doi-mat-khau"` để nhóm 3 trỏ vào.
-- **Nhóm 3a (xong, `f6852db`):** (theo yêu cầu người dùng 22/11/2026) mục "Cá nhân" ở menu trái trỏ route thật; bấm ô tên góc phải mở menu thả xuống (Cá nhân, Đổi mật khẩu, Đăng xuất) bằng `<details>`, không JavaScript, có ở cả ba layout; layout giáo viên và admin bỏ nút Đăng xuất đứng riêng (đã nằm trong menu); layout học sinh giữ nút Đăng xuất ở menu trái. 6 file: ba layout, `student.css`, `teacher.css`, `ProfileTest`.
-- **Nhóm 3b (xong, `2037a18`):** route `notifications.index` (GET `/thong-bao`, chỉ cần đăng nhập), `NotificationController` (invokable, học sinh/phụ huynh thiếu hồ sơ thì 403), view `notifications/index.blade.php` dùng chung bốn vai trò hiện "Chưa có thông báo nào."; chuông ở layout học sinh thành liên kết `<a class="bell">` trỏ route này (có `aria-current="page"` khi đang xem), huy hiệu vẫn 0 tới Thẻ 7; giáo viên và admin thêm mục "Thông báo" vào menu thả xuống (chưa có chuông, AI tự quyết là không cần); `NotificationPageTest` (9 test). 7 file.
+
+* **Nhóm 1 (xong, `1031efe`):** bỏ bắt buộc đổi mật khẩu (chi tiết ở mục 46 phía trên). Cột `must_change_password` vẫn còn trong CSDL và Model (migration vẫn để mặc định `true` nhưng Factory và Seeder luôn đặt false); `PasswordChangeService` vẫn đặt cờ false khi đổi. Cột này giữ lại để sau này admin đặt lại mật khẩu có thể bật cờ.
+
+* **Nhóm 2 (xong):** một route chung `/ca-nhan` (`profile.show`) cho mọi người đã đăng nhập, không `EnsureRole`. Học sinh và phụ huynh dùng `layouts.student` (học sinh `$user->student`, phụ huynh `$user->child`, thiếu hồ sơ thì 403), giáo viên `layouts.teacher`, admin `layouts.admin`. Trang hiện họ tên, tên đăng nhập, vai trò, thông tin hồ sơ (học sinh: mã và lớp; phụ huynh: tên và mã con; giáo viên: mã GV; admin: không có thêm) và form đổi mật khẩu (ô `password` thường, không dùng partial `password-field`) gửi tới `password.update`. Phần mật khẩu có `id="doi-mat-khau"` để nhóm 3 trỏ vào.
+
+* **Nhóm 3a (xong, `f6852db`):** (theo yêu cầu người dùng 22/11/2026) mục "Cá nhân" ở menu trái trỏ route thật; bấm ô tên góc phải mở menu thả xuống (Cá nhân, Đổi mật khẩu, Đăng xuất) bằng `<details>`, không JavaScript, có ở cả ba layout; layout giáo viên và admin bỏ nút Đăng xuất đứng riêng (đã nằm trong menu); layout học sinh giữ nút Đăng xuất ở menu trái. 6 file: ba layout, `student.css`, `teacher.css`, `ProfileTest`.
+
+* **Nhóm 3b (xong, `2037a18`):** route `notifications.index` (GET `/thong-bao`, chỉ cần đăng nhập), `NotificationController` (invokable, học sinh/phụ huynh thiếu hồ sơ thì 403), view `notifications/index.blade.php` dùng chung bốn vai trò hiện "Chưa có thông báo nào."; chuông ở layout học sinh thành liên kết `<a class="bell">` trỏ route này (có `aria-current="page"` khi đang xem), huy hiệu vẫn 0 tới Thẻ 7; giáo viên và admin thêm mục "Thông báo" vào menu thả xuống (chưa có chuông, AI tự quyết là không cần); `NotificationPageTest` (9 test). 7 file.
 
 **Khi chạy serve sẽ thấy (sau nhóm 2):** đăng nhập bất kỳ tài khoản mẫu nào, rồi gõ `/ca-nhan` lên thanh địa chỉ (chưa có liên kết bấm được cho tới nhóm 3). Học sinh và phụ huynh thấy trang trong khung menu trái, giáo viên và admin thấy trong khung Bootstrap. Có thẻ "Thông tin tài khoản" và thẻ "Đổi mật khẩu" (ba ô). Đổi đúng thì trang tải lại, báo "Đã đổi mật khẩu."; sai mật khẩu hiện tại hoặc mới quá ngắn thì báo lỗi (ở trang học sinh, phụ huynh lỗi hiện đầu trang; ở trang giáo viên, admin lỗi hiện ở đầu layout). Gõ `/password/change` cũng chuyển về `/ca-nhan`. **Người dùng chưa xem bằng mắt.**
 
@@ -178,18 +297,29 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 **Khi chạy serve sẽ thấy (sau nhóm 3b):** đăng nhập `HS001` hoặc `PH001` → bấm biểu tượng chuông ở góc trên phải (giờ là liên kết, huy hiệu vẫn số 0) → vào trang "Thông báo" nằm trong khung menu trái, có thẻ "Thông báo gần đây" ghi "Chưa có thông báo nào."; khi đang ở trang này chuông được đánh dấu đang xem. Đăng nhập `GV001` hoặc `admin`: bấm ô tên góc phải thấy menu có thêm dòng "Thông báo" (giữa "Cá nhân" và "Đổi mật khẩu"), bấm vào mở cùng trang trong khung Bootstrap. Gõ `/thong-bao` khi chưa đăng nhập thì bị chuyển về trang đăng nhập. Thông báo thật chờ Thẻ 7. **Người dùng chưa xem bằng mắt.**
 
 ## Thẻ 7 - Thời khóa biểu, bài tập, thông báo: XONG (6 nhóm; commit 50 đến 61)
+
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Không thêm bảng hay migration (dùng `timetable_entries`, `timetable_changes`, `periods`, `rooms`, `homeworks`, `homework_statuses`, `announcements`, `announcement_recipients`). Phạm vi: chỉ phía ĐỌC cho học sinh và phụ huynh cộng dữ liệu mẫu; nhập thời khóa biểu thuộc Thẻ 9; giáo viên giao bài và học sinh đánh dấu hoàn thành thuộc thẻ sau.
-- Thời khóa biểu: `TimetableService::forDay(Student, ngày)` trả danh sách `TimetableLesson` (DTO readonly) đã áp `timetable_changes` theo ngày. Lý do chạy theo ngày: khối "Lịch học hôm nay" và trang tuần dùng chung một hàm.
-- Bài tập: `HomeworkService` chia "sắp đến hạn" và "đã quá hạn" cho lớp của học sinh; trang chỉ đọc.
-- Thông báo: `AnnouncementService` (`unreadCount`, `list`, `markRead` chỉ người nhận). Nguồn sinh duy nhất ở Thẻ 7: `ScorePublishService::publishBatch` tạo thông báo `grades_published` cho học sinh và phụ huynh của lớp, cùng transaction, sau khi cập nhật điểm (không đổi thứ tự khóa), nội dung dạng "Lớp {lớp} có điểm mới môn {môn} học kỳ {số}." (không kèm số điểm và không ghi N vì một thông báo chung cho cả lớp mà ghi tổng số điểm sẽ sai với từng học sinh); thu hồi điểm chưa tạo thông báo.
-- Huy hiệu chuông: `DashboardService` nhận thêm `?AnnouncementService` (tham số thứ năm của constructor, mặc định null) và đặt `notifications` bằng số chưa đọc thật.
+
+* Thời khóa biểu: `TimetableService::forDay(Student, ngày)` trả danh sách `TimetableLesson` (DTO readonly) đã áp `timetable_changes` theo ngày. Lý do chạy theo ngày: khối "Lịch học hôm nay" và trang tuần dùng chung một hàm.
+
+* Bài tập: `HomeworkService` chia "sắp đến hạn" và "đã quá hạn" cho lớp của học sinh; trang chỉ đọc.
+
+* Thông báo: `AnnouncementService` (`unreadCount`, `list`, `markRead` chỉ người nhận). Nguồn sinh duy nhất ở Thẻ 7: `ScorePublishService::publishBatch` tạo thông báo `grades_published` cho học sinh và phụ huynh của lớp, cùng transaction, sau khi cập nhật điểm (không đổi thứ tự khóa), nội dung dạng "Lớp {lớp} có điểm mới môn {môn} học kỳ {số}." (không kèm số điểm và không ghi N vì một thông báo chung cho cả lớp mà ghi tổng số điểm sẽ sai với từng học sinh); thu hồi điểm chưa tạo thông báo.
+
+* Huy hiệu chuông: `DashboardService` nhận thêm `?AnnouncementService` (tham số thứ năm của constructor, mặc định null) và đặt `notifications` bằng số chưa đọc thật.
 
 Các nhóm:
+
 1. **Xong (commit "The 7 nhom 1"):** `TimetableService` + test + `TimetableSeeder` + gọi trong `DatabaseSeeder`. Seeder xếp 12 lớp x 2 học kỳ, 25 tiết mỗi lớp mỗi tuần (số tiết tuần = số tiết cả năm chia 35), mỗi lớp một phòng cố định, tránh trùng lớp và giáo viên, kèm 3 thay đổi mẫu (nghỉ, dạy thay, đổi phòng) cho lớp đầu tiên vào ngày hôm nay.
+
 2. **Xong (chia hai bước):** **2a (commit "The 7 nhom 2a")**: trang thời khóa biểu theo tuần (`student.timetable`, `StudentTimetableController`, view, menu, `StudentTimetableTest` 9 test). **2b (hai commit "The 7 nhom 2b-1" và "The 7 nhom 2b-2")**: khóa `today` của `DashboardService` + khối "Lịch học hôm nay" ở Tổng quan + 5 test.
+
 3. **Xong (hai commit "The 7 nhom 3a" và "The 7 nhom 3b"):** `HomeworkService` (+ `HomeworkItem`) + `HomeworkServiceTest` (8 test) + `HomeworkSeeder` + gọi trong `DatabaseSeeder`. Thiết kế (AI tự quyết, chưa ai duyệt): "sắp đến hạn" là hạn từ thời điểm hiện tại trở đi (kể cả bài đã hoàn thành, kèm cờ); "đã quá hạn" là hạn đã qua và chưa hoàn thành; bài quá hạn đã hoàn thành không hiện.
+
 4. **Xong (hai commit "The 7 nhom 4a" và "The 7 nhom 4b"):** trang bài tập `student.homework` (`/hoc-sinh/{student}/bai-tap`, chỉ đọc, `EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`) + `StudentHomeworkTest` (10 test). Mỗi bài hiện môn, tiêu đề, giáo viên, hạn `d/m/Y H:i`, mô tả; nhãn chữ "Đã hoàn thành" (bài sắp đến hạn đã xong) và "Đã quá hạn"; không có bài thì câu nhắc nhẹ; chưa có nút đánh dấu hoàn thành.
+
 5. **Xong (hai commit "The 7 nhom 5a" và "The 7 nhom 5b"):** `AnnouncementService` (+ `AnnouncementItem`) + `AnnouncementServiceTest` (8 test); `ScorePublishService::publishBatch` tạo MỘT thông báo `grades_published` mỗi lần công bố (`class_id` của phân công, `created_by` là giáo viên) cho tài khoản học sinh và phụ huynh của học sinh có điểm vừa công bố, cùng transaction, sau khi cập nhật điểm, không đổi thứ tự khóa; thu hồi không tạo; 7 test mới ở `ScorePublishServiceTest`.
+
 6. **Xong (6a `ff1c734`, 6b `a172c40`, 6c `81dcef9`):** **6a** huy hiệu chuông: `DashboardService` đếm chưa đọc của người đăng nhập. **6b** trang `/thong-bao` thật: danh sách (nhãn chữ Chưa đọc/Đã đọc), nút "Đánh dấu đã đọc" là form POST, route `notifications.read`, `NotificationReadController`, test. **6c** `AnnouncementSeeder` (4 thông báo mẫu, chạy lại được) + gọi trong `DatabaseSeeder`.
 
 **Khi chạy serve sẽ thấy (sau 6a và 6b):** đăng nhập `HS001` (hoặc `PH001`): chuông ở góc trên phải hiện số thông báo chưa đọc thật (0 cho tới khi có thông báo; `aria-label` ghi "Thông báo, N chưa đọc"). Bấm chuông vào trang "Thông báo": mỗi thông báo có tiêu đề, nhãn chữ "Chưa đọc" hoặc "Đã đọc", loại, ngày giờ, nội dung và nút "Đánh dấu đã đọc" (chỉ khi chưa đọc); bấm nút thì trang tải lại, hiện "Đã đánh dấu đã đọc.", nhãn đổi thành "Đã đọc" và số trên chuông giảm. Muốn có thông báo thật ngay: đăng nhập `GV001`, mở bảng điểm có điểm nháp, bấm "Công bố N điểm nháp", rồi đăng nhập học sinh hoặc phụ huynh của lớp đó (thông báo dạng "Lớp 12A1 có điểm mới môn Toán học kỳ 1."). Giáo viên và admin cũng vào được `/thong-bao` qua menu thả xuống nhưng chưa có chuông. Dữ liệu mẫu chưa có thông báo cho tới 6c. **Người dùng chưa xem bằng mắt.**
@@ -208,100 +338,185 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau nhóm 5):** chưa có gì mới trên trình duyệt: trang `/thong-bao` vẫn ghi "Chưa có thông báo nào." và chuông vẫn số 0 (nhóm 6 mới làm). Dữ liệu được sinh ngầm: đăng nhập `GV001`, mở bảng điểm có điểm nháp, bấm "Công bố N điểm nháp", rồi kiểm bằng lệnh `php artisan tinker --execute="echo App\Models\AnnouncementRecipient::count();"` (số người nhận bằng số tài khoản học sinh và phụ huynh có điểm vừa công bố, tối đa 2 mỗi học sinh). **Chưa có gì để xem bằng mắt.**
 
-## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1, 2 XONG; nhóm 3 viết xong nhưng chưa chạy, chưa commit)
-Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 `AiClient`, `GeminiClient`, `FakeAiClient` + test (đã viết, chờ chạy test và commit); 4 `AiChatService` + test; 5 controller, route, view chat, menu + test HTTP; 6 trang admin bật/tắt AI, seeder, test.
+## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1, 2, 3 XONG; nhóm 4 viết xong chưa chạy)
 
-**Việc đầu tiên ở chat mới:** (1) `git status --short`; (2) nếu 8 file nhóm 3 chưa đủ thì xin người dùng gửi lại nội dung hoặc nhắc AI viết lại theo mục 64; (3) chạy `php artisan test tests/Feature/Ai/GeminiClientTest.php`, `php artisan test tests/Feature/Ai/FakeAiClientTest.php`, rồi `php artisan test`; (4) sửa nếu đỏ, rồi commit nhóm 3 (một lệnh `git add` đường dẫn cụ thể, một lệnh `git commit` không dấu); (5) làm nhóm 4.
+Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG (commit "The 8 nhom 3"); 4 `AiChatService` + test (đã viết, chờ chạy test và commit); 5 controller, route, view chat, menu + test HTTP; 6 trang admin bật/tắt AI, seeder, test.
 
-**Khi chạy serve sẽ thấy:** chưa có gì mới (nhóm 3 chưa có route hay giao diện). Kiểm thử bằng lệnh sau khi có khóa trong `.env`: `php artisan tinker --execute="echo app()->make(App\Services\Ai\GeminiClient::class, ['config' => config('ai.gemini')])->generate('Tra loi ngan', [new App\Services\Ai\AiChatMessage(App\Enums\MessageRole::User, 'Xin chao')]);"` (chạy thật mới gọi mạng; nếu lỗi `cURL error 60` thì đặt `curl.cainfo` trong `php.ini`).
+**Việc đầu tiên ở chat mới:** (1) `git status --short`; (2) nếu đủ 3 file nhóm 4 thì chạy `php artisan test tests/Feature/Ai/AiChatServiceTest.php` rồi `php artisan test`, sửa nếu đỏ; (3) commit nhóm 4 (`git add` đường dẫn cụ thể, `commit` không dấu); (4) làm nhóm 5 (controller, route, view chat, đổi mục menu "Trợ lý AI" từ `#` sang route thật + test HTTP).
+
+**Khi chạy serve sẽ thấy:** chưa có gì mới (nhóm 4 chưa có route hay giao diện). Kiểm thử bằng lệnh sau khi có khóa trong `.env`: `php artisan tinker --execute="echo app()->make(App\Services\Ai\GeminiClient::class, ['config' => config('ai.gemini')])->generate('Tra loi ngan', [new App\Services\Ai\AiChatMessage(App\Enums\MessageRole::User, 'Xin chao')]);"` (chạy thật mới gọi mạng; nếu lỗi `cURL error 60` thì đặt `curl.cainfo` trong `php.ini`).
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
-5. **Xong:** Phân tích học tập và cảnh báo.
-6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
-6b. **Xong (nhóm 1, 2, 3a, 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
-7. **Xong (nhóm 1 đến 6):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; có thời khóa biểu, bài tập, thông báo mẫu).
-8. **ĐANG LÀM (nhóm 1, 2 XONG; nhóm 3 chờ chạy test và commit):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
-9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
+
+ 5. **Xong:** Phân tích học tập và cảnh báo.
+
+ 6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
+    6b. **Xong (nhóm 1, 2, 3a, 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
+
+ 7. **Xong (nhóm 1 đến 6):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; có thời khóa biểu, bài tập, thông báo mẫu).
+
+ 8. **ĐANG LÀM (nhóm 1, 2, 3 XONG; nhóm 4 viết xong chưa chạy):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
+
+ 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
+
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
+
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
+
 1. Commit hai file tài liệu và script gộp, không `git add .`.
+
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: dòng đầu ghi lần 6 ngày 28/11/2026 và nhắc commit `2a7a6c9`; `CODE_THAM_KHAO.md` phải có `StudentAiContext.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+
+3. Kiểm tra: dòng đầu ghi lần 7 ngày 28/11/2026; `CODE_THAM_KHAO.md` phải có `AiChatService.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
-- (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
-- (Thẻ 3) Bấm "Công bố" là công bố ngay, chưa có hộp xác nhận (cần JavaScript, Thẻ 11).
-- (Thẻ 3) `activity_logs.ip_address` đang để trống khi khóa, mở khóa.
-- (Thẻ 3) `ScoreEntryService::save` kiểm khóa học kỳ trên bản đã nạp sẵn, không khóa dòng học kỳ: nếu giáo viên lưu đúng lúc admin bấm khóa có thể lọt một ô nháp (xác suất rất thấp).
-- (Thẻ 3) Khóa học kỳ không tự công bố: các ô nháp còn lại là nháp mãi cho đến khi mở khóa.
-- (Thẻ 3) Chưa có cách admin sửa điểm đã công bố trực tiếp (giáo viên nghỉ việc): phải mở khóa rồi nhờ giáo viên được phân công thu hồi.
-- (Thẻ 3) Chưa thông báo cho học sinh và phụ huynh khi điểm bị thu hồi; thu hồi chỉ từng ô.
-- (Thẻ 3) `ScoreAuditLog` chưa cast `action` sang enum.
-- (Thẻ 3) Admin chưa có trang tổng quan riêng; chính sách công bố, thu hồi, khóa chưa được giáo viên hay nhà trường duyệt.
-- Truy cập chéo trả 403 ở `EnsureRole` và `can:` (lộ việc hồ sơ có tồn tại). Trong `TeacherScoreController`, `store` và `destroy` trả 404 khi dữ liệu không khớp phân công; riêng `show` với học kỳ ngoài danh sách thì dùng học kỳ mặc định. Chưa thống nhất 404 hay 403.
-- Nút "Nhập điểm" ở trang chủ giáo viên mới được kiểm bằng tay, chưa có test riêng.
-- Giao diện giáo viên: AI chưa đọc lại bản người dùng đã đổi; từng thấy thanh cuộn dọc nhỏ lọt trong thẻ bảng. Từng đưa giao diện cho AI khác (Gemini) sửa; nếu nhận bản trả về phải so với kho, kiểm không mất `@csrf`, không đổi tên trường form, không thêm JavaScript, không mất `aria-label`.
-- Tên giáo viên mẫu `GV001`: đã đưa lệnh đổi thành "Nguyễn Trung Kiên"; chưa xác nhận đã chạy; `migrate:fresh --seed` đưa về như cũ.
-- `is_active` mới kiểm lúc đăng nhập; chưa rõ tài khoản bị vô hiệu hóa giữa chừng có bị đá khỏi phiên đang mở không.
-- `User::child()` là `hasOne`: mỗi phụ huynh chỉ lấy được một con ở trang chủ; nếu có phụ huynh nhiều con thì đổi quan hệ và thêm trang chọn con.
-- Học sinh đã rời lớp (`class_students.left_at`) vẫn được giáo viên xem, nhập điểm và hiện trong bảng điểm; chưa quyết định loại ra, chưa có test.
-- `StudentPolicy::view` cho giáo viên chỉ xét năm học hiện tại; `ScorePolicy` xét theo năm học của học kỳ; `TeachingAssignmentPolicy` và `SemesterResolver` xét năm học hiện tại.
-- `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (hiện không xảy ra).
-- Dữ liệu mẫu có thể còn điểm 2 chữ số thập phân; `ScoreSeeder` nên sinh 1 chữ số nếu muốn đúng quy chuẩn.
-- Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (378 test qua ngày 24/11/2026 là kết quả người dùng chạy thật).
-- Bài học: AI từng gửi gói zip ghi đè nhầm `StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ); luôn đọc bản trên ổ cứng hoặc `git status` trước khi ghi đè. Ngày 15/11/2026 từng có view tồn tại trên ổ cứng (chưa commit) trong khi tài liệu ghi chưa có.
-- Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập, kiểm thẻ đã nằm giữa màn hình chưa.
-- (Thẻ 6b nhóm 1) Không còn tài khoản nào bị buộc đổi mật khẩu; migration vẫn để mặc định `true` (Factory và Seeder luôn đặt false nên không ảnh hưởng).
-- (Thẻ 6b nhóm 2) Học sinh hoặc phụ huynh không có hồ sơ học sinh thì `/ca-nhan` trả 403 (layout học sinh cần hồ sơ).
-- `ProfileController` gọi `DashboardService::build` chỉ để layout có `$d` (hơi thừa, như trang Mục tiêu). Lỗi đổi mật khẩu nằm ở `$errors` mặc định nên ở trang học sinh hiện nhờ khối lỗi trong view; kiểm bằng mắt. Form đổi mật khẩu dùng ô thường, không có nút con mắt (partial `password-field` cần `auth.css` và `password-toggle.js`). Chưa có test kiểm phần lỗi sai mật khẩu hiện ra ở trang Cá nhân (test sai mật khẩu ở `PasswordChangeTest` chỉ kiểm `assertSessionHasErrors`).
-- (Thẻ 6b nhóm 3a) Menu thả xuống `<details>` chưa xem bằng mắt (vị trí xổ ở ba cỡ màn hình, chồng lớp với thanh `.tb` sticky, nút Đăng xuất trong menu); không tự đóng khi bấm ra ngoài (cần JavaScript, Thẻ 11). `StudentLayoutTest` và test menu của `ProfileTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML. Mục "Cá nhân" ở menu trái dùng nhánh riêng trong vòng lặp menu vì `profile.show` không có tham số `student`.
-- (Thẻ 6b nhóm 3b) Chuông ở layout học sinh đổi từ `<button>` sang `<a>`: **chưa xem bằng mắt** (viền, con trỏ, vị trí huy hiệu có thể lệch); mục "Thông báo" ở menu thả xuống giáo viên và admin cũng chưa xem. Giáo viên và admin chưa có chuông trên thanh đầu trang (AI tự quyết, chưa ai duyệt). `NotificationPageTest` kiểm chuông bằng regex (`<a class="bell" href=...` rồi `aria-current`) nên nhạy với việc đổi HTML. `match` chọn layout và hồ sơ lặp ở `ProfileController` và `NotificationController` (cân nhắc tách khi có thẻ thứ ba cần dùng). Trang Thông báo cũng gọi `DashboardService::build` chỉ để layout có `$d` (hơi thừa).
-- Các mục "chưa kiểm chứng" ở `BOI_CANH.md` mục 7 cần được xác nhận; riêng quy tắc làm tròn và "điểm lấy 1 chữ số thập phân" chưa đối chiếu văn bản gốc Thông tư 22.
-- Khi tải file từ chat về, từng đặt nhầm nội dung vào sai file (gây lỗi "Cannot declare class"); kiểm tên file và dòng `namespace`. Khi `git add` nhiều file, đặt tất cả đường dẫn trên một dòng; từng gõ lẫn dòng khi chép nhiều lệnh trong một khung, nên từ nay mỗi lệnh một khung.
-- (Thẻ 4) ĐTB chung chỉ tính các môn có điểm đã công bố; chưa biết học sinh phải học bao nhiêu môn (môn tự chọn theo từng học sinh chưa làm), nên khi mới có vài môn thì ĐTB chung chưa đủ ý nghĩa.
-- (Thẻ 4) Học sinh không có lớp trong một năm học, hoặc môn chưa có số tiết ở khối đó, thì ĐTB môn luôn là tạm tính.
-- (Thẻ 4) Trang Tổng quan và layout mới có test HTTP; **người dùng chưa xem bằng mắt** (biểu đồ Chart.js, hàm `draw()`, hai dãy liên kết lọc, vị trí nút Đăng xuất ở ba cỡ màn hình; test không chạy JavaScript hay CSS). Bộ lọc dùng lại `.filters` và `.btn` của `student.css`, có thể chưa đẹp; không trau chuốt vì giao diện sẽ làm lại (Thẻ 11).
-- (Thẻ 4) `DashboardService` lấy lớp từ `class_students` của năm học chứa kỳ đang xem; nếu có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (chưa có test).
-- (Thẻ 4) Ô `.me` ở góc phải từ nhóm 3a là `<summary>` của menu thả xuống. Nhãn nút ở trang chủ vẫn ghi "Xem trang Tổng quan (dữ liệu mẫu)" dù đã dùng số thật: sửa nhãn khi làm giao diện (Thẻ 11) hoặc sớm hơn nếu người dùng muốn.
-- (Thẻ 4) Test `StudentLayoutTest` và test menu của `StudentAnalysisTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (ví dụ thuộc tính `aria-hidden="true">TS</span>`, thứ tự `href` rồi `aria-current`); khi làm lại giao diện ở Thẻ 11 phải sửa test cho khớp.
-- (Thẻ 5) Khối "Cần quan tâm" và trang Phân tích dùng lớp `.alert` có sẵn của `student.css` (cùng kiểu với `a-warn`, `a-goal`) và `.a-bad` mới thêm; chưa xem bằng mắt, không trau chuốt vì giao diện làm lại ở Thẻ 11.
-- (Thẻ 5) Trang Phân tích hiện chỉ lặp lại danh sách cảnh báo của Tổng quan kèm dòng tóm tắt; chưa có biểu đồ hay phân tích sâu hơn (xu hướng nhiều kỳ, so với điểm lớp, môn nhận xét). Bộ lọc dùng lại `.filters` và `.btn` nên có thể chưa đẹp.
-- (Thẻ 5) Ngưỡng đạt 5,0 áp cho mọi môn như nhau; thực tế có thể khác theo môn hoặc cách xếp loại, cần giáo viên xác nhận. Ngưỡng nằm ở `config/grading.php` (mục `analysis`) nên đổi một chỗ.
-- (Thẻ 5) `InsightDetector` chỉ so với kỳ liền trước trong danh sách kỳ có điểm (có thể là kỳ của năm học trước); chưa có phân tích xu hướng nhiều kỳ, so với điểm lớp hay cảnh báo môn nhận xét.
-- (Thẻ 5) `InsightDetectorTest` dùng `new Semester()` không lưu CSDL và kế thừa `Tests\TestCase` (không dùng `RefreshDatabase`); đã chạy thật và qua.
-- `git add` báo "CRLF will be replaced by LF" cho file tạo trên Windows: chỉ là cảnh báo (lại thấy ở Thẻ 6 nhóm 3); chưa có `.gitattributes`, cân nhắc sau.
-- `git status` còn file lạ chưa theo dõi (`app/Policies/hoc-tap-thpt - Shortcut.lnk`) và hai file `docs/BOI_CANH_2011.md`, `docs/TIEN_DO_2011.md` đã xóa trên ổ nhưng chưa commit việc xóa: bỏ qua, không `git add .`; cân nhắc xóa file `.lnk` hoặc thêm vào `.gitignore`.
-- Bài học: trong test, mỗi lớp tạo cùng một năm học phải có tên khác nhau; số kỳ vọng AI tính tay có thể sai; khi đổi thiết kế hiển thị phải rà các test cũ còn khẳng định hành vi cũ.
-- (Thẻ 6) Khối mục tiêu và tổ hợp đã gắn vào Tổng quan (nhóm 3) và có trang đặt mục tiêu, chọn tổ hợp (nhóm 4); chưa xem bằng mắt. Tổng tổ hợp hiện dạng "7,9 / 30,0" vì `MAX_TOTAL` là `'30.0'`. `DashboardService` luôn tính tổ hợp kể cả khi chưa có điểm kỳ nào.
-- (Thẻ 6) `GoalSeeder` đã có mục tiêu và tổ hợp mẫu cho 5 học sinh đầu (xem bước 4d). `StudentSubject` (môn tự chọn của học sinh) chưa dùng.
-- (Thẻ 6) Điểm tổ hợp là điểm THAM KHẢO từ điểm học tập đã công bố, không phải điểm xét tuyển; công thức cả năm vẫn chưa đối chiếu văn bản gốc Thông tư 22. Nếu tổ hợp có môn không thuộc môn tính điểm của học sinh thì sẽ luôn báo thiếu môn đó.
-- (Thẻ 6) `goals_unique_target` không chặn trùng khi có cột NULL (MySQL); `GoalService` (bước 4a, đã có test) tự chống trùng bằng code và khóa dòng học sinh. `GoalProgressService` hiện giả định tối đa một mục tiêu cho mỗi cặp (học kỳ, môn); nếu có nhiều mục tiêu ĐTB chung trong một kỳ thì `trend['goal']` lấy cái đầu tiên.
-- (Thẻ 6) `GoalService` đã kiểm `school_id` của học kỳ và môn (lấy `school_id` mục tiêu từ học sinh); `StudentCombination` không có `school_id` và `combinations` là danh mục chung nên chỉ kiểm tổ hợp tồn tại.
-- (Thẻ 6, 4a) `StudentPolicy::manage` chưa có test riêng, mới được kiểm gián tiếp qua `GoalServiceTest` và `CombinationChoiceServiceTest` (học sinh khác, phụ huynh, admin, giáo viên bị từ chối); cân nhắc thêm vào `StudentAccessTest` hoặc test mới.
-- (Thẻ 6, 4a) Giới hạn mục tiêu 1,0 đến 10,0, tối đa 3 tổ hợp, và "học kỳ đã kết thúc thì không đặt mục tiêu mới" là lựa chọn của AI, chưa ai duyệt; hai giá trị đầu nằm ở `config/grading.php` (mục `goals`). Kiểm "đã kết thúc" dùng `today()` so với `semesters.end_date`.
-- (Thẻ 6, 4a) Mục tiêu đã đặt cho học kỳ trước vẫn nằm trong CSDL nhưng không hiện (Tổng quan chỉ xét mục tiêu đúng kỳ đang xem); `GoalService::delete` không kiểm học kỳ đã kết thúc nên học sinh vẫn xóa được mục tiêu cũ (4b chưa có trang liệt kê mục tiêu kỳ cũ, cần quyết định).
-- (Thẻ 6, 4a) Lựa chọn tổ hợp luôn lưu `academic_year_id` null, nên cột này chưa dùng trong UI; test `CombinationScoreServiceTest` vẫn kiểm trường hợp có năm học.
-- (Thẻ 6, 4b) Trang Mục tiêu mới có test HTTP, **người dùng chưa xem bằng mắt**; form HTML thường, không trau chuốt (giao diện làm lại ở Thẻ 11). Ô chọn môn liệt kê mọi môn tính điểm của trường, chưa lọc theo khối của học sinh. `StudentGoalController::index` gọi `DashboardService::build($student)` chỉ để layout có `$d` (tính cả báo cáo điểm, hơi thừa; cân nhắc tách dữ liệu layout sau). Trang chưa hiện tiến độ mục tiêu (Tổng quan đã có). `?semester=` ngoài danh sách thì dùng kỳ mặc định khi xem, 404 khi ghi. Nút xóa vẫn còn ở học kỳ đã kết thúc (service cho phép xóa). Chưa có test riêng cho `?semester=` của trang Mục tiêu và cho việc ẩn form khi học kỳ đã kết thúc.
-- Bài học (4b): test kiểm "không hiện form" không được tìm chuỗi URL trần vì URL trang xem trùng URL ghi và link menu; tìm `name="target_value"` hoặc `method="POST" action="..."`. Lần chạy đầu của 4b đỏ vì file `SaveGoalRequest.php` và dòng menu chưa được lưu vào ổ.
-- (Thẻ 6, 4c) Trang Tổ hợp xét tuyển mới có test HTTP, **người dùng chưa xem bằng mắt**; form HTML thường, không trau chuốt (giao diện làm lại ở Thẻ 11). Ô chọn tổ hợp liệt kê mọi tổ hợp trong danh mục chung (`combinations`), chưa lọc theo môn học sinh có; nguồn "Cả năm" cần đủ điểm cả hai học kỳ nên thường hiện "Chưa đủ điểm" trong học kỳ 1. `StudentCombinationController::index` cũng gọi `DashboardService::build($student)` (tính cả báo cáo điểm, hơi thừa như trang Mục tiêu; cân nhắc tách dữ liệu layout sau). Trang chưa có test riêng cho việc phụ huynh và admin xem được danh sách tổ hợp có điểm (mới kiểm danh sách và ẩn form). `$files` của script gộp đang lặp bốn dòng 4b hai lần; bước 4c thêm bốn dòng mới vào mảng.
-- CSS form đã commit ở `7523c13`, người dùng chưa xem bằng mắt.
-- Bài học (6b): sau `git mv`, đường dẫn cũ không dùng được trong `git add -u` (báo "did not match any files"); chỉ cần `git add` đường dẫn mới. Kiểm lại bằng `git --no-pager log --oneline -4` và `git status --short` trước khi kết luận chưa commit.
-- (Thẻ 7, nhóm 1) `TimetableLesson` dùng hằng chuỗi trùng giá trị enum `TimetableChangeType` và `TimetableService` so khớp bằng `$change->type->value`; nếu đổi giá trị enum phải đổi cả hằng (cân nhắc đổi sang dùng thẳng enum sau). `TimetableService::forDay` lấy lớp từ `class_students` của năm học chứa ngày đó; nếu một học sinh có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (giống `DashboardService::className`, chưa có test). Ngày nằm giữa hai học kỳ hoặc ngoài năm học thì trả danh sách rỗng (nghỉ hè, nghỉ giữa kỳ). Chưa xử lý nhiều thay đổi cho cùng một tiết trong cùng một ngày (ràng buộc `unique(timetable_entry_id, change_date)` đã chặn ở CSDL). `TimetableSeeder` đã nạp 600 tiết; khối "Lịch học hôm nay" ở Tổng quan vẫn hiện "Chưa có dữ liệu" cho tới nhóm 2. Ba thay đổi mẫu gắn với ngày chạy seeder (hôm sau không còn hiện; chạy lại seeder để có ngày mới). Seeder chưa có test riêng. Intelephense báo nhầm P1006 ở `$entry->changes` (Model có thuộc tính `$changes`), chạy thật đúng; có thể đổi sang `getRelation('changes')` nếu muốn hết báo đỏ.
-- (Thẻ 7, bước 2a) Trang Thời khóa biểu mới có test HTTP, **người dùng chưa xem bằng mắt**; dùng lại `.grid`, `.card`, `.list`, `.chip`, `.filters`, `.btn` của `student.css`, không trau chuốt (Thẻ 11). Chỉ hiện thứ Hai đến thứ Sáu và thứ Bảy (không có Chủ nhật vì seeder không xếp). Controller gọi `forDay` sáu lần mỗi lần mở trang (mỗi lần vài truy vấn; chấp nhận được, có thể gộp sau). Tuần nằm giữa hai học kỳ hoặc ngoài năm học hiện rỗng. `?date=` sai thì dùng hôm nay, không báo lỗi.
-- (Thẻ 7, bước 2b) Khối "Lịch học hôm nay" mới có test HTTP, **người dùng chưa xem bằng mắt**; dùng lại `.list`, `.row`, `.chip`, `a.btn` của `student.css`, không trau chuốt (Thẻ 11). `DashboardService::build` gọi `TimetableService::forDay` mỗi lần (vài truy vấn) ở mọi trang dùng `$d` (Cá nhân, Thông báo, Mục tiêu, Tổ hợp, Thời khóa biểu); cân nhắc tách dữ liệu layout sau. Test của khối này kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp). Hôm nay là Chủ nhật thì khối luôn rỗng vì seeder không xếp Chủ nhật.
-- (Thẻ 7, nhóm 3) `HomeworkService` dùng `$now` đầy đủ giờ để chia hạn (bài hết hạn đúng lúc `$now` vẫn là "sắp đến hạn"); lớp lấy theo năm học chứa `$now` (nếu có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu, chưa có test, giống `TimetableService`). Hạn nộp của bài tập mẫu tính theo ngày chạy `HomeworkSeeder`: hôm sau các bài lệch dần, chạy lại seeder để làm mới. Bài quá hạn đã hoàn thành không hiện (AI tự quyết, chưa ai duyệt). `HomeworkSeeder` chưa có test riêng. Chưa có giao diện bài tập (nhóm 4) nên chưa xem bằng mắt.
 
-- (Thẻ 7, nhóm 4) Trang Bài tập mới có test HTTP; **người dùng chưa xem bằng mắt bản đã sửa**; dùng lại `.grid`, `.card`, `.list`, `.chip` của `student.css`, không trau chuốt (Thẻ 11). `StudentHomeworkController` cũng gọi `DashboardService::build($student)` chỉ để layout có `$d` (hơi thừa). Dòng "Bài tập của lớp {lớp}" sẽ ghi "lớp của bạn" nếu học sinh không có lớp (hơi gượng). Hạn nộp hiển thị theo múi giờ của ứng dụng. `StudentHomeworkTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp). Chưa có nút đánh dấu hoàn thành (thẻ sau).
-- Bài học (Thẻ 7 nhóm 4): trong Blade không viết `@if` dính liền chữ (ví dụ `lớp@if`): Blade bỏ qua `@if` nhưng vẫn biên dịch `@endif`, gây "unexpected endif". Luôn đặt dấu cách hoặc dùng `{{ ... ?: ... }}`. Mỗi view mới cần một test HTTP mở trang để bắt lỗi kiểu này.
-- (Thẻ 7, nhóm 5) Mỗi lần giáo viên bấm "Công bố" tạo MỘT thông báo cho cả lớp: công bố nhiều lần thì có nhiều thông báo; thông báo không ghi số điểm (AI tự quyết, chưa ai duyệt). Học sinh chưa có tài khoản hoặc chưa có phụ huynh thì bị bỏ qua; không có người nhận nào thì không tạo thông báo. `announceGrades` nạp học sinh bằng một `whereIn` không chia lô (lớp vài chục em, ổn). `createForUsers` không kiểm người nhận cùng trường với thông báo: người gọi chịu trách nhiệm. `list()` sắp theo `announcement_id` giảm dần, chưa phân trang. Chưa có route hay giao diện cho `markRead`. Giáo viên và admin không nhận thông báo điểm. Thu hồi điểm chưa thông báo cho học sinh.
-- Bài học (Thẻ 7 nhóm 5): AI dự đoán 415 test, thực tế 416 vì thêm 7 test chứ không phải 6; số AI đếm tay có thể sai, chỉ tin kết quả chạy thật.
-- (Thẻ 7, nhóm 6) Chuông chỉ đếm theo người đăng nhập (`Auth::user()`), nên `DashboardService::build` chỉ đúng khi gọi trong request có đăng nhập (ngoài request, như tinker hay seeder, trả 0). Thông báo hiển thị tối đa 20 cái mới nhất (`list` mặc định), chưa phân trang, chưa có nút "đánh dấu tất cả đã đọc". Nút đánh dấu đã đọc không có JavaScript nên tải lại cả trang. Giáo viên và admin chưa có chuông trên thanh đầu trang (đã ghi ở Thẻ 6b). `NotificationController` và `ProfileController` vẫn lặp đoạn `match` chọn layout và hồ sơ. `NotificationPageTest` kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp). Intelephense báo P1013 với `auth()->user()`: dùng facade `Auth::user()` thì hết.
-- Bài học (Thẻ 7 nhóm 6): số test AI đếm tay (418 và 424) đã khớp kết quả chạy thật lần này, nhưng vẫn chỉ tin kết quả người dùng chạy.
-- (Thẻ 7, 6c) `AnnouncementSeeder` xóa mọi thông báo của trường có `created_by` null rồi nạp lại: nếu sau này có thông báo hệ thống thật cũng để `created_by` null thì chạy seeder sẽ xóa luôn (chỉ ảnh hưởng môi trường phát triển vì seeder từ chối chạy ở production). `AnnouncementSeeder` chưa có test riêng. Nội dung thông báo mẫu cố định (Toán, học kỳ 1), không bám dữ liệu thật của lớp. `git add` vẫn cảnh báo CRLF thành LF với file mới (chỉ là cảnh báo).
-- Cả Thẻ 7 (thời khóa biểu, bài tập, thông báo) do AI tự thiết kế, chưa được giáo viên hay nhà trường duyệt; giao diện làm lại ở Thẻ 11.
-- (Thẻ 8) Khóa Gemini đầu tiên đã lỡ dán vào chat (28/11/2026): phải tạo khóa mới. Gói miễn phí Gemini có hạn mức và điều khoản dữ liệu chưa xác nhận; vì vậy không gửi họ tên, mã học sinh hay tên giáo viên. Khóa dạng `AQ.` khác dạng `AIza` thường gặp, nếu gọi lỗi 400 hoặc 403 thì kiểm lại khóa.
-- (Thẻ 8, nhóm 1) `AiSettings::isEnabled` chạy một truy vấn mỗi lần gọi (chưa có cache, ổn vì chỉ gọi ở trang chat và lúc gửi tin). Các giới hạn trong `config/ai.php` là giá trị tạm của AI, chưa ai duyệt. Hai biến `.env` mới cần có ở máy thật; thiếu `GEMINI_API_KEY` thì `GeminiClient` (nhóm 3) phải báo lỗi nhẹ nhàng thay vì gọi mạng.
-- (Thẻ 8, nhóm 2) Ngữ cảnh AI lấy từ `DashboardService::build`, nên mỗi lần chat phải tính cả báo cáo điểm (chấp nhận được, có thể cache sau). `kpis` chứa tên môn cao nhất, thấp nhất (tên môn không phải định danh nên được giữ). Văn bản tiếng Việt do AI tự soạn, chưa kiểm mô hình hiểu tốt đến đâu (xem khi có `GeminiClient`). Test kiểm không lộ định danh bằng chuỗi cố định; nếu sau này thêm trường mới vào `DashboardService` phải rà lại xem có lộ tên người không.
-- (Thẻ 8, nhóm 3) Mô hình mặc định đổi sang `gemini-3.8-flash` (AI chưa kiểm được tên này có trong danh sách của khóa người dùng; kiểm trên Google AI Studio). `thinking_level` `low` có thể bị mô hình khác từ chối (lỗi 400): đặt `GEMINI_THINKING_LEVEL=` để trống thì không gửi. `GeminiClient` chưa có thử lại khi lỗi 429 hay 5xx (AI tự quyết, để `AiChatService` báo lỗi nhẹ nhàng). `AiException` cố ý không chứa khóa API hay nội dung phản hồi. Các test dùng `Http::fake` nên chưa từng gọi Gemini thật; chưa ai thử gọi thật. Nếu `.env` thật còn `GEMINI_MODEL=gemini-2.5-flash` thì sửa lại.
+* (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
+
+* (Thẻ 3) Bấm "Công bố" là công bố ngay, chưa có hộp xác nhận (cần JavaScript, Thẻ 11).
+
+* (Thẻ 3) `activity_logs.ip_address` đang để trống khi khóa, mở khóa.
+
+* (Thẻ 3) `ScoreEntryService::save` kiểm khóa học kỳ trên bản đã nạp sẵn, không khóa dòng học kỳ: nếu giáo viên lưu đúng lúc admin bấm khóa có thể lọt một ô nháp (xác suất rất thấp).
+
+* (Thẻ 3) Khóa học kỳ không tự công bố: các ô nháp còn lại là nháp mãi cho đến khi mở khóa.
+
+* (Thẻ 3) Chưa có cách admin sửa điểm đã công bố trực tiếp (giáo viên nghỉ việc): phải mở khóa rồi nhờ giáo viên được phân công thu hồi.
+
+* (Thẻ 3) Chưa thông báo cho học sinh và phụ huynh khi điểm bị thu hồi; thu hồi chỉ từng ô.
+
+* (Thẻ 3) `ScoreAuditLog` chưa cast `action` sang enum.
+
+* (Thẻ 3) Admin chưa có trang tổng quan riêng; chính sách công bố, thu hồi, khóa chưa được giáo viên hay nhà trường duyệt.
+
+* Truy cập chéo trả 403 ở `EnsureRole` và `can:` (lộ việc hồ sơ có tồn tại). Trong `TeacherScoreController`, `store` và `destroy` trả 404 khi dữ liệu không khớp phân công; riêng `show` với học kỳ ngoài danh sách thì dùng học kỳ mặc định. Chưa thống nhất 404 hay 403.
+
+* Nút "Nhập điểm" ở trang chủ giáo viên mới được kiểm bằng tay, chưa có test riêng.
+
+* Giao diện giáo viên: AI chưa đọc lại bản người dùng đã đổi; từng thấy thanh cuộn dọc nhỏ lọt trong thẻ bảng. Từng đưa giao diện cho AI khác (Gemini) sửa; nếu nhận bản trả về phải so với kho, kiểm không mất `@csrf`, không đổi tên trường form, không thêm JavaScript, không mất `aria-label`.
+
+* Tên giáo viên mẫu `GV001`: đã đưa lệnh đổi thành "Nguyễn Trung Kiên"; chưa xác nhận đã chạy; `migrate:fresh --seed` đưa về như cũ.
+
+* `is_active` mới kiểm lúc đăng nhập; chưa rõ tài khoản bị vô hiệu hóa giữa chừng có bị đá khỏi phiên đang mở không.
+
+* `User::child()` là `hasOne`: mỗi phụ huynh chỉ lấy được một con ở trang chủ; nếu có phụ huynh nhiều con thì đổi quan hệ và thêm trang chọn con.
+
+* Học sinh đã rời lớp (`class_students.left_at`) vẫn được giáo viên xem, nhập điểm và hiện trong bảng điểm; chưa quyết định loại ra, chưa có test.
+
+* `StudentPolicy::view` cho giáo viên chỉ xét năm học hiện tại; `ScorePolicy` xét theo năm học của học kỳ; `TeachingAssignmentPolicy` và `SemesterResolver` xét năm học hiện tại.
+
+* `ScoreSheetService::build` ném `InvalidArgumentException` nếu học kỳ khác năm học của lớp (hiện không xảy ra).
+
+* Dữ liệu mẫu có thể còn điểm 2 chữ số thập phân; `ScoreSeeder` nên sinh 1 chữ số nếu muốn đúng quy chuẩn.
+
+* Mọi code do AI viết chưa từng được AI chạy thử; chỉ tin kết quả người dùng đã chạy (378 test qua ngày 24/11/2026 là kết quả người dùng chạy thật).
+
+* Bài học: AI từng gửi gói zip ghi đè nhầm `StudentPolicy.php` và `routes/web.php` (làm từ bản tài liệu cũ); luôn đọc bản trên ổ cứng hoặc `git status` trước khi ghi đè. Ngày 15/11/2026 từng có view tồn tại trên ổ cứng (chưa commit) trong khi tài liệu ghi chưa có.
+
+* Giao diện auth còn việc tinh chỉnh sau (đã hoãn): thanh cuộn dọc ở trang đổi mật khẩu khi cửa sổ thấp, độ đậm viền ô nhập, kiểm thẻ đã nằm giữa màn hình chưa.
+
+* (Thẻ 6b nhóm 1) Không còn tài khoản nào bị buộc đổi mật khẩu; migration vẫn để mặc định `true` (Factory và Seeder luôn đặt false nên không ảnh hưởng).
+
+* (Thẻ 6b nhóm 2) Học sinh hoặc phụ huynh không có hồ sơ học sinh thì `/ca-nhan` trả 403 (layout học sinh cần hồ sơ).
+
+* `ProfileController` gọi `DashboardService::build` chỉ để layout có `$d` (hơi thừa, như trang Mục tiêu). Lỗi đổi mật khẩu nằm ở `$errors` mặc định nên ở trang học sinh hiện nhờ khối lỗi trong view; kiểm bằng mắt. Form đổi mật khẩu dùng ô thường, không có nút con mắt (partial `password-field` cần `auth.css` và `password-toggle.js`). Chưa có test kiểm phần lỗi sai mật khẩu hiện ra ở trang Cá nhân (test sai mật khẩu ở `PasswordChangeTest` chỉ kiểm `assertSessionHasErrors`).
+
+* (Thẻ 6b nhóm 3a) Menu thả xuống `<details>` chưa xem bằng mắt (vị trí xổ ở ba cỡ màn hình, chồng lớp với thanh `.tb` sticky, nút Đăng xuất trong menu); không tự đóng khi bấm ra ngoài (cần JavaScript, Thẻ 11). `StudentLayoutTest` và test menu của `ProfileTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML. Mục "Cá nhân" ở menu trái dùng nhánh riêng trong vòng lặp menu vì `profile.show` không có tham số `student`.
+
+* (Thẻ 6b nhóm 3b) Chuông ở layout học sinh đổi từ `<button>` sang `<a>`: **chưa xem bằng mắt** (viền, con trỏ, vị trí huy hiệu có thể lệch); mục "Thông báo" ở menu thả xuống giáo viên và admin cũng chưa xem. Giáo viên và admin chưa có chuông trên thanh đầu trang (AI tự quyết, chưa ai duyệt). `NotificationPageTest` kiểm chuông bằng regex (`<a class="bell" href=...` rồi `aria-current`) nên nhạy với việc đổi HTML. `match` chọn layout và hồ sơ lặp ở `ProfileController` và `NotificationController` (cân nhắc tách khi có thẻ thứ ba cần dùng). Trang Thông báo cũng gọi `DashboardService::build` chỉ để layout có `$d` (hơi thừa).
+
+* Các mục "chưa kiểm chứng" ở `BOI_CANH.md` mục 7 cần được xác nhận; riêng quy tắc làm tròn và "điểm lấy 1 chữ số thập phân" chưa đối chiếu văn bản gốc Thông tư 22.
+
+* Khi tải file từ chat về, từng đặt nhầm nội dung vào sai file (gây lỗi "Cannot declare class"); kiểm tên file và dòng `namespace`. Khi `git add` nhiều file, đặt tất cả đường dẫn trên một dòng; từng gõ lẫn dòng khi chép nhiều lệnh trong một khung, nên từ nay mỗi lệnh một khung.
+
+* (Thẻ 4) ĐTB chung chỉ tính các môn có điểm đã công bố; chưa biết học sinh phải học bao nhiêu môn (môn tự chọn theo từng học sinh chưa làm), nên khi mới có vài môn thì ĐTB chung chưa đủ ý nghĩa.
+
+* (Thẻ 4) Học sinh không có lớp trong một năm học, hoặc môn chưa có số tiết ở khối đó, thì ĐTB môn luôn là tạm tính.
+
+* (Thẻ 4) Trang Tổng quan và layout mới có test HTTP; **người dùng chưa xem bằng mắt** (biểu đồ Chart.js, hàm `draw()`, hai dãy liên kết lọc, vị trí nút Đăng xuất ở ba cỡ màn hình; test không chạy JavaScript hay CSS). Bộ lọc dùng lại `.filters` và `.btn` của `student.css`, có thể chưa đẹp; không trau chuốt vì giao diện sẽ làm lại (Thẻ 11).
+
+* (Thẻ 4) `DashboardService` lấy lớp từ `class_students` của năm học chứa kỳ đang xem; nếu có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (chưa có test).
+
+* (Thẻ 4) Ô `.me` ở góc phải từ nhóm 3a là `<summary>` của menu thả xuống. Nhãn nút ở trang chủ vẫn ghi "Xem trang Tổng quan (dữ liệu mẫu)" dù đã dùng số thật: sửa nhãn khi làm giao diện (Thẻ 11) hoặc sớm hơn nếu người dùng muốn.
+
+* (Thẻ 4) Test `StudentLayoutTest` và test menu của `StudentAnalysisTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (ví dụ thuộc tính `aria-hidden="true">TS</span>`, thứ tự `href` rồi `aria-current`); khi làm lại giao diện ở Thẻ 11 phải sửa test cho khớp.
+
+* (Thẻ 5) Khối "Cần quan tâm" và trang Phân tích dùng lớp `.alert` có sẵn của `student.css` (cùng kiểu với `a-warn`, `a-goal`) và `.a-bad` mới thêm; chưa xem bằng mắt, không trau chuốt vì giao diện làm lại ở Thẻ 11.
+
+* (Thẻ 5) Trang Phân tích hiện chỉ lặp lại danh sách cảnh báo của Tổng quan kèm dòng tóm tắt; chưa có biểu đồ hay phân tích sâu hơn (xu hướng nhiều kỳ, so với điểm lớp, môn nhận xét). Bộ lọc dùng lại `.filters` và `.btn` nên có thể chưa đẹp.
+
+* (Thẻ 5) Ngưỡng đạt 5,0 áp cho mọi môn như nhau; thực tế có thể khác theo môn hoặc cách xếp loại, cần giáo viên xác nhận. Ngưỡng nằm ở `config/grading.php` (mục `analysis`) nên đổi một chỗ.
+
+* (Thẻ 5) `InsightDetector` chỉ so với kỳ liền trước trong danh sách kỳ có điểm (có thể là kỳ của năm học trước); chưa có phân tích xu hướng nhiều kỳ, so với điểm lớp hay cảnh báo môn nhận xét.
+
+* (Thẻ 5) `InsightDetectorTest` dùng `new Semester()` không lưu CSDL và kế thừa `Tests\TestCase` (không dùng `RefreshDatabase`); đã chạy thật và qua.
+
+* `git add` báo "CRLF will be replaced by LF" cho file tạo trên Windows: chỉ là cảnh báo (lại thấy ở Thẻ 6 nhóm 3); chưa có `.gitattributes`, cân nhắc sau.
+
+* `git status` còn file lạ chưa theo dõi (`app/Policies/hoc-tap-thpt - Shortcut.lnk`) và hai file `docs/BOI_CANH_2011.md`, `docs/TIEN_DO_2011.md` đã xóa trên ổ nhưng chưa commit việc xóa: bỏ qua, không `git add .`; cân nhắc xóa file `.lnk` hoặc thêm vào `.gitignore`.
+
+* Bài học: trong test, mỗi lớp tạo cùng một năm học phải có tên khác nhau; số kỳ vọng AI tính tay có thể sai; khi đổi thiết kế hiển thị phải rà các test cũ còn khẳng định hành vi cũ.
+
+* (Thẻ 6) Khối mục tiêu và tổ hợp đã gắn vào Tổng quan (nhóm 3) và có trang đặt mục tiêu, chọn tổ hợp (nhóm 4); chưa xem bằng mắt. Tổng tổ hợp hiện dạng "7,9 / 30,0" vì `MAX_TOTAL` là `'30.0'`. `DashboardService` luôn tính tổ hợp kể cả khi chưa có điểm kỳ nào.
+
+* (Thẻ 6) `GoalSeeder` đã có mục tiêu và tổ hợp mẫu cho 5 học sinh đầu (xem bước 4d). `StudentSubject` (môn tự chọn của học sinh) chưa dùng.
+
+* (Thẻ 6) Điểm tổ hợp là điểm THAM KHẢO từ điểm học tập đã công bố, không phải điểm xét tuyển; công thức cả năm vẫn chưa đối chiếu văn bản gốc Thông tư 22. Nếu tổ hợp có môn không thuộc môn tính điểm của học sinh thì sẽ luôn báo thiếu môn đó.
+
+* (Thẻ 6) `goals_unique_target` không chặn trùng khi có cột NULL (MySQL); `GoalService` (bước 4a, đã có test) tự chống trùng bằng code và khóa dòng học sinh. `GoalProgressService` hiện giả định tối đa một mục tiêu cho mỗi cặp (học kỳ, môn); nếu có nhiều mục tiêu ĐTB chung trong một kỳ thì `trend['goal']` lấy cái đầu tiên.
+
+* (Thẻ 6) `GoalService` đã kiểm `school_id` của học kỳ và môn (lấy `school_id` mục tiêu từ học sinh); `StudentCombination` không có `school_id` và `combinations` là danh mục chung nên chỉ kiểm tổ hợp tồn tại.
+
+* (Thẻ 6, 4a) `StudentPolicy::manage` chưa có test riêng, mới được kiểm gián tiếp qua `GoalServiceTest` và `CombinationChoiceServiceTest` (học sinh khác, phụ huynh, admin, giáo viên bị từ chối); cân nhắc thêm vào `StudentAccessTest` hoặc test mới.
+
+* (Thẻ 6, 4a) Giới hạn mục tiêu 1,0 đến 10,0, tối đa 3 tổ hợp, và "học kỳ đã kết thúc thì không đặt mục tiêu mới" là lựa chọn của AI, chưa ai duyệt; hai giá trị đầu nằm ở `config/grading.php` (mục `goals`). Kiểm "đã kết thúc" dùng `today()` so với `semesters.end_date`.
+
+* (Thẻ 6, 4a) Mục tiêu đã đặt cho học kỳ trước vẫn nằm trong CSDL nhưng không hiện (Tổng quan chỉ xét mục tiêu đúng kỳ đang xem); `GoalService::delete` không kiểm học kỳ đã kết thúc nên học sinh vẫn xóa được mục tiêu cũ (4b chưa có trang liệt kê mục tiêu kỳ cũ, cần quyết định).
+
+* (Thẻ 6, 4a) Lựa chọn tổ hợp luôn lưu `academic_year_id` null, nên cột này chưa dùng trong UI; test `CombinationScoreServiceTest` vẫn kiểm trường hợp có năm học.
+
+* (Thẻ 6, 4b) Trang Mục tiêu mới có test HTTP, **người dùng chưa xem bằng mắt**; form HTML thường, không trau chuốt (giao diện làm lại ở Thẻ 11). Ô chọn môn liệt kê mọi môn tính điểm của trường, chưa lọc theo khối của học sinh. `StudentGoalController::index` gọi `DashboardService::build($student)` chỉ để layout có `$d` (tính cả báo cáo điểm, hơi thừa; cân nhắc tách dữ liệu layout sau). Trang chưa hiện tiến độ mục tiêu (Tổng quan đã có). `?semester=` ngoài danh sách thì dùng kỳ mặc định khi xem, 404 khi ghi. Nút xóa vẫn còn ở học kỳ đã kết thúc (service cho phép xóa). Chưa có test riêng cho `?semester=` của trang Mục tiêu và cho việc ẩn form khi học kỳ đã kết thúc.
+
+* Bài học (4b): test kiểm "không hiện form" không được tìm chuỗi URL trần vì URL trang xem trùng URL ghi và link menu; tìm `name="target_value"` hoặc `method="POST" action="..."`. Lần chạy đầu của 4b đỏ vì file `SaveGoalRequest.php` và dòng menu chưa được lưu vào ổ.
+
+* (Thẻ 6, 4c) Trang Tổ hợp xét tuyển mới có test HTTP, **người dùng chưa xem bằng mắt**; form HTML thường, không trau chuốt (giao diện làm lại ở Thẻ 11). Ô chọn tổ hợp liệt kê mọi tổ hợp trong danh mục chung (`combinations`), chưa lọc theo môn học sinh có; nguồn "Cả năm" cần đủ điểm cả hai học kỳ nên thường hiện "Chưa đủ điểm" trong học kỳ 1. `StudentCombinationController::index` cũng gọi `DashboardService::build($student)` (tính cả báo cáo điểm, hơi thừa như trang Mục tiêu; cân nhắc tách dữ liệu layout sau). Trang chưa có test riêng cho việc phụ huynh và admin xem được danh sách tổ hợp có điểm (mới kiểm danh sách và ẩn form). `$files` của script gộp đang lặp bốn dòng 4b hai lần; bước 4c thêm bốn dòng mới vào mảng.
+
+* CSS form đã commit ở `7523c13`, người dùng chưa xem bằng mắt.
+
+* Bài học (6b): sau `git mv`, đường dẫn cũ không dùng được trong `git add -u` (báo "did not match any files"); chỉ cần `git add` đường dẫn mới. Kiểm lại bằng `git --no-pager log --oneline -4` và `git status --short` trước khi kết luận chưa commit.
+
+* (Thẻ 7, nhóm 1) `TimetableLesson` dùng hằng chuỗi trùng giá trị enum `TimetableChangeType` và `TimetableService` so khớp bằng `$change->type->value`; nếu đổi giá trị enum phải đổi cả hằng (cân nhắc đổi sang dùng thẳng enum sau). `TimetableService::forDay` lấy lớp từ `class_students` của năm học chứa ngày đó; nếu một học sinh có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu (giống `DashboardService::className`, chưa có test). Ngày nằm giữa hai học kỳ hoặc ngoài năm học thì trả danh sách rỗng (nghỉ hè, nghỉ giữa kỳ). Chưa xử lý nhiều thay đổi cho cùng một tiết trong cùng một ngày (ràng buộc `unique(timetable_entry_id, change_date)` đã chặn ở CSDL). `TimetableSeeder` đã nạp 600 tiết; khối "Lịch học hôm nay" ở Tổng quan vẫn hiện "Chưa có dữ liệu" cho tới nhóm 2. Ba thay đổi mẫu gắn với ngày chạy seeder (hôm sau không còn hiện; chạy lại seeder để có ngày mới). Seeder chưa có test riêng. Intelephense báo nhầm P1006 ở `$entry->changes` (Model có thuộc tính `$changes`), chạy thật đúng; có thể đổi sang `getRelation('changes')` nếu muốn hết báo đỏ.
+
+* (Thẻ 7, bước 2a) Trang Thời khóa biểu mới có test HTTP, **người dùng chưa xem bằng mắt**; dùng lại `.grid`, `.card`, `.list`, `.chip`, `.filters`, `.btn` của `student.css`, không trau chuốt (Thẻ 11). Chỉ hiện thứ Hai đến thứ Sáu và thứ Bảy (không có Chủ nhật vì seeder không xếp). Controller gọi `forDay` sáu lần mỗi lần mở trang (mỗi lần vài truy vấn; chấp nhận được, có thể gộp sau). Tuần nằm giữa hai học kỳ hoặc ngoài năm học hiện rỗng. `?date=` sai thì dùng hôm nay, không báo lỗi.
+
+* (Thẻ 7, bước 2b) Khối "Lịch học hôm nay" mới có test HTTP, **người dùng chưa xem bằng mắt**; dùng lại `.list`, `.row`, `.chip`, `a.btn` của `student.css`, không trau chuốt (Thẻ 11). `DashboardService::build` gọi `TimetableService::forDay` mỗi lần (vài truy vấn) ở mọi trang dùng `$d` (Cá nhân, Thông báo, Mục tiêu, Tổ hợp, Thời khóa biểu); cân nhắc tách dữ liệu layout sau. Test của khối này kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp). Hôm nay là Chủ nhật thì khối luôn rỗng vì seeder không xếp Chủ nhật.
+
+* (Thẻ 7, nhóm 3) `HomeworkService` dùng `$now` đầy đủ giờ để chia hạn (bài hết hạn đúng lúc `$now` vẫn là "sắp đến hạn"); lớp lấy theo năm học chứa `$now` (nếu có nhiều dòng lớp trong cùng năm học thì lấy dòng đầu, chưa có test, giống `TimetableService`). Hạn nộp của bài tập mẫu tính theo ngày chạy `HomeworkSeeder`: hôm sau các bài lệch dần, chạy lại seeder để làm mới. Bài quá hạn đã hoàn thành không hiện (AI tự quyết, chưa ai duyệt). `HomeworkSeeder` chưa có test riêng. Chưa có giao diện bài tập (nhóm 4) nên chưa xem bằng mắt.
+
+* (Thẻ 7, nhóm 4) Trang Bài tập mới có test HTTP; **người dùng chưa xem bằng mắt bản đã sửa**; dùng lại `.grid`, `.card`, `.list`, `.chip` của `student.css`, không trau chuốt (Thẻ 11). `StudentHomeworkController` cũng gọi `DashboardService::build($student)` chỉ để layout có `$d` (hơi thừa). Dòng "Bài tập của lớp {lớp}" sẽ ghi "lớp của bạn" nếu học sinh không có lớp (hơi gượng). Hạn nộp hiển thị theo múi giờ của ứng dụng. `StudentHomeworkTest` kiểm HTML bằng chuỗi và regex nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp). Chưa có nút đánh dấu hoàn thành (thẻ sau).
+
+* Bài học (Thẻ 7 nhóm 4): trong Blade không viết `@if` dính liền chữ (ví dụ `lớp@if`): Blade bỏ qua `@if` nhưng vẫn biên dịch `@endif`, gây "unexpected endif". Luôn đặt dấu cách hoặc dùng `{{ ... ?: ... }}`. Mỗi view mới cần một test HTTP mở trang để bắt lỗi kiểu này.
+
+* (Thẻ 7, nhóm 5) Mỗi lần giáo viên bấm "Công bố" tạo MỘT thông báo cho cả lớp: công bố nhiều lần thì có nhiều thông báo; thông báo không ghi số điểm (AI tự quyết, chưa ai duyệt). Học sinh chưa có tài khoản hoặc chưa có phụ huynh thì bị bỏ qua; không có người nhận nào thì không tạo thông báo. `announceGrades` nạp học sinh bằng một `whereIn` không chia lô (lớp vài chục em, ổn). `createForUsers` không kiểm người nhận cùng trường với thông báo: người gọi chịu trách nhiệm. `list()` sắp theo `announcement_id` giảm dần, chưa phân trang. Chưa có route hay giao diện cho `markRead`. Giáo viên và admin không nhận thông báo điểm. Thu hồi điểm chưa thông báo cho học sinh.
+
+* Bài học (Thẻ 7 nhóm 5): AI dự đoán 415 test, thực tế 416 vì thêm 7 test chứ không phải 6; số AI đếm tay có thể sai, chỉ tin kết quả chạy thật.
+
+* (Thẻ 7, nhóm 6) Chuông chỉ đếm theo người đăng nhập (`Auth::user()`), nên `DashboardService::build` chỉ đúng khi gọi trong request có đăng nhập (ngoài request, như tinker hay seeder, trả 0). Thông báo hiển thị tối đa 20 cái mới nhất (`list` mặc định), chưa phân trang, chưa có nút "đánh dấu tất cả đã đọc". Nút đánh dấu đã đọc không có JavaScript nên tải lại cả trang. Giáo viên và admin chưa có chuông trên thanh đầu trang (đã ghi ở Thẻ 6b). `NotificationController` và `ProfileController` vẫn lặp đoạn `match` chọn layout và hồ sơ. `NotificationPageTest` kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp). Intelephense báo P1013 với `auth()->user()`: dùng facade `Auth::user()` thì hết.
+
+* Bài học (Thẻ 7 nhóm 6): số test AI đếm tay (418 và 424) đã khớp kết quả chạy thật lần này, nhưng vẫn chỉ tin kết quả người dùng chạy.
+
+* (Thẻ 7, 6c) `AnnouncementSeeder` xóa mọi thông báo của trường có `created_by` null rồi nạp lại: nếu sau này có thông báo hệ thống thật cũng để `created_by` null thì chạy seeder sẽ xóa luôn (chỉ ảnh hưởng môi trường phát triển vì seeder từ chối chạy ở production). `AnnouncementSeeder` chưa có test riêng. Nội dung thông báo mẫu cố định (Toán, học kỳ 1), không bám dữ liệu thật của lớp. `git add` vẫn cảnh báo CRLF thành LF với file mới (chỉ là cảnh báo).
+
+* Cả Thẻ 7 (thời khóa biểu, bài tập, thông báo) do AI tự thiết kế, chưa được giáo viên hay nhà trường duyệt; giao diện làm lại ở Thẻ 11.
+
+* (Thẻ 8) Khóa Gemini đầu tiên đã lỡ dán vào chat (28/11/2026): phải tạo khóa mới. Gói miễn phí Gemini có hạn mức và điều khoản dữ liệu chưa xác nhận; vì vậy không gửi họ tên, mã học sinh hay tên giáo viên. Khóa dạng `AQ.` khác dạng `AIza` thường gặp, nếu gọi lỗi 400 hoặc 403 thì kiểm lại khóa.
+
+* (Thẻ 8, nhóm 1) `AiSettings::isEnabled` chạy một truy vấn mỗi lần gọi (chưa có cache, ổn vì chỉ gọi ở trang chat và lúc gửi tin). Các giới hạn trong `config/ai.php` là giá trị tạm của AI, chưa ai duyệt. Hai biến `.env` mới cần có ở máy thật; thiếu `GEMINI_API_KEY` thì `GeminiClient` (nhóm 3) phải báo lỗi nhẹ nhàng thay vì gọi mạng.
+
+* (Thẻ 8, nhóm 2) Ngữ cảnh AI lấy từ `DashboardService::build`, nên mỗi lần chat phải tính cả báo cáo điểm (chấp nhận được, có thể cache sau). `kpis` chứa tên môn cao nhất, thấp nhất (tên môn không phải định danh nên được giữ). Văn bản tiếng Việt do AI tự soạn, chưa kiểm mô hình hiểu tốt đến đâu (xem khi có `GeminiClient`). Test kiểm không lộ định danh bằng chuỗi cố định; nếu sau này thêm trường mới vào `DashboardService` phải rà lại xem có lộ tên người không.
+
+* (Thẻ 8, nhóm 3) Mô hình mặc định đổi sang `gemini-3.8-flash` (AI chưa kiểm được tên này có trong danh sách của khóa người dùng; kiểm trên Google AI Studio). `thinking_level` `low` có thể bị mô hình khác từ chối (lỗi 400): đặt `GEMINI_THINKING_LEVEL=` để trống thì không gửi. `GeminiClient` chưa có thử lại khi lỗi 429 hay 5xx (AI tự quyết, để `AiChatService` báo lỗi nhẹ nhàng). `AiException` cố ý không chứa khóa API hay nội dung phản hồi. Các test dùng `Http::fake` nên chưa từng gọi Gemini thật; chưa ai thử gọi thật. Nếu `.env` thật còn `GEMINI_MODEL=gemini-2.5-flash` thì sửa lại.
+
+* (Thẻ 8, nhóm 4) `AiChatService` gọi mô hình NGOÀI transaction, chỉ lưu hội thoại và hai tin sau khi có câu trả lời (lỗi thì không lưu gì, không tính vào giới hạn ngày). Hai yêu cầu cùng lúc có thể vượt giới hạn ngày vài tin (không khóa). Tiêu đề hội thoại là 60 ký tự đầu của tin đầu tiên. Lịch sử gửi kèm cắt theo `history_messages` và bỏ tin trợ lý nằm đầu. System prompt tiếng Việt do AI tự soạn, chưa thử với Gemini thật; chưa ai gọi Gemini thật. Lỗi mô hình ghi vào log (`Log::warning`) không kèm khóa.
