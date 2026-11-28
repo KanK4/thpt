@@ -1,0 +1,31 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Cấu hình Trợ lý AI (Thẻ 8)
+|--------------------------------------------------------------------------
+| Khóa API CHỈ nằm trong .env (GEMINI_API_KEY), không viết vào đây hay vào Git.
+| Tên mô hình và các giới hạn là GIÁ TRỊ TẠM, chờ duyệt.
+*/
+
+return [
+
+    // Khóa trong bảng settings dùng làm công tắc bật/tắt AI (mặc định TẮT)
+    'enabled_key' => 'ai.enabled',
+
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
+        'base_url' => 'https://generativelanguage.googleapis.com/v1beta',
+        'timeout' => 20,            // giây
+        'max_output_tokens' => 800,
+    ],
+
+    'limits' => [
+        'message_max_chars' => 1000,   // độ dài tối đa một tin của học sinh
+        'history_messages' => 10,      // số tin gần nhất gửi kèm cho mô hình
+        'daily_messages' => 30,        // số tin tối đa mỗi học sinh mỗi ngày
+        'throttle_per_minute' => 6,    // số yêu cầu tối đa mỗi phút
+    ],
+
+];

@@ -25,8 +25,17 @@ class StudentPolicy
         };
     }
 
-        /** Quyền GHI trên hồ sơ học sinh (đặt mục tiêu, chọn tổ hợp): chỉ chính học sinh; phụ huynh, giáo viên, admin chỉ xem. */
+    /** Quyền GHI trên hồ sơ học sinh (đặt mục tiêu, chọn tổ hợp): chỉ chính học sinh; phụ huynh, giáo viên, admin chỉ xem. */
     public function manage(User $user, Student $student): bool
+    {
+        return match ($user->role) {
+            Role::Student => $student->user_id === $user->id,
+            Role::Admin, Role::Teacher, Role::Guardian => false,
+        };
+    }
+
+    /** Quyền CHAT với Trợ lý AI trên hồ sơ học sinh: chỉ chính học sinh; phụ huynh, giáo viên, admin không chat và không xem lịch sử chat. */
+    public function chat(User $user, Student $student): bool
     {
         return match ($user->role) {
             Role::Student => $student->user_id === $user->id,
