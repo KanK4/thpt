@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Enums\AnnouncementType;
 use App\Enums\ScoreSource;
 use App\Enums\ScoreStatus;
 use App\Enums\ScoreType;
@@ -24,6 +25,7 @@ use App\Models\Teacher;
 use App\Models\TimetableChange;
 use App\Models\TimetableEntry;
 use App\Models\User;
+use App\Services\Announcements\AnnouncementService;
 use App\Services\Dashboard\DashboardService;
 use App\Services\Dashboard\StudentReportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -485,5 +487,27 @@ class DashboardServiceTest extends TestCase
 
         $this->assertSame([], $this->service->build($this->student, null, Carbon::parse('2026-11-22'))['today']); // Chủ nhật
         $this->assertSame([], $this->service->build($this->student, null, Carbon::parse('2026-11-24'))['today']); // thứ Ba
+    }
+
+    public function test_huy_hieu_chuong_bang_0_khi_khong_co_nguoi_dang_nhap(): void
+    {
+        $this->assertSame(0, $this->service->build($this->student)['notifications']);
+    }
+
+    public function test_huy_hieu_chuong_dem_thong_bao_chua_doc_cua_nguoi_dang_nhap(): void
+    {
+        $viewer = User::factory()->student()->create(['school_id' => $this->school->id]);
+        $other = User::factory()->guardian()->create(['school_id' => $this->school->id]);
+        $announcements = new AnnouncementService();
+
+        $first = $announcements->createForUsers($this->school->id, null, AnnouncementType::General, 'A', null, null, [$viewer->id, $other->id]);
+        $announcements->createForUsers($this->school->id, null, AnnouncementType::General, 'B', null, null, [$viewer->id]);
+        $announcements->createForUsers($this->school->id, null, AnnouncementType::General, 'C', null, null, [$other->id]);
+
+        $this->actingAs($viewer);
+        $this->assertSame(2, $this->service->build($this->student)['notifications']);
+
+        $announcements->markRead($viewer, $first);
+        $this->assertSame(1, $this->service->build($this->student)['notifications']);
     }
 }

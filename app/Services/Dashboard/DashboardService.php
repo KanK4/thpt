@@ -6,6 +6,7 @@ use App\Models\ClassStudent;
 use App\Models\Student;
 use App\Services\Analysis\Insight;
 use App\Services\Analysis\InsightDetector;
+use App\Services\Announcements\AnnouncementService;
 use App\Services\Goals\CombinationResult;
 use App\Services\Goals\CombinationScoreService;
 use App\Services\Goals\GoalProgress;
@@ -13,6 +14,7 @@ use App\Services\Goals\GoalProgressService;
 use App\Services\Timetable\TimetableLesson;
 use App\Services\Timetable\TimetableService;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Auth;
 
 /**
 - Xếp kết quả của StudentReportService thành dữ liệu cho trang Tổng quan của học sinh.
@@ -33,6 +35,7 @@ final class DashboardService
         private readonly ?GoalProgressService $goalProgress = null,
         private readonly ?CombinationScoreService $combinationScores = null,
         private readonly ?TimetableService $timetable = null,
+        private readonly ?AnnouncementService $announcements = null,
     ) {}
 
     /**
@@ -54,7 +57,7 @@ final class DashboardService
             'has_data' => $current !== null,
             'student' => $this->studentInfo($student, $current),
             'date' => self::WEEKDAYS[$today->dayOfWeek].', '.$today->format('d/m/Y'),
-            'notifications' => 0,
+            'notifications' => $this->unreadNotifications(),
             'semester' => $current === null ? null : [
                 'id' => $current->semester->id,
                 'label' => "Học kỳ {$current->semester->number} · {$current->semester->academicYear->name}",
@@ -159,6 +162,14 @@ final class DashboardService
             'status_label' => $lesson->statusLabel(),
             'note' => $lesson->note,
         ], ($this->timetable ?? new TimetableService())->forDay($student, $today));
+    }
+
+    /** Số thông báo chưa đọc của người đang đăng nhập (không có người đăng nhập thì 0). */
+    private function unreadNotifications(): int
+    {
+        $user = Auth::user();
+
+        return $user === null ? 0 : ($this->announcements ?? new AnnouncementService())->unreadCount($user);
     }
 
     /** @param list<SemesterReport> $reports */
