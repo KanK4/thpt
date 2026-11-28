@@ -10,12 +10,16 @@ enum ActivityAction: string
 {
     case SemesterLocked = 'semester.locked';
     case SemesterUnlocked = 'semester.unlocked';
+    case AiEnabled = 'ai.enabled';
+    case AiDisabled = 'ai.disabled';
 
     public function label(): string
     {
         return match ($this) {
             self::SemesterLocked => 'Khóa điểm học kỳ',
             self::SemesterUnlocked => 'Mở khóa điểm học kỳ',
+            self::AiEnabled => 'Bật Trợ lý AI',
+            self::AiDisabled => 'Tắt Trợ lý AI',
         };
     }
 }

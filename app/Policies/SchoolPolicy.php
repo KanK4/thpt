@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\Role;
+use App\Models\School;
+use App\Models\User;
+
+/**
+ * Quyền quản trị cấp trường. Hiện chỉ có việc bật/tắt Trợ lý AI: chỉ quản trị cùng trường.
+ */
+class SchoolPolicy
+{
+    public function manageAi(User $user, School $school): bool
+    {
+        return match ($user->role) {
+            Role::Admin => $user->school_id === $school->id,
+            Role::Teacher, Role::Student, Role::Guardian => false,
+        };
+    }
+}
