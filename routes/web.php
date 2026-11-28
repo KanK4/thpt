@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\AiSettingsController;
 use App\Http\Controllers\Admin\SemesterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
@@ -173,5 +174,17 @@ Route::middleware('auth')->group(function () {
                 ->middleware(['can:unlock,semester', 'throttle:20,1'])
                 ->name('unlock')
                 ->whereNumber('semester');
+        });
+
+    // Bật và tắt Trợ lý AI của quản trị trường: vai trò (EnsureRole); quyền theo trường và nhật ký do AiToggleService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/tro-ly-ai')
+        ->name('admin.ai.')
+        ->controller(AiSettingsController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'update')
+                ->middleware('throttle:20,1')
+                ->name('update');
         });
 });
