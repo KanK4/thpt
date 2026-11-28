@@ -2,15 +2,19 @@
 
 namespace Tests\Feature\Notifications;
 
+use App\Enums\AnnouncementType;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
 use App\Models\School;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\Announcements\AnnouncementService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Trang Thông báo của bốn vai trò qua HTTP thật: layout đúng vai trò, câu "chưa có thông báo",
- * chuông ở layout học sinh, mục "Thông báo" trong menu thả xuống của giáo viên và admin.
+- Trang Thông báo của bốn vai trò qua HTTP thật: layout đúng vai trò, câu "chưa có thông báo",
+- chuông ở layout học sinh, mục "Thông báo" trong menu thả xuống của giáo viên và admin.
  */
 class NotificationPageTest extends TestCase
 {
@@ -139,5 +143,112 @@ class NotificationPageTest extends TestCase
                 ->assertOk()
                 ->assertSee('<a href="'.route('notifications.index').'">Thông báo</a>', false);
         }
+    }
+
+    /** @param list<int> $userIds */
+    private function announce(string $title, array $userIds): Announcement
+    {
+        return (new AnnouncementService())->createForUsers(
+            $this->school->id,
+            null,
+            AnnouncementType::General,
+            $title,
+            'Noi dung '.$title,
+            null,
+            $userIds,
+        );
+    }
+
+    public function test_danh_sach_hien_thong_bao_chua_doc_kem_nut_danh_dau(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $announcement = $this->announce('Tin A', [$user->id]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Tin A')
+            ->assertSee('Noi dung Tin A')
+            ->assertSee('Chưa đọc')
+            ->assertSee('Đánh dấu đã đọc')
+            ->assertSee('action="'.route('notifications.read', $announcement).'"', false)
+            ->assertDontSee('Chưa có thông báo nào.');
+    }
+
+    public function test_chi_thay_thong_bao_cua_chinh_minh(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $other = $this->user('teacher', 'Le Van Binh');
+        $this->announce('Tin cua nguoi khac', [$other->id]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertDontSee('Tin cua nguoi khac')
+            ->assertSee('Chưa có thông báo nào.');
+    }
+
+    public function test_danh_dau_da_doc_luu_thoi_diem_va_quay_ve_trang_thong_bao(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $announcement = $this->announce('Tin A', [$user->id]);
+
+        $this->actingAs($user)
+            ->post(route('notifications.read', $announcement))
+            ->assertRedirect(route('notifications.index'))
+            ->assertSessionHas('status', 'Đã đánh dấu đã đọc.');
+
+        $this->assertNotNull(AnnouncementRecipient::query()->sole()->read_at);
+
+        $this->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Đã đọc')
+            ->assertSee('Đã đánh dấu đã đọc.')
+            ->assertDontSee('Đánh dấu đã đọc</button>', false);
+    }
+
+    public function test_khong_phai_nguoi_nhan_thi_khong_danh_dau_duoc(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $other = $this->user('teacher', 'Le Van Binh');
+        $announcement = $this->announce('Tin cua nguoi khac', [$other->id]);
+
+        $this->actingAs($user)->post(route('notifications.read', $announcement))->assertForbidden();
+
+        $this->assertNull(AnnouncementRecipient::query()->sole()->read_at);
+    }
+
+    public function test_khach_khong_danh_dau_duoc(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $announcement = $this->announce('Tin A', [$user->id]);
+
+        $this->post(route('notifications.read', $announcement))->assertRedirect(route('login'));
+    }
+
+    public function test_chuong_hien_so_chua_doc_that_va_giao_vien_cung_thay_danh_sach(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $student = $this->profileOf($user);
+        $this->announce('Tin A', [$user->id]);
+        $this->announce('Tin B', [$user->id]);
+
+        $this->actingAs($user)
+            ->get(route('student.dashboard', $student))
+            ->assertOk()
+            ->assertSee('Thông báo, 2 chưa đọc');
+
+        $teacher = $this->user('teacher', 'Le Van Binh');
+        $this->announce('Tin cho giao vien', [$teacher->id]);
+
+        $this->actingAs($teacher)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Tin cho giao vien')
+            ->assertSee('Đánh dấu đã đọc');
     }
 }

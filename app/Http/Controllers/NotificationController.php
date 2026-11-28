@@ -3,18 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Role;
+use App\Services\Announcements\AnnouncementService;
 use App\Services\Dashboard\DashboardService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Trang Thông báo của mọi vai trò. Chỉ cần đăng nhập (không EnsureRole).
- * Học sinh và phụ huynh dùng layout học sinh nên cần hồ sơ học sinh (học sinh: $user->student,
- * phụ huynh: $user->child); thiếu hồ sơ thì 403. Hiện chưa có dữ liệu thông báo (chờ Thẻ 7).
+- Trang Thông báo của mọi vai trò. Chỉ cần đăng nhập (không EnsureRole).
+- Học sinh và phụ huynh dùng layout học sinh nên cần hồ sơ học sinh (học sinh: $user->student,
+- phụ huynh: $user->child); thiếu hồ sơ thì 403.
  */
 final class NotificationController extends Controller
 {
-    public function __invoke(Request $request, DashboardService $dashboard): View
+    public function __invoke(Request $request, DashboardService $dashboard, AnnouncementService $announcements): View
     {
         $user = $request->user();
 
@@ -33,6 +34,7 @@ final class NotificationController extends Controller
                 Role::Admin => 'layouts.admin',
             },
             'student' => $student,
+            'items' => $announcements->list($user),
             'd' => $student === null ? null : $dashboard->build($student),
         ]);
     }

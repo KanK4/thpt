@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NotificationReadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentAnalysisController;
 use App\Http\Controllers\StudentCombinationController;
@@ -36,6 +37,10 @@ Route::middleware('auth')->group(function () {
 
     // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
     Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
+    Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
+        ->middleware('throttle:60,1')
+        ->name('notifications.read')
+        ->whereNumber('announcement');
 
     // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
     Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
