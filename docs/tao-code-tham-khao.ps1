@@ -189,6 +189,8 @@ $files = @(
     'config/ai.php',
     'app/Services/Ai/AiSettings.php',
     'tests/Feature/Ai/AiSettingsTest.php',
+    'app/Services/Ai/StudentAiContext.php',
+    'tests/Feature/Ai/StudentAiContextTest.php',
     'tests/Feature/Authorization/StudentChatPolicyTest.php',
     'composer.json',
     'phpunit.xml',
