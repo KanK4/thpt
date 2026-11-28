@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 1 ngày 28/11/2026**, trạng thái kho sau commit code bước 6b của Thẻ 7 (commit "The 7 nhom 6b" `a172c40`, ngay sau "The 7 nhom 6a" `ff1c734` và `156780b`; Thẻ 6 XONG; Thẻ 6b XONG). **Thẻ 7 ĐANG LÀM, nhóm 1 đến 5 XONG, nhóm 6 đã xong 6a và 6b, kế tiếp 6c** (`AnnouncementSeeder` thông báo mẫu). Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 7 nhom 6b" thì bản này đã cũ.
+Cập nhật lần cuối: **lần 2 ngày 28/11/2026**, trạng thái kho sau commit code bước 6c của Thẻ 7 (commit "The 7 nhom 6c" `81dcef9`, ngay sau tài liệu lần 1 `cc305d9` và "The 7 nhom 6b" `a172c40`; Thẻ 6 XONG; Thẻ 6b XONG; **Thẻ 7 XONG**). **Kế tiếp Thẻ 8 (Trợ lý AI).** Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 7 nhom 6c" thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -83,6 +83,9 @@ Cập nhật lần cuối: **lần 1 ngày 28/11/2026**, trạng thái kho sau c
 
 59. `ff1c734` Thẻ 7 nhóm 6 bước 6a: huy hiệu chuông. `DashboardService` nhận `?AnnouncementService` (tham số thứ sáu của constructor, mặc định null), `notifications` bằng số thông báo chưa đọc của người đăng nhập (`Auth::user()`, 0 nếu không đăng nhập); `DashboardServiceTest` thêm 2 test. 2 file sửa.
 60. `a172c40` Thẻ 7 nhóm 6 bước 6b: trang `/thong-bao` thật và nút đã đọc. `NotificationReadController` (mới, invokable), route POST `notifications.read` trong `routes/web.php`, `NotificationController` thêm khóa `items`, view `notifications/index.blade.php` viết lại (danh sách, nhãn chữ Chưa đọc/Đã đọc, form POST đánh dấu đã đọc), `NotificationPageTest` thêm 6 test. 5 file (1 mới, 4 sửa).
+
+- `cc305d9` cập nhật tài liệu lần 1 ngày 28/11 (không tính số thứ tự).
+61. `81dcef9` Thẻ 7 nhóm 6 bước 6c: `database/seeders/AnnouncementSeeder.php` (mới; 4 thông báo mẫu cho 5 học sinh đầu và phụ huynh, `HS001` đã đọc 2, chạy lại được) và `DatabaseSeeder` gọi thêm `AnnouncementSeeder` sau `HomeworkSeeder`; script gộp thêm dòng `AnnouncementSeeder.php`. 3 file (1 mới, 2 sửa). Người dùng đã chạy seeder hai lần (`4 / 16`), 424 test vẫn qua, và đã chạy `php artisan serve` thấy chức năng ổn. **Thẻ 7 XONG.**
 
 Toàn bộ bộ test: người dùng đã chạy sau 6b ngày 28/11/2026: **424 test qua (1290 assertion)** (416 cũ + 2 của 6a + 6 của 6b).
 
@@ -169,7 +172,7 @@ Giữ mật khẩu mẫu (`Hocsinh@12345`, `Phuhuynh@12345`, `Giaovien@12345`, `
 
 **Khi chạy serve sẽ thấy (sau nhóm 3b):** đăng nhập `HS001` hoặc `PH001` → bấm biểu tượng chuông ở góc trên phải (giờ là liên kết, huy hiệu vẫn số 0) → vào trang "Thông báo" nằm trong khung menu trái, có thẻ "Thông báo gần đây" ghi "Chưa có thông báo nào."; khi đang ở trang này chuông được đánh dấu đang xem. Đăng nhập `GV001` hoặc `admin`: bấm ô tên góc phải thấy menu có thêm dòng "Thông báo" (giữa "Cá nhân" và "Đổi mật khẩu"), bấm vào mở cùng trang trong khung Bootstrap. Gõ `/thong-bao` khi chưa đăng nhập thì bị chuyển về trang đăng nhập. Thông báo thật chờ Thẻ 7. **Người dùng chưa xem bằng mắt.**
 
-## Thẻ 7 - Thời khóa biểu, bài tập, thông báo: ĐANG LÀM (nhóm 1 đến 5 xong; nhóm 6 đã xong 6a và 6b, còn 6c)
+## Thẻ 7 - Thời khóa biểu, bài tập, thông báo: XONG (6 nhóm; commit 50 đến 61)
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Không thêm bảng hay migration (dùng `timetable_entries`, `timetable_changes`, `periods`, `rooms`, `homeworks`, `homework_statuses`, `announcements`, `announcement_recipients`). Phạm vi: chỉ phía ĐỌC cho học sinh và phụ huynh cộng dữ liệu mẫu; nhập thời khóa biểu thuộc Thẻ 9; giáo viên giao bài và học sinh đánh dấu hoàn thành thuộc thẻ sau.
 - Thời khóa biểu: `TimetableService::forDay(Student, ngày)` trả danh sách `TimetableLesson` (DTO readonly) đã áp `timetable_changes` theo ngày. Lý do chạy theo ngày: khối "Lịch học hôm nay" và trang tuần dùng chung một hàm.
 - Bài tập: `HomeworkService` chia "sắp đến hạn" và "đã quá hạn" cho lớp của học sinh; trang chỉ đọc.
@@ -182,11 +185,13 @@ Các nhóm:
 3. **Xong (hai commit "The 7 nhom 3a" và "The 7 nhom 3b"):** `HomeworkService` (+ `HomeworkItem`) + `HomeworkServiceTest` (8 test) + `HomeworkSeeder` + gọi trong `DatabaseSeeder`. Thiết kế (AI tự quyết, chưa ai duyệt): "sắp đến hạn" là hạn từ thời điểm hiện tại trở đi (kể cả bài đã hoàn thành, kèm cờ); "đã quá hạn" là hạn đã qua và chưa hoàn thành; bài quá hạn đã hoàn thành không hiện.
 4. **Xong (hai commit "The 7 nhom 4a" và "The 7 nhom 4b"):** trang bài tập `student.homework` (`/hoc-sinh/{student}/bai-tap`, chỉ đọc, `EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`) + `StudentHomeworkTest` (10 test). Mỗi bài hiện môn, tiêu đề, giáo viên, hạn `d/m/Y H:i`, mô tả; nhãn chữ "Đã hoàn thành" (bài sắp đến hạn đã xong) và "Đã quá hạn"; không có bài thì câu nhắc nhẹ; chưa có nút đánh dấu hoàn thành.
 5. **Xong (hai commit "The 7 nhom 5a" và "The 7 nhom 5b"):** `AnnouncementService` (+ `AnnouncementItem`) + `AnnouncementServiceTest` (8 test); `ScorePublishService::publishBatch` tạo MỘT thông báo `grades_published` mỗi lần công bố (`class_id` của phân công, `created_by` là giáo viên) cho tài khoản học sinh và phụ huynh của học sinh có điểm vừa công bố, cùng transaction, sau khi cập nhật điểm, không đổi thứ tự khóa; thu hồi không tạo; 7 test mới ở `ScorePublishServiceTest`.
-6. **Đang làm (6a và 6b xong, còn 6c):** **6a (xong, `ff1c734`)** huy hiệu chuông: `DashboardService` đếm chưa đọc của người đăng nhập. **6b (xong, `a172c40`)** trang `/thong-bao` thật: danh sách (nhãn chữ Chưa đọc/Đã đọc), nút "Đánh dấu đã đọc" là form POST, route `notifications.read`, `NotificationReadController`, test. **6c (chưa làm)** `AnnouncementSeeder` + gọi trong `DatabaseSeeder` + (nếu cần) test.
+6. **Xong (6a `ff1c734`, 6b `a172c40`, 6c `81dcef9`):** **6a** huy hiệu chuông: `DashboardService` đếm chưa đọc của người đăng nhập. **6b** trang `/thong-bao` thật: danh sách (nhãn chữ Chưa đọc/Đã đọc), nút "Đánh dấu đã đọc" là form POST, route `notifications.read`, `NotificationReadController`, test. **6c** `AnnouncementSeeder` (4 thông báo mẫu, chạy lại được) + gọi trong `DatabaseSeeder`.
 
-**Việc đầu tiên ở chat sau (6c):** làm `database/seeders/AnnouncementSeeder.php` (AI tự quyết, chưa ai duyệt): tự từ chối ở production, bọc transaction, chạy lại được (xóa thông báo mẫu cũ rồi nạp lại, nhận diện bằng tiêu đề có tiền tố cố định hoặc `type`); dùng `AnnouncementService::createForUsers` để tạo vài thông báo mẫu (điểm mới, bài tập, thời khóa biểu, thông báo chung) cho tài khoản `HS001` và `PH001` cùng vài học sinh đầu, để một số đã đọc và một số chưa đọc; thêm `AnnouncementSeeder::class` vào `DatabaseSeeder` sau `HomeworkSeeder`. Cần bản ổ cứng của `DatabaseSeeder.php`, `HomeworkSeeder.php` (làm mẫu) và `AnnouncementService.php`. Xong 6c thì Thẻ 7 XONG: viết lại hai tài liệu.
+**Việc đầu tiên ở chat sau (Thẻ 8 - Trợ lý AI):** đề xuất thiết kế rồi làm từng nhóm nhỏ (AI tự quyết, chưa ai duyệt). Dùng bảng có sẵn `ai_conversations`, `ai_messages`, `settings`; chỉ đọc điểm đã công bố (`->published()`), lịch sử chat chỉ học sinh đó xem, có công tắc bật/tắt AI (`settings`). Cần xác định cách gọi mô hình AI (khóa API, `.env`, giới hạn) và bản ổ cứng của `layouts/student.blade.php`, `routes/web.php`, `DashboardService.php`, `config/grading.php`; mục menu "Trợ lý AI" hiện còn trỏ `#`.
 
 **Khi chạy serve sẽ thấy (sau 6a và 6b):** đăng nhập `HS001` (hoặc `PH001`): chuông ở góc trên phải hiện số thông báo chưa đọc thật (0 cho tới khi có thông báo; `aria-label` ghi "Thông báo, N chưa đọc"). Bấm chuông vào trang "Thông báo": mỗi thông báo có tiêu đề, nhãn chữ "Chưa đọc" hoặc "Đã đọc", loại, ngày giờ, nội dung và nút "Đánh dấu đã đọc" (chỉ khi chưa đọc); bấm nút thì trang tải lại, hiện "Đã đánh dấu đã đọc.", nhãn đổi thành "Đã đọc" và số trên chuông giảm. Muốn có thông báo thật ngay: đăng nhập `GV001`, mở bảng điểm có điểm nháp, bấm "Công bố N điểm nháp", rồi đăng nhập học sinh hoặc phụ huynh của lớp đó (thông báo dạng "Lớp 12A1 có điểm mới môn Toán học kỳ 1."). Giáo viên và admin cũng vào được `/thong-bao` qua menu thả xuống nhưng chưa có chuông. Dữ liệu mẫu chưa có thông báo cho tới 6c. **Người dùng chưa xem bằng mắt.**
+
+**Khi chạy serve sẽ thấy (sau 6c):** đăng nhập `HS001`: chuông hiện số 2, trang Thông báo có 4 thông báo (Họp phụ huynh đầu học kỳ, Thời khóa biểu có thay đổi, Bài tập mới: Toán, Điểm mới: Toán); 2 cái cũ nhất ghi "Đã đọc", 2 cái mới nhất ghi "Chưa đọc" kèm nút "Đánh dấu đã đọc". Đăng nhập `PH001`: thấy cùng 4 thông báo, đều chưa đọc, chuông hiện 4. Học sinh 002 đến 005 và phụ huynh của họ chỉ thấy thông báo chung (chuông 1). Chạy lại `php artisan db:seed --class=AnnouncementSeeder` để làm mới (không nhân đôi). **Người dùng đã xem trên `php artisan serve` và báo ổn.**
 
 **Khi chạy serve sẽ thấy (sau nhóm 1):** chưa có gì mới trên trình duyệt vì nhóm 1 chưa có route hay giao diện (trang Tổng quan vẫn hiện "Chưa có dữ liệu" ở khối lịch học). Dữ liệu đã sẵn trong CSDL phát triển: 600 tiết thời khóa biểu cho 12 lớp năm 2026-2027 và 3 thay đổi mẫu của lớp 12A1 trong ngày chạy seeder. Kiểm bằng lệnh: `php artisan tinker --execute="echo count(app(App\Services\Timetable\TimetableService::class)->forDay(App\Models\Student::first(), now()));"` (người dùng đã chạy ra 4). **Chưa có gì để xem bằng mắt.**
 
@@ -204,7 +209,7 @@ Các nhóm:
 5. **Xong:** Phân tích học tập và cảnh báo.
 6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
 6b. **Xong (nhóm 1, 2, 3a, 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
-7. **Đang làm (nhóm 1 đến 5 xong; nhóm 6 xong 6a và 6b, còn 6c):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; còn seeder thông báo mẫu `AnnouncementSeeder`).
+7. **Xong (nhóm 1 đến 6):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; có thời khóa biểu, bài tập, thông báo mẫu).
 8. Trợ lý AI (chỉ đọc điểm đã công bố; có công tắc bật/tắt).
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
@@ -213,7 +218,7 @@ Các nhóm:
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
 1. Commit hai file tài liệu và script gộp, không `git add .`.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: dòng đầu ghi lần 1 ngày 28/11/2026 và nhắc commit "The 7 nhom 6b"; `CODE_THAM_KHAO.md` phải có `NotificationReadController.php` (tìm chữ `NotificationReadController`). Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 2 ngày 28/11/2026 và nhắc commit "The 7 nhom 6c" `81dcef9`; `CODE_THAM_KHAO.md` phải có `AnnouncementSeeder.php` (tìm chữ `AnnouncementSeeder`). Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -284,3 +289,5 @@ Các nhóm:
 - Bài học (Thẻ 7 nhóm 5): AI dự đoán 415 test, thực tế 416 vì thêm 7 test chứ không phải 6; số AI đếm tay có thể sai, chỉ tin kết quả chạy thật.
 - (Thẻ 7, nhóm 6) Chuông chỉ đếm theo người đăng nhập (`Auth::user()`), nên `DashboardService::build` chỉ đúng khi gọi trong request có đăng nhập (ngoài request, như tinker hay seeder, trả 0). Thông báo hiển thị tối đa 20 cái mới nhất (`list` mặc định), chưa phân trang, chưa có nút "đánh dấu tất cả đã đọc". Nút đánh dấu đã đọc không có JavaScript nên tải lại cả trang. Giáo viên và admin chưa có chuông trên thanh đầu trang (đã ghi ở Thẻ 6b). `NotificationController` và `ProfileController` vẫn lặp đoạn `match` chọn layout và hồ sơ. `NotificationPageTest` kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML (Thẻ 11 phải sửa cho khớp). Intelephense báo P1013 với `auth()->user()`: dùng facade `Auth::user()` thì hết.
 - Bài học (Thẻ 7 nhóm 6): số test AI đếm tay (418 và 424) đã khớp kết quả chạy thật lần này, nhưng vẫn chỉ tin kết quả người dùng chạy.
+- (Thẻ 7, 6c) `AnnouncementSeeder` xóa mọi thông báo của trường có `created_by` null rồi nạp lại: nếu sau này có thông báo hệ thống thật cũng để `created_by` null thì chạy seeder sẽ xóa luôn (chỉ ảnh hưởng môi trường phát triển vì seeder từ chối chạy ở production). `AnnouncementSeeder` chưa có test riêng. Nội dung thông báo mẫu cố định (Toán, học kỳ 1), không bám dữ liệu thật của lớp. `git add` vẫn cảnh báo CRLF thành LF với file mới (chỉ là cảnh báo).
+- Cả Thẻ 7 (thời khóa biểu, bài tập, thông báo) do AI tự thiết kế, chưa được giáo viên hay nhà trường duyệt; giao diện làm lại ở Thẻ 11.
