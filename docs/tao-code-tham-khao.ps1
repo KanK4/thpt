@@ -198,6 +198,8 @@ $files = @(
     'app/Services/Ai/FakeAiClient.php',
     'tests/Feature/Ai/GeminiClientTest.php',
     'tests/Feature/Ai/FakeAiClientTest.php',
+    'app/Services/Ai/AiChatService.php',
+    'tests/Feature/Ai/AiChatServiceTest.php',
     'tests/Feature/Authorization/StudentChatPolicyTest.php',
     'composer.json',
     'phpunit.xml',
