@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 4 ngày 28/11/2026**, trạng thái kho sau commit code nhóm 1 của Thẻ 8 (`7a0ba59`; tài liệu lần 3 ở `8574534`; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1 XONG, kế tiếp nhóm 2.** Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 8 nhom 1" thì bản này đã cũ.
+Cập nhật lần cuối: **lần 5 ngày 28/11/2026**, trạng thái kho sau commit code nhóm 2 của Thẻ 8 ("The 8 nhom 2"; tài liệu lần 4 ở `9972473`; Thẻ 1 đến 7 XONG). **Đang làm Thẻ 8 (Trợ lý AI): nhóm 1 và 2 XONG, kế tiếp nhóm 3.** Nếu `git --no-pager log --oneline -5` có commit code mới hơn commit "The 8 nhom 2" thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 1. `fb36497` Tạo CSDL 33 bảng, `config/grading.php`, enum `Role`.
@@ -86,9 +86,11 @@ Cập nhật lần cuối: **lần 4 ngày 28/11/2026**, trạng thái kho sau c
 
 - `cc305d9` cập nhật tài liệu lần 1 ngày 28/11 (không tính số thứ tự).
 61. `81dcef9` Thẻ 7 nhóm 6 bước 6c: `database/seeders/AnnouncementSeeder.php` (mới; 4 thông báo mẫu cho 5 học sinh đầu và phụ huynh, `HS001` đã đọc 2, chạy lại được) và `DatabaseSeeder` gọi thêm `AnnouncementSeeder` sau `HomeworkSeeder`; script gộp thêm dòng `AnnouncementSeeder.php`. 3 file (1 mới, 2 sửa). Người dùng đã chạy seeder hai lần (`4 / 16`), 424 test vẫn qua, và đã chạy `php artisan serve` thấy chức năng ổn. **Thẻ 7 XONG.**
-62. `7a0ba59` Thẻ 8 nhóm 1: `config/ai.php`, `app/Services/Ai/AiSettings.php` (công tắc bật/tắt AI, mặc định tắt), `StudentPolicy::chat` (chỉ chính học sinh), `.env.example` thêm hai biến Gemini, `AiSettingsTest` (6 test), `StudentChatPolicyTest` (5 test). 6 file (4 mới, 2 sửa). 435 test qua.
+62. `bc018ce` Thẻ 8 nhóm 1: `config/ai.php`, `app/Services/Ai/AiSettings.php` (công tắc bật/tắt AI, mặc định tắt), `StudentPolicy::chat` (chỉ chính học sinh), `.env.example` thêm hai biến Gemini, `AiSettingsTest` (6 test), `StudentChatPolicyTest` (5 test). 6 file (4 mới, 2 sửa). 435 test qua.
+- `9972473` cập nhật tài liệu lần 4 ngày 28/11 (không tính số thứ tự).
+63. (commit "The 8 nhom 2") Thẻ 8 nhóm 2: `app/Services/Ai/StudentAiContext.php` (dựng ngữ cảnh văn bản từ `DashboardService`, không định danh), `tests/Feature/Ai/StudentAiContextTest.php` (8 test). 2 file mới, kèm script gộp. 443 test qua.
 
-Toàn bộ bộ test: người dùng đã chạy sau nhóm 1 của Thẻ 8 ngày 28/11/2026: **435 test qua (1303 assertion)** (424 cũ + 6 + 5).
+Toàn bộ bộ test: người dùng đã chạy sau nhóm 2 của Thẻ 8 ngày 28/11/2026: **443 test qua (1328 assertion)** (435 cũ + 8).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 Đăng nhập, buộc đổi mật khẩu lần đầu, phân quyền hai lớp, trang Tổng quan có bảo vệ. Admin chưa có trang riêng, đăng nhập xong vẫn ở trang chủ tạm.
@@ -206,21 +208,21 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau nhóm 5):** chưa có gì mới trên trình duyệt: trang `/thong-bao` vẫn ghi "Chưa có thông báo nào." và chuông vẫn số 0 (nhóm 6 mới làm). Dữ liệu được sinh ngầm: đăng nhập `GV001`, mở bảng điểm có điểm nháp, bấm "Công bố N điểm nháp", rồi kiểm bằng lệnh `php artisan tinker --execute="echo App\Models\AnnouncementRecipient::count();"` (số người nhận bằng số tài khoản học sinh và phụ huynh có điểm vừa công bố, tối đa 2 mỗi học sinh). **Chưa có gì để xem bằng mắt.**
 
-## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1 XONG)
+## Thẻ 8 - Trợ lý AI: ĐANG LÀM (nhóm 1 và 2 XONG)
 Thiết kế do AI tự quyết, chưa được giáo viên hay nhà trường duyệt. Chi tiết đầy đủ ở `BOI_CANH.md` mục 4 (bullet Thẻ 8). Tóm tắt: dùng Google Gemini qua REST; không thêm bảng (dùng `ai_conversations`, `ai_messages`, `settings`); chỉ học sinh chat; ngữ cảnh chỉ từ dữ liệu đã công bố qua `DashboardService`, không gửi định danh; công tắc `ai.enabled` mặc định tắt; `AiClient` có bản giả cho test.
 
-Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `StudentAiContext` + test; 3 `AiClient`, `GeminiClient`, `FakeAiClient` + test; 4 `AiChatService` + test; 5 controller, route, view chat, menu + test HTTP; 6 trang admin bật/tắt AI, seeder, test. Nhóm 1 XONG (`7a0ba59`); kế tiếp nhóm 2.
+Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `StudentAiContext` + test; 3 `AiClient`, `GeminiClient`, `FakeAiClient` + test; 4 `AiChatService` + test; 5 controller, route, view chat, menu + test HTTP; 6 trang admin bật/tắt AI, seeder, test. Nhóm 1 XONG (`bc018ce`), nhóm 2 XONG; kế tiếp nhóm 3.
 
-**Việc đầu tiên ở chat mới:** làm nhóm 2 (`StudentAiContext`: dựng ngữ cảnh gửi cho mô hình từ `DashboardService::build`, chỉ điểm đã công bố, không họ tên, mã học sinh hay tên giáo viên) + test.
+**Việc đầu tiên ở chat mới:** làm nhóm 3: kiểm tên mô hình và cách gọi REST Gemini hiện hành, rồi viết `AiClient`, `GeminiClient`, `FakeAiClient` + test bằng `Http::fake`; không gọi mạng thật trong test.
 
-**Khi chạy serve sẽ thấy:** chưa có gì mới (nhóm 1 chưa có route hay giao diện). Mục menu "Trợ lý AI" vẫn trỏ `#`. Công tắc AI mặc định TẮT; muốn thử bằng lệnh: `php artisan tinker --execute="echo (int) app(App\Services\Ai\AiSettings::class)->isEnabled(1);"` (ra 0 khi chưa có dòng nào).
+**Khi chạy serve sẽ thấy:** chưa có gì mới (nhóm 1 và 2 chưa có route hay giao diện; xem thử ngữ cảnh bằng lệnh tinker: `php artisan tinker --execute="echo app(App\Services\Ai\StudentAiContext::class)->build(App\Models\Student::first());"`). Mục menu "Trợ lý AI" vẫn trỏ `#`. Công tắc AI mặc định TẮT; muốn thử bằng lệnh: `php artisan tinker --execute="echo (int) app(App\Services\Ai\AiSettings::class)->isEnabled(1);"` (ra 0 khi chưa có dòng nào).
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 5. **Xong:** Phân tích học tập và cảnh báo.
 6. **Xong:** Mục tiêu học tập và điểm tổ hợp (xem mục Thẻ 6 ở trên; học sinh đặt được mục tiêu, chọn được tổ hợp; có dữ liệu mẫu `GoalSeeder`).
 6b. **Xong (nhóm 1, 2, 3a, 3b):** Bỏ bắt buộc đổi mật khẩu và thêm trang Cá nhân (xem mục Thẻ 6b ở trên).
 7. **Xong (nhóm 1 đến 6):** Thời khóa biểu, bài tập, thông báo (xem mục Thẻ 7 ở trên; có thời khóa biểu, bài tập, thông báo mẫu).
-8. **ĐANG LÀM (nhóm 1 XONG):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
+8. **ĐANG LÀM (nhóm 1 và 2 XONG):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 9. Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
@@ -228,7 +230,7 @@ Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `
 ## Việc nên làm ngay khi chuyển sang tài khoản hoặc cuộc chat khác
 1. Commit hai file tài liệu và script gộp, không `git add .`.
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
-3. Kiểm tra: dòng đầu ghi lần 4 ngày 28/11/2026 và nhắc commit "The 8 nhom 1" `7a0ba59`; `CODE_THAM_KHAO.md` phải có `AnnouncementSeeder.php` (tìm chữ `AnnouncementSeeder`). Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 5 ngày 28/11/2026 và nhắc commit "The 8 nhom 2"; `CODE_THAM_KHAO.md` phải có `AnnouncementSeeder.php` (tìm chữ `AnnouncementSeeder`). Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 - (Thẻ 3) Người dùng chưa thử bằng mắt các nút Công bố, Thu hồi và trang admin khóa học kỳ (mới có test HTTP). Người dùng sẽ test tổng thể khi web xong.
@@ -303,3 +305,4 @@ Các nhóm: 1 `config/ai.php` + `AiSettings` + `StudentPolicy::chat` + test; 2 `
 - Cả Thẻ 7 (thời khóa biểu, bài tập, thông báo) do AI tự thiết kế, chưa được giáo viên hay nhà trường duyệt; giao diện làm lại ở Thẻ 11.
 - (Thẻ 8) Khóa Gemini đầu tiên đã lỡ dán vào chat (28/11/2026): phải tạo khóa mới. Gói miễn phí Gemini có hạn mức và điều khoản dữ liệu chưa xác nhận; vì vậy không gửi họ tên, mã học sinh hay tên giáo viên. Tên mô hình `gemini-2.5-flash` và cách gọi REST AI chưa kiểm với tài liệu hiện hành; khóa dạng `AQ.` khác dạng `AIza` thường gặp, nếu gọi lỗi 400 hoặc 403 thì kiểm lại khóa.
 - (Thẻ 8, nhóm 1) `AiSettings::isEnabled` chạy một truy vấn mỗi lần gọi (chưa có cache, ổn vì chỉ gọi ở trang chat và lúc gửi tin). Các giới hạn trong `config/ai.php` là giá trị tạm của AI, chưa ai duyệt. Hai biến `.env` mới cần có ở máy thật; thiếu `GEMINI_API_KEY` thì `GeminiClient` (nhóm 3) phải báo lỗi nhẹ nhàng thay vì gọi mạng.
+- (Thẻ 8, nhóm 2) Ngữ cảnh AI lấy từ `DashboardService::build`, nên mỗi lần chat phải tính cả báo cáo điểm (chấp nhận được, có thể cache sau). `kpis` chứa tên môn cao nhất, thấp nhất (tên môn không phải định danh nên được giữ). Văn bản tiếng Việt do AI tự soạn, chưa kiểm mô hình hiểu tốt đến đâu (xem khi có `GeminiClient`). Test kiểm không lộ định danh bằng chuỗi cố định; nếu sau này thêm trường mới vào `DashboardService` phải rà lại xem có lộ tên người không.
