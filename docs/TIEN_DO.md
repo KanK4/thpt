@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 10 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 4a"; Thẻ 1 đến 9 XONG (nhóm 6 đọc .xlsx của Thẻ 9 BỎ, xem mục 11), **Thẻ 10 đang làm: nhóm 1 (dọn tệp tạm), nhóm 2 (cấu hình chạy thật), nhóm 3 (lệnh deploy:check) và 4a (TRUSTED_PROXIES vào config) xong**). **Việc kế tiếp: Thẻ 10 nhóm 4b (lệnh sao lưu CSDL db:backup, lịch chạy, docs/TRIEN_KHAI.md); sau Thẻ 10 làm Thẻ 10b (xem bên dưới).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 11 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 4b"; Thẻ 1 đến 9 XONG; **Thẻ 10 XONG phần code và test (nhóm 1 đến 4b)**, riêng lần chạy thật `php artisan db:backup` trên máy phát triển CHƯA thành công (xem mục Lưu ý còn mở); **Thẻ 10b nhóm 1 (ẩn mục Trợ lý AI với phụ huynh và admin) đã viết, chờ người dùng chạy test và commit**). **Việc kế tiếp: Thẻ 10b nhóm 2 (trang Điểm học tập, chia 2a service và 2b controller, route, view, menu).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -200,7 +200,11 @@ Cập nhật lần cuối: **lần 10 ngày 29/11/2026**, trạng thái kho ở 
 
 78. (commit "The 10 nhom 4a") Thẻ 10 nhóm 4 phần 4a: `TRUSTED_PROXIES` chuyển vào `config/security.php` (khóa `trusted_proxies`, để trống là null); `AppServiceProvider::boot` gọi `TrustProxies::at()` khi có giá trị; `bootstrap/app.php` bỏ lệnh `trustProxies(at: env(...))` (vì `env()` trả null sau `config:cache`); `tests/Feature/Deployment/TrustedProxiesTest.php` (3 test, không cần CSDL). 4 file (1 mới, 3 sửa). Kỳ vọng 573 test qua (570 + 3); người dùng báo "ok", chưa dán số tổng.
 
-Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10 nhóm 3 ngày 29/11/2026: **570 qua (1876 assertion)**; sau nhóm 4a kỳ vọng **573** (người dùng báo ok, chưa dán số thật).
+79. (commit "The 10 nhom 4b") Thẻ 10 nhóm 4 phần 4b: sao lưu CSDL. `config/backup.php` (`mysqldump_path` đọc `BACKUP_MYSQLDUMP_PATH`, `directory` `backups`, `keep_days` 14, `timeout` 300), `app/Services/Backup/DatabaseBackupService.php` (`run()` chạy mysqldump, mật khẩu chỉ qua biến môi trường `MYSQL_PWD`; `prune()` xóa tệp `db-*.sql` quá hạn; `command()` dựng lệnh; constructor nhận cấu hình, kết nối và hàm chạy giả để test), `app/Console/Commands/BackupDatabase.php` (lệnh `db:backup`, lỗi thoát mã 1), `routes/console.php` (thêm `Schedule::command('db:backup')->dailyAt('02:00')`), `tests/Feature/Deployment/BackupDatabaseTest.php` (10 test), `docs/TRIEN_KHAI.md` (mới). 6 file (4 mới + 1 tài liệu mới, 1 sửa). **583 test qua (1911 assertion).** `php artisan schedule:list` thấy hai lịch (`import:clean-temp` 00:00, `db:backup` 02:00). **Chạy thật `php artisan db:backup` trên máy phát triển báo "mysqldump that bai (ma 1): The system cannot find the path specified." dù `.env` đã có `BACKUP_MYSQLDUMP_PATH=C:\xampp\mysql\bin\mysqldump.exe`: CHƯA xử lý.**
+
+80. (Thẻ 10b nhóm 1, chờ chạy test và commit) `resources/views/layouts/student.blade.php` thêm `@continue` bỏ qua mục menu "Trợ lý AI" khi người đăng nhập không phải học sinh (`$isOwner` false: phụ huynh, admin); `tests/Feature/Dashboard/StudentMenuAiTest.php` (3 test, mới). 2 file (1 mới, 1 sửa). `StudentPolicy::chat` giữ nguyên (chỉ chính học sinh). Kỳ vọng 586 test qua (583 + 3).
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10 nhóm 4b ngày 29/11/2026: **583 qua (1911 assertion)**; sau Thẻ 10b nhóm 1 kỳ vọng **586** (chưa chạy).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -400,7 +404,7 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau 5a):** đăng nhập `admin` → thanh menu có "Nhập học sinh" → trang có hướng dẫn cột, liên kết "Tải tệp CSV mẫu" và form tải lên. Chọn tệp CSV rồi bấm "Tải lên và kiểm tra" → trang xem trước hiện tổng số dòng, số dòng hợp lệ, số dòng lỗi, bảng từng dòng (dòng lỗi ghi lý do). Nếu mọi dòng hợp lệ thì có nút "Xác nhận nhập N học sinh"; bấm thì ghi vào CSDL và chuyển sang trang kết quả: bảng tài khoản `HS<mã>`, `PH<mã>` kèm mật khẩu ngẫu nhiên và nút "Tải CSV tài khoản và mật khẩu". CSV chỉ tải được một lần; trang kết quả mở lại khi chưa tải thì vẫn còn, tải rồi thì hệ thống đưa về trang tải lên. **Người dùng chưa xem bằng mắt.** Muốn thử nhanh: tải CSV mẫu, đổi cột `lop` cho khớp tên lớp có thật (dữ liệu mẫu có 12A1 đến 12A4, 11A1 đến 11A4, 10A1 đến 10A4) và đổi mã `001`, `002` thành mã chưa dùng (dữ liệu mẫu đã có 001 đến 450, ví dụ dùng 901, 902).
 
-## Thẻ 10 - Triển khai chạy thật: ĐANG LÀM (nhóm 1, 2, 3 và 4a xong)
+## Thẻ 10 - Triển khai chạy thật: XONG phần code và test (nhóm 1 đến 4b); còn lỗi chạy thật db:backup trên máy phát triển
 
 Thiết kế do AI tự quyết, chưa ai duyệt.
 
@@ -410,19 +414,19 @@ Thiết kế do AI tự quyết, chưa ai duyệt.
 
 3. **Xong:** lệnh `php artisan deploy:check` kiểm APP_ENV, APP_DEBUG, APP_KEY, APP_URL https, SESSION_SECURE_COOKIE, APP_FORCE_HTTPS, tên CSDL không kết thúc `_test`, khóa Gemini (chỉ cảnh báo, không in giá trị). Có lỗi thì thoát mã 1.
 
-4. **Chia hai phần.** **4a XONG:** `TRUSTED_PROXIES` đọc ở `config/security.php`, áp bằng `TrustProxies::at()` trong `AppServiceProvider::boot` (đúng cả khi `config:cache`). **4b CHƯA LÀM:** lệnh `db:backup` (`mysqldump`, mật khẩu qua biến môi trường để không lộ trong danh sách tiến trình, giữ bản sao theo số ngày cấu hình, ghi vào `storage/app/backups`), lịch chạy hằng ngày trong `routes/console.php` (cần đọc file này trên ổ cứng trước khi sửa), `config/backup.php`, test, và `docs/TRIEN_KHAI.md` (gồm `schedule:run` mỗi phút, `config:cache`, `TRUSTED_PROXIES`, `migrate --force` không seed, khôi phục từ bản sao lưu). Thiết kế do AI tự quyết, chưa ai duyệt.
+4. **XONG (4a và 4b).** 4a: `TRUSTED_PROXIES` đọc ở `config/security.php`, áp bằng `TrustProxies::at()` trong `AppServiceProvider::boot`. 4b: lệnh `db:backup` (`DatabaseBackupService`, `config/backup.php`), lịch 02:00 hằng ngày, `docs/TRIEN_KHAI.md` (`.env` chạy thật, cài đặt, bộ lập lịch, sao lưu, khôi phục, kiểm tra sau triển khai). Bản sao lưu ghi vào đĩa `local`, tức `storage/app/private/backups` (Laravel 12). Giữ 14 ngày, dọn chỉ sau khi sao lưu thành công. Thiết kế do AI tự quyết, chưa ai duyệt.
 
 **Khi chạy serve sẽ thấy:** không có gì mới trên giao diện. Chạy `php artisan import:clean-temp` in "Da xoa N tep tam." Tệp CSV tải lên rồi bỏ dở sẽ bị xóa sau 24 giờ khi có bộ lập lịch. Nhóm 2 cũng không có gì mới trên giao diện: mặc định `APP_FORCE_HTTPS` tắt nên máy phát triển chạy như cũ. Nhóm 3: chạy `php artisan deploy:check` in từng dòng `[OK]`, `[CANH BAO]` hoặc `[LOI]` rồi kết luận. Trên máy phát triển ra 5 `[LOI]` (đúng dự kiến, vì máy này không phải máy chạy thật); trên máy chủ thật sau khi đặt `.env` đúng thì phải ra "San sang chay that.". Không có gì mới trên giao diện web.
 
 **Số đo:** bcrypt rounds=12 mất 196 ms mỗi mật khẩu trên máy phát triển, nên nhập 500 dòng (1000 mật khẩu) mất khoảng 196 giây; do đó `max_rows` là 500.
 
-## Thẻ 10b - Điểm học tập của học sinh và dọn menu: CHƯA LÀM
+## Thẻ 10b - Điểm học tập của học sinh và dọn menu: ĐANG LÀM (nhóm 1 đã viết, chờ chạy test và commit; nhóm 2 chưa làm)
 
 Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration.
 
 * **Phát hiện:** người dùng bấm "Điểm học tập" không xem được gì (mục menu còn trỏ `#`). Học sinh hiện chỉ thấy điểm dưới dạng ĐTB, biểu đồ, cảnh báo; chưa có bảng điểm từng cột.
 
-* **Nhóm 1 (nhỏ):** ẩn mục menu "Trợ lý AI" ở `layouts/student.blade.php` khi người đăng nhập không phải học sinh (phụ huynh, admin). Lý do: phụ huynh bấm vào chỉ gặp trang 403 vì `StudentPolicy::chat` chỉ cho chính học sinh (quyết định của Thẻ 8, giữ nguyên vì lịch sử chat là riêng tư). Việc cho phụ huynh dùng AI nếu muốn là đổi quy tắc quyền, cần người dùng quyết định. Test: kiểm menu phụ huynh không có liên kết `student.ai`, menu học sinh vẫn có.
+* **Nhóm 1 (đã viết):** ẩn mục menu "Trợ lý AI" ở `layouts/student.blade.php` khi người đăng nhập không phải học sinh (phụ huynh, admin). Cách làm: `@continue` trong vòng lặp menu của `layouts/student.blade.php`, điều kiện `$route === 'student.ai' && ! $isOwner`. Lý do: phụ huynh bấm vào chỉ gặp trang 403 vì `StudentPolicy::chat` chỉ cho chính học sinh (quyết định của Thẻ 8, giữ nguyên vì lịch sử chat là riêng tư). Việc cho phụ huynh dùng AI nếu muốn là đổi quy tắc quyền, cần người dùng quyết định. Test: kiểm menu phụ huynh không có liên kết `student.ai`, menu học sinh vẫn có.
 
 * **Nhóm 2 (trang Điểm học tập, chỉ đọc):** route `student.scores` (GET `/hoc-sinh/{student}/diem`, `EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`), controller invokable, view `student/scores.blade.php`, mục menu "Điểm học tập" trỏ route thật. Chọn học kỳ bằng `?semester=ID` (dãy liên kết như các trang khác). Mỗi môn tính điểm một dòng: các cột TX, GK, CK đã công bố, ĐTB môn (chính thức hay tạm tính, nhãn chữ). Môn nhận xét hiện kết quả Đạt hoặc Chưa đạt từ `CommentResult::published()`. Tuyệt đối không hiện điểm nháp. Mọi phép tính điểm qua `GradeCalculator` (dùng lại `StudentReportService` cho ĐTB). Chia hai bước: 2a service dựng bảng điểm (DTO) + test; 2b controller, route, view, menu + test HTTP.
 
@@ -441,9 +445,9 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
  9. **XONG (nhóm 1 đến 5; nhóm 6 .xlsx bỏ):** Admin nhập danh sách học sinh từ CSV.
 
-10. **ĐANG LÀM (nhóm 1, 2, 3 và 4a xong):** Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`); xem mục Thẻ 10.
+10. **XONG phần code và test (nhóm 1 đến 4b); còn lỗi chạy thật db:backup (xem Lưu ý còn mở):** Triển khai chạy thật; xem mục Thẻ 10.
 
-10b. **CHƯA LÀM (phát hiện 29/11/2026):** Điểm học tập của học sinh và dọn menu. Sót của AI khi lập kế hoạch: mục menu "Điểm học tập" vẫn trỏ `#`, học sinh chưa có bảng điểm chi tiết. Làm sau Thẻ 10 nhóm 3 và 4, trước Thẻ 11. Xem mục Thẻ 10b bên dưới.
+10b. **ĐANG LÀM:** nhóm 1 đã viết, nhóm 2 (Điểm học tập) chưa làm.
 
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
@@ -453,7 +457,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 8 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `CleanImportTempFilesTest.php` và `ForceHttpsTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 11 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `BackupDatabaseTest.php` và `StudentMenuAiTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -631,4 +635,10 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 * (Thẻ 10, nhóm 3) `deploy:check` chỉ kiểm cấu hình qua `config()`, chưa kiểm `TRUSTED_PROXIES`, `LOG_LEVEL`, quyền ghi `storage`, việc bộ lập lịch có chạy, hay kết nối CSDL; chưa chạy thử trên máy chủ thật. Sẽ có điểm mù khi `config:cache`: `bootstrap/app.php` đọc `env('TRUSTED_PROXIES')` trực tiếp nên bằng null sau khi cache cấu hình (xử lý ở nhóm 4). ĐÃ XỬ LÝ ở 4a. Thiết kế do AI tự quyết, chưa ai duyệt.
 
-* (Thẻ 10, nhóm 4a) `TrustProxies::at()` là trạng thái static, nên `TrustedProxiesTest` đặt lại trạng thái ở `setUp` và `tearDown`; cách `at()` nhận chuỗi "*" hoặc danh sách IP cách nhau dấu phẩy được kiểm bằng test, chưa thử với proxy thật. `deploy:check` vẫn chưa kiểm `trusted_proxies`. Thiết kế do AI tự quyết, chưa ai duyệt.
+* (Thẻ 10, nhóm 4a) `TrustProxies::at()` là trạng thái static, nên `TrustedProxiesTest` đặt lại trạng thái ở `setUp` và `tearDown`; cách `at()` nhận chuỗi "\*" hoặc danh sách IP cách nhau dấu phẩy được kiểm bằng test, chưa thử với proxy thật. `deploy:check` vẫn chưa kiểm `trusted_proxies`. Thiết kế do AI tự quyết, chưa ai duyệt.
+
+* (Thẻ 10, 4b) **`php artisan db:backup` chạy thật trên máy phát triển CHƯA thành công** (29/11/2026): "mysqldump that bai (ma 1): The system cannot find the path specified." dù `.env` đã đặt `BACKUP_MYSQLDUMP_PATH=C:\xampp\mysql\bin\mysqldump.exe`. Chưa tìm nguyên nhân. Các hướng cần kiểm: biến `.env` chưa được đọc (đang `config:cache`?); `--result-file` trỏ vào thư mục chưa tồn tại hoặc đường dẫn gốc đĩa `local`; đường dẫn tệp thực thi trên ổ cứng. Test của 4b dùng hàm chạy giả nên không bắt được lỗi này. Phải chạy được một lần thật, và thử khôi phục từ bản sao lưu, trước khi dùng dữ liệu thật.
+
+* (Thẻ 10, 4b) Bản sao lưu chứa dữ liệu cá nhân học sinh và bản băm mật khẩu; sao lưu cùng máy chủ không chống được hỏng ổ đĩa. `deploy:check` chưa kiểm sao lưu hay bộ lập lịch. `DatabaseBackupService` bỏ qua tham số `--routines` nếu người dùng CSDL thiếu quyền (chưa thử). Thiết kế do AI tự quyết, chưa ai duyệt.
+
+* (Thẻ 10b, nhóm 1) Mục "Trợ lý AI" chỉ bị ẩn ở menu; phụ huynh gõ thẳng địa chỉ vẫn bị 403 (đúng thiết kế Thẻ 8). Việc cho phụ huynh dùng Trợ lý AI là đổi quy tắc quyền, cần người dùng quyết định; mặc định của AI là không.

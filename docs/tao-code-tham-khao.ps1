@@ -237,6 +237,12 @@ $files = @(
     'tests/Feature/Deployment/DeploymentCheckerTest.php',
     'tests/Feature/Deployment/CheckDeploymentCommandTest.php',
     'tests/Feature/Deployment/TrustedProxiesTest.php',
+    'tests/Feature/Dashboard/StudentMenuAiTest.php',
+    'config/backup.php',
+    'app/Services/Backup/DatabaseBackupService.php',
+    'app/Console/Commands/BackupDatabase.php',
+    'tests/Feature/Deployment/BackupDatabaseTest.php',
+    'routes/console.php',
     'composer.json',
     'phpunit.xml',
     '.env.example'
