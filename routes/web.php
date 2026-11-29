@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AiSettingsController;
 use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\StudentImportController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
@@ -186,5 +187,18 @@ Route::middleware('auth')->group(function () {
             Route::post('/', 'update')
                 ->middleware('throttle:20,1')
                 ->name('update');
+        });
+
+    // Nhập danh sách học sinh từ CSV (tải lên và xem trước): vai trò (EnsureRole); quyền theo trường do controller.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-sinh/nhap-danh-sach')
+        ->name('admin.students.import.')
+        ->controller(StudentImportController::class)
+        ->group(function () {
+            Route::get('/', 'create')->name('create');
+            Route::post('/', 'store')
+                ->middleware('throttle:20,1')
+                ->name('store');
+            Route::get('/xem-truoc', 'preview')->name('preview');
         });
 });

@@ -21,6 +21,7 @@
       <nav class="d-flex align-items-center gap-2" aria-label="Menu quản trị">
         <a class="tch-link" href="{{ route('admin.semesters.index') }}" @if (request()->routeIs('admin.semesters.*')) aria-current="page" @endif>Khóa điểm học kỳ</a>
         <a class="tch-link" href="{{ route('admin.ai.index') }}" @if (request()->routeIs('admin.ai.*')) aria-current="page" @endif>Trợ lý AI</a>
+        <a class="tch-link" href="{{ route('admin.students.import.create') }}" @if (request()->routeIs('admin.students.import.*')) aria-current="page" @endif>Nhập học sinh</a>
       </nav>
     </div>
 
