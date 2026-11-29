@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Chính sách đăng nhập
+| Chính sách đăng nhập và an ninh
 |--------------------------------------------------------------------------
 | GIÁ TRỊ TẠM, chờ nhà trường duyệt. Đổi ở đây, không viết cứng trong code.
 */
@@ -17,5 +17,9 @@ return [
 
     // Độ dài tối thiểu của mật khẩu mới khi đổi mật khẩu
     'min_password_length' => 8,
+
+    // Proxy ngược được tin (biến TRUSTED_PROXIES: "*" hoặc danh sách IP cách nhau bằng dấu phẩy).
+    // Để trống thì không tin proxy nào. Đọc ở đây (không đọc trong bootstrap/app.php) để còn đúng sau config:cache.
+    'trusted_proxies' => env('TRUSTED_PROXIES') ?: null,
 
 ];

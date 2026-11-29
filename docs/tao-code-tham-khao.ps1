@@ -236,6 +236,7 @@ $files = @(
     'app/Console/Commands/CheckDeployment.php',
     'tests/Feature/Deployment/DeploymentCheckerTest.php',
     'tests/Feature/Deployment/CheckDeploymentCommandTest.php',
+    'tests/Feature/Deployment/TrustedProxiesTest.php',
     'composer.json',
     'phpunit.xml',
     '.env.example'

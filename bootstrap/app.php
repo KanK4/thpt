@@ -11,8 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Chỉ tin proxy ngược khi .env khai báo (ví dụ TRUSTED_PROXIES=* hoặc danh sách IP cách nhau bằng dấu phẩy).
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES') ?: null);
+        // Proxy ngược được tin do AppServiceProvider đặt từ config('security.trusted_proxies'),
+        // vì ở đây config chưa nạp nên không đọc được khi đã config:cache.
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
