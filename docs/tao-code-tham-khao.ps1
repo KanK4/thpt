@@ -213,6 +213,10 @@ $files = @(
     'resources/views/admin/ai/index.blade.php',
     'tests/Feature/Ai/AdminAiSettingsTest.php',
     'database/seeders/AiSeeder.php',
+    'config/import.php',
+    'app/Services/Imports/StudentImportRow.php',
+    'app/Services/Imports/StudentImportParser.php',
+    'tests/Feature/Imports/StudentImportParserTest.php',
     'composer.json',
     'phpunit.xml',
     '.env.example'

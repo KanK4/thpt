@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 10 ngày 28/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 8 nhom 6b"; Thẻ 1 đến 8 XONG). **Thẻ kế tiếp: Thẻ 9 (admin nhập danh sách học sinh từ Excel/CSV).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 1 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 9 nhom 1"; Thẻ 1 đến 8 XONG, **Thẻ 9 ĐANG LÀM, nhóm 1 xong**). **Việc kế tiếp: Thẻ 9 nhóm 2 (StudentImportReport, StudentImportValidator, test).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -176,7 +176,11 @@ Cập nhật lần cuối: **lần 10 ngày 28/11/2026**, trạng thái kho ở 
 
 68. (commit "The 8 nhom 6b") Thẻ 8 nhóm 6b: `UpdateAiSettingsRequest`, `Admin\AiSettingsController`, view `admin/ai/index.blade.php`, 2 route `admin.ai.index` và `admin.ai.update` trong `routes/web.php`, liên kết "Trợ lý AI" trong `layouts/admin.blade.php`, `AdminAiSettingsTest` (10 test). 6 file (4 mới, 2 sửa). **496 test qua (1540 assertion). Thẻ 8 XONG.**
 
-Toàn bộ bộ test: người dùng đã chạy sau nhóm 6b ngày 28/11/2026: **496 test qua (1540 assertion)**.
+* (commit "Cap nhat tai lieu lan 10 ngay 28/11 sau The 8 nhom 6b" là `2c11caa`, không tính số thứ tự).
+
+69. (commit "The 9 nhom 1") Thẻ 9 nhóm 1: `config/import.php`, `app/Services/Imports/StudentImportRow.php`, `app/Services/Imports/StudentImportParser.php` (đọc CSV danh sách học sinh thành các dòng đã chuẩn hóa, lớp thuần), `tests/Feature/Imports/StudentImportParserTest.php` (10 test). 4 file mới, không sửa file có sẵn. Người dùng đã chạy test và báo ok.
+
+Toàn bộ bộ test: người dùng đã chạy sau nhóm 6b ngày 28/11/2026: **496 test qua (1540 assertion)**. Sau Thẻ 9 nhóm 1 người dùng báo test ok nhưng chưa báo số tổng (kỳ vọng 506).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -356,6 +360,26 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG; 4 XONG; 5 XONG (tran
 
 **Khi chạy serve sẽ thấy (sau nhóm 6b):** đăng nhập `admin` → thanh menu có thêm "Trợ lý AI" → trang hiện "Trạng thái hiện tại: Đang bật" (do `AiSeeder`) và nút "Tắt Trợ lý AI"; bấm thì tải lại kèm "Đã tắt Trợ lý AI.", trạng thái thành "Đang tắt", nút đổi thành "Bật Trợ lý AI". Khi tắt, học sinh `HS001` vào "Trợ lý AI" chỉ thấy "Trợ lý AI đang tắt."; bật lại thì có khung chat. Mỗi lần đổi giá trị ghi một dòng `activity_logs` (`ai.enabled` hoặc `ai.disabled`); bấm đặt lại cùng giá trị thì không ghi thêm. Phụ huynh, giáo viên, học sinh gõ `/quan-tri/tro-ly-ai` bị 403. **Người dùng chưa xem bằng mắt và chưa gọi Gemini thật.**
 
+## Thẻ 9 - Admin nhập danh sách học sinh từ CSV: ĐANG LÀM (nhóm 1 xong)
+
+Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration. Chỉ tạo mới: mỗi dòng CSV tạo hồ sơ học sinh, xếp vào lớp của năm học hiện tại, kèm tài khoản `HS<mã>` và `PH<mã>` với mật khẩu ngẫu nhiên (hiện một lần ở trang kết quả, có nút tải CSV). Hai bước: tải lên chỉ kiểm tra và hiện lỗi từng dòng; bấm xác nhận mới ghi, tất cả hoặc không gì cả trong một transaction. Chỉ admin cùng trường được nhập; ghi `activity_logs`. CSV làm trước, .xlsx để nhóm cuối (tùy chọn).
+
+Các nhóm:
+
+1. **Xong (commit "The 9 nhom 1"):** `config/import.php`, `StudentImportRow`, `StudentImportParser`, `StudentImportParserTest` (10 test).
+
+2. **Chưa làm:** `StudentImportReport`, `StudentImportValidator` (đối chiếu CSDL: mã trùng trong file và trong trường, tên đăng nhập `HS`/`PH` đã tồn tại, lớp không có trong năm học hiện tại) + test.
+
+3. **Chưa làm:** `StudentImportService` (ghi trong transaction, mật khẩu ngẫu nhiên), `SchoolPolicy::importStudents`, `ActivityAction::StudentsImported` + test.
+
+4. **Chưa làm:** request, `Admin\StudentImportController`, route, view tải lên và xem trước, menu admin, test HTTP.
+
+5. **Chưa làm:** xác nhận, trang kết quả, tải CSV mật khẩu, CSV mẫu, test HTTP.
+
+6. **Tùy chọn:** đọc .xlsx (cần thư viện và extension `zip`).
+
+**Khi chạy serve sẽ thấy (sau nhóm 1):** chưa có gì mới trên trình duyệt vì nhóm 1 chưa có route hay giao diện. Kiểm bằng test: `php artisan test --filter=StudentImportParserTest`. **Chưa có gì để xem bằng mắt.**
+
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
  5. **Xong:** Phân tích học tập và cảnh báo.
@@ -367,7 +391,7 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG; 4 XONG; 5 XONG (tran
 
  8. **Xong (nhóm 1 đến 6b):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 
- 9. (Thẻ kế tiếp) Admin: nhập danh sách học sinh từ Excel/CSV (và trang riêng cho admin).
+ 9. **ĐANG LÀM (nhóm 1 xong):** Admin nhập danh sách học sinh từ CSV (và trang riêng cho admin); xem mục Thẻ 9 bên dưới.
 
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
 
@@ -538,3 +562,5 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG; 4 XONG; 5 XONG (tran
 * (Thẻ 8, nhóm 6b) Trang admin chỉ có một nút đảo trạng thái (POST, không JavaScript, không hộp xác nhận); chưa xem nhật ký bật/tắt trên giao diện; mới có test HTTP, chưa xem bằng mắt. Admin chưa có trang tổng quan riêng (menu chỉ có "Khóa điểm học kỳ" và "Trợ lý AI").
 
 * (Thẻ 8, tổng) Chưa ai gọi Gemini thật: cần thử với `GEMINI_API_KEY` thật, kiểm tên mô hình `gemini-3.8-flash` trên Google AI Studio, và lỗi `cURL error 60` nếu có. Trước khi dùng dữ liệu thật phải xác nhận điều khoản dữ liệu của gói Gemini và căn cứ pháp lý (Nghị định 13/2023/NĐ-CP).
+
+* (Thẻ 9, nhóm 1) `StudentImportParser` đọc toàn bộ tệp vào bộ nhớ (ổn với giới hạn 2 MB và 2000 dòng). Dấu phân cách đoán theo dòng tiêu đề nên tệp mà tiêu đề không chứa dấu phân cách nào sẽ bị coi là phẩy. Ngày sinh chỉ nhận `dd/mm/yyyy` và `yyyy-mm-dd`; ô ngày bị Excel đổi sang số hoặc định dạng khác sẽ báo lỗi từng dòng. Mã học sinh chỉ chấp nhận chữ và số (mã có dấu gạch hoặc khoảng trắng bị từ chối), là lựa chọn của AI, chưa ai duyệt. Chưa kiểm tra tên trường có ký tự đặc biệt hay bắt đầu bằng `=` (CSV injection) vì chỉ đọc, chưa xuất tệp; cần chú ý khi làm nhóm 5 (tải CSV mật khẩu).
