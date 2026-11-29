@@ -48,6 +48,7 @@
   <div class="brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span><div><b>THPT ABC</b><small>Cổng học tập</small></div></div>
   <ul>
     @foreach ($menu as [$label, $icon, $route])
+      @continue($route === 'student.ai' && ! $isOwner)
       @php
           $url = $route === null ? '#' : ($route === 'profile.show' ? route($route) : route($route, $student));
       @endphp
