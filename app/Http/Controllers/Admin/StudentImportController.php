@@ -10,12 +10,14 @@ use App\Services\Imports\StudentImportService;
 use App\Services\Imports\StudentImportValidator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 /**
  * Nhập danh sách học sinh từ CSV: tải lên, xem trước (chưa ghi CSDL), xác nhận ghi, trang kết quả, tải CSV mật khẩu.
@@ -127,7 +129,7 @@ final class StudentImportController extends Controller
         }
 
         $this->discard($request);
-        $request->session()->put(self::RESULT_KEY, $result->credentials);
+        $request->session()->put(self::RESULT_KEY, Crypt::encryptString(json_encode($result->credentials, JSON_THROW_ON_ERROR)));
 
         return redirect()->route('admin.students.import.result');
     }
@@ -136,7 +138,7 @@ final class StudentImportController extends Controller
     {
         Gate::authorize('importStudents', $request->user()->school);
 
-        $credentials = $request->session()->get(self::RESULT_KEY);
+        $credentials = $this->credentials($request->session()->get(self::RESULT_KEY));
 
         if (! is_array($credentials) || $credentials === []) {
             return redirect()->route('admin.students.import.create');
@@ -150,7 +152,7 @@ final class StudentImportController extends Controller
     {
         Gate::authorize('importStudents', $request->user()->school);
 
-        $credentials = $request->session()->pull(self::RESULT_KEY);
+        $credentials = $this->credentials($request->session()->pull(self::RESULT_KEY));
 
         if (! is_array($credentials) || $credentials === []) {
             return redirect()->route('admin.students.import.create')
@@ -202,6 +204,26 @@ final class StudentImportController extends Controller
     private function safeCell(string $value): string
     {
         return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value;
+    }
+
+    /**
+     * Giải mã danh sách tài khoản đã lưu trong session; trả null nếu không có hoặc hỏng.
+     *
+     * @return list<array<string, string>>|null
+     */
+    private function credentials(mixed $payload): ?array
+    {
+        if (! is_string($payload)) {
+            return null;
+        }
+
+        try {
+            $data = json_decode(Crypt::decryptString($payload), true, 512, JSON_THROW_ON_ERROR);
+        } catch (Throwable) {
+            return null;
+        }
+
+        return is_array($data) ? $data : null;
     }
 
     private function fileName(User $user, string $token): string
