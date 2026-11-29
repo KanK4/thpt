@@ -65,6 +65,12 @@ return [
     |
     */
 
+    /*
+    | Ép mọi URL sinh ra dùng https (bật ở máy chủ thật có HTTPS).
+    */
+
+    'force_https' => (bool) env('APP_FORCE_HTTPS', false),
+
     'timezone' => 'Asia/Ho_Chi_Minh',
 
     /*
