@@ -20,6 +20,8 @@ return [
         'base_url' => 'https://generativelanguage.googleapis.com/v1beta',
         'timeout' => 20,            // giây
         'max_output_tokens' => 800,
+        'retries' => 2,             // số lần thử lại thêm khi Google trả 429 hoặc 5xx
+        'retry_sleep_ms' => 1500,   // chờ giữa các lần thử (mili giây)
     ],
 
     'limits' => [

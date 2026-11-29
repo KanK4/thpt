@@ -14,7 +14,7 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * GeminiClient với Http::fake: không bao giờ gọi mạng thật.
+- GeminiClient với Http::fake: không bao giờ gọi mạng thật.
  */
 class GeminiClientTest extends TestCase
 {
@@ -28,6 +28,7 @@ class GeminiClientTest extends TestCase
             'model' => 'gemini-test',
             'base_url' => 'https://generativelanguage.googleapis.com/v1beta',
             'timeout' => 20,
+            'retry_sleep_ms' => 0,
             'max_output_tokens' => 800,
             'thinking_level' => 'low',
         ], $override));
@@ -205,5 +206,43 @@ class GeminiClientTest extends TestCase
         $this->assertSame('OK', GeminiClient::fromConfig()->generate('SYS', $this->messages()));
 
         Http::assertSent(fn (Request $request): bool => $request->hasHeader('x-goog-api-key', 'khoa-trong-config'));
+    }
+
+    public function test_loi_503_roi_thanh_cong_thi_thu_lai_va_tra_ve_noi_dung(): void
+    {
+        Http::fake([self::URL => Http::sequence()
+            ->push(['error' => ['status' => 'UNAVAILABLE']], 503)
+            ->push($this->okBody('Xin chao lai'))]);
+
+        $this->assertSame('Xin chao lai', $this->client()->generate('SYS', $this->messages()));
+
+        Http::assertSentCount(2);
+    }
+
+    public function test_503_mai_thi_thu_toi_da_roi_bao_loi(): void
+    {
+        Http::fake([self::URL => Http::response([], 503)]);
+
+        $e = $this->assertRaises(
+            AiException::class,
+            fn () => $this->client(['retries' => 2])->generate('SYS', $this->messages()),
+            '503 lien tuc phai thanh AiException',
+        );
+
+        $this->assertSame(503, $e->getCode());
+        Http::assertSentCount(3);
+    }
+
+    public function test_loi_400_khong_thu_lai(): void
+    {
+        Http::fake([self::URL => Http::response([], 400)]);
+
+        $this->assertRaises(
+            AiException::class,
+            fn () => $this->client()->generate('SYS', $this->messages()),
+            '400 phai bao loi ngay',
+        );
+
+        Http::assertSentCount(1);
     }
 }

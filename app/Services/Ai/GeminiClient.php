@@ -4,12 +4,13 @@ namespace App\Services\Ai;
 
 use App\Enums\MessageRole;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
 /**
- * Gọi Google Gemini qua REST (generateContent). Khóa API chỉ đi trong header, đọc từ config('ai.gemini').
- * Bỏ các phần "thought" (nếu mô hình trả kèm) và chỉ ghép phần text của ứng viên đầu tiên.
+- Gọi Google Gemini qua REST (generateContent). Khóa API chỉ đi trong header, đọc từ config('ai.gemini').
+- Bỏ các phần "thought" (nếu mô hình trả kèm) và chỉ ghép phần text của ứng viên đầu tiên.
  */
 final class GeminiClient implements AiClient
 {
@@ -38,6 +39,13 @@ final class GeminiClient implements AiClient
                 ->acceptJson()
                 ->asJson()
                 ->timeout((int) $this->config['timeout'])
+                ->retry(
+                    ((int) ($this->config['retries'] ?? 2)) + 1,
+                    (int) ($this->config['retry_sleep_ms'] ?? 1500),
+                    fn ($exception): bool => $exception instanceof RequestException
+                        && in_array($exception->response->status(), [429, 500, 502, 503, 504], true),
+                    throw: false,
+                )
                 ->post($this->url(), $this->body($systemPrompt, $messages));
         } catch (ConnectionException $e) {
             throw AiException::connection($e);
@@ -56,8 +64,8 @@ final class GeminiClient implements AiClient
     }
 
     /**
-     * @param list<AiChatMessage> $messages
-     * @return array<string, mixed>
+- @param list<AiChatMessage> $messages
+- @return array<string, mixed>
      */
     private function body(string $systemPrompt, array $messages): array
     {
