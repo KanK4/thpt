@@ -243,6 +243,10 @@ $files = @(
     'app/Services/Dashboard/StudentScoreTable.php',
     'app/Services/Dashboard/StudentScoreTableService.php',
     'tests/Feature/Dashboard/StudentScoreTableServiceTest.php',
+    'app/Http/Controllers/StudentScoreController.php',
+    'resources/views/student/scores.blade.php',
+    'tests/Feature/Dashboard/StudentScoresTest.php',
+
     'config/backup.php',
     'app/Services/Backup/DatabaseBackupService.php',
     'app/Console/Commands/BackupDatabase.php',
