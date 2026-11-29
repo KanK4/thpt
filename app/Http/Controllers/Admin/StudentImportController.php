@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UploadStudentImportRequest;
 use App\Models\User;
 use App\Services\Imports\StudentImportParser;
+use App\Services\Imports\StudentImportService;
 use App\Services\Imports\StudentImportValidator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,14 +15,18 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Tải lên và xem trước danh sách học sinh (CHƯA ghi CSDL). Vai trò do route (EnsureRole), quyền theo trường do
- * SchoolPolicy::importStudents. Tệp giữ ở đĩa private, session chỉ giữ mã uuid; xác nhận (nhóm 5) đọc lại tệp này.
+ * Nhập danh sách học sinh từ CSV: tải lên, xem trước (chưa ghi CSDL), xác nhận ghi, trang kết quả, tải CSV mật khẩu.
+ * Vai trò do route (EnsureRole), quyền theo trường do SchoolPolicy::importStudents. Tệp giữ ở đĩa private,
+ * session chỉ giữ mã uuid. Mật khẩu sau khi ghi chỉ nằm trong session (không lưu ở đâu khác) và bị xóa khi tải CSV.
  */
 final class StudentImportController extends Controller
 {
     private const SESSION_KEY = 'student_import_token';
+
+    private const RESULT_KEY = 'student_import_result';
 
     private const DIR = 'imports/students';
 
@@ -34,7 +39,9 @@ final class StudentImportController extends Controller
     {
         Gate::authorize('importStudents', $request->user()->school);
 
-        return view('admin.students.import', ['report' => null]);
+        $request->session()->forget(self::RESULT_KEY);
+
+        return view('admin.students.import', ['report' => null, 'result' => null]);
     }
 
     public function store(UploadStudentImportRequest $request): RedirectResponse
@@ -84,7 +91,117 @@ final class StudentImportController extends Controller
             return redirect()->route('admin.students.import.create')->withErrors($e->errors());
         }
 
-        return view('admin.students.import', ['report' => $report]);
+        return view('admin.students.import', ['report' => $report, 'result' => null]);
+    }
+
+    /** Ghi danh sách: StudentImportService kiểm lại cả tệp trong transaction (tất cả hoặc không gì cả). */
+    public function confirm(Request $request, StudentImportService $importer): RedirectResponse
+    {
+        $user = $request->user();
+        Gate::authorize('importStudents', $user->school);
+
+        $token = $request->session()->get(self::SESSION_KEY);
+
+        if (! is_string($token) || ! Str::isUuid($token)) {
+            return redirect()->route('admin.students.import.create');
+        }
+
+        $disk = Storage::disk('local');
+        $name = $this->fileName($user, $token);
+
+        if (! $disk->exists($name)) {
+            $this->discard($request);
+
+            return redirect()->route('admin.students.import.create')
+                ->withErrors(['file' => 'Tệp đã tải lên không còn nữa, hãy tải lại.']);
+        }
+
+        // Băm mật khẩu cho nhiều tài khoản có thể lâu.
+        @set_time_limit(600);
+
+        try {
+            $rows = $this->parser->parse($disk->path($name));
+            $result = $importer->import($user, $user->school, $rows);
+        } catch (ValidationException $e) {
+            return redirect()->route('admin.students.import.preview')->withErrors($e->errors());
+        }
+
+        $this->discard($request);
+        $request->session()->put(self::RESULT_KEY, $result->credentials);
+
+        return redirect()->route('admin.students.import.result');
+    }
+
+    public function result(Request $request): View|RedirectResponse
+    {
+        Gate::authorize('importStudents', $request->user()->school);
+
+        $credentials = $request->session()->get(self::RESULT_KEY);
+
+        if (! is_array($credentials) || $credentials === []) {
+            return redirect()->route('admin.students.import.create');
+        }
+
+        return view('admin.students.import', ['report' => null, 'result' => $credentials]);
+    }
+
+    /** Tải CSV tài khoản và mật khẩu; tải xong là xóa khỏi session, không tải lại được. */
+    public function download(Request $request): StreamedResponse|RedirectResponse
+    {
+        Gate::authorize('importStudents', $request->user()->school);
+
+        $credentials = $request->session()->pull(self::RESULT_KEY);
+
+        if (! is_array($credentials) || $credentials === []) {
+            return redirect()->route('admin.students.import.create')
+                ->withErrors(['file' => 'Danh sách mật khẩu đã được tải về hoặc đã hết hạn.']);
+        }
+
+        $rows = [['ma_hoc_sinh', 'ho_ten', 'lop', 'tai_khoan_hoc_sinh', 'mat_khau_hoc_sinh', 'tai_khoan_phu_huynh', 'mat_khau_phu_huynh']];
+
+        foreach ($credentials as $item) {
+            $rows[] = [
+                $item['student_code'], $item['full_name'], $item['class_name'],
+                $item['student_username'], $item['student_password'],
+                $item['parent_username'], $item['parent_password'],
+            ];
+        }
+
+        return $this->csv('tai-khoan-hoc-sinh-'.now()->format('Ymd-His').'.csv', $rows);
+    }
+
+    public function template(Request $request): StreamedResponse
+    {
+        Gate::authorize('importStudents', $request->user()->school);
+
+        return $this->csv('mau-danh-sach-hoc-sinh.csv', [
+            ['ma_hoc_sinh', 'ho_ten', 'ngay_sinh', 'gioi_tinh', 'so_dien_thoai', 'lop'],
+            ['001', 'Nguyễn Văn A', '15/03/2008', 'Nam', '0912345678', '12A1'],
+            ['002', 'Trần Thị B', '01/07/2008', 'Nữ', '', '12A1'],
+        ]);
+    }
+
+    /**
+     * @param list<list<string>> $rows
+     */
+    private function csv(string $fileName, array $rows): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($rows): void {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+
+            foreach ($rows as $row) {
+                fputcsv($out, array_map($this->safeCell(...), $row), ',', '"', '');
+            }
+
+            fclose($out);
+        }, $fileName, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Chống CSV injection: ô bắt đầu bằng = + - @ hoặc tab, xuống dòng thì thêm dấu nháy đơn phía trước. */
+    private function safeCell(string $value): string
+    {
+        return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value;
     }
 
     private function fileName(User $user, string $token): string

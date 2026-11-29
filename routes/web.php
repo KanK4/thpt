@@ -189,7 +189,7 @@ Route::middleware('auth')->group(function () {
                 ->name('update');
         });
 
-    // Nhập danh sách học sinh từ CSV (tải lên và xem trước): vai trò (EnsureRole); quyền theo trường do controller.
+    // Nhập danh sách học sinh từ CSV (tải lên, xem trước, xác nhận và tải kết quả): vai trò (EnsureRole); quyền theo trường do controller.
     Route::middleware(EnsureRole::allow(Role::Admin))
         ->prefix('quan-tri/hoc-sinh/nhap-danh-sach')
         ->name('admin.students.import.')
@@ -200,5 +200,11 @@ Route::middleware('auth')->group(function () {
                 ->middleware('throttle:20,1')
                 ->name('store');
             Route::get('/xem-truoc', 'preview')->name('preview');
+            Route::post('/xac-nhan', 'confirm')
+                ->middleware('throttle:5,1')
+                ->name('confirm');
+            Route::get('/ket-qua', 'result')->name('result');
+            Route::get('/ket-qua/tai-csv', 'download')->name('download');
+            Route::get('/mau', 'template')->name('template');
         });
 });
