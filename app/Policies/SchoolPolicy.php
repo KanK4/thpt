@@ -7,11 +7,21 @@ use App\Models\School;
 use App\Models\User;
 
 /**
- * Quyền quản trị cấp trường. Hiện chỉ có việc bật/tắt Trợ lý AI: chỉ quản trị cùng trường.
+ * Quyền quản trị cấp trường: bật/tắt Trợ lý AI và nhập danh sách học sinh. Chỉ quản trị cùng trường.
  */
 class SchoolPolicy
 {
     public function manageAi(User $user, School $school): bool
+    {
+        return $this->isSchoolAdmin($user, $school);
+    }
+
+    public function importStudents(User $user, School $school): bool
+    {
+        return $this->isSchoolAdmin($user, $school);
+    }
+
+    private function isSchoolAdmin(User $user, School $school): bool
     {
         return match ($user->role) {
             Role::Admin => $user->school_id === $school->id,

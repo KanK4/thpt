@@ -12,6 +12,7 @@ enum ActivityAction: string
     case SemesterUnlocked = 'semester.unlocked';
     case AiEnabled = 'ai.enabled';
     case AiDisabled = 'ai.disabled';
+    case StudentsImported = 'students.imported';
 
     public function label(): string
     {
@@ -20,6 +21,7 @@ enum ActivityAction: string
             self::SemesterUnlocked => 'Mở khóa điểm học kỳ',
             self::AiEnabled => 'Bật Trợ lý AI',
             self::AiDisabled => 'Tắt Trợ lý AI',
+            self::StudentsImported => 'Nhập danh sách học sinh',
         };
     }
 }
