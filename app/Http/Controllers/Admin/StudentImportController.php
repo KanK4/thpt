@@ -48,7 +48,7 @@ final class StudentImportController extends Controller
         $this->discard($request);
 
         $token = (string) Str::uuid();
-        Storage::disk('local')->putFileAs(self::DIR, $request->file('file'), $this->fileName($user, $token));
+        Storage::disk('local')->putFileAs(self::DIR, $request->file('file'), basename($this->fileName($user, $token)));
         $request->session()->put(self::SESSION_KEY, $token);
 
         return redirect()->route('admin.students.import.preview');
