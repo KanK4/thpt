@@ -232,7 +232,10 @@ $files = @(
     'app/Console/Commands/CleanImportTempFiles.php',
     'tests/Feature/Imports/CleanImportTempFilesTest.php',
     'tests/Feature/Deployment/ForceHttpsTest.php',
-
+    'app/Services/Deployment/DeploymentChecker.php',
+    'app/Console/Commands/CheckDeployment.php',
+    'tests/Feature/Deployment/DeploymentCheckerTest.php',
+    'tests/Feature/Deployment/CheckDeploymentCommandTest.php',
     'composer.json',
     'phpunit.xml',
     '.env.example'

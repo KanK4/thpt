@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 8 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 2"; Thẻ 1 đến 9 XONG (nhóm 6 đọc .xlsx của Thẻ 9 BỎ, xem mục 11), **Thẻ 10 đang làm: nhóm 1 (dọn tệp tạm) và nhóm 2 (cấu hình chạy thật) xong**). **Việc kế tiếp: Thẻ 10 nhóm 3, lệnh kiểm tra sẵn sàng chạy thật; sau Thẻ 10 làm Thẻ 10b (xem bên dưới).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 9 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 3"; Thẻ 1 đến 9 XONG (nhóm 6 đọc .xlsx của Thẻ 9 BỎ, xem mục 11), **Thẻ 10 đang làm: nhóm 1 (dọn tệp tạm), nhóm 2 (cấu hình chạy thật) và nhóm 3 (lệnh deploy:check) xong**). **Việc kế tiếp: Thẻ 10 nhóm 4 (sao lưu CSDL và docs/TRIEN_KHAI.md); sau Thẻ 10 làm Thẻ 10b (xem bên dưới).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -196,7 +196,9 @@ Cập nhật lần cuối: **lần 8 ngày 29/11/2026**, trạng thái kho ở c
 
 76. (commit "The 10 nhom 2") Thẻ 10 nhóm 2: cấu hình chạy thật. `config/app.php` thêm `force_https` (đọc `APP_FORCE_HTTPS`, mặc định false); `AppServiceProvider::boot` gọi `URL::forceScheme('https')` khi bật; `bootstrap/app.php` gọi `trustProxies(at: env('TRUSTED_PROXIES') ?: null)` (để trống thì không đổi gì); `.env.example` thêm khối ghi chú các giá trị cần đặt ở máy chủ thật (đều đang comment, không đổi giá trị mặc định cho máy phát triển); `tests/Feature/Deployment/ForceHttpsTest.php` (2 test, không cần CSDL). 5 file (1 mới, 4 sửa). **559 test qua (1842 assertion).**
 
-Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10 nhóm 2 ngày 29/11/2026: **559 qua (1842 assertion)**.
+77. (commit "The 10 nhom 3") Thẻ 10 nhóm 3: lệnh `deploy:check`. `app/Services/Deployment/DeploymentChecker.php` (lớp thuần), `app/Console/Commands/CheckDeployment.php`, `tests/Feature/Deployment/DeploymentCheckerTest.php` (6 test), `tests/Feature/Deployment/CheckDeploymentCommandTest.php` (5 test). 4 file mới, không sửa file có sẵn. **570 test qua (1876 assertion).**
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10 nhóm 3 ngày 29/11/2026: **570 qua (1876 assertion)**.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -396,7 +398,7 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau 5a):** đăng nhập `admin` → thanh menu có "Nhập học sinh" → trang có hướng dẫn cột, liên kết "Tải tệp CSV mẫu" và form tải lên. Chọn tệp CSV rồi bấm "Tải lên và kiểm tra" → trang xem trước hiện tổng số dòng, số dòng hợp lệ, số dòng lỗi, bảng từng dòng (dòng lỗi ghi lý do). Nếu mọi dòng hợp lệ thì có nút "Xác nhận nhập N học sinh"; bấm thì ghi vào CSDL và chuyển sang trang kết quả: bảng tài khoản `HS<mã>`, `PH<mã>` kèm mật khẩu ngẫu nhiên và nút "Tải CSV tài khoản và mật khẩu". CSV chỉ tải được một lần; trang kết quả mở lại khi chưa tải thì vẫn còn, tải rồi thì hệ thống đưa về trang tải lên. **Người dùng chưa xem bằng mắt.** Muốn thử nhanh: tải CSV mẫu, đổi cột `lop` cho khớp tên lớp có thật (dữ liệu mẫu có 12A1 đến 12A4, 11A1 đến 11A4, 10A1 đến 10A4) và đổi mã `001`, `002` thành mã chưa dùng (dữ liệu mẫu đã có 001 đến 450, ví dụ dùng 901, 902).
 
-## Thẻ 10 - Triển khai chạy thật: ĐANG LÀM (nhóm 1 và 2 xong)
+## Thẻ 10 - Triển khai chạy thật: ĐANG LÀM (nhóm 1, 2 và 3 xong)
 
 Thiết kế do AI tự quyết, chưa ai duyệt.
 
@@ -404,11 +406,11 @@ Thiết kế do AI tự quyết, chưa ai duyệt.
 
 2. **Xong:** cấu hình chạy thật trong code: `APP_FORCE_HTTPS` (ép URL https), `TRUSTED_PROXIES` (tin proxy ngược), khối ghi chú `.env` chạy thật trong `.env.example`. Các giá trị `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `SESSION_SECURE_COOKIE=true`, `APP_URL=https://...`, CSDL riêng chỉ `migrate --force` (không seed), khóa Gemini mới chỉ trong `.env` là việc đặt ở máy chủ, ghi vào `docs/TRIEN_KHAI.md` (nhóm 4) và lệnh kiểm tra ở nhóm 3 sẽ báo nếu sai.
 
-3. **Chưa làm:** lệnh kiểm tra sẵn sàng chạy thật.
+3. **Xong:** lệnh `php artisan deploy:check` kiểm APP_ENV, APP_DEBUG, APP_KEY, APP_URL https, SESSION_SECURE_COOKIE, APP_FORCE_HTTPS, tên CSDL không kết thúc `_test`, khóa Gemini (chỉ cảnh báo, không in giá trị). Có lỗi thì thoát mã 1.
 
 4. **Chưa làm:** sao lưu CSDL và `docs/TRIEN_KHAI.md` (gồm cách chạy bộ lập lịch `schedule:run`).
 
-**Khi chạy serve sẽ thấy:** không có gì mới trên giao diện. Chạy `php artisan import:clean-temp` in "Da xoa N tep tam." Tệp CSV tải lên rồi bỏ dở sẽ bị xóa sau 24 giờ khi có bộ lập lịch. Nhóm 2 cũng không có gì mới trên giao diện: mặc định `APP_FORCE_HTTPS` tắt nên máy phát triển chạy như cũ.
+**Khi chạy serve sẽ thấy:** không có gì mới trên giao diện. Chạy `php artisan import:clean-temp` in "Da xoa N tep tam." Tệp CSV tải lên rồi bỏ dở sẽ bị xóa sau 24 giờ khi có bộ lập lịch. Nhóm 2 cũng không có gì mới trên giao diện: mặc định `APP_FORCE_HTTPS` tắt nên máy phát triển chạy như cũ. Nhóm 3: chạy `php artisan deploy:check` in từng dòng `[OK]`, `[CANH BAO]` hoặc `[LOI]` rồi kết luận. Trên máy phát triển ra 5 `[LOI]` (đúng dự kiến, vì máy này không phải máy chạy thật); trên máy chủ thật sau khi đặt `.env` đúng thì phải ra "San sang chay that.". Không có gì mới trên giao diện web.
 
 **Số đo:** bcrypt rounds=12 mất 196 ms mỗi mật khẩu trên máy phát triển, nên nhập 500 dòng (1000 mật khẩu) mất khoảng 196 giây; do đó `max_rows` là 500.
 
@@ -416,10 +418,13 @@ Thiết kế do AI tự quyết, chưa ai duyệt.
 
 Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration.
 
-- **Phát hiện:** người dùng bấm "Điểm học tập" không xem được gì (mục menu còn trỏ `#`). Học sinh hiện chỉ thấy điểm dưới dạng ĐTB, biểu đồ, cảnh báo; chưa có bảng điểm từng cột.
-- **Nhóm 1 (nhỏ):** ẩn mục menu "Trợ lý AI" ở `layouts/student.blade.php` khi người đăng nhập không phải học sinh (phụ huynh, admin). Lý do: phụ huynh bấm vào chỉ gặp trang 403 vì `StudentPolicy::chat` chỉ cho chính học sinh (quyết định của Thẻ 8, giữ nguyên vì lịch sử chat là riêng tư). Việc cho phụ huynh dùng AI nếu muốn là đổi quy tắc quyền, cần người dùng quyết định. Test: kiểm menu phụ huynh không có liên kết `student.ai`, menu học sinh vẫn có.
-- **Nhóm 2 (trang Điểm học tập, chỉ đọc):** route `student.scores` (GET `/hoc-sinh/{student}/diem`, `EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`), controller invokable, view `student/scores.blade.php`, mục menu "Điểm học tập" trỏ route thật. Chọn học kỳ bằng `?semester=ID` (dãy liên kết như các trang khác). Mỗi môn tính điểm một dòng: các cột TX, GK, CK đã công bố, ĐTB môn (chính thức hay tạm tính, nhãn chữ). Môn nhận xét hiện kết quả Đạt hoặc Chưa đạt từ `CommentResult::published()`. Tuyệt đối không hiện điểm nháp. Mọi phép tính điểm qua `GradeCalculator` (dùng lại `StudentReportService` cho ĐTB). Chia hai bước: 2a service dựng bảng điểm (DTO) + test; 2b controller, route, view, menu + test HTTP.
-- **Khi chạy serve sẽ thấy (sau khi làm xong):** mục "Điểm học tập" bấm được và được đánh dấu đang xem; mục "Trợ lý AI" không còn ở menu của phụ huynh.
+* **Phát hiện:** người dùng bấm "Điểm học tập" không xem được gì (mục menu còn trỏ `#`). Học sinh hiện chỉ thấy điểm dưới dạng ĐTB, biểu đồ, cảnh báo; chưa có bảng điểm từng cột.
+
+* **Nhóm 1 (nhỏ):** ẩn mục menu "Trợ lý AI" ở `layouts/student.blade.php` khi người đăng nhập không phải học sinh (phụ huynh, admin). Lý do: phụ huynh bấm vào chỉ gặp trang 403 vì `StudentPolicy::chat` chỉ cho chính học sinh (quyết định của Thẻ 8, giữ nguyên vì lịch sử chat là riêng tư). Việc cho phụ huynh dùng AI nếu muốn là đổi quy tắc quyền, cần người dùng quyết định. Test: kiểm menu phụ huynh không có liên kết `student.ai`, menu học sinh vẫn có.
+
+* **Nhóm 2 (trang Điểm học tập, chỉ đọc):** route `student.scores` (GET `/hoc-sinh/{student}/diem`, `EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`), controller invokable, view `student/scores.blade.php`, mục menu "Điểm học tập" trỏ route thật. Chọn học kỳ bằng `?semester=ID` (dãy liên kết như các trang khác). Mỗi môn tính điểm một dòng: các cột TX, GK, CK đã công bố, ĐTB môn (chính thức hay tạm tính, nhãn chữ). Môn nhận xét hiện kết quả Đạt hoặc Chưa đạt từ `CommentResult::published()`. Tuyệt đối không hiện điểm nháp. Mọi phép tính điểm qua `GradeCalculator` (dùng lại `StudentReportService` cho ĐTB). Chia hai bước: 2a service dựng bảng điểm (DTO) + test; 2b controller, route, view, menu + test HTTP.
+
+* **Khi chạy serve sẽ thấy (sau khi làm xong):** mục "Điểm học tập" bấm được và được đánh dấu đang xem; mục "Trợ lý AI" không còn ở menu của phụ huynh.
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
@@ -434,7 +439,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
  9. **XONG (nhóm 1 đến 5; nhóm 6 .xlsx bỏ):** Admin nhập danh sách học sinh từ CSV.
 
-10. **ĐANG LÀM (nhóm 1 và 2 xong):** Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`); xem mục Thẻ 10.
+10. **ĐANG LÀM (nhóm 1, 2 và 3 xong):** Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`); xem mục Thẻ 10.
 
 10b. **CHƯA LÀM (phát hiện 29/11/2026):** Điểm học tập của học sinh và dọn menu. Sót của AI khi lập kế hoạch: mục menu "Điểm học tập" vẫn trỏ `#`, học sinh chưa có bảng điểm chi tiết. Làm sau Thẻ 10 nhóm 3 và 4, trước Thẻ 11. Xem mục Thẻ 10b bên dưới.
 
@@ -621,3 +626,5 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 * (Thẻ 10, nhóm 2) `ForceHttpsTest` gọi `(new AppServiceProvider($app))->boot()` bằng tay và `URL::forceScheme` đặt trạng thái toàn cục; mỗi test của Laravel dựng lại ứng dụng nên không rò sang test khác (đã chạy thật, 559 qua). `trustProxies(at: null)` chưa thử với proxy thật; khi triển khai sau Nginx hoặc Cloudflare phải đặt `TRUSTED_PROXIES` đúng, đặt `*` chỉ an toàn khi máy chủ chỉ nhận lưu lượng qua proxy đó. `SESSION_SECURE_COOKIE` và `APP_URL` chỉ nằm trong ghi chú `.env.example`, chưa có lệnh nào kiểm (nhóm 3). Chưa có `docs/TRIEN_KHAI.md` (nhóm 4). Đây là thiết kế do AI tự quyết, chưa ai duyệt.
 
 * (29/11/2026) Người dùng hỏi hai điều: (1) "Điểm học tập" chưa làm, đã xếp vào Thẻ 10b; (2) phụ huynh vào Trợ lý AI bị 403, đúng thiết kế Thẻ 8 nhưng menu vẫn hiện mục, sẽ ẩn ở Thẻ 10b nhóm 1. Người dùng chưa trả lời có muốn cho phụ huynh dùng Trợ lý AI không; mặc định của AI là không.
+
+* (Thẻ 10, nhóm 3) `deploy:check` chỉ kiểm cấu hình qua `config()`, chưa kiểm `TRUSTED_PROXIES`, `LOG_LEVEL`, quyền ghi `storage`, việc bộ lập lịch có chạy, hay kết nối CSDL; chưa chạy thử trên máy chủ thật. Sẽ có điểm mù khi `config:cache`: `bootstrap/app.php` đọc `env('TRUSTED_PROXIES')` trực tiếp nên bằng null sau khi cache cấu hình (xử lý ở nhóm 4). Thiết kế do AI tự quyết, chưa ai duyệt.
