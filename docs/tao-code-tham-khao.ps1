@@ -224,11 +224,13 @@ $files = @(
     'app/Services/Imports/StudentImportService.php',
     'tests/Feature/Imports/StudentImportServiceTest.php',
 
-'app/Http/Requests/Admin/UploadStudentImportRequest.php',
-'app/Http/Controllers/Admin/StudentImportController.php',
-'resources/views/admin/students/import.blade.php',
-'tests/Feature/Imports/AdminStudentImportTest.php',
-'tests/Feature/Imports/AdminStudentImportConfirmTest.php',
+    'app/Http/Requests/Admin/UploadStudentImportRequest.php',
+    'app/Http/Controllers/Admin/StudentImportController.php',
+    'resources/views/admin/students/import.blade.php',
+    'tests/Feature/Imports/AdminStudentImportTest.php',
+    'tests/Feature/Imports/AdminStudentImportConfirmTest.php',
+    'app/Console/Commands/CleanImportTempFiles.php',
+    'tests/Feature/Imports/CleanImportTempFilesTest.php',
 
     'composer.json',
     'phpunit.xml',

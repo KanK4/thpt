@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 5 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 9 nhom 5b"; Thẻ 1 đến 8 XONG, **Thẻ 9 gần xong: nhóm 1 đến 5 xong, chỉ còn nhóm 6 (đọc .xlsx, tùy chọn)**). **Việc kế tiếp: quyết định có làm nhóm 6 (đọc .xlsx) hay chuyển sang Thẻ 10.** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 6 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 1"; Thẻ 1 đến 9 XONG (nhóm 6 đọc .xlsx của Thẻ 9 BỎ, xem mục 11), **Thẻ 10 đang làm: nhóm 1 (dọn tệp tạm) xong**). **Việc kế tiếp: Thẻ 10 nhóm 2, rà soát cấu hình chạy thật.** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -190,7 +190,11 @@ Cập nhật lần cuối: **lần 5 ngày 29/11/2026**, trạng thái kho ở c
 
 74. (commit "The 9 nhom 5b") Thẻ 9 nhóm 5 phần 5b: `StudentImportController` mã hóa danh sách tài khoản trong session (`Crypt`, method `credentials()`); `AdminStudentImportConfirmTest` (12 test, mới). 2 file (1 mới, 1 sửa).
 
-Toàn bộ bộ test: người dùng đã chạy sau Thẻ 9 nhóm 5b ngày 29/11/2026: báo qua hết (kỳ vọng 554 test).
+* (commit "The 9: ha max_rows nhap danh sach xuong 500 ...") `config/import.php`: `max_rows` 2000 xuống 500 sau khi đo bcrypt 196 ms mỗi mật khẩu (không tính số thứ tự).
+
+75. (commit "The 10 nhom 1") Thẻ 10 nhóm 1: `app/Console/Commands/CleanImportTempFiles.php` (lệnh `import:clean-temp`), `config/import.php` (thêm `temp_ttl_hours` 24), `routes/console.php` (lịch hằng ngày), `tests/Feature/Imports/CleanImportTempFilesTest.php` (3 test). 4 file (2 mới, 2 sửa). Thư mục Imports: 58 test qua (289 assertion).
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 9 nhóm 5b ngày 29/11/2026: báo qua hết (kỳ vọng 554 test; sau Thẻ 10 nhóm 1 kỳ vọng 557 test, đã chạy thư mục Imports 58 qua).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -370,7 +374,7 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG; 4 XONG; 5 XONG (tran
 
 **Khi chạy serve sẽ thấy (sau nhóm 6b):** đăng nhập `admin` → thanh menu có thêm "Trợ lý AI" → trang hiện "Trạng thái hiện tại: Đang bật" (do `AiSeeder`) và nút "Tắt Trợ lý AI"; bấm thì tải lại kèm "Đã tắt Trợ lý AI.", trạng thái thành "Đang tắt", nút đổi thành "Bật Trợ lý AI". Khi tắt, học sinh `HS001` vào "Trợ lý AI" chỉ thấy "Trợ lý AI đang tắt."; bật lại thì có khung chat. Mỗi lần đổi giá trị ghi một dòng `activity_logs` (`ai.enabled` hoặc `ai.disabled`); bấm đặt lại cùng giá trị thì không ghi thêm. Phụ huynh, giáo viên, học sinh gõ `/quan-tri/tro-ly-ai` bị 403. **Người dùng chưa xem bằng mắt và chưa gọi Gemini thật.**
 
-## Thẻ 9 - Admin nhập danh sách học sinh từ CSV: (nhóm 1 đến 5 xong, còn nhóm 6 tùy chọn)
+## Thẻ 9 - Admin nhập danh sách học sinh từ CSV: XONG (nhóm 1 đến 5 xong, nhóm 6 đọc .xlsx BỎ)
 
 Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration. Chỉ tạo mới: mỗi dòng CSV tạo hồ sơ học sinh, xếp vào lớp của năm học hiện tại, kèm tài khoản `HS<mã>` và `PH<mã>` với mật khẩu ngẫu nhiên (hiện một lần ở trang kết quả, có nút tải CSV). Hai bước: tải lên chỉ kiểm tra và hiện lỗi từng dòng; bấm xác nhận mới ghi, tất cả hoặc không gì cả trong một transaction. Chỉ admin cùng trường được nhập; ghi `activity_logs`. CSV làm trước, .xlsx để nhóm cuối (tùy chọn).
 
@@ -386,9 +390,22 @@ Các nhóm:
 
 5. **Xong (5a và 5b).**
 
-6. **Tùy chọn:** đọc .xlsx (cần thư viện và extension `zip`).
+6. **BỎ (29/11/2026):** đọc .xlsx; CSV đã đủ dùng.
 
 **Khi chạy serve sẽ thấy (sau 5a):** đăng nhập `admin` → thanh menu có "Nhập học sinh" → trang có hướng dẫn cột, liên kết "Tải tệp CSV mẫu" và form tải lên. Chọn tệp CSV rồi bấm "Tải lên và kiểm tra" → trang xem trước hiện tổng số dòng, số dòng hợp lệ, số dòng lỗi, bảng từng dòng (dòng lỗi ghi lý do). Nếu mọi dòng hợp lệ thì có nút "Xác nhận nhập N học sinh"; bấm thì ghi vào CSDL và chuyển sang trang kết quả: bảng tài khoản `HS<mã>`, `PH<mã>` kèm mật khẩu ngẫu nhiên và nút "Tải CSV tài khoản và mật khẩu". CSV chỉ tải được một lần; trang kết quả mở lại khi chưa tải thì vẫn còn, tải rồi thì hệ thống đưa về trang tải lên. **Người dùng chưa xem bằng mắt.** Muốn thử nhanh: tải CSV mẫu, đổi cột `lop` cho khớp tên lớp có thật (dữ liệu mẫu có 12A1 đến 12A4, 11A1 đến 11A4, 10A1 đến 10A4) và đổi mã `001`, `002` thành mã chưa dùng (dữ liệu mẫu đã có 001 đến 450, ví dụ dùng 901, 902).
+
+## Thẻ 10 - Triển khai chạy thật: ĐANG LÀM (nhóm 1 xong)
+
+Thiết kế do AI tự quyết, chưa ai duyệt.
+
+1. **Xong:** dọn tệp tạm nhập danh sách (lệnh `import:clean-temp`, lịch hằng ngày, giữ 24 giờ).
+2. **Chưa làm:** rà soát cấu hình chạy thật (`APP_ENV`, `APP_DEBUG=false`, `APP_KEY`, HTTPS, khóa Gemini, CSDL riêng chỉ `migrate`).
+3. **Chưa làm:** lệnh kiểm tra sẵn sàng chạy thật.
+4. **Chưa làm:** sao lưu CSDL và `docs/TRIEN_KHAI.md` (gồm cách chạy bộ lập lịch `schedule:run`).
+
+**Khi chạy serve sẽ thấy:** không có gì mới trên giao diện. Chạy `php artisan import:clean-temp` in "Da xoa N tep tam." Tệp CSV tải lên rồi bỏ dở sẽ bị xóa sau 24 giờ khi có bộ lập lịch.
+
+**Số đo:** bcrypt rounds=12 mất 196 ms mỗi mật khẩu trên máy phát triển, nên nhập 500 dòng (1000 mật khẩu) mất khoảng 196 giây; do đó `max_rows` là 500.
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
@@ -401,9 +418,9 @@ Các nhóm:
 
  8. **Xong (nhóm 1 đến 6b):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 
- 9. **GẦN XONG (nhóm 1 đến 5 xong, còn nhóm 6 tùy chọn):** Admin nhập danh sách học sinh từ CSV (và trang riêng cho admin); xem mục Thẻ 9 ở trên.
+ 9. **XONG (nhóm 1 đến 5; nhóm 6 .xlsx bỏ):** Admin nhập danh sách học sinh từ CSV.
 
-10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
+10. **ĐANG LÀM (nhóm 1 xong):** Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`); xem mục Thẻ 10.
 
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
@@ -413,7 +430,7 @@ Các nhóm:
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 5 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `AdminStudentImportConfirmTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 6 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `CleanImportTempFiles.php` và `CleanImportTempFilesTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -573,10 +590,14 @@ Các nhóm:
 
 * (Thẻ 8, tổng) Chưa ai gọi Gemini thật: cần thử với `GEMINI_API_KEY` thật, kiểm tên mô hình `gemini-3.8-flash` trên Google AI Studio, và lỗi `cURL error 60` nếu có. Trước khi dùng dữ liệu thật phải xác nhận điều khoản dữ liệu của gói Gemini và căn cứ pháp lý (Nghị định 13/2023/NĐ-CP).
 
-* (Thẻ 9, nhóm 1) `StudentImportParser` đọc toàn bộ tệp vào bộ nhớ (ổn với giới hạn 2 MB và 2000 dòng). Dấu phân cách đoán theo dòng tiêu đề nên tệp mà tiêu đề không chứa dấu phân cách nào sẽ bị coi là phẩy. Ngày sinh chỉ nhận `dd/mm/yyyy` và `yyyy-mm-dd`; ô ngày bị Excel đổi sang số hoặc định dạng khác sẽ báo lỗi từng dòng. Mã học sinh chỉ chấp nhận chữ và số (mã có dấu gạch hoặc khoảng trắng bị từ chối), là lựa chọn của AI, chưa ai duyệt. Chưa kiểm tra tên trường có ký tự đặc biệt hay bắt đầu bằng `=` (CSV injection) vì chỉ đọc, chưa xuất tệp; cần chú ý khi làm nhóm 5 (tải CSV mật khẩu).
+* (Thẻ 9, nhóm 1) `StudentImportParser` đọc toàn bộ tệp vào bộ nhớ (ổn với giới hạn 2 MB và 500 dòng). Dấu phân cách đoán theo dòng tiêu đề nên tệp mà tiêu đề không chứa dấu phân cách nào sẽ bị coi là phẩy. Ngày sinh chỉ nhận `dd/mm/yyyy` và `yyyy-mm-dd`; ô ngày bị Excel đổi sang số hoặc định dạng khác sẽ báo lỗi từng dòng. Mã học sinh chỉ chấp nhận chữ và số (mã có dấu gạch hoặc khoảng trắng bị từ chối), là lựa chọn của AI, chưa ai duyệt. Chưa kiểm tra tên trường có ký tự đặc biệt hay bắt đầu bằng `=` (CSV injection) vì chỉ đọc, chưa xuất tệp; cần chú ý khi làm nhóm 5 (tải CSV mật khẩu).
 
-* (Thẻ 9, nhóm 2) `StudentImportValidator` đọc CSDL theo lô 500 mã, nhưng với tệp 2000 dòng vẫn ổn. Tên đăng nhập `HS`/`PH` trùng với tài khoản của trường khác cũng bị coi là lỗi (vì `username` duy nhất toàn hệ thống). Học sinh đã có hồ sơ nhưng chưa có lớp thì vẫn bị coi là trùng mã (chỉ tạo mới, không sửa). Kiểm tra là ảnh chụp tại thời điểm xem trước: nếu có người tạo trùng giữa lúc xem trước và xác nhận thì nhóm 3 phải kiểm lại trong transaction (khóa duy nhất ở CSDL là chốt chặn cuối).
+* (Thẻ 9, nhóm 2) `StudentImportValidator` đọc CSDL theo lô 500 mã. Tên đăng nhập `HS`/`PH` trùng với tài khoản của trường khác cũng bị coi là lỗi (vì `username` duy nhất toàn hệ thống). Học sinh đã có hồ sơ nhưng chưa có lớp thì vẫn bị coi là trùng mã (chỉ tạo mới, không sửa). Kiểm tra là ảnh chụp tại thời điểm xem trước: nếu có người tạo trùng giữa lúc xem trước và xác nhận thì nhóm 3 phải kiểm lại trong transaction (khóa duy nhất ở CSDL là chốt chặn cuối).
 
-* (Thẻ 9, nhóm 3) `StudentImportService` băm mật khẩu bằng bcrypt cho 2 tài khoản mỗi dòng: tệp 2000 dòng là 4000 lần băm, ở cost mặc định có thể mất vài phút trong một request (hết thời gian chờ của PHP là rủi ro). Nhóm 4 hoặc 5 phải xử lý (nâng giới hạn thời gian ở controller, hạ `max_rows`, hoặc đẩy sang hàng đợi). Kiểm lại cả tệp trong transaction khiến việc xác nhận chậm hơn xem trước. Tên phụ huynh là "Phụ huynh {họ tên học sinh}" vì tệp không có tên phụ huynh. `activity_logs.ip_address` vẫn để trống (như Thẻ 3). Mật khẩu chữ chỉ có trong `StudentImportResult`: nhóm 5 phải hiện một lần và tải CSV ngay, không lưu lại (và phải chống CSV injection khi xuất: tiền tố ô bắt đầu bằng `=`, `+`, `-`, `@`). Chưa quyết nơi giữ các dòng đã đọc giữa bước xem trước và bước xác nhận (session hay tệp tạm); chốt ở nhóm 4.
+* (Thẻ 9, nhóm 3) Kiểm lại cả tệp trong transaction khiến việc xác nhận chậm hơn xem trước. Tên phụ huynh là "Phụ huynh {họ tên học sinh}" vì tệp không có tên phụ huynh. `activity_logs.ip_address` vẫn để trống (như Thẻ 3). Mật khẩu chữ chỉ có trong `StudentImportResult`: nhóm 5 phải hiện một lần và tải CSV ngay, không lưu lại (và phải chống CSV injection khi xuất: tiền tố ô bắt đầu bằng `=`, `+`, `-`, `@`).
 
-* (Thẻ 9, nhóm 4 và 5a) Mật khẩu trong session đã được mã hóa bằng APP_KEY (5b); vẫn hiện trên màn hình trang kết quả và nằm trong session đến khi tải CSV, vào lại trang tải lên hoặc hết hạn. Băm bcrypt 4000 mật khẩu với tệp 2000 dòng chưa đo thật (đã có set_time_limit(600)); nếu quá chậm thì hạ import.students.max_rows hoặc đẩy sang hàng đợi. `confirm` đọc lại và kiểm lại cả tệp, rồi `StudentImportService` lại kiểm một lần nữa trong transaction (tốn thêm truy vấn, chấp nhận được). Tệp tạm chưa có việc dọn định kỳ: tệp của người tải lên nhưng bỏ dở vẫn nằm lại ở `storage/app/private/imports/students` (hoặc `storage/app/imports/students`, tùy cấu hình đĩa `local`). Chưa có đọc .xlsx (nhóm 6, tùy chọn). Giao diện chưa xem bằng mắt, không trau chuốt (Thẻ 11).
+* (Thẻ 9, nhóm 4 và 5a) Mật khẩu trong session đã được mã hóa bằng APP_KEY (5b); vẫn hiện trên màn hình trang kết quả và nằm trong session đến khi tải CSV, vào lại trang tải lên hoặc hết hạn. `confirm` đọc lại và kiểm lại cả tệp, rồi `StudentImportService` lại kiểm một lần nữa trong transaction (tốn thêm truy vấn, chấp nhận được). Giao diện chưa xem bằng mắt, không trau chuốt (Thẻ 11).
+
+* (Thẻ 9) Tệp 500 dòng vẫn mất khoảng 196 giây trong một request; nếu nhà trường cần tệp lớn hơn thì dùng hàng đợi (queue), không nâng `max_rows`. Trong lúc băm, dòng trường bị khóa (`lockForUpdate`) nên thao tác khóa dòng trường khác (bật/tắt AI) phải chờ.
+
+* (Thẻ 10, nhóm 1) Lịch dọn chỉ chạy khi có `php artisan schedule:run` mỗi phút (Task Scheduler của Windows hoặc cron); chưa cài. Lệnh dùng `lastModified` nên tệp đang xem trước quá 24 giờ cũng bị xóa (admin chỉ cần tải lại). Intelephense báo nhầm P1013 ở ba chỗ `assertExists`/`assertMissing` trong test, bỏ qua.
