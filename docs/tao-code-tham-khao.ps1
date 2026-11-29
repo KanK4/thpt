@@ -220,6 +220,9 @@ $files = @(
     'app/Services/Imports/StudentImportReport.php',
     'app/Services/Imports/StudentImportValidator.php',
     'tests/Feature/Imports/StudentImportValidatorTest.php',
+    'app/Services/Imports/StudentImportResult.php',
+    'app/Services/Imports/StudentImportService.php',
+    'tests/Feature/Imports/StudentImportServiceTest.php',
     'composer.json',
     'phpunit.xml',
     '.env.example'
