@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 4 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 9 nhom 5a"; Thẻ 1 đến 8 XONG, **Thẻ 9 ĐANG LÀM, nhóm 1, 2, 3, 4 xong, nhóm 5 mới xong phần 5a**). **Việc kế tiếp: Thẻ 9 nhóm 5b (test HTTP cho 4 route mới, xử lý băm mật khẩu chậm, kiểm lại chỗ mật khẩu nằm trong session).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 5 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 9 nhom 5b"; Thẻ 1 đến 8 XONG, **Thẻ 9 gần xong: nhóm 1 đến 5 xong, chỉ còn nhóm 6 (đọc .xlsx, tùy chọn)**). **Việc kế tiếp: quyết định có làm nhóm 6 (đọc .xlsx) hay chuyển sang Thẻ 10.** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -188,7 +188,9 @@ Cập nhật lần cuối: **lần 4 ngày 29/11/2026**, trạng thái kho ở c
 
 73. (commit "The 9 nhom 5a") Thẻ 9 nhóm 5 phần 5a: `StudentImportController` thêm `confirm`, `result`, `download`, `template`; 4 route mới trong `routes/web.php`; view `admin/students/import.blade.php` có thêm nút xác nhận, trang kết quả và liên kết CSV mẫu. 3 file sửa, không file mới, không test mới.
 
-Toàn bộ bộ test: người dùng đã chạy sau Thẻ 9 nhóm 5a ngày 29/11/2026: báo qua hết (kỳ vọng 542, 1758 assertion).
+74. (commit "The 9 nhom 5b") Thẻ 9 nhóm 5 phần 5b: `StudentImportController` mã hóa danh sách tài khoản trong session (`Crypt`, method `credentials()`); `AdminStudentImportConfirmTest` (12 test, mới). 2 file (1 mới, 1 sửa).
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 9 nhóm 5b ngày 29/11/2026: báo qua hết (kỳ vọng 554 test).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -368,7 +370,7 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG; 4 XONG; 5 XONG (tran
 
 **Khi chạy serve sẽ thấy (sau nhóm 6b):** đăng nhập `admin` → thanh menu có thêm "Trợ lý AI" → trang hiện "Trạng thái hiện tại: Đang bật" (do `AiSeeder`) và nút "Tắt Trợ lý AI"; bấm thì tải lại kèm "Đã tắt Trợ lý AI.", trạng thái thành "Đang tắt", nút đổi thành "Bật Trợ lý AI". Khi tắt, học sinh `HS001` vào "Trợ lý AI" chỉ thấy "Trợ lý AI đang tắt."; bật lại thì có khung chat. Mỗi lần đổi giá trị ghi một dòng `activity_logs` (`ai.enabled` hoặc `ai.disabled`); bấm đặt lại cùng giá trị thì không ghi thêm. Phụ huynh, giáo viên, học sinh gõ `/quan-tri/tro-ly-ai` bị 403. **Người dùng chưa xem bằng mắt và chưa gọi Gemini thật.**
 
-## Thẻ 9 - Admin nhập danh sách học sinh từ CSV: ĐANG LÀM (nhóm 1 đến 4 xong, nhóm 5 xong 5a)
+## Thẻ 9 - Admin nhập danh sách học sinh từ CSV: (nhóm 1 đến 5 xong, còn nhóm 6 tùy chọn)
 
 Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration. Chỉ tạo mới: mỗi dòng CSV tạo hồ sơ học sinh, xếp vào lớp của năm học hiện tại, kèm tài khoản `HS<mã>` và `PH<mã>` với mật khẩu ngẫu nhiên (hiện một lần ở trang kết quả, có nút tải CSV). Hai bước: tải lên chỉ kiểm tra và hiện lỗi từng dòng; bấm xác nhận mới ghi, tất cả hoặc không gì cả trong một transaction. Chỉ admin cùng trường được nhập; ghi `activity_logs`. CSV làm trước, .xlsx để nhóm cuối (tùy chọn).
 
@@ -382,7 +384,7 @@ Các nhóm:
 
 4. **Xong (hai commit "The 9 nhom 4"):** request, controller tải lên và xem trước, route, view, menu admin, `AdminStudentImportTest` (17 test).
 
-5. **Chia hai phần.** **5a xong (commit "The 9 nhom 5a"):** xác nhận ghi, trang kết quả hiện mật khẩu, tải CSV tài khoản và mật khẩu (một lần), CSV mẫu. **5b chưa làm:** `AdminStudentImportConfirmTest`, xử lý băm mật khẩu chậm với tệp lớn, kiểm lại chỗ mật khẩu nằm trong session.
+5. **Xong (5a và 5b).**
 
 6. **Tùy chọn:** đọc .xlsx (cần thư viện và extension `zip`).
 
@@ -399,7 +401,7 @@ Các nhóm:
 
  8. **Xong (nhóm 1 đến 6b):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 
- 9. **ĐANG LÀM (nhóm 1 đến 4 xong, nhóm 5 xong 5a):** Admin nhập danh sách học sinh từ CSV (và trang riêng cho admin); xem mục Thẻ 9 bên dưới.
+ 9. **GẦN XONG (nhóm 1 đến 5 xong, còn nhóm 6 tùy chọn):** Admin nhập danh sách học sinh từ CSV (và trang riêng cho admin); xem mục Thẻ 9 ở trên.
 
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
 
@@ -411,7 +413,7 @@ Các nhóm:
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 4 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `StudentImportController.php` bản có hàm `confirm`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 5 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `AdminStudentImportConfirmTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -577,4 +579,4 @@ Các nhóm:
 
 * (Thẻ 9, nhóm 3) `StudentImportService` băm mật khẩu bằng bcrypt cho 2 tài khoản mỗi dòng: tệp 2000 dòng là 4000 lần băm, ở cost mặc định có thể mất vài phút trong một request (hết thời gian chờ của PHP là rủi ro). Nhóm 4 hoặc 5 phải xử lý (nâng giới hạn thời gian ở controller, hạ `max_rows`, hoặc đẩy sang hàng đợi). Kiểm lại cả tệp trong transaction khiến việc xác nhận chậm hơn xem trước. Tên phụ huynh là "Phụ huynh {họ tên học sinh}" vì tệp không có tên phụ huynh. `activity_logs.ip_address` vẫn để trống (như Thẻ 3). Mật khẩu chữ chỉ có trong `StudentImportResult`: nhóm 5 phải hiện một lần và tải CSV ngay, không lưu lại (và phải chống CSV injection khi xuất: tiền tố ô bắt đầu bằng `=`, `+`, `-`, `@`). Chưa quyết nơi giữ các dòng đã đọc giữa bước xem trước và bước xác nhận (session hay tệp tạm); chốt ở nhóm 4.
 
-* (Thẻ 9, nhóm 4 và 5a) **Mật khẩu dạng chữ nằm trong session** sau khi nhập (khóa `student_import_result`). Với `SESSION_DRIVER=database` nó nằm trong cột `payload` của bảng `sessions`, không mã hóa trừ khi `SESSION_ENCRYPT=true`, tồn tại đến khi admin tải CSV, vào lại trang tải lên (có `forget`) hoặc session hết hạn. Cần quyết ở 5b: bật `SESSION_ENCRYPT`, hoặc chuyển sang cache có thời hạn ngắn, hoặc xóa ngay khi mở trang kết quả. Trang kết quả hiện mật khẩu trên màn hình (không tự ẩn). `confirm` đọc lại và kiểm lại cả tệp, rồi `StudentImportService` lại kiểm một lần nữa trong transaction (tốn thêm truy vấn, chấp nhận được). Băm bcrypt 2 mật khẩu mỗi dòng: tệp 2000 dòng là 4000 lần băm, đã đặt `set_time_limit(600)` nhưng chưa đo thật. Tệp tạm chưa có việc dọn định kỳ: tệp của người tải lên nhưng bỏ dở vẫn nằm lại ở `storage/app/private/imports/students` (hoặc `storage/app/imports/students`, tùy cấu hình đĩa `local`). Chưa có test cho `confirm`, `result`, `download`, `template` (làm ở 5b). Chưa có đọc .xlsx (nhóm 6, tùy chọn). Giao diện chưa xem bằng mắt, không trau chuốt (Thẻ 11).
+* (Thẻ 9, nhóm 4 và 5a) Mật khẩu trong session đã được mã hóa bằng APP_KEY (5b); vẫn hiện trên màn hình trang kết quả và nằm trong session đến khi tải CSV, vào lại trang tải lên hoặc hết hạn. Băm bcrypt 4000 mật khẩu với tệp 2000 dòng chưa đo thật (đã có set_time_limit(600)); nếu quá chậm thì hạ import.students.max_rows hoặc đẩy sang hàng đợi. `confirm` đọc lại và kiểm lại cả tệp, rồi `StudentImportService` lại kiểm một lần nữa trong transaction (tốn thêm truy vấn, chấp nhận được). Tệp tạm chưa có việc dọn định kỳ: tệp của người tải lên nhưng bỏ dở vẫn nằm lại ở `storage/app/private/imports/students` (hoặc `storage/app/imports/students`, tùy cấu hình đĩa `local`). Chưa có đọc .xlsx (nhóm 6, tùy chọn). Giao diện chưa xem bằng mắt, không trau chuốt (Thẻ 11).
