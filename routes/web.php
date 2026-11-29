@@ -16,6 +16,7 @@ use App\Http\Controllers\StudentCombinationController;
 use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\StudentGoalController;
 use App\Http\Controllers\StudentHomeworkController;
+use App\Http\Controllers\StudentScoreController;
 use App\Http\Controllers\StudentTimetableController;
 use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsureRole;
@@ -73,6 +74,13 @@ Route::middleware('auth')->group(function () {
             'can:view,student',
         ])
         ->name('student.homework');
+
+    Route::get('/hoc-sinh/{student}/diem', StudentScoreController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.scores');
 
     // Trợ lý AI: chỉ chính học sinh (xem lịch sử và gửi tin).
     Route::middleware([EnsureRole::allow(Role::Student), 'can:chat,student'])

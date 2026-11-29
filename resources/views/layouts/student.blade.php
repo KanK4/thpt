@@ -16,7 +16,7 @@
     $menu = [
         ['Tổng quan', 'home', 'student.dashboard'],
         ['Thời khóa biểu', 'cal', 'student.timetable'],
-        ['Điểm học tập', 'book', null],
+        ['Điểm học tập', 'book', 'student.scores'],
         ['Phân tích', 'chart', 'student.analysis'],
         ['Bài tập', 'task', 'student.homework'],
         ['Mục tiêu', 'target', 'student.goals'],
