@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 11 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 4b"; Thẻ 1 đến 9 XONG; **Thẻ 10 XONG phần code và test (nhóm 1 đến 4b)**, riêng lần chạy thật `php artisan db:backup` trên máy phát triển CHƯA thành công (xem mục Lưu ý còn mở); **Thẻ 10b nhóm 1 (ẩn mục Trợ lý AI với phụ huynh và admin) đã viết, chờ người dùng chạy test và commit**). **Việc kế tiếp: Thẻ 10b nhóm 2 (trang Điểm học tập, chia 2a service và 2b controller, route, view, menu).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 12 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10b nhom 2a"; Thẻ 1 đến 9 XONG; Thẻ 10 XONG phần code và test, riêng lần chạy thật `php artisan db:backup` trên máy phát triển CHƯA thành công (xem mục Lưu ý còn mở); **Thẻ 10b nhóm 1 XONG, nhóm 2a XONG**; 594 test qua, 1951 assertion). **Việc kế tiếp: Thẻ 10b nhóm 2b (controller, route `student.scores`, view, mục menu "Điểm học tập", test HTTP).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -202,9 +202,11 @@ Cập nhật lần cuối: **lần 11 ngày 29/11/2026**, trạng thái kho ở 
 
 79. (commit "The 10 nhom 4b") Thẻ 10 nhóm 4 phần 4b: sao lưu CSDL. `config/backup.php` (`mysqldump_path` đọc `BACKUP_MYSQLDUMP_PATH`, `directory` `backups`, `keep_days` 14, `timeout` 300), `app/Services/Backup/DatabaseBackupService.php` (`run()` chạy mysqldump, mật khẩu chỉ qua biến môi trường `MYSQL_PWD`; `prune()` xóa tệp `db-*.sql` quá hạn; `command()` dựng lệnh; constructor nhận cấu hình, kết nối và hàm chạy giả để test), `app/Console/Commands/BackupDatabase.php` (lệnh `db:backup`, lỗi thoát mã 1), `routes/console.php` (thêm `Schedule::command('db:backup')->dailyAt('02:00')`), `tests/Feature/Deployment/BackupDatabaseTest.php` (10 test), `docs/TRIEN_KHAI.md` (mới). 6 file (4 mới + 1 tài liệu mới, 1 sửa). **583 test qua (1911 assertion).** `php artisan schedule:list` thấy hai lịch (`import:clean-temp` 00:00, `db:backup` 02:00). **Chạy thật `php artisan db:backup` trên máy phát triển báo "mysqldump that bai (ma 1): The system cannot find the path specified." dù `.env` đã có `BACKUP_MYSQLDUMP_PATH=C:\xampp\mysql\bin\mysqldump.exe`: CHƯA xử lý.**
 
-80. (Thẻ 10b nhóm 1, chờ chạy test và commit) `resources/views/layouts/student.blade.php` thêm `@continue` bỏ qua mục menu "Trợ lý AI" khi người đăng nhập không phải học sinh (`$isOwner` false: phụ huynh, admin); `tests/Feature/Dashboard/StudentMenuAiTest.php` (3 test, mới). 2 file (1 mới, 1 sửa). `StudentPolicy::chat` giữ nguyên (chỉ chính học sinh). Kỳ vọng 586 test qua (583 + 3).
+80. (hai commit `c8e3fbd` và `a547172`, "The 10b nhom 1") Thẻ 10b nhóm 1: `resources/views/layouts/student.blade.php` thêm `@continue` bỏ qua mục menu "Trợ lý AI" khi người đăng nhập không phải học sinh (phụ huynh, admin); `tests/Feature/Dashboard/StudentMenuAiTest.php` (3 test, mới). 2 file (1 mới, 1 sửa). `StudentPolicy::chat` giữ nguyên. **586 test qua.**
 
-Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10 nhóm 4b ngày 29/11/2026: **583 qua (1911 assertion)**; sau Thẻ 10b nhóm 1 kỳ vọng **586** (chưa chạy).
+81. (commit "The 10b nhom 2a") Thẻ 10b nhóm 2 bước 2a: `app/Services/Dashboard/{ScoreTableRow, CommentTableRow, StudentScoreTable, StudentScoreTableService}.php` (dựng bảng điểm một học kỳ của học sinh, chỉ điểm đã công bố, ĐTB lấy từ `StudentReportService`), `tests/Feature/Dashboard/StudentScoreTableServiceTest.php` (8 test). 5 file mới, không sửa file có sẵn. **594 test qua (1951 assertion).** Chưa có route hay giao diện.
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10b nhóm 2a ngày 29/11/2026: **594 qua (1951 assertion)**.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -420,17 +422,17 @@ Thiết kế do AI tự quyết, chưa ai duyệt.
 
 **Số đo:** bcrypt rounds=12 mất 196 ms mỗi mật khẩu trên máy phát triển, nên nhập 500 dòng (1000 mật khẩu) mất khoảng 196 giây; do đó `max_rows` là 500.
 
-## Thẻ 10b - Điểm học tập của học sinh và dọn menu: ĐANG LÀM (nhóm 1 đã viết, chờ chạy test và commit; nhóm 2 chưa làm)
+## Thẻ 10b - Điểm học tập của học sinh và dọn menu: ĐANG LÀM (nhóm 1 và 2a XONG; 2b chưa làm)
 
 Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration.
 
-* **Phát hiện:** người dùng bấm "Điểm học tập" không xem được gì (mục menu còn trỏ `#`). Học sinh hiện chỉ thấy điểm dưới dạng ĐTB, biểu đồ, cảnh báo; chưa có bảng điểm từng cột.
+* **Nhóm 1 (XONG):** ẩn mục "Trợ lý AI" ở menu của phụ huynh và admin (phụ huynh bấm vào chỉ gặp 403). Việc cho phụ huynh dùng AI là đổi quy tắc quyền, cần người dùng quyết; mặc định là không.
 
-* **Nhóm 1 (đã viết):** ẩn mục menu "Trợ lý AI" ở `layouts/student.blade.php` khi người đăng nhập không phải học sinh (phụ huynh, admin). Cách làm: `@continue` trong vòng lặp menu của `layouts/student.blade.php`, điều kiện `$route === 'student.ai' && ! $isOwner`. Lý do: phụ huynh bấm vào chỉ gặp trang 403 vì `StudentPolicy::chat` chỉ cho chính học sinh (quyết định của Thẻ 8, giữ nguyên vì lịch sử chat là riêng tư). Việc cho phụ huynh dùng AI nếu muốn là đổi quy tắc quyền, cần người dùng quyết định. Test: kiểm menu phụ huynh không có liên kết `student.ai`, menu học sinh vẫn có.
+* **Nhóm 2a (XONG):** `StudentScoreTableService` dựng bảng điểm (xem BOI_CANH.md mục 4 và 6).
 
-* **Nhóm 2 (trang Điểm học tập, chỉ đọc):** route `student.scores` (GET `/hoc-sinh/{student}/diem`, `EnsureRole::allow(Student, Guardian, Admin)` + `can:view,student`), controller invokable, view `student/scores.blade.php`, mục menu "Điểm học tập" trỏ route thật. Chọn học kỳ bằng `?semester=ID` (dãy liên kết như các trang khác). Mỗi môn tính điểm một dòng: các cột TX, GK, CK đã công bố, ĐTB môn (chính thức hay tạm tính, nhãn chữ). Môn nhận xét hiện kết quả Đạt hoặc Chưa đạt từ `CommentResult::published()`. Tuyệt đối không hiện điểm nháp. Mọi phép tính điểm qua `GradeCalculator` (dùng lại `StudentReportService` cho ĐTB). Chia hai bước: 2a service dựng bảng điểm (DTO) + test; 2b controller, route, view, menu + test HTTP.
+* **Nhóm 2b (chưa làm):** route `student.scores`, controller, view `student/scores.blade.php`, mục menu "Điểm học tập" trỏ route thật, test HTTP.
 
-* **Khi chạy serve sẽ thấy (sau khi làm xong):** mục "Điểm học tập" bấm được và được đánh dấu đang xem; mục "Trợ lý AI" không còn ở menu của phụ huynh.
+* **Khi chạy serve sẽ thấy (sau 2b):** mục "Điểm học tập" bấm được và được đánh dấu đang xem; trang có bảng điểm các môn (TX, GK, CK, ĐTB, nhãn "tạm tính") và bảng môn nhận xét; chỉ điểm đã công bố. Hiện tại (sau 2a) chưa có gì mới trên trình duyệt.
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
@@ -447,7 +449,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 10. **XONG phần code và test (nhóm 1 đến 4b); còn lỗi chạy thật db:backup (xem Lưu ý còn mở):** Triển khai chạy thật; xem mục Thẻ 10.
 
-10b. **ĐANG LÀM:** nhóm 1 đã viết, nhóm 2 (Điểm học tập) chưa làm.
+10b. **ĐANG LÀM:** nhóm 1 và 2a xong, nhóm 2b (route, controller, view, menu, test HTTP) chưa làm.
 
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
@@ -457,7 +459,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 11 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `BackupDatabaseTest.php` và `StudentMenuAiTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 12 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `StudentScoreTableServiceTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -642,3 +644,5 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 * (Thẻ 10, 4b) Bản sao lưu chứa dữ liệu cá nhân học sinh và bản băm mật khẩu; sao lưu cùng máy chủ không chống được hỏng ổ đĩa. `deploy:check` chưa kiểm sao lưu hay bộ lập lịch. `DatabaseBackupService` bỏ qua tham số `--routines` nếu người dùng CSDL thiếu quyền (chưa thử). Thiết kế do AI tự quyết, chưa ai duyệt.
 
 * (Thẻ 10b, nhóm 1) Mục "Trợ lý AI" chỉ bị ẩn ở menu; phụ huynh gõ thẳng địa chỉ vẫn bị 403 (đúng thiết kế Thẻ 8). Việc cho phụ huynh dùng Trợ lý AI là đổi quy tắc quyền, cần người dùng quyết định; mặc định của AI là không.
+
+* (Thẻ 10b, nhóm 2a) `StudentScoreTableService` gọi `StudentReportService::reports` (nạp mọi học kỳ) rồi chọn đúng kỳ, hơi thừa nhưng không tính điểm lặp. Bảng điểm hiện cả môn chưa có điểm công bố (ô trống); chưa xem bằng mắt vì chưa có giao diện. Lỗi `db:backup` vẫn chưa xử lý (người dùng sẽ nhắc).
