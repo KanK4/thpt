@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 9 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 3"; Thẻ 1 đến 9 XONG (nhóm 6 đọc .xlsx của Thẻ 9 BỎ, xem mục 11), **Thẻ 10 đang làm: nhóm 1 (dọn tệp tạm), nhóm 2 (cấu hình chạy thật) và nhóm 3 (lệnh deploy:check) xong**). **Việc kế tiếp: Thẻ 10 nhóm 4 (sao lưu CSDL và docs/TRIEN_KHAI.md); sau Thẻ 10 làm Thẻ 10b (xem bên dưới).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 10 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10 nhom 4a"; Thẻ 1 đến 9 XONG (nhóm 6 đọc .xlsx của Thẻ 9 BỎ, xem mục 11), **Thẻ 10 đang làm: nhóm 1 (dọn tệp tạm), nhóm 2 (cấu hình chạy thật), nhóm 3 (lệnh deploy:check) và 4a (TRUSTED_PROXIES vào config) xong**). **Việc kế tiếp: Thẻ 10 nhóm 4b (lệnh sao lưu CSDL db:backup, lịch chạy, docs/TRIEN_KHAI.md); sau Thẻ 10 làm Thẻ 10b (xem bên dưới).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -198,7 +198,9 @@ Cập nhật lần cuối: **lần 9 ngày 29/11/2026**, trạng thái kho ở c
 
 77. (commit "The 10 nhom 3") Thẻ 10 nhóm 3: lệnh `deploy:check`. `app/Services/Deployment/DeploymentChecker.php` (lớp thuần), `app/Console/Commands/CheckDeployment.php`, `tests/Feature/Deployment/DeploymentCheckerTest.php` (6 test), `tests/Feature/Deployment/CheckDeploymentCommandTest.php` (5 test). 4 file mới, không sửa file có sẵn. **570 test qua (1876 assertion).**
 
-Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10 nhóm 3 ngày 29/11/2026: **570 qua (1876 assertion)**.
+78. (commit "The 10 nhom 4a") Thẻ 10 nhóm 4 phần 4a: `TRUSTED_PROXIES` chuyển vào `config/security.php` (khóa `trusted_proxies`, để trống là null); `AppServiceProvider::boot` gọi `TrustProxies::at()` khi có giá trị; `bootstrap/app.php` bỏ lệnh `trustProxies(at: env(...))` (vì `env()` trả null sau `config:cache`); `tests/Feature/Deployment/TrustedProxiesTest.php` (3 test, không cần CSDL). 4 file (1 mới, 3 sửa). Kỳ vọng 573 test qua (570 + 3); người dùng báo "ok", chưa dán số tổng.
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10 nhóm 3 ngày 29/11/2026: **570 qua (1876 assertion)**; sau nhóm 4a kỳ vọng **573** (người dùng báo ok, chưa dán số thật).
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -398,7 +400,7 @@ Các nhóm:
 
 **Khi chạy serve sẽ thấy (sau 5a):** đăng nhập `admin` → thanh menu có "Nhập học sinh" → trang có hướng dẫn cột, liên kết "Tải tệp CSV mẫu" và form tải lên. Chọn tệp CSV rồi bấm "Tải lên và kiểm tra" → trang xem trước hiện tổng số dòng, số dòng hợp lệ, số dòng lỗi, bảng từng dòng (dòng lỗi ghi lý do). Nếu mọi dòng hợp lệ thì có nút "Xác nhận nhập N học sinh"; bấm thì ghi vào CSDL và chuyển sang trang kết quả: bảng tài khoản `HS<mã>`, `PH<mã>` kèm mật khẩu ngẫu nhiên và nút "Tải CSV tài khoản và mật khẩu". CSV chỉ tải được một lần; trang kết quả mở lại khi chưa tải thì vẫn còn, tải rồi thì hệ thống đưa về trang tải lên. **Người dùng chưa xem bằng mắt.** Muốn thử nhanh: tải CSV mẫu, đổi cột `lop` cho khớp tên lớp có thật (dữ liệu mẫu có 12A1 đến 12A4, 11A1 đến 11A4, 10A1 đến 10A4) và đổi mã `001`, `002` thành mã chưa dùng (dữ liệu mẫu đã có 001 đến 450, ví dụ dùng 901, 902).
 
-## Thẻ 10 - Triển khai chạy thật: ĐANG LÀM (nhóm 1, 2 và 3 xong)
+## Thẻ 10 - Triển khai chạy thật: ĐANG LÀM (nhóm 1, 2, 3 và 4a xong)
 
 Thiết kế do AI tự quyết, chưa ai duyệt.
 
@@ -408,7 +410,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt.
 
 3. **Xong:** lệnh `php artisan deploy:check` kiểm APP_ENV, APP_DEBUG, APP_KEY, APP_URL https, SESSION_SECURE_COOKIE, APP_FORCE_HTTPS, tên CSDL không kết thúc `_test`, khóa Gemini (chỉ cảnh báo, không in giá trị). Có lỗi thì thoát mã 1.
 
-4. **Chưa làm:** sao lưu CSDL và `docs/TRIEN_KHAI.md` (gồm cách chạy bộ lập lịch `schedule:run`).
+4. **Chia hai phần.** **4a XONG:** `TRUSTED_PROXIES` đọc ở `config/security.php`, áp bằng `TrustProxies::at()` trong `AppServiceProvider::boot` (đúng cả khi `config:cache`). **4b CHƯA LÀM:** lệnh `db:backup` (`mysqldump`, mật khẩu qua biến môi trường để không lộ trong danh sách tiến trình, giữ bản sao theo số ngày cấu hình, ghi vào `storage/app/backups`), lịch chạy hằng ngày trong `routes/console.php` (cần đọc file này trên ổ cứng trước khi sửa), `config/backup.php`, test, và `docs/TRIEN_KHAI.md` (gồm `schedule:run` mỗi phút, `config:cache`, `TRUSTED_PROXIES`, `migrate --force` không seed, khôi phục từ bản sao lưu). Thiết kế do AI tự quyết, chưa ai duyệt.
 
 **Khi chạy serve sẽ thấy:** không có gì mới trên giao diện. Chạy `php artisan import:clean-temp` in "Da xoa N tep tam." Tệp CSV tải lên rồi bỏ dở sẽ bị xóa sau 24 giờ khi có bộ lập lịch. Nhóm 2 cũng không có gì mới trên giao diện: mặc định `APP_FORCE_HTTPS` tắt nên máy phát triển chạy như cũ. Nhóm 3: chạy `php artisan deploy:check` in từng dòng `[OK]`, `[CANH BAO]` hoặc `[LOI]` rồi kết luận. Trên máy phát triển ra 5 `[LOI]` (đúng dự kiến, vì máy này không phải máy chạy thật); trên máy chủ thật sau khi đặt `.env` đúng thì phải ra "San sang chay that.". Không có gì mới trên giao diện web.
 
@@ -439,7 +441,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
  9. **XONG (nhóm 1 đến 5; nhóm 6 .xlsx bỏ):** Admin nhập danh sách học sinh từ CSV.
 
-10. **ĐANG LÀM (nhóm 1, 2 và 3 xong):** Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`); xem mục Thẻ 10.
+10. **ĐANG LÀM (nhóm 1, 2, 3 và 4a xong):** Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`); xem mục Thẻ 10.
 
 10b. **CHƯA LÀM (phát hiện 29/11/2026):** Điểm học tập của học sinh và dọn menu. Sót của AI khi lập kế hoạch: mục menu "Điểm học tập" vẫn trỏ `#`, học sinh chưa có bảng điểm chi tiết. Làm sau Thẻ 10 nhóm 3 và 4, trước Thẻ 11. Xem mục Thẻ 10b bên dưới.
 
@@ -627,4 +629,6 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 * (29/11/2026) Người dùng hỏi hai điều: (1) "Điểm học tập" chưa làm, đã xếp vào Thẻ 10b; (2) phụ huynh vào Trợ lý AI bị 403, đúng thiết kế Thẻ 8 nhưng menu vẫn hiện mục, sẽ ẩn ở Thẻ 10b nhóm 1. Người dùng chưa trả lời có muốn cho phụ huynh dùng Trợ lý AI không; mặc định của AI là không.
 
-* (Thẻ 10, nhóm 3) `deploy:check` chỉ kiểm cấu hình qua `config()`, chưa kiểm `TRUSTED_PROXIES`, `LOG_LEVEL`, quyền ghi `storage`, việc bộ lập lịch có chạy, hay kết nối CSDL; chưa chạy thử trên máy chủ thật. Sẽ có điểm mù khi `config:cache`: `bootstrap/app.php` đọc `env('TRUSTED_PROXIES')` trực tiếp nên bằng null sau khi cache cấu hình (xử lý ở nhóm 4). Thiết kế do AI tự quyết, chưa ai duyệt.
+* (Thẻ 10, nhóm 3) `deploy:check` chỉ kiểm cấu hình qua `config()`, chưa kiểm `TRUSTED_PROXIES`, `LOG_LEVEL`, quyền ghi `storage`, việc bộ lập lịch có chạy, hay kết nối CSDL; chưa chạy thử trên máy chủ thật. Sẽ có điểm mù khi `config:cache`: `bootstrap/app.php` đọc `env('TRUSTED_PROXIES')` trực tiếp nên bằng null sau khi cache cấu hình (xử lý ở nhóm 4). ĐÃ XỬ LÝ ở 4a. Thiết kế do AI tự quyết, chưa ai duyệt.
+
+* (Thẻ 10, nhóm 4a) `TrustProxies::at()` là trạng thái static, nên `TrustedProxiesTest` đặt lại trạng thái ở `setUp` và `tearDown`; cách `at()` nhận chuỗi "*" hoặc danh sách IP cách nhau dấu phẩy được kiểm bằng test, chưa thử với proxy thật. `deploy:check` vẫn chưa kiểm `trusted_proxies`. Thiết kế do AI tự quyết, chưa ai duyệt.
