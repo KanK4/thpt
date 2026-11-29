@@ -231,6 +231,7 @@ $files = @(
     'tests/Feature/Imports/AdminStudentImportConfirmTest.php',
     'app/Console/Commands/CleanImportTempFiles.php',
     'tests/Feature/Imports/CleanImportTempFilesTest.php',
+    'tests/Feature/Deployment/ForceHttpsTest.php',
 
     'composer.json',
     'phpunit.xml',
