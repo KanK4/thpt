@@ -15,6 +15,8 @@ return [
 
         // Dung lượng tệp tối đa (KB), dùng ở FormRequest của nhóm 4
         'max_file_kb' => 2048,
+                // Tệp tạm của lần tải lên bỏ dở bị xóa sau số giờ này (lệnh import:clean-temp)
+        'temp_ttl_hours' => 24,
     ],
 
 ];
