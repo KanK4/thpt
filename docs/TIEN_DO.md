@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 1 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 9 nhom 1"; Thẻ 1 đến 8 XONG, **Thẻ 9 ĐANG LÀM, nhóm 1 xong**). **Việc kế tiếp: Thẻ 9 nhóm 2 (StudentImportReport, StudentImportValidator, test).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 2 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 9 nhom 2"; Thẻ 1 đến 8 XONG, **Thẻ 9 ĐANG LÀM, nhóm 1 và 2 xong**). **Việc kế tiếp: Thẻ 9 nhóm 3 (StudentImportService, SchoolPolicy::importStudents, ActivityAction::StudentsImported, test).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -180,7 +180,9 @@ Cập nhật lần cuối: **lần 1 ngày 29/11/2026**, trạng thái kho ở c
 
 69. (commit "The 9 nhom 1") Thẻ 9 nhóm 1: `config/import.php`, `app/Services/Imports/StudentImportRow.php`, `app/Services/Imports/StudentImportParser.php` (đọc CSV danh sách học sinh thành các dòng đã chuẩn hóa, lớp thuần), `tests/Feature/Imports/StudentImportParserTest.php` (10 test). 4 file mới, không sửa file có sẵn. Người dùng đã chạy test và báo ok.
 
-Toàn bộ bộ test: người dùng đã chạy sau nhóm 6b ngày 28/11/2026: **496 test qua (1540 assertion)**. Sau Thẻ 9 nhóm 1 người dùng báo test ok nhưng chưa báo số tổng (kỳ vọng 506).
+70. (commit "The 9 nhom 2") Thẻ 9 nhóm 2: `app/Services/Imports/StudentImportReport.php`, `app/Services/Imports/StudentImportValidator.php` (đối chiếu các dòng đã đọc với CSDL, chỉ đọc), `tests/Feature/Imports/StudentImportValidatorTest.php` (8 test). 3 file mới, không sửa file có sẵn.
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 9 nhóm 2 ngày 29/11/2026: **514 test qua (1611 assertion)**.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -360,7 +362,7 @@ Các nhóm: 1 XONG (`bc018ce`); 2 XONG (`f1e2230`); 3 XONG; 4 XONG; 5 XONG (tran
 
 **Khi chạy serve sẽ thấy (sau nhóm 6b):** đăng nhập `admin` → thanh menu có thêm "Trợ lý AI" → trang hiện "Trạng thái hiện tại: Đang bật" (do `AiSeeder`) và nút "Tắt Trợ lý AI"; bấm thì tải lại kèm "Đã tắt Trợ lý AI.", trạng thái thành "Đang tắt", nút đổi thành "Bật Trợ lý AI". Khi tắt, học sinh `HS001` vào "Trợ lý AI" chỉ thấy "Trợ lý AI đang tắt."; bật lại thì có khung chat. Mỗi lần đổi giá trị ghi một dòng `activity_logs` (`ai.enabled` hoặc `ai.disabled`); bấm đặt lại cùng giá trị thì không ghi thêm. Phụ huynh, giáo viên, học sinh gõ `/quan-tri/tro-ly-ai` bị 403. **Người dùng chưa xem bằng mắt và chưa gọi Gemini thật.**
 
-## Thẻ 9 - Admin nhập danh sách học sinh từ CSV: ĐANG LÀM (nhóm 1 xong)
+## Thẻ 9 - Admin nhập danh sách học sinh từ CSV: ĐANG LÀM (nhóm 1 và 2 xong)
 
 Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration. Chỉ tạo mới: mỗi dòng CSV tạo hồ sơ học sinh, xếp vào lớp của năm học hiện tại, kèm tài khoản `HS<mã>` và `PH<mã>` với mật khẩu ngẫu nhiên (hiện một lần ở trang kết quả, có nút tải CSV). Hai bước: tải lên chỉ kiểm tra và hiện lỗi từng dòng; bấm xác nhận mới ghi, tất cả hoặc không gì cả trong một transaction. Chỉ admin cùng trường được nhập; ghi `activity_logs`. CSV làm trước, .xlsx để nhóm cuối (tùy chọn).
 
@@ -368,7 +370,7 @@ Các nhóm:
 
 1. **Xong (commit "The 9 nhom 1"):** `config/import.php`, `StudentImportRow`, `StudentImportParser`, `StudentImportParserTest` (10 test).
 
-2. **Chưa làm:** `StudentImportReport`, `StudentImportValidator` (đối chiếu CSDL: mã trùng trong file và trong trường, tên đăng nhập `HS`/`PH` đã tồn tại, lớp không có trong năm học hiện tại) + test.
+2. **Xong (commit "The 9 nhom 2"):** `StudentImportReport`, `StudentImportValidator` (mã trùng trong tệp và trong trường, tên đăng nhập `HS`/`PH` đã tồn tại, lớp không có trong năm học hiện tại, trường chưa có năm học hiện tại) + `StudentImportValidatorTest` (8 test).
 
 3. **Chưa làm:** `StudentImportService` (ghi trong transaction, mật khẩu ngẫu nhiên), `SchoolPolicy::importStudents`, `ActivityAction::StudentsImported` + test.
 
@@ -378,7 +380,7 @@ Các nhóm:
 
 6. **Tùy chọn:** đọc .xlsx (cần thư viện và extension `zip`).
 
-**Khi chạy serve sẽ thấy (sau nhóm 1):** chưa có gì mới trên trình duyệt vì nhóm 1 chưa có route hay giao diện. Kiểm bằng test: `php artisan test --filter=StudentImportParserTest`. **Chưa có gì để xem bằng mắt.**
+**Khi chạy serve sẽ thấy (sau nhóm 2):** chưa có gì mới trên trình duyệt vì nhóm 2 chưa có route hay giao diện. Kiểm bằng test: `php artisan test --filter=StudentImportValidatorTest`. **Chưa có gì để xem bằng mắt.**
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
@@ -391,7 +393,7 @@ Các nhóm:
 
  8. **Xong (nhóm 1 đến 6b):** Trợ lý AI dùng Google Gemini (chỉ đọc điểm đã công bố; có công tắc bật/tắt); xem mục Thẻ 8.
 
- 9. **ĐANG LÀM (nhóm 1 xong):** Admin nhập danh sách học sinh từ CSV (và trang riêng cho admin); xem mục Thẻ 9 bên dưới.
+ 9. **ĐANG LÀM (nhóm 1 và 2 xong):** Admin nhập danh sách học sinh từ CSV (và trang riêng cho admin); xem mục Thẻ 9 bên dưới.
 
 10. Triển khai chạy thật (máy chủ, HTTPS, CSDL riêng, sao lưu, `APP_DEBUG=false`).
 
@@ -403,7 +405,7 @@ Các nhóm:
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 10 ngày 28/11/2026; `CODE_THAM_KHAO.md` phải có `AdminAiSettingsTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 2 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `StudentImportValidatorTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -564,3 +566,5 @@ Các nhóm:
 * (Thẻ 8, tổng) Chưa ai gọi Gemini thật: cần thử với `GEMINI_API_KEY` thật, kiểm tên mô hình `gemini-3.8-flash` trên Google AI Studio, và lỗi `cURL error 60` nếu có. Trước khi dùng dữ liệu thật phải xác nhận điều khoản dữ liệu của gói Gemini và căn cứ pháp lý (Nghị định 13/2023/NĐ-CP).
 
 * (Thẻ 9, nhóm 1) `StudentImportParser` đọc toàn bộ tệp vào bộ nhớ (ổn với giới hạn 2 MB và 2000 dòng). Dấu phân cách đoán theo dòng tiêu đề nên tệp mà tiêu đề không chứa dấu phân cách nào sẽ bị coi là phẩy. Ngày sinh chỉ nhận `dd/mm/yyyy` và `yyyy-mm-dd`; ô ngày bị Excel đổi sang số hoặc định dạng khác sẽ báo lỗi từng dòng. Mã học sinh chỉ chấp nhận chữ và số (mã có dấu gạch hoặc khoảng trắng bị từ chối), là lựa chọn của AI, chưa ai duyệt. Chưa kiểm tra tên trường có ký tự đặc biệt hay bắt đầu bằng `=` (CSV injection) vì chỉ đọc, chưa xuất tệp; cần chú ý khi làm nhóm 5 (tải CSV mật khẩu).
+
+* (Thẻ 9, nhóm 2) `StudentImportValidator` đọc CSDL theo lô 500 mã, nhưng với tệp 2000 dòng vẫn ổn. Tên đăng nhập `HS`/`PH` trùng với tài khoản của trường khác cũng bị coi là lỗi (vì `username` duy nhất toàn hệ thống). Học sinh đã có hồ sơ nhưng chưa có lớp thì vẫn bị coi là trùng mã (chỉ tạo mới, không sửa). Kiểm tra là ảnh chụp tại thời điểm xem trước: nếu có người tạo trùng giữa lúc xem trước và xác nhận thì nhóm 3 phải kiểm lại trong transaction (khóa duy nhất ở CSDL là chốt chặn cuối).
