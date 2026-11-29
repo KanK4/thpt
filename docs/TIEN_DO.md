@@ -1,6 +1,6 @@
 # TIẾN ĐỘ DỰ ÁN
 
-Cập nhật lần cuối: **lần 12 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10b nhom 2a"; Thẻ 1 đến 9 XONG; Thẻ 10 XONG phần code và test, riêng lần chạy thật `php artisan db:backup` trên máy phát triển CHƯA thành công (xem mục Lưu ý còn mở); **Thẻ 10b nhóm 1 XONG, nhóm 2a XONG**; 594 test qua, 1951 assertion). **Việc kế tiếp: Thẻ 10b nhóm 2b (controller, route `student.scores`, view, mục menu "Điểm học tập", test HTTP).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
+Cập nhật lần cuối: **lần 13 ngày 29/11/2026**, trạng thái kho ở commit `<mã commit tài liệu này, lấy bằng git log>` (code mới nhất là commit "The 10b nhom 2b"; Thẻ 1 đến 9 XONG; Thẻ 10 XONG phần code và test, riêng lần chạy thật `php artisan db:backup` trên máy phát triển CHƯA thành công (xem mục Lưu ý còn mở); **Thẻ 10b XONG** (nhóm 1, 2a, 2b); 605 test qua, 1991 assertion). **Việc kế tiếp: sửa lỗi `db:backup` chạy thật (người dùng sẽ nhắc), sau đó Thẻ 11 (làm lại giao diện).** Nếu `git status --short` không sạch hoặc `git --no-pager log --oneline -5` có commit mới hơn thì bản này đã cũ.
 
 ## Đã xong (kèm mã commit)
 
@@ -206,7 +206,9 @@ Cập nhật lần cuối: **lần 12 ngày 29/11/2026**, trạng thái kho ở 
 
 81. (commit "The 10b nhom 2a") Thẻ 10b nhóm 2 bước 2a: `app/Services/Dashboard/{ScoreTableRow, CommentTableRow, StudentScoreTable, StudentScoreTableService}.php` (dựng bảng điểm một học kỳ của học sinh, chỉ điểm đã công bố, ĐTB lấy từ `StudentReportService`), `tests/Feature/Dashboard/StudentScoreTableServiceTest.php` (8 test). 5 file mới, không sửa file có sẵn. **594 test qua (1951 assertion).** Chưa có route hay giao diện.
 
-Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10b nhóm 2a ngày 29/11/2026: **594 qua (1951 assertion)**.
+82. (commit "The 10b nhom 2b") Thẻ 10b nhóm 2 bước 2b: trang Điểm học tập. `StudentScoreController` (mới), view `student/scores.blade.php` (mới), route `student.scores` trong `routes/web.php`, mục menu "Điểm học tập" trỏ route thật trong `layouts/student.blade.php`, `StudentScoresTest` (11 test, mới). 5 file (3 mới, 2 sửa). **605 test qua (1991 assertion). Thẻ 10b XONG.**
+
+Toàn bộ bộ test: người dùng đã chạy sau Thẻ 10b nhóm 2b ngày 29/11/2026: **605 qua (1991 assertion)**.
 
 ## Thẻ 1 - Đăng nhập và phân quyền: XONG (commit 8 đến 15)
 
@@ -422,7 +424,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt.
 
 **Số đo:** bcrypt rounds=12 mất 196 ms mỗi mật khẩu trên máy phát triển, nên nhập 500 dòng (1000 mật khẩu) mất khoảng 196 giây; do đó `max_rows` là 500.
 
-## Thẻ 10b - Điểm học tập của học sinh và dọn menu: ĐANG LÀM (nhóm 1 và 2a XONG; 2b chưa làm)
+## Thẻ 10b - Điểm học tập của học sinh và dọn menu: XONG (nhóm 1, 2a, 2b)
 
 Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migration.
 
@@ -430,9 +432,9 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 * **Nhóm 2a (XONG):** `StudentScoreTableService` dựng bảng điểm (xem BOI_CANH.md mục 4 và 6).
 
-* **Nhóm 2b (chưa làm):** route `student.scores`, controller, view `student/scores.blade.php`, mục menu "Điểm học tập" trỏ route thật, test HTTP.
+* **Nhóm 2b (XONG):** route `student.scores`, `StudentScoreController`, view `student/scores.blade.php`, menu "Điểm học tập", `StudentScoresTest` (11 test).
 
-* **Khi chạy serve sẽ thấy (sau 2b):** mục "Điểm học tập" bấm được và được đánh dấu đang xem; trang có bảng điểm các môn (TX, GK, CK, ĐTB, nhãn "tạm tính") và bảng môn nhận xét; chỉ điểm đã công bố. Hiện tại (sau 2a) chưa có gì mới trên trình duyệt.
+* **Khi chạy serve sẽ thấy (sau 2b):** đăng nhập `HS001` (hoặc `PH001`) → mục "Điểm học tập" ở menu trái bấm được và được đánh dấu đang xem → trang "Điểm học tập" có dòng "Đang xem: Học kỳ N · năm học", hàng liên kết chọn học kỳ (gồm cả năm học trước), bảng môn tính điểm (cột TX1..TXn, GK, CK, ĐTB; ô chưa có điểm là "—"; ĐTB tạm tính ghi "(tạm tính)"), dòng "Điểm trung bình chung" và bảng môn nhận xét (Đạt, Chưa đạt, Chưa có). Dữ liệu mẫu: học kỳ 1 năm 2026-2027 có điểm TX và một phần GK đã công bố, chưa có CK, nên hầu hết ĐTB đang là tạm tính; học kỳ 2 năm 2025-2026 đầy đủ điểm. Học kỳ chưa có điểm công bố hiện "Chưa có dữ liệu". **Người dùng chưa xem bằng mắt.**
 
 ## Các thẻ nhiệm vụ sau (mỗi thẻ một cuộc chat riêng)
 
@@ -449,7 +451,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 10. **XONG phần code và test (nhóm 1 đến 4b); còn lỗi chạy thật db:backup (xem Lưu ý còn mở):** Triển khai chạy thật; xem mục Thẻ 10.
 
-10b. **ĐANG LÀM:** nhóm 1 và 2a xong, nhóm 2b (route, controller, view, menu, test HTTP) chưa làm.
+10b. **XONG** (nhóm 1, 2a, 2b).
 
 11. **Làm lại giao diện một lần và thêm JavaScript hiệu ứng** (người dùng quyết định 15/11/2026): lưu ô điểm không tải lại trang, di chuyển ô bằng phím mũi tên, biểu đồ mượt, hiệu ứng hiện thẻ, chế độ tối cho giao diện giáo viên, dropdown đẹp cho bộ lọc Tổng quan. Giữ: tắt hiệu ứng khi "giảm chuyển động", `aria-label` và bàn phím, trang dùng được khi JavaScript lỗi, thư viện nạp bằng CDN.
 
@@ -459,7 +461,7 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 
 2. Chạy `powershell -ExecutionPolicy Bypass -File docs\tao-code-tham-khao.ps1` (thêm `-GonNhe` nếu quá lớn) rồi tải `storage\app\CODE_THAM_KHAO.md` lên; Project knowledge chỉ cần ba file `BOI_CANH.md`, `TIEN_DO.md`, `CODE_THAM_KHAO.md` (xóa bản cũ cùng tên).
 
-3. Kiểm tra: dòng đầu ghi lần 12 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `StudentScoreTableServiceTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
+3. Kiểm tra: dòng đầu ghi lần 13 ngày 29/11/2026; `CODE_THAM_KHAO.md` phải có `StudentScoresTest.php`. Người dùng gửi kết quả `git --no-pager log --oneline -3` và `git status --short` ngay trong câu mở đầu.
 
 ## Lưu ý còn mở
 
@@ -646,3 +648,5 @@ Thiết kế do AI tự quyết, chưa ai duyệt. Không thêm bảng hay migra
 * (Thẻ 10b, nhóm 1) Mục "Trợ lý AI" chỉ bị ẩn ở menu; phụ huynh gõ thẳng địa chỉ vẫn bị 403 (đúng thiết kế Thẻ 8). Việc cho phụ huynh dùng Trợ lý AI là đổi quy tắc quyền, cần người dùng quyết định; mặc định của AI là không.
 
 * (Thẻ 10b, nhóm 2a) `StudentScoreTableService` gọi `StudentReportService::reports` (nạp mọi học kỳ) rồi chọn đúng kỳ, hơi thừa nhưng không tính điểm lặp. Bảng điểm hiện cả môn chưa có điểm công bố (ô trống); chưa xem bằng mắt vì chưa có giao diện. Lỗi `db:backup` vẫn chưa xử lý (người dùng sẽ nhắc).
+
+* (Thẻ 10b, nhóm 2b) Trang Điểm học tập mới có test HTTP, **người dùng chưa xem bằng mắt**; bảng dùng style nội tuyến tối thiểu, không trau chuốt (Thẻ 11). Controller gọi `StudentScoreTableService::build`, vốn gọi `StudentReportService::reports` (nạp mọi học kỳ) rồi chọn đúng kỳ (hơi thừa) và `DashboardService::build` chỉ để layout có `$d`. Chưa có nút in hay xuất. Số cột TX theo môn nhiều cột nhất nên môn ít cột hơn hiện "—" ở cột thừa (hơi gượng ở môn 2 cột TX).
