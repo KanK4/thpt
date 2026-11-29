@@ -11,7 +11,7 @@ return [
 
     'students' => [
         // Số dòng dữ liệu tối đa mỗi tệp (không tính dòng tiêu đề)
-        'max_rows' => 2000,
+        'max_rows' => 500,//"mỗi dòng cần 2 lần băm bcrypt, khoảng 0,2 giây mỗi lần ở rounds=12").
 
         // Dung lượng tệp tối đa (KB), dùng ở FormRequest của nhóm 4
         'max_file_kb' => 2048,
