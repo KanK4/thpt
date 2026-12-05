@@ -11,6 +11,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
 </head>
 <body>
 @include('partials.icons')
@@ -40,6 +41,7 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
+      @include('partials.theme-toggle')
       <details class="tch-user-menu">
         <summary class="tch-user-chip">
           <span class="tch-user-name">{{ auth()->user()->full_name }}</span>

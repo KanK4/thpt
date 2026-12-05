@@ -10,6 +10,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/student.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
 </head>
 <body>
 @php
@@ -68,6 +69,7 @@
 <div class="col">
 <header class="tb">
   <span class="tb-brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;border-radius:10px"><svg class="i" style="width:18px;height:18px"><use href="#cap"/></svg></span>THPT ABC</span>
+  @include('partials.theme-toggle')
   <a class="bell" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.index')) aria-current="page" @endif aria-label="Thông báo, {{ $d['notifications'] }} chưa đọc"><svg class="i" aria-hidden="true"><use href="#bell"/></svg>@if ($d['notifications'] > 0)<span class="n" aria-hidden="true">{{ $d['notifications'] }}</span>@endif</a>
   <details class="me-menu">
     <summary class="me" aria-label="{{ $meLabel }}"><span class="av" aria-hidden="true">{{ $initials }}</span><div><b>{{ $user->full_name }}</b><small>{{ $meSub }}</small></div><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg></summary>

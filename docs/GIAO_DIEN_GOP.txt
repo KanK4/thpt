@@ -133,6 +133,16 @@ a{color:inherit;text-decoration:none}
 @media(forced-colors:active){.ds-btn,.ds-badge,.ds-input{border:1.5px solid ButtonText}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+/* ---- Nút chế độ tối (Thẻ 11 N6) ---- */
+.theme-toggle{width:44px;height:44px;display:grid;place-items:center;flex:none;padding:0;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--surface);color:var(--text);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.theme-toggle[hidden]{display:none}
+.theme-toggle:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.theme-toggle:active{transform:scale(.97)}
+.theme-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .sun{display:none}
+.theme-toggle[aria-pressed="true"] .sun{display:block}
+.theme-toggle[aria-pressed="true"] .moon{display:none}
+
 === FILE: public\css\student.css
 /* Giao diện học sinh/phụ huynh: bố cục và thành phần riêng. Biến màu, nền, focus, .i, .sr nằm ở design.css (nạp trước). */
 .app{display:grid;grid-template-columns:256px minmax(0,1fr)}
@@ -1442,6 +1452,104 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   });
 })();
 
+=== FILE: public\js\ui.js
+// Giao diện chung (Thẻ 11 N6): chế độ tối có nút bật tắt, menu thả xuống tự đóng.
+// Nạp ở <head> (không defer) để áp giao diện đã lưu trước khi trang được vẽ.
+(function () {
+  'use strict';
+
+  var KEY = 'theme';
+  var root = document.documentElement;
+
+  function stored() {
+    try {
+      var value = localStorage.getItem(KEY);
+      return value === 'dark' || value === 'light' ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function remember(value) {
+    try {
+      localStorage.setItem(KEY, value);
+    } catch (e) { /* trình duyệt chặn lưu: bỏ qua, chỉ mất ghi nhớ */ }
+  }
+
+  function current() {
+    return stored() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+
+  var saved = stored();
+  if (saved) root.setAttribute('data-theme', saved);
+
+  function syncButtons() {
+    var dark = current() === 'dark';
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+      button.hidden = false;
+      button.setAttribute('aria-pressed', String(dark));
+    });
+  }
+
+  function toggleTheme() {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    remember(next);
+    syncButtons();
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+  }
+
+  function menus() {
+    return document.querySelectorAll('details.me-menu, details.tch-user-menu');
+  }
+
+  function closeMenus(except, refocus) {
+    menus().forEach(function (menu) {
+      if (menu === except || !menu.open) return;
+      menu.open = false;
+      var summary = menu.querySelector('summary');
+      if (refocus && summary) summary.focus();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    syncButtons();
+
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+      button.addEventListener('click', toggleTheme);
+    });
+
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+      if (!stored()) syncButtons();
+    });
+
+    menus().forEach(function (menu) {
+      menu.addEventListener('toggle', function () {
+        if (menu.open) closeMenus(menu, false);
+      });
+      menu.addEventListener('click', function (event) {
+        if (event.target.closest('a')) menu.open = false;
+      });
+    });
+  });
+
+  document.addEventListener('click', function (event) {
+    menus().forEach(function (menu) {
+      if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+  });
+
+  document.addEventListener('focusin', function (event) {
+    menus().forEach(function (menu) {
+      if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') closeMenus(null, true);
+  });
+})();
+
 === FILE: resources\views\home.blade.php
 @extends('layouts.guest')
 
@@ -1861,6 +1969,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
 </head>
 <body>
 @include('partials.icons')
@@ -1890,6 +1999,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     </div>
 
     <div class="d-flex align-items-center gap-2">
+      @include('partials.theme-toggle')
       <details class="tch-user-menu">
         <summary class="tch-user-chip">
           <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
@@ -1974,6 +2084,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/student.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
 </head>
 <body>
 @php
@@ -2032,6 +2143,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <div class="col">
 <header class="tb">
   <span class="tb-brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;border-radius:10px"><svg class="i" style="width:18px;height:18px"><use href="#cap"/></svg></span>THPT ABC</span>
+  @include('partials.theme-toggle')
   <a class="bell" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.index')) aria-current="page" @endif aria-label="Thông báo, {{ $d['notifications'] }} chưa đọc"><svg class="i" aria-hidden="true"><use href="#bell"/></svg>@if ($d['notifications'] > 0)<span class="n" aria-hidden="true">{{ $d['notifications'] }}</span>@endif</a>
   <details class="me-menu">
     <summary class="me" aria-label="{{ $meLabel }}"><span class="av" aria-hidden="true">{{ $initials }}</span><div><b>{{ $user->full_name }}</b><small>{{ $meSub }}</small></div><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg></summary>
@@ -2071,6 +2183,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
 </head>
 <body>
 <a class="skip" href="#main">Bỏ qua, đến nội dung chính</a>
@@ -2102,6 +2215,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     </div>
 
     <div class="d-flex align-items-center gap-2">
+      @include('partials.theme-toggle')
       <details class="tch-user-menu">
         <summary class="tch-user-chip">
           <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
@@ -2153,7 +2267,6 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 </main>
 </body>
 </html>
-
 
 === FILE: resources\views\notifications\index.blade.php
 @extends($layout)
@@ -2273,6 +2386,12 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </button>
 </div>
 
+
+=== FILE: resources\views\partials\theme-toggle.blade.php
+<button type="button" class="theme-toggle" data-theme-toggle hidden aria-pressed="false" aria-label="Chế độ tối">
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
 
 === FILE: resources\views\profile\show.blade.php
 @extends($layout)
@@ -10021,6 +10140,96 @@ class StudentTimetableTest extends TestCase
             '/href="'.preg_quote($this->url(), '/').'"\s+aria-current="page"/',
             $content,
         );
+    }
+}
+
+=== FILE: tests\Feature\Dashboard\ThemeToggleViewTest.php
+<?php
+
+namespace Tests\Feature\Dashboard;
+
+use App\Models\School;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Thẻ 11 nhóm 6a: ba layout nạp ui.js ở head và có nút chế độ tối, nút ẩn cho đến khi JavaScript chạy.
+ */
+class ThemeToggleViewTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->school = School::factory()->create();
+    }
+
+    /** @return array<string, User> */
+    private function users(): array
+    {
+        $student = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+        Student::create([
+            'school_id' => $this->school->id,
+            'user_id' => $student->id,
+            'student_code' => 'HS001',
+            'full_name' => 'Hoc sinh HS001',
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        $teacher = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+        Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $teacher->id,
+            'teacher_code' => 'GV001',
+            'full_name' => 'Giao vien GV001',
+        ]);
+
+        return [
+            'hoc sinh' => $student,
+            'giao vien' => $teacher,
+            'admin' => User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]),
+        ];
+    }
+
+    private function page(User $user): string
+    {
+        return $this->actingAs($user)->get(route('profile.show'))->assertOk()->getContent();
+    }
+
+    public function test_ba_layout_nap_ui_js_o_head_va_co_nut_che_do_toi(): void
+    {
+        foreach ($this->users() as $who => $user) {
+            $content = $this->page($user);
+
+            $script = strpos($content, 'js/ui.js');
+
+            $this->assertNotFalse($script, "{$who} thieu ui.js");
+            $this->assertLessThan(strpos($content, '</head>'), $script, "{$who}: ui.js phai nam trong head");
+            $this->assertStringContainsString('data-theme-toggle', $content, "{$who} thieu nut che do toi");
+            $this->assertStringContainsString('aria-pressed="false"', $content);
+            $this->assertStringContainsString('aria-label="Chế độ tối"', $content);
+        }
+    }
+
+    public function test_nut_bi_an_cho_den_khi_javascript_chay(): void
+    {
+        foreach ($this->users() as $who => $user) {
+            $this->assertMatchesRegularExpression('/data-theme-toggle[^>]*\shidden/', $this->page($user), $who);
+        }
+    }
+
+    public function test_moi_trang_chi_co_mot_nut(): void
+    {
+        foreach ($this->users() as $who => $user) {
+            $this->assertSame(1, substr_count($this->page($user), 'data-theme-toggle'), $who);
+        }
     }
 }
 
