@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/student.css') }}">
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
 <script src="{{ asset('js/password-toggle.js') }}" defer></script>
 </head>
 <body>

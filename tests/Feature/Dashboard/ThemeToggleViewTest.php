@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Thẻ 11 nhóm 6a: ba layout nạp ui.js ở head và có nút chế độ tối, nút ẩn cho đến khi JavaScript chạy.
+- Thẻ 11 nhóm 6a: ba layout nạp ui.js ở head và có nút chế độ tối, nút ẩn cho đến khi JavaScript chạy.
  */
 class ThemeToggleViewTest extends TestCase
 {
@@ -84,5 +84,16 @@ class ThemeToggleViewTest extends TestCase
         foreach ($this->users() as $who => $user) {
             $this->assertSame(1, substr_count($this->page($user), 'data-theme-toggle'), $who);
         }
+    }
+
+    public function test_trang_dang_nhap_nap_ui_js_o_head_nhung_chua_co_nut(): void
+    {
+        $content = $this->get(route('login'))->assertOk()->getContent();
+
+        $script = strpos($content, 'js/ui.js');
+
+        $this->assertNotFalse($script);
+        $this->assertLessThan(strpos($content, '</head>'), $script);
+        $this->assertStringNotContainsString('data-theme-toggle', $content);
     }
 }

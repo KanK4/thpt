@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ScoreStatus;
 use App\Enums\ScoreType;
 use App\Http\Requests\Scores\PublishScoresRequest;
 use App\Http\Requests\Scores\SaveScoreRequest;
@@ -14,15 +15,16 @@ use App\Services\Scores\ScoreEntryService;
 use App\Services\Scores\ScorePublishService;
 use App\Services\Scores\ScoreSheetService;
 use App\Services\Scores\SemesterResolver;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Trang nhập điểm của giáo viên. Controller mỏng: quyền mở trang do route kiểm
- * (EnsureRole + can:view,assignment), quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy,
- * quyền công bố và thu hồi công bố do ScorePublishService kiểm bằng ScorePolicy.
- * Môn học luôn lấy từ phân công trên URL, học kỳ chỉ nhận trong danh sách của SemesterResolver.
+- Trang nhập điểm của giáo viên. Controller mỏng: quyền mở trang do route kiểm
+- (EnsureRole + can:view,assignment), quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy,
+- quyền công bố và thu hồi công bố do ScorePublishService kiểm bằng ScorePolicy.
+- Môn học luôn lấy từ phân công trên URL, học kỳ chỉ nhận trong danh sách của SemesterResolver.
  */
 final class TeacherScoreController extends Controller
 {
@@ -67,8 +69,8 @@ final class TeacherScoreController extends Controller
         ]);
     }
 
-    /** Lưu (tạo hoặc sửa) một ô điểm nháp. */
-    public function store(SaveScoreRequest $request, TeachingAssignment $assignment): RedirectResponse
+    /** Lưu (tạo hoặc sửa) một ô điểm nháp. Gửi kèm Accept: application/json thì trả JSON, không chuyển trang. */
+    public function store(SaveScoreRequest $request, TeachingAssignment $assignment): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
 
@@ -84,7 +86,7 @@ final class TeacherScoreController extends Controller
 
         $this->abortUnlessInClass($assignment, $student->id, $semester->academic_year_id);
 
-        $this->entries->save(
+        $score = $this->entries->save(
             $request->user(),
             $student,
             $assignment->subject,
@@ -94,19 +96,36 @@ final class TeacherScoreController extends Controller
             (string) $data['value'],
         );
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Đã lưu điểm.',
+                'value' => $this->formatValue((string) $score->value),
+                'delete_url' => route('teacher.scores.destroy', [$assignment, $score], false),
+                'draft_count' => $this->draftCount($assignment, (int) $semester->academic_year_id, (int) $semester->id),
+            ]);
+        }
+
         return $this->backToSheet($assignment, $semester->id, 'Đã lưu điểm.');
     }
 
-    /** Xóa một điểm nháp. */
-    public function destroy(Request $request, TeachingAssignment $assignment, Score $score): RedirectResponse
+    /** Xóa một điểm nháp. Gửi kèm Accept: application/json thì trả JSON, không chuyển trang. */
+    public function destroy(Request $request, TeachingAssignment $assignment, Score $score): RedirectResponse|JsonResponse
     {
         abort_unless((int) $score->subject_id === (int) $assignment->subject_id, 404);
 
         $semesterId = (int) $score->semester_id;
+        $yearId = (int) $score->semester->academic_year_id;
 
-        $this->abortUnlessInClass($assignment, $score->student_id, $score->semester->academic_year_id);
+        $this->abortUnlessInClass($assignment, $score->student_id, $yearId);
 
         $this->entries->delete($request->user(), $score);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'Đã xóa điểm nháp.',
+                'draft_count' => $this->draftCount($assignment, $yearId, $semesterId),
+            ]);
+        }
 
         return $this->backToSheet($assignment, $semesterId, 'Đã xóa điểm nháp.');
     }
@@ -150,6 +169,26 @@ final class TeacherScoreController extends Controller
         $this->publisher->unpublish($request->user(), $score, (string) $request->validated('reason'));
 
         return $this->backToSheet($assignment, (int) $score->semester_id, 'Đã thu hồi công bố, điểm quay về nháp.');
+    }
+
+    /** Điểm hiển thị dấu phẩy, bỏ số 0 thừa: "8.00" thành "8", "8.50" thành "8,5". */
+    private function formatValue(string $value): string
+    {
+        return rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',');
+    }
+
+    /** Số điểm nháp của phân công trong một học kỳ (chỉ học sinh của lớp). */
+    private function draftCount(TeachingAssignment $assignment, int $academicYearId, int $semesterId): int
+    {
+        return Score::query()
+            ->where('subject_id', $assignment->subject_id)
+            ->where('semester_id', $semesterId)
+            ->where('status', ScoreStatus::Draft->value)
+            ->whereIn('student_id', ClassStudent::query()
+                ->where('class_id', $assignment->class_id)
+                ->where('academic_year_id', $academicYearId)
+                ->select('student_id'))
+            ->count();
     }
 
     /** Điểm phải đúng môn của phân công và của học sinh trong lớp; nếu không coi như không tồn tại. */

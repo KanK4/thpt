@@ -117,12 +117,16 @@
   </div>
 
   @if ($draftCount > 0)
-    <form class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}">
+    <form class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}" data-draft-form>
       @csrf
       <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
-      <p class="mb-0">Có <strong>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
-      <button class="btn btn-primary" type="submit">Công bố {{ $draftCount }} điểm nháp</button>
+      <p class="mb-0">Có <strong data-draft-count>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
+      <button class="btn btn-primary" type="submit" data-draft-button>Công bố {{ $draftCount }} điểm nháp</button>
     </form>
+  @else
+    <div class="tch-card d-none mb-3" data-draft-reload role="note">
+      Vừa có điểm nháp mới. <a href="{{ request()->fullUrl() }}">Tải lại trang</a> để hiện nút công bố.
+    </div>
   @endif
 @endif
 
@@ -142,9 +146,13 @@
     @endif
   </form>
 
+  @if ($editable)
+    <p class="tch-save-status" data-score-status role="status" aria-live="polite"></p>
+  @endif
+
   <div class="tch-card tch-card-flush">
     <div class="table-responsive">
-      <table class="table table-hover score-table mb-0"
+      <table class="table table-hover score-table mb-0" @if ($editable) data-score-table @endif
              aria-label="Bảng điểm lớp {{ $class->name }} môn {{ $subject->name }} học kỳ {{ $sheet->semester->number }}">
         <thead>
           <tr>
@@ -225,5 +233,11 @@
       </table>
     </div>
   </div>
+@endif
+
+@if ($editable)
+  @push('scripts')
+    <script src="{{ asset('js/score-sheet.js') }}"></script>
+  @endpush
 @endif
 @endsection

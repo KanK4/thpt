@@ -61,6 +61,7 @@
     });
   }
   draw();
+  document.addEventListener('themechange', draw);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 
   // Tooltip hiện title cho menu thu gọn (tablet)
@@ -87,9 +88,6 @@
   document.addEventListener('click', e => document.querySelectorAll('[data-dd].open').forEach(d => {
     if (!d.contains(e.target)) { d.classList.remove('open'); d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false'); }
   }));
-
-  // Thanh tiến độ mục tiêu chạy từ 0 đến giá trị
-  requestAnimationFrame(() => document.querySelectorAll('.bar>span').forEach(b => { b.style.width = b.dataset.w; }));
 
   // Điểm tổ hợp: dưới ngưỡng thì cam, từ ngưỡng trở lên thì xanh lá
   const GOOD = D.goodScore ?? 8;

@@ -984,3 +984,10 @@ a:not([class]) { color: var(--primary); text-decoration: underline; }
 .tch-step.is-done .tch-step-num{background:var(--ok-bg);color:var(--ok)}
 .tch-step.is-current{border-color:var(--primary);background:var(--soft);color:var(--primary)}
 .tch-step.is-current .tch-step-num{background:var(--primary);color:var(--on-primary)}
+
+/* ==================== TRẠNG THÁI LƯU Ô ĐIỂM (Thẻ 11 nhóm 6b) ==================== */
+.tch-save-status{min-height:1.5rem;margin:0 0 .5rem;color:var(--muted);font-size:.85rem;font-weight:600}
+.tch-save-status[data-state="ok"]{color:var(--ok)}
+.tch-save-status[data-state="error"]{color:var(--red)}
+.score-capsule.is-saving{opacity:.6}
+.score-input[aria-invalid="true"]{border-color:var(--red)}
