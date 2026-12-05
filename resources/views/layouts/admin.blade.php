@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>@yield('title', 'Quản trị') · THPT ABC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,14 +13,26 @@
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
 </head>
 <body>
+@include('partials.icons')
 <a class="skip" href="#main">Bỏ qua, đến nội dung chính</a>
 
 <header class="tch-header">
   <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
-    <div class="d-flex align-items-center gap-4">
-      <a class="tch-brand" href="{{ route('home') }}">THPT ABC <span class="tch-brand-sub">· Quản trị</span></a>
+    <div class="d-flex flex-wrap align-items-center gap-3 gap-md-4">
+      <a class="tch-brand" href="{{ route('home') }}">
+        <span class="tch-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="currentColor"/>
+            <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor" opacity="0.85"/>
+          </svg>
+        </span>
+        <span class="tch-brand-text">
+          <span class="tch-brand-title">THPT ABC</span>
+          <span class="tch-brand-sub">Quản trị</span>
+        </span>
+      </a>
 
-      <nav class="d-flex align-items-center gap-2" aria-label="Menu quản trị">
+      <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Menu quản trị">
         <a class="tch-link" href="{{ route('admin.semesters.index') }}" @if (request()->routeIs('admin.semesters.*')) aria-current="page" @endif>Khóa điểm học kỳ</a>
         <a class="tch-link" href="{{ route('admin.ai.index') }}" @if (request()->routeIs('admin.ai.*')) aria-current="page" @endif>Trợ lý AI</a>
         <a class="tch-link" href="{{ route('admin.students.import.create') }}" @if (request()->routeIs('admin.students.import.*')) aria-current="page" @endif>Nhập học sinh</a>
@@ -50,12 +63,18 @@
 
 <main id="main" class="container-xxl py-4">
   @if (session('status'))
-    <div class="alert alert-success tch-alert" role="status">{{ session('status') }}</div>
+    <div class="alert alert-success tch-alert d-flex align-items-center gap-2 mb-3" role="status">
+      <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+      <div class="fw-medium">{{ session('status') }}</div>
+    </div>
   @endif
 
   @if ($errors->any())
-    <div class="alert alert-danger tch-alert" role="alert">
-      <p class="fw-semibold mb-1">Chưa thực hiện được:</p>
+    <div class="alert alert-danger tch-alert mb-3" role="alert">
+      <p class="fw-semibold mb-1 d-flex align-items-center gap-2">
+        <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
+        <span>Chưa thực hiện được:</span>
+      </p>
       <ul class="mb-0 ps-4">
         @foreach ($errors->all() as $message)
           <li>{{ $message }}</li>

@@ -976,3 +976,11 @@ a:not([class]) { color: var(--primary); text-decoration: underline; }
 .tch-search-result{color:var(--muted);font-size:.85rem}
 .score-empty-count{display:block;margin-top:.25rem;color:var(--muted);font-size:.72rem;font-weight:600}
 .tch-user-menu>summary::after{border-color:var(--muted)}
+
+/* ==================== THANH BƯỚC TRANG NHẬP HỌC SINH (Thẻ 11 nhóm 5) ==================== */
+.tch-steps{list-style:none;margin:0 0 1.25rem;padding:0;display:flex;flex-wrap:wrap;gap:.75rem}
+.tch-step{display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:.9rem;font-weight:600}
+.tch-step-num{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--chip);color:var(--muted);font-size:.8rem;font-weight:700}
+.tch-step.is-done .tch-step-num{background:var(--ok-bg);color:var(--ok)}
+.tch-step.is-current{border-color:var(--primary);background:var(--soft);color:var(--primary)}
+.tch-step.is-current .tch-step-num{background:var(--primary);color:var(--on-primary)}

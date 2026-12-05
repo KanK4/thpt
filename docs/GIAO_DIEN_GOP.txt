@@ -1306,6 +1306,13 @@ a:not([class]) { color: var(--primary); text-decoration: underline; }
 .score-empty-count{display:block;margin-top:.25rem;color:var(--muted);font-size:.72rem;font-weight:600}
 .tch-user-menu>summary::after{border-color:var(--muted)}
 
+/* ==================== THANH BƯỚC TRANG NHẬP HỌC SINH (Thẻ 11 nhóm 5) ==================== */
+.tch-steps{list-style:none;margin:0 0 1.25rem;padding:0;display:flex;flex-wrap:wrap;gap:.75rem}
+.tch-step{display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:.9rem;font-weight:600}
+.tch-step-num{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--chip);color:var(--muted);font-size:.8rem;font-weight:700}
+.tch-step.is-done .tch-step-num{background:var(--ok-bg);color:var(--ok)}
+.tch-step.is-current{border-color:var(--primary);background:var(--soft);color:var(--primary)}
+.tch-step.is-current .tch-step-num{background:var(--primary);color:var(--on-primary)}
 
 === FILE: public\js\password-toggle.js
 // Bật/tắt hiển thị mật khẩu cho mọi nút .toggle-password (nút trỏ tới ô nhập qua aria-controls).
@@ -1476,23 +1483,30 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @section('title', 'Trợ lý AI')
 
 @section('content')
-<div class="tch-card mb-3">
-  <h1 class="h4 fw-bold mb-2">Trợ lý AI</h1>
-  <p class="mb-0 text-secondary">
-    Khi bật, học sinh của trường dùng được Trợ lý AI để hỏi về điểm đã công bố, cách ôn tập và mục tiêu.
-    Khi tắt, trang Trợ lý AI của học sinh chỉ báo "Trợ lý AI đang tắt". Mỗi lần đổi đều được ghi vào nhật ký.
-  </p>
+<div class="ds-banner mb-3">
+  <div>
+    <h1>Trợ lý AI</h1>
+    <p>
+      Khi bật, học sinh của trường dùng được Trợ lý AI để hỏi về điểm đã công bố, cách ôn tập và mục tiêu.
+      Khi tắt, trang Trợ lý AI của học sinh chỉ báo "Trợ lý AI đang tắt". Mỗi lần đổi đều được ghi vào nhật ký.
+    </p>
+  </div>
 </div>
 
-<div class="tch-card">
-  <p class="mb-3">
-    Trạng thái hiện tại: <strong>{{ $enabled ? 'Đang bật' : 'Đang tắt' }}</strong>
+<div class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <p class="mb-0">
+    Trạng thái hiện tại:
+    @if ($enabled)
+      <span class="ds-badge ds-badge--ok">Đang bật</span>
+    @else
+      <span class="ds-badge ds-badge--warn">Đang tắt</span>
+    @endif
   </p>
 
   <form method="POST" action="{{ route('admin.ai.update') }}">
     @csrf
     <input type="hidden" name="enabled" value="{{ $enabled ? 0 : 1 }}">
-    <button class="btn btn-primary" type="submit">{{ $enabled ? 'Tắt Trợ lý AI' : 'Bật Trợ lý AI' }}</button>
+    <button class="ds-btn {{ $enabled ? 'ds-btn--danger' : 'ds-btn--primary' }}" type="submit">{{ $enabled ? 'Tắt Trợ lý AI' : 'Bật Trợ lý AI' }}</button>
   </form>
 </div>
 @endsection
@@ -1506,14 +1520,17 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @php
     $reasonMin = \App\Services\Scores\ScorePublishService::REASON_MIN;
     $reasonMax = \App\Services\Scores\ScorePublishService::REASON_MAX;
+    $runningShown = false;
 @endphp
 
-<div class="tch-card mb-3">
-  <h1 class="h4 fw-bold mb-2">Khóa điểm học kỳ</h1>
-  <p class="mb-0 text-secondary">
-    Học kỳ đã khóa thì không ai nhập, sửa, xóa, công bố hay thu hồi điểm. Khóa không tự công bố điểm nháp.
-    Muốn sửa lại, phải mở khóa và nêu lý do (việc khóa và mở khóa đều được ghi vào nhật ký).
-  </p>
+<div class="ds-banner mb-3">
+  <div>
+    <h1>Khóa điểm học kỳ</h1>
+    <p>
+      Học kỳ đã khóa thì không ai nhập, sửa, xóa, công bố hay thu hồi điểm. Khóa không tự công bố điểm nháp.
+      Muốn sửa lại, phải mở khóa và nêu lý do (việc khóa và mở khóa đều được ghi vào nhật ký).
+    </p>
+  </div>
 </div>
 
 @if ($semesters->isEmpty())
@@ -1521,7 +1538,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @else
   <div class="tch-card tch-card-flush">
     <div class="table-responsive">
-      <table class="table align-middle mb-0">
+      <table class="table align-middle mb-0 tch-assignment-table">
         <caption class="visually-hidden">Danh sách học kỳ của trường</caption>
         <thead>
           <tr>
@@ -1537,24 +1554,33 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
           @foreach ($semesters as $semester)
             @php
                 $what = 'học kỳ '.$semester->number.' năm học '.$semester->academicYear->name;
+                $draftCount = $drafts[$semester->id] ?? 0;
             @endphp
             <tr>
               <th scope="row">
                 {{ $semester->academicYear->name }}
-                @if ($semester->academicYear->is_current)
-                  <span class="badge text-bg-primary">Đang chạy</span>
+                @if ($semester->academicYear->is_current && ! $runningShown)
+                  @php $runningShown = true; @endphp
+                  <span class="ds-badge ms-1">Đang chạy</span>
                 @endif
               </th>
               <td>Học kỳ {{ $semester->number }}</td>
               <td>{{ $semester->start_date->format('d/m/Y') }} – {{ $semester->end_date->format('d/m/Y') }}</td>
               <td>
                 @if ($semester->isLocked())
-                  Đã khóa lúc {{ $semester->grades_locked_at->format('H:i d/m/Y') }}
+                  <span class="ds-badge ds-badge--bad">Đã khóa</span>
+                  <small class="d-block text-secondary mt-1">lúc {{ $semester->grades_locked_at->format('H:i d/m/Y') }}</small>
                 @else
-                  Đang mở
+                  <span class="ds-badge ds-badge--ok">Đang mở</span>
                 @endif
               </td>
-              <td>{{ $drafts[$semester->id] ?? 0 }}</td>
+              <td>
+                @if ($draftCount > 0)
+                  <span class="ds-badge ds-badge--warn">{{ $draftCount }} điểm nháp</span>
+                @else
+                  <span class="text-secondary">Không có</span>
+                @endif
+              </td>
               <td class="text-end">
                 @if ($semester->isLocked())
                   <form class="d-flex gap-2 justify-content-end" method="POST" action="{{ route('admin.semesters.unlock', $semester) }}">
@@ -1562,12 +1588,12 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
                     <input class="form-control form-control-sm w-auto" type="text" name="reason"
                            minlength="{{ $reasonMin }}" maxlength="{{ $reasonMax }}" required
                            placeholder="Lý do mở khóa" aria-label="Lý do mở khóa {{ $what }}">
-                    <button class="btn btn-sm btn-outline-primary" type="submit" aria-label="Mở khóa điểm {{ $what }}">Mở khóa</button>
+                    <button class="ds-btn ds-btn--outline ds-btn--sm" type="submit" aria-label="Mở khóa điểm {{ $what }}">Mở khóa</button>
                   </form>
                 @else
                   <form method="POST" action="{{ route('admin.semesters.lock', $semester) }}">
                     @csrf
-                    <button class="btn btn-sm btn-primary" type="submit" aria-label="Khóa điểm {{ $what }}">Khóa điểm</button>
+                    <button class="ds-btn ds-btn--primary ds-btn--sm" type="submit" aria-label="Khóa điểm {{ $what }}">Khóa điểm</button>
                   </form>
                 @endif
               </td>
@@ -1580,26 +1606,53 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @endif
 @endsection
 
-
 === FILE: resources\views\admin\students\import.blade.php
 @extends('layouts.admin')
 
 @section('title', 'Nhập danh sách học sinh')
 
 @section('content')
+@php
+    $step = ($result ?? null) ? 3 : (($report ?? null) ? 2 : 1);
+    $steps = [1 => 'Tải tệp lên', 2 => 'Kiểm tra tệp', 3 => 'Nhận mật khẩu'];
+@endphp
+
+<ol class="tch-steps" aria-label="Các bước nhập danh sách">
+  @foreach ($steps as $number => $label)
+    <li class="tch-step @if ($step === $number) is-current @elseif ($step > $number) is-done @endif" data-step="{{ $number }}" @if ($step === $number) aria-current="step" @endif>
+      <span class="tch-step-num" aria-hidden="true">{{ $number }}</span>
+      <span>{{ $label }}</span>
+      @if ($step > $number)
+        <span class="visually-hidden">(đã xong)</span>
+      @endif
+    </li>
+  @endforeach
+</ol>
+
 @if ($result ?? null)
-  <div class="tch-card mb-3">
-    <h1 class="h4 fw-bold mb-2">Đã nhập {{ count($result) }} học sinh</h1>
-    <p class="mb-2">
-      <strong>Mật khẩu chỉ hiện một lần ở trang này.</strong> Hãy tải tệp CSV về và gửi cho học sinh, phụ huynh.
-      Sau khi tải hoặc rời trang, hệ thống không còn lưu mật khẩu dạng chữ.
-    </p>
-    <a class="btn btn-primary" href="{{ route('admin.students.import.download') }}">Tải CSV tài khoản và mật khẩu</a>
+  <div class="ds-banner mb-3">
+    <div>
+      <h1>Đã nhập {{ count($result) }} học sinh</h1>
+      <p>Tài khoản học sinh và phụ huynh đã được tạo, mỗi tài khoản có mật khẩu ngẫu nhiên.</p>
+    </div>
+    <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.download') }}">Tải CSV tài khoản và mật khẩu</a>
   </div>
 
-  <div class="tch-card">
+  <div class="ds-alert ds-alert--warn mb-3" role="note">
+    <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
+    <div>
+      <b>Lưu ý</b>
+      <p>
+        <strong>Mật khẩu chỉ hiện một lần ở trang này.</strong> Hãy tải tệp CSV về và gửi cho học sinh, phụ huynh.
+        Sau khi tải hoặc rời trang, hệ thống không còn lưu mật khẩu dạng chữ.
+      </p>
+    </div>
+  </div>
+
+  <div class="tch-card tch-card-flush">
     <div class="table-responsive">
-      <table class="table table-sm align-middle mb-0">
+      <table class="table table-sm align-middle mb-0 tch-assignment-table">
+        <caption class="visually-hidden">Tài khoản vừa tạo</caption>
         <thead>
           <tr>
             <th scope="col">Mã</th>
@@ -1628,40 +1681,46 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     </div>
   </div>
 @else
+  <div class="ds-banner mb-3">
+    <div>
+      <h1>Nhập danh sách học sinh</h1>
+      <p>Tải lên tệp CSV, kiểm tra từng dòng rồi mới ghi vào hệ thống.</p>
+    </div>
+    <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.template') }}">Tải tệp CSV mẫu</a>
+  </div>
+
   <div class="tch-card mb-3">
-    <h1 class="h4 fw-bold mb-2">Nhập danh sách học sinh</h1>
     <p class="text-secondary mb-2">
       Tải lên tệp CSV (UTF-8). Cột bắt buộc: ma_hoc_sinh, ho_ten, ngay_sinh (dd/mm/yyyy hoặc yyyy-mm-dd), lop.
       Cột tùy chọn: gioi_tinh (Nam hoặc Nữ), so_dien_thoai. Chỉ tạo học sinh mới, xếp vào lớp của năm học hiện tại.
     </p>
-    <p class="text-secondary mb-2">
+    <p class="text-secondary mb-0">
       Mỗi học sinh được tạo kèm tài khoản học sinh (HS + mã) và tài khoản phụ huynh (PH + mã) với mật khẩu ngẫu nhiên.
     </p>
-    <p class="mb-0"><a href="{{ route('admin.students.import.template') }}">Tải tệp CSV mẫu</a></p>
   </div>
 
   <div class="tch-card mb-3">
     <form method="POST" action="{{ route('admin.students.import.store') }}" enctype="multipart/form-data">
       @csrf
-      <label class="form-label" for="file">Tệp CSV</label>
+      <label class="form-label fw-semibold" for="file">Tệp CSV</label>
       <input class="form-control mb-3" type="file" id="file" name="file" accept=".csv,.txt" required>
-      <button class="btn btn-primary" type="submit">Tải lên và kiểm tra</button>
+      <button class="ds-btn ds-btn--primary" type="submit">Tải lên và kiểm tra</button>
     </form>
   </div>
 
-  @if ($report)
+  @if ($report ?? null)
     <div class="tch-card mb-3">
-      <h2 class="h5 fw-bold mb-2">Kết quả kiểm tra</h2>
-      <ul class="mb-2">
-        <li>Tổng số dòng: {{ $report->total() }}</li>
-        <li>Hợp lệ: {{ $report->validCount() }}</li>
-        <li>Có lỗi: {{ $report->invalidCount() }}</li>
-      </ul>
+      <h2 class="h5 fw-bold mb-3">Kết quả kiểm tra</h2>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="ds-badge">Tổng số dòng: {{ $report->total() }}</span>
+        <span class="ds-badge ds-badge--ok">Hợp lệ: {{ $report->validCount() }}</span>
+        <span class="ds-badge {{ $report->invalidCount() > 0 ? 'ds-badge--bad' : '' }}">Có lỗi: {{ $report->invalidCount() }}</span>
+      </div>
       @if ($report->isValid())
-        <p class="mb-2">Tệp hợp lệ. Bấm nút dưới để ghi {{ $report->total() }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
+        <p class="mb-3">Tệp hợp lệ. Bấm nút dưới để ghi {{ $report->total() }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
         <form method="POST" action="{{ route('admin.students.import.confirm') }}">
           @csrf
-          <button class="btn btn-primary" type="submit">Xác nhận nhập {{ $report->total() }} học sinh</button>
+          <button class="ds-btn ds-btn--primary" type="submit">Xác nhận nhập {{ $report->total() }} học sinh</button>
         </form>
       @elseif ($report->total() === 0)
         <p class="mb-0">Tệp không có dòng dữ liệu nào.</p>
@@ -1670,9 +1729,10 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
       @endif
     </div>
 
-    <div class="tch-card">
+    <div class="tch-card tch-card-flush">
       <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0">
+        <table class="table table-sm align-middle mb-0 tch-assignment-table">
+          <caption class="visually-hidden">Từng dòng của tệp vừa tải lên</caption>
           <thead>
             <tr>
               <th scope="col">Dòng</th>
@@ -1698,10 +1758,10 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
                 <td>{{ $row->className }}</td>
                 <td>
                   @if ($rowErrors === [])
-                    Hợp lệ
+                    <span class="ds-badge ds-badge--ok">Hợp lệ</span>
                   @else
-                    <strong>Lỗi:</strong>
-                    <ul class="mb-0 ps-3">
+                    <span class="ds-badge ds-badge--bad"><svg class="i" aria-hidden="true"><use href="#warn"/></svg><strong>Lỗi:</strong></span>
+                    <ul class="mb-0 mt-1 ps-3">
                       @foreach ($rowErrors as $message)
                         <li>{{ $message }}</li>
                       @endforeach
@@ -1793,6 +1853,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>@yield('title', 'Quản trị') · THPT ABC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1802,14 +1863,26 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
 </head>
 <body>
+@include('partials.icons')
 <a class="skip" href="#main">Bỏ qua, đến nội dung chính</a>
 
 <header class="tch-header">
   <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
-    <div class="d-flex align-items-center gap-4">
-      <a class="tch-brand" href="{{ route('home') }}">THPT ABC <span class="tch-brand-sub">· Quản trị</span></a>
+    <div class="d-flex flex-wrap align-items-center gap-3 gap-md-4">
+      <a class="tch-brand" href="{{ route('home') }}">
+        <span class="tch-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="currentColor"/>
+            <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor" opacity="0.85"/>
+          </svg>
+        </span>
+        <span class="tch-brand-text">
+          <span class="tch-brand-title">THPT ABC</span>
+          <span class="tch-brand-sub">Quản trị</span>
+        </span>
+      </a>
 
-      <nav class="d-flex align-items-center gap-2" aria-label="Menu quản trị">
+      <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Menu quản trị">
         <a class="tch-link" href="{{ route('admin.semesters.index') }}" @if (request()->routeIs('admin.semesters.*')) aria-current="page" @endif>Khóa điểm học kỳ</a>
         <a class="tch-link" href="{{ route('admin.ai.index') }}" @if (request()->routeIs('admin.ai.*')) aria-current="page" @endif>Trợ lý AI</a>
         <a class="tch-link" href="{{ route('admin.students.import.create') }}" @if (request()->routeIs('admin.students.import.*')) aria-current="page" @endif>Nhập học sinh</a>
@@ -1840,12 +1913,18 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 
 <main id="main" class="container-xxl py-4">
   @if (session('status'))
-    <div class="alert alert-success tch-alert" role="status">{{ session('status') }}</div>
+    <div class="alert alert-success tch-alert d-flex align-items-center gap-2 mb-3" role="status">
+      <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+      <div class="fw-medium">{{ session('status') }}</div>
+    </div>
   @endif
 
   @if ($errors->any())
-    <div class="alert alert-danger tch-alert" role="alert">
-      <p class="fw-semibold mb-1">Chưa thực hiện được:</p>
+    <div class="alert alert-danger tch-alert mb-3" role="alert">
+      <p class="fw-semibold mb-1 d-flex align-items-center gap-2">
+        <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
+        <span>Chưa thực hiện được:</span>
+      </p>
       <ul class="mb-0 ps-4">
         @foreach ($errors->all() as $message)
           <li>{{ $message }}</li>
@@ -1858,7 +1937,6 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 </main>
 </body>
 </html>
-
 
 === FILE: resources\views\layouts\guest.blade.php
 <!DOCTYPE html>
@@ -13253,6 +13331,145 @@ class ProfileTest extends TestCase
                 ->assertSee('<details', false)
                 ->assertSee(route('profile.show').'#doi-mat-khau', false);
         }
+    }
+}
+
+=== FILE: tests\Feature\Scores\AdminDesignViewTest.php
+<?php
+
+namespace Tests\Feature\Scores;
+
+use App\Models\AcademicYear;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+/**
+ * Thẻ 11 nhóm 5: giao diện admin dùng bộ thiết kế chung, huy hiệu trạng thái học kỳ, thanh bước nhập học sinh.
+ */
+class AdminDesignViewTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const HEADER = 'ma_hoc_sinh,ho_ten,ngay_sinh,gioi_tinh,so_dien_thoai,lop';
+
+    private School $school;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('local');
+
+        $this->school = School::factory()->create();
+        $this->admin = User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]);
+
+        $current = $this->year('2026-2027', true);
+        $this->semester($current, 1, '2026-09-05', '2027-01-15');
+        $this->semester($current, 2, '2027-01-25', '2027-05-31');
+
+        $old = $this->year('2025-2026', false);
+        $this->semester($old, 1, '2025-09-05', '2026-01-15', true);
+
+        SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $current->id,
+            'name' => '12A1',
+            'grade_level' => 12,
+        ]);
+    }
+
+    private function year(string $name, bool $current): AcademicYear
+    {
+        return AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => $name,
+            'start_date' => $current ? '2026-09-05' : '2025-09-05',
+            'end_date' => $current ? '2027-05-31' : '2026-05-31',
+            'is_current' => $current,
+        ]);
+    }
+
+    private function semester(AcademicYear $year, int $number, string $start, string $end, bool $locked = false): Semester
+    {
+        return Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'number' => $number,
+            'start_date' => $start,
+            'end_date' => $end,
+            'grades_locked_at' => $locked ? now() : null,
+        ]);
+    }
+
+    private function upload(): void
+    {
+        $file = UploadedFile::fake()->createWithContent(
+            'ds.csv',
+            self::HEADER."\n001,Nguyen Van A,15/03/2008,Nam,,12A1\n",
+        );
+
+        $this->actingAs($this->admin)->post(route('admin.students.import.store'), ['file' => $file]);
+    }
+
+    public function test_layout_admin_nap_design_css_truoc_teacher_css(): void
+    {
+        $content = $this->actingAs($this->admin)->get(route('admin.semesters.index'))->assertOk()->getContent();
+
+        $design = strpos($content, 'css/design.css');
+
+        $this->assertNotFalse($design);
+        $this->assertLessThan(strpos($content, 'css/teacher.css'), $design);
+    }
+
+    public function test_dang_chay_chi_hien_mot_lan_du_nam_hoc_co_hai_hoc_ky(): void
+    {
+        $content = $this->actingAs($this->admin)->get(route('admin.semesters.index'))->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($content, 'Đang chạy'));
+    }
+
+    public function test_hoc_ky_hien_huy_hieu_da_khoa_va_dang_mo(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.semesters.index'))
+            ->assertOk()
+            ->assertSee('ds-badge ds-badge--bad">Đã khóa', false)
+            ->assertSee('ds-badge ds-badge--ok">Đang mở', false);
+    }
+
+    public function test_trang_tai_len_dang_o_buoc_1(): void
+    {
+        $content = $this->actingAs($this->admin)->get(route('admin.students.import.create'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-step="1"\s+aria-current="step"/', $content);
+        $this->assertSame(1, substr_count($content, 'aria-current="step"'));
+    }
+
+    public function test_trang_xem_truoc_dang_o_buoc_2(): void
+    {
+        $this->upload();
+
+        $content = $this->get(route('admin.students.import.preview'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-step="2"\s+aria-current="step"/', $content);
+    }
+
+    public function test_trang_ket_qua_dang_o_buoc_3(): void
+    {
+        $this->upload();
+        $this->post(route('admin.students.import.confirm'));
+
+        $content = $this->get(route('admin.students.import.result'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/data-step="3"\s+aria-current="step"/', $content);
     }
 }
 

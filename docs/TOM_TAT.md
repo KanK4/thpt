@@ -1,5 +1,5 @@
 ﻿# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
-Cập nhật: lần 4 ngày 05/12/2026, trước commit Nhóm 4 kho ở a23e928. Nếu git log có commit mới hơn commit Nhóm 4 thì bản này đã cũ.
+Cập nhật: lần 5 ngày 05/12/2026, sau commit Nhóm 5 ở <MA_COMMIT>. Nếu git log có commit mới hơn commit Nhóm 5 thì bản này đã cũ.
 
 ## Dự án
 Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
@@ -9,8 +9,9 @@ Thẻ 1 đến 10b XONG: đăng nhập, phân quyền, nhập và công bố đi
 Thẻ 11 Nhóm 2 XONG, 609 test qua: student/dashboard, scores, analysis, timetable, homework, student.css (thêm .badges, .overall, .split, .is-today, .ds-table--grid), StudentAnalysisTest (sửa 1 assert). Phân tích đổi câu tóm tắt thành "Có N môn cần quan tâm." kèm huy hiệu đếm theo loại. Bài tập gộp một danh sách, quá hạn xếp trước. Thanh tiến độ mục tiêu dùng ds-progress, width có sẵn trong HTML (không còn chạy từ 0), đoạn .bar trong student-dashboard.js giờ không còn dùng ở dashboard, dọn ở N6.
 Thẻ 11 Nhóm 3: mã đã có trong kho (a23e928).
 Thẻ 11 Nhóm 4 XONG, 616 test qua: teacher.css dùng token của design.css (có chế độ tối theo máy), layouts teacher và admin nạp design.css, bảng điểm thêm ô tìm học sinh (?q=, lọc ở máy chủ) và số ô trống mỗi cột, trang thu hồi có nút quay lại và khung cảnh báo, test mới TeacherScoreSheetViewTest (7 test). Trang admin cũng đổi theo vì dùng chung teacher.css.
-Thẻ 11 còn lại: N5, N6.
-Việc kế tiếp: Thẻ 11 Nhóm 5. Chia 6 nhóm, thay cho 3 bước trong kế hoạch bên dưới:
+Thẻ 11 Nhóm 5 XONG, <SO_TEST> test qua: layouts/admin, admin/ai, admin/semesters, admin/students/import (huy hiệu trạng thái và số điểm nháp, 'Đang chạy' chỉ một lần, thanh 3 bước), thêm đoạn .tch-steps vào teacher.css, test mới AdminDesignViewTest (6 test). home, auth/login, errors/403 đã xong từ N1 nên không sửa.
+Thẻ 11 còn lại: N6.
+Việc kế tiếp: Thẻ 11 Nhóm 6 (JavaScript: lưu ô điểm không tải lại, phím mũi tên, menu tự đóng, biểu đồ, chế độ tối). Dọn đoạn .bar>span còn thừa trong student-dashboard.js. Chia 6 nhóm, thay cho 3 bước trong kế hoạch bên dưới:
 - N1: public/css/design.css (mới), student.css, auth.css, layouts/student, layouts/guest.
 - N2: student dashboard, scores, analysis, timetable, homework.
 - N4: teacher.css, layouts/teacher, teacher/scores (index, sheet, unpublish).
