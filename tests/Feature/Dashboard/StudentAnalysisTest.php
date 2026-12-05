@@ -163,7 +163,8 @@ class StudentAnalysisTest extends TestCase
 
         $response->assertOk()
             ->assertViewIs('student.analysis')
-            ->assertSee('Có 1 môn cần quan tâm: 1 môn Dưới mức đạt.')
+            ->assertSee('Có 1 môn cần quan tâm.')
+            ->assertSee('1 môn Dưới mức đạt')
             ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
         $this->assertCount(1, $response->viewData('d')['alerts']);
     }

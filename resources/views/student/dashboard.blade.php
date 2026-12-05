@@ -8,6 +8,8 @@
     $trend = $d['trend'];
     $hasTrend = $trend['values'] !== [];
     $link = fn (int $semesterId): string => route('student.dashboard', ['student' => $student, 'semester' => $semesterId]);
+    $alertClass = ['red' => 'ds-alert--bad', 'amber' => 'ds-alert--warn', 'blue' => ''];
+    $alertIcon = ['red' => 'warn', 'amber' => 'warn', 'blue' => 'info'];
 @endphp
 
 <div class="head">
@@ -15,7 +17,12 @@
     <h1>Tổng quan</h1>
     <p class="muted">Theo dõi tình hình học tập của bạn · {{ $d['date'] }}</p>
     @if ($d['semester'])
-      <p class="muted">Đang xem: {{ $d['semester']['label'] }}@if ($d['semester']['provisional']) (có môn tạm tính)@endif</p>
+      <p class="muted">
+        Đang xem: {{ $d['semester']['label'] }}
+        @if ($d['semester']['provisional'])
+          <span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn tạm tính</span>
+        @endif
+      </p>
     @endif
   </div>
   @if ($d['years'] !== [])
@@ -37,7 +44,7 @@
 <div class="grid">
   <section class="full kpis" aria-label="Chỉ số chính">
     @foreach ($d['kpis'] as $k)
-      <article class="card kpi">
+      <article class="ds-card kpi">
         <span class="tile {{ $k['tile'] }}" aria-hidden="true"><svg class="i"><use href="#{{ $k['icon'] }}"/></svg></span>
         <div>
           <p class="l">{{ $k['label'] }}</p>
@@ -48,7 +55,7 @@
     @endforeach
   </section>
 
-  <section class="card wide" aria-labelledby="h-trend">
+  <section class="ds-card wide" aria-labelledby="h-trend">
     <div class="row">
       <div><h2 id="h-trend">Xu hướng học tập</h2><p class="muted">Điểm trung bình qua các học kỳ</p></div>
       @if ($hasTrend)
@@ -74,10 +81,10 @@
     @endif
   </section>
 
-  <section class="card" aria-labelledby="h-today">
+  <section class="ds-card" aria-labelledby="h-today">
     <div class="row">
       <h2 id="h-today">Lịch học hôm nay</h2>
-      <a class="btn" href="{{ route('student.timetable', $student) }}">Xem cả tuần</a>
+      <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.timetable', $student) }}">Xem cả tuần<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
     </div>
     @if ($d['today'] === [])
       <p class="muted">Hôm nay không có tiết học.</p>
@@ -87,12 +94,14 @@
           <li>
             <div class="row">
               <b>{{ $lesson['subject'] }}</b>
-              <span class="chip">Tiết {{ $lesson['period'] }} · {{ $lesson['start'] }}–{{ $lesson['end'] }}</span>
+              <div class="badges">
+                <span class="ds-badge">Tiết {{ $lesson['period'] }} · {{ $lesson['start'] }}–{{ $lesson['end'] }}</span>
+                @if ($lesson['status_label'])
+                  <span class="ds-badge {{ $lesson['status'] === 'cancelled' ? 'ds-badge--bad' : 'ds-badge--warn' }}">{{ $lesson['status_label'] }}</span>
+                @endif
+              </div>
             </div>
-            <small>
-              {{ $lesson['teacher'] }}@if ($lesson['room']) · Phòng {{ $lesson['room'] }}@endif
-              @if ($lesson['status_label']) · <b>{{ $lesson['status_label'] }}</b>@endif
-            </small>
+            <small>{{ $lesson['teacher'] }}@if ($lesson['room']) · Phòng {{ $lesson['room'] }}@endif</small>
             @if ($lesson['note'])
               <small>{{ $lesson['note'] }}</small>
             @endif
@@ -102,7 +111,7 @@
     @endif
   </section>
 
-  <section class="card eq" aria-labelledby="h-alert">
+  <section class="ds-card eq" aria-labelledby="h-alert">
     <h2 id="h-alert">Cần quan tâm</h2>
     @if (! $d['has_data'])
       <p class="muted">Chưa có dữ liệu</p>
@@ -110,8 +119,8 @@
       <p class="muted">Chưa có môn nào cần quan tâm.</p>
     @else
       @foreach ($d['alerts'] as $alert)
-        @php($cls = ['red' => 'a-bad', 'amber' => 'a-warn', 'blue' => 'a-goal'][$alert['level']])
-        <div class="alert {{ $cls }}">
+        <div class="ds-alert {{ $alertClass[$alert['level']] }}">
+          <svg class="i" aria-hidden="true"><use href="#{{ $alertIcon[$alert['level']] }}"/></svg>
           <div>
             <b>{{ $alert['label'] }}</b>
             <p>{{ $alert['message'] }}</p>
@@ -121,7 +130,7 @@
     @endif
   </section>
 
-  <section class="card eq" aria-labelledby="h-goal">
+  <section class="ds-card eq" aria-labelledby="h-goal">
     <h2 id="h-goal">Mục tiêu học kỳ</h2>
     @if (! $d['has_data'])
       <p class="muted">Chưa có dữ liệu</p>
@@ -131,8 +140,8 @@
       <ul class="list">
         @foreach ($d['goals'] as $g)
           <li>
-            <div class="row"><b>{{ $g['label'] }}</b><span>{{ $vn($g['current']) }} / {{ $vn($g['target']) }}</span></div>
-            <div class="bar" role="progressbar" aria-label="Tiến độ mục tiêu {{ $g['label'] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $g['percent'] }}"><span data-w="{{ $g['percent'] }}%" style="width:{{ $g['percent'] }}%"></span></div>
+            <div class="row"><b>{{ $g['label'] }}</b><span class="ds-badge">{{ $vn($g['current']) }} / {{ $vn($g['target']) }}</span></div>
+            <div class="ds-progress" role="progressbar" aria-label="Tiến độ mục tiêu {{ $g['label'] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $g['percent'] }}"><span style="width:{{ $g['percent'] }}%"></span></div>
             <small>
               @if ($g['reached'])
                 Đã đạt mục tiêu
@@ -149,7 +158,7 @@
     @endif
   </section>
 
-  <section class="card eq" aria-labelledby="h-combo">
+  <section class="ds-card eq" aria-labelledby="h-combo">
     <h2 id="h-combo">Điểm tổ hợp tham khảo</h2>
     @if ($d['combinations'] === [])
       <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
@@ -172,11 +181,10 @@
           @if ($c['missing'] !== [])
             <p class="note">Thiếu điểm: {{ implode(', ', $c['missing']) }}.</p>
           @endif
-          @if ($c['provisional'])
-            <p class="note">Có môn dùng điểm tạm tính. Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
-          @else
-            <p class="note">Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
-          @endif
+          <p class="note">
+            @if ($c['provisional']) Có môn dùng điểm tạm tính. @endif
+            Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.
+          </p>
         </div>
       @endforeach
     @endif

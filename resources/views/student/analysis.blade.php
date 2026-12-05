@@ -5,10 +5,15 @@
 @section('content')
 @php
     $link = fn (int $semesterId): string => route('student.analysis', ['student' => $student, 'semester' => $semesterId]);
-    $classes = ['red' => 'a-bad', 'amber' => 'a-warn', 'blue' => 'a-goal'];
+    $alertClass = ['red' => 'ds-alert--bad', 'amber' => 'ds-alert--warn', 'blue' => ''];
+    $badgeClass = ['red' => 'ds-badge--bad', 'amber' => 'ds-badge--warn', 'blue' => ''];
+    $icon = ['red' => 'warn', 'amber' => 'warn', 'blue' => 'info'];
     $alerts = $d['alerts'];
-    $counts = array_count_values(array_column($alerts, 'label'));
-    $summary = implode(', ', array_map(fn (string $label, int $n): string => "{$n} môn {$label}", array_keys($counts), $counts));
+    $groups = [];
+    foreach ($alerts as $alert) {
+        $groups[$alert['label']] ??= ['n' => 0, 'level' => $alert['level']];
+        $groups[$alert['label']]['n']++;
+    }
 @endphp
 
 <div class="head">
@@ -16,7 +21,12 @@
     <h1>Phân tích học tập</h1>
     <p class="muted">Những môn cần quan tâm trong học kỳ đang xem</p>
     @if ($d['semester'])
-      <p class="muted">Đang xem: {{ $d['semester']['label'] }}@if ($d['semester']['provisional']) (có môn tạm tính)@endif</p>
+      <p class="muted">
+        Đang xem: {{ $d['semester']['label'] }}
+        @if ($d['semester']['provisional'])
+          <span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn tạm tính</span>
+        @endif
+      </p>
     @endif
   </div>
   @if ($d['years'] !== [])
@@ -35,23 +45,43 @@
   @endif
 </div>
 
-<section class="card" aria-labelledby="h-insights">
-  <h2 id="h-insights">Môn cần quan tâm</h2>
-  @if (! $d['has_data'])
+@if (! $d['has_data'])
+  <section class="ds-card" aria-labelledby="h-insights">
+    <h2 id="h-insights">Môn cần quan tâm</h2>
     <p class="muted">Chưa có dữ liệu</p>
-  @elseif ($alerts === [])
+    <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
+  </section>
+@elseif ($alerts === [])
+  <section class="ds-card" aria-labelledby="h-insights">
+    <h2 id="h-insights">Môn cần quan tâm</h2>
     <p class="muted">Chưa có môn nào cần quan tâm.</p>
-  @else
-    <p class="muted">Có {{ count($alerts) }} môn cần quan tâm: {{ $summary }}.</p>
-    @foreach ($alerts as $alert)
-      <div class="alert {{ $classes[$alert['level']] }}">
-        <div>
-          <b>{{ $alert['label'] }}</b>
-          <p>{{ $alert['message'] }}</p>
-        </div>
+    <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
+  </section>
+@else
+  <div class="split">
+    <section class="ds-card" aria-labelledby="h-summary">
+      <h2 id="h-summary">Tóm tắt</h2>
+      <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
+      <div class="badges" style="margin-top:var(--s3)">
+        @foreach ($groups as $label => $group)
+          <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn {{ $label }}</span>
+        @endforeach
       </div>
-    @endforeach
-  @endif
-  <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
-</section>
+      <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
+    </section>
+
+    <section class="ds-card" aria-labelledby="h-insights">
+      <h2 id="h-insights">Chi tiết từng môn</h2>
+      @foreach ($alerts as $alert)
+        <div class="ds-alert {{ $alertClass[$alert['level']] }}">
+          <svg class="i" aria-hidden="true"><use href="#{{ $icon[$alert['level']] }}"/></svg>
+          <div>
+            <b>{{ $alert['label'] }}</b>
+            <p>{{ $alert['message'] }}</p>
+          </div>
+        </div>
+      @endforeach
+    </section>
+  </div>
+@endif
 @endsection

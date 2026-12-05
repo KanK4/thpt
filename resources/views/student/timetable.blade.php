@@ -5,6 +5,7 @@
 @section('content')
 @php
     $link = fn (string $date): string => route('student.timetable', ['student' => $student, 'date' => $date]);
+    $cancelled = \App\Services\Timetable\TimetableLesson::CANCELLED;
 @endphp
 
 <div class="head">
@@ -23,8 +24,13 @@
 
 <div class="grid">
   @foreach ($days as $day)
-    <section class="card" aria-labelledby="day-{{ $day['date']->format('Ymd') }}">
-      <h2 id="day-{{ $day['date']->format('Ymd') }}">{{ $day['label'] }}, {{ $day['date']->format('d/m') }}@if ($day['is_today']) (hôm nay)@endif</h2>
+    <section class="ds-card @if ($day['is_today']) is-today @endif" aria-labelledby="day-{{ $day['date']->format('Ymd') }}">
+      <div class="row">
+        <h2 id="day-{{ $day['date']->format('Ymd') }}">{{ $day['label'] }}, {{ $day['date']->format('d/m') }}</h2>
+        @if ($day['is_today'])
+          <span class="ds-badge">Hôm nay</span>
+        @endif
+      </div>
       @if ($day['lessons'] === [])
         <p class="muted">Không có tiết học.</p>
       @else
@@ -33,12 +39,14 @@
             <li>
               <div class="row">
                 <b>{{ $lesson->subjectName }}</b>
-                <span class="chip">Tiết {{ $lesson->periodNumber }} · {{ $lesson->startTime }}–{{ $lesson->endTime }}</span>
+                <div class="badges">
+                  <span class="ds-badge">Tiết {{ $lesson->periodNumber }} · {{ $lesson->startTime }}–{{ $lesson->endTime }}</span>
+                  @if ($lesson->statusLabel())
+                    <span class="ds-badge {{ $lesson->status === $cancelled ? 'ds-badge--bad' : 'ds-badge--warn' }}">{{ $lesson->statusLabel() }}</span>
+                  @endif
+                </div>
               </div>
-              <small>
-                {{ $lesson->teacherName }}@if ($lesson->roomName) · Phòng {{ $lesson->roomName }}@endif
-                @if ($lesson->statusLabel()) · <b>{{ $lesson->statusLabel() }}</b>@endif
-              </small>
+              <small>{{ $lesson->teacherName }}@if ($lesson->roomName) · Phòng {{ $lesson->roomName }}@endif</small>
               @if ($lesson->note)
                 <small>{{ $lesson->note }}</small>
               @endif

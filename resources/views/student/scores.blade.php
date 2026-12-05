@@ -33,21 +33,21 @@
 </div>
 
 @if ($table === null)
-  <section class="card"><p class="muted">Chưa có học kỳ nào để hiển thị.</p></section>
+  <section class="ds-card"><p class="muted">Chưa có học kỳ nào để hiển thị.</p></section>
 @elseif (! $table->hasData())
-  <section class="card" aria-labelledby="h-empty">
+  <section class="ds-card" aria-labelledby="h-empty">
     <h2 id="h-empty">Bảng điểm</h2>
     <p class="muted">Chưa có dữ liệu</p>
   </section>
 @else
-  <section class="card" aria-labelledby="h-scored">
+  <section class="ds-card" aria-labelledby="h-scored">
     <h2 id="h-scored">Môn tính điểm</h2>
-    <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse">
+    <div class="ds-table-wrap">
+      <table class="ds-table ds-table--grid">
         <caption class="sr">Bảng điểm các môn tính điểm</caption>
         <thead>
           <tr>
-            <th scope="col" style="text-align:left">Môn</th>
+            <th scope="col">Môn</th>
             @for ($i = 1; $i <= $columns; $i++)
               <th scope="col">TX{{ $i }}</th>
             @endfor
@@ -59,13 +59,13 @@
         <tbody>
           @foreach ($table->scored as $row)
             <tr>
-              <th scope="row" style="text-align:left">{{ $row->subjectName }}</th>
+              <th scope="row">{{ $row->subjectName }}</th>
               @for ($i = 0; $i < $columns; $i++)
-                <td style="text-align:center">{{ $cell($row->regular[$i] ?? null) }}</td>
+                <td>{{ $cell($row->regular[$i] ?? null) }}</td>
               @endfor
-              <td style="text-align:center">{{ $cell($row->midterm) }}</td>
-              <td style="text-align:center">{{ $cell($row->final) }}</td>
-              <td style="text-align:center">
+              <td>{{ $cell($row->midterm) }}</td>
+              <td>{{ $cell($row->final) }}</td>
+              <td class="avg">
                 <b>{{ $vn($row->average) }}</b>
                 @if ($row->provisional) <small>(tạm tính)</small> @endif
               </td>
@@ -74,10 +74,11 @@
         </tbody>
       </table>
     </div>
-    <p class="row">
-      <b>Điểm trung bình chung</b>
-      <span>{{ $vn($table->overall) }}@if ($table->provisional) (tạm tính)@endif</span>
-    </p>
+    <div class="overall">
+      <span>Điểm trung bình chung</span>
+      <b>{{ $vn($table->overall) }}</b>
+      @if ($table->provisional) <small>(tạm tính)</small> @endif
+    </div>
     @if ($table->provisional)
       <p class="note">Có môn đang tạm tính vì chưa đủ điểm. Dấu "—" là ô chưa có điểm đã công bố.</p>
     @else
@@ -86,14 +87,14 @@
   </section>
 
   @if ($table->commented !== [])
-    <section class="card" aria-labelledby="h-comment">
+    <section class="ds-card" aria-labelledby="h-comment">
       <h2 id="h-comment">Môn nhận xét</h2>
       <ul class="list">
         @foreach ($table->commented as $row)
           <li>
             <div class="row">
               <b>{{ $row->subjectName }}</b>
-              <span>{{ $row->result?->label() ?? 'Chưa có' }}</span>
+              <span class="ds-badge">{{ $row->result?->label() ?? 'Chưa có' }}</span>
             </div>
           </li>
         @endforeach
