@@ -1,5 +1,5 @@
-# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
-Cập nhật: lần 3 ngày 05/12/2026, kho ở commit 61e6281 (cộng commit tài liệu nếu có). Nếu git log có commit mới hơn thì bản này đã cũ.
+﻿# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
+Cập nhật: lần 4 ngày 05/12/2026, trước commit Nhóm 4 kho ở a23e928. Nếu git log có commit mới hơn commit Nhóm 4 thì bản này đã cũ.
 
 ## Dự án
 Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
@@ -7,8 +7,10 @@ Hệ thống quản lý và phân tích học tập THPT, làm một mình. Lara
 ## Trạng thái
 Thẻ 1 đến 10b XONG: đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Bài tập, Thông báo, Trợ lý AI (Gemini), nhập học sinh CSV, triển khai và sao lưu (db:backup chạy thật, khôi phục thử khớp), trang Điểm học tập. 605 test qua. Mọi thiết kế do AI tự quyết, chưa ai duyệt. Thẻ 11: người dùng đã đồng ý đề xuất ngày 02/12, chưa viết dòng code nào.
 Thẻ 11 Nhóm 2 XONG, 609 test qua: student/dashboard, scores, analysis, timetable, homework, student.css (thêm .badges, .overall, .split, .is-today, .ds-table--grid), StudentAnalysisTest (sửa 1 assert). Phân tích đổi câu tóm tắt thành "Có N môn cần quan tâm." kèm huy hiệu đếm theo loại. Bài tập gộp một danh sách, quá hạn xếp trước. Thanh tiến độ mục tiêu dùng ds-progress, width có sẵn trong HTML (không còn chạy từ 0), đoạn .bar trong student-dashboard.js giờ không còn dùng ở dashboard, dọn ở N6.
-Thẻ 11 còn lại: N3 đến N6 chưa viết dòng code nào.
-Việc kế tiếp: Thẻ 11 Nhóm 3: student goals, combinations, ai, profile/show, notifications/index. Chia 6 nhóm, thay cho 3 bước trong kế hoạch bên dưới:
+Thẻ 11 Nhóm 3: mã đã có trong kho (a23e928).
+Thẻ 11 Nhóm 4 XONG, 616 test qua: teacher.css dùng token của design.css (có chế độ tối theo máy), layouts teacher và admin nạp design.css, bảng điểm thêm ô tìm học sinh (?q=, lọc ở máy chủ) và số ô trống mỗi cột, trang thu hồi có nút quay lại và khung cảnh báo, test mới TeacherScoreSheetViewTest (7 test). Trang admin cũng đổi theo vì dùng chung teacher.css.
+Thẻ 11 còn lại: N5, N6.
+Việc kế tiếp: Thẻ 11 Nhóm 5. Chia 6 nhóm, thay cho 3 bước trong kế hoạch bên dưới:
 - N1: public/css/design.css (mới), student.css, auth.css, layouts/student, layouts/guest.
 - N2: student dashboard, scores, analysis, timetable, homework.
 - N4: teacher.css, layouts/teacher, teacher/scores (index, sheet, unpublish).

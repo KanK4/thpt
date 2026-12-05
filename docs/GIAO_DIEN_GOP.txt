@@ -330,42 +330,60 @@ main .password-field input[type="password"],main .password-field input[type="tex
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
 :root {
   --bs-body-font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --bs-body-bg: #f3f6fd;
-  --bs-body-color: #18203a;
-  --bs-secondary-color: #595959; /* chữ phụ tối thiểu #595959 (WCAG AAA >= 7:1 trên nền trắng) */
-  --bs-primary: #2c4fd9;
-  --bs-primary-rgb: 44, 79, 217;
-  --bs-link-color: #2c4fd9;
-  --bs-link-color-rgb: 44, 79, 217;
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: var(--text);
+  --bs-heading-color: var(--text);
+  --bs-secondary-color: var(--muted); /* chữ phụ tối thiểu #595959 */
+  --bs-border-color: var(--line);
+  --bs-primary: var(--primary);
+  --bs-link-color: var(--primary);
+  --bs-link-hover-color: var(--primary-d);
   --bs-border-radius: 14px;
   --bs-border-radius-lg: 22px;
 
-  --tch-bg: #f3f6fd;
-  --tch-surface: #ffffff;
-  --tch-surface-subtle: #f3f6fd;
-  --tch-surface-alt: #eef3fc;
-  --tch-border: #d5def2;
-  --tch-border-strong: #b6c5e8;
-  --tch-primary: #2c4fd9;
-  --tch-primary-dark: #1b359e;
-  --tch-primary-soft: #eaefff;
-  --tch-danger: #9e1c28;
-  --tch-danger-soft: #fef1f2;
-  --tch-danger-border: #f3b8bf;
-  --tch-locked-bg: #f0f4fa;
-  --tch-locked-border: #c5d1e8;
+  --tch-bg: var(--bg);
+  --tch-surface: var(--surface);
+  --tch-surface-subtle: var(--chip);
+  --tch-border: var(--line);
+  --tch-border-strong: var(--field-border);
+  --tch-primary: var(--primary);
+  --tch-primary-dark: var(--primary-d);
+  --tch-primary-soft: var(--soft);
+  --tch-danger: var(--red);
+  --tch-danger-soft: var(--red-bg);
+  --tch-locked-bg: var(--chip);
+  --tch-locked-border: var(--field-border);
 }
 
-body {
-  background-color: var(--bs-body-bg);
-  background-image:
-    radial-gradient(at 0% 0%, rgba(44, 79, 217, 0.06) 0px, transparent 45%),
-    radial-gradient(at 100% 0%, rgba(59, 130, 246, 0.05) 0px, transparent 40%);
-  background-attachment: fixed;
-  color: var(--bs-body-color);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  -webkit-font-smoothing: antialiased;
+/* Ghi đè Bootstrap bằng token của design.css để chế độ tối chạy không cần JavaScript */
+a:not([class]) { color: var(--primary); text-decoration: underline; }
+.text-primary { color: var(--primary) !important; }
+.text-secondary { color: var(--muted) !important; }
+.table {
+  --bs-table-color: var(--text);
+  --bs-table-bg: var(--surface);
+  --bs-table-border-color: var(--line);
+  --bs-table-hover-color: var(--text);
+  --bs-table-hover-bg: var(--chip);
 }
+.table-light { --bs-table-color: var(--text); --bs-table-bg: var(--chip); --bs-table-border-color: var(--line); }
+.form-control, .form-select { background-color: var(--chip); color: var(--text); border-color: var(--field-border); }
+.form-control:focus, .form-select:focus { background-color: var(--surface); color: var(--text); border-color: var(--primary); }
+.form-control::placeholder { color: var(--muted); }
+.btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--field-border);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--chip);
+  --bs-btn-hover-border-color: var(--field-border);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-bg: var(--chip-h);
+}
+.alert-success { --bs-alert-color: var(--ok); --bs-alert-bg: var(--ok-bg); --bs-alert-border-color: var(--ok); }
+.alert-danger { --bs-alert-color: var(--red); --bs-alert-bg: var(--red-bg); --bs-alert-border-color: var(--red); }
+.alert-warning { --bs-alert-color: var(--amber); --bs-alert-bg: var(--amber-bg); --bs-alert-border-color: var(--amber); }
+.alert-info { --bs-alert-color: var(--blue); --bs-alert-bg: var(--blue-bg); --bs-alert-border-color: var(--blue); }
 
 /* Nút bấm chuẩn bo góc 14px */
 .btn {
@@ -374,25 +392,31 @@ body {
 }
 
 .btn-primary {
-  --bs-btn-bg: #2c4fd9;
-  --bs-btn-border-color: #2c4fd9;
-  --bs-btn-hover-bg: #213fb8;
-  --bs-btn-hover-border-color: #213fb8;
-  --bs-btn-active-bg: #1b359e;
-  --bs-btn-active-border-color: #1b359e;
-  box-shadow: 0 3px 10px rgba(44, 79, 217, 0.22);
+  --bs-btn-color: var(--on-primary);
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary-d);
+  --bs-btn-hover-border-color: var(--primary-d);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary-d);
+  --bs-btn-active-border-color: var(--primary-d);
+  box-shadow: var(--shadow);
 }
 
 .btn-outline-primary {
-  --bs-btn-color: #2c4fd9;
-  --bs-btn-border-color: #2c4fd9;
-  --bs-btn-hover-bg: #2c4fd9;
-  --bs-btn-hover-border-color: #2c4fd9;
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary);
 }
 
 /* Viền focus rõ cho bàn phím (WCAG 2.1 AA) */
 :focus-visible {
-  outline: 3px solid #2c4fd9 !important;
+  outline: 3px solid var(--primary) !important;
   outline-offset: 2px !important;
 }
 
@@ -401,12 +425,12 @@ body {
   position: absolute;
   left: 0.75rem;
   top: -5rem;
-  background: #ffffff;
-  color: #18203a;
+  background: var(--surface);
+  color: var(--text);
   font-weight: 600;
   padding: 0.6rem 1.1rem;
   border-radius: 14px;
-  border: 2px solid #2c4fd9;
+  border: 2px solid var(--primary);
   box-shadow: 0 6px 20px rgba(24, 32, 58, 0.16);
   z-index: 1050;
   text-decoration: none;
@@ -420,11 +444,10 @@ body {
   position: sticky;
   top: 0;
   z-index: 1020;
-  background: rgba(255, 255, 255, 0.96);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
   backdrop-filter: blur(10px);
-  border-top: 3px solid #2c4fd9;
+  border-top: 3px solid var(--primary);
   border-bottom: 1px solid var(--tch-border);
-  padding-top: env(safe-area-inset-top, 0px);
   box-shadow: 0 4px 16px rgba(24, 32, 58, 0.04);
 }
 
@@ -434,11 +457,11 @@ body {
   gap: 0.65rem;
   font-weight: 700;
   font-size: 1.05rem;
-  color: #2c4fd9;
+  color: var(--primary);
   text-decoration: none;
 }
 .tch-brand:hover {
-  color: #1b359e;
+  color: var(--primary-d);
 }
 .tch-brand-mark {
   display: inline-flex;
@@ -447,7 +470,7 @@ body {
   width: 2.2rem;
   height: 2.2rem;
   border-radius: 11px;
-  background: linear-gradient(135deg, #2c4fd9 0%, #1b359e 100%);
+  background: var(--grad);
   color: #ffffff;
   box-shadow: 0 3px 8px rgba(44, 79, 217, 0.25);
 }
@@ -459,20 +482,20 @@ body {
 .tch-brand-title {
   font-weight: 700;
   font-size: 1.05rem;
-  color: #2c4fd9;
+  color: var(--primary);
 }
 /* Sửa lỗi chữ phụ "· Cổng học tập" bị nhỏ và lệch màu */
 .tch-brand-sub {
   font-size: 0.92rem;
   font-weight: 500;
-  color: #595959;
+  color: var(--muted);
 }
 
 .tch-link {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: #18203a;
+  color: var(--text);
   text-decoration: none;
   font-weight: 600;
   font-size: 0.9rem;
@@ -481,10 +504,10 @@ body {
 }
 .tch-link:hover {
   background: var(--tch-surface-subtle);
-  color: #2c4fd9;
+  color: var(--primary);
 }
 .tch-link[aria-current="page"] {
-  color: #2c4fd9;
+  color: var(--primary);
   background: var(--tch-primary-soft);
   box-shadow: inset 0 0 0 1.5px rgba(44, 79, 217, 0.24);
 }
@@ -506,15 +529,15 @@ body {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 9px;
-  background: #2c4fd9;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .tch-user-name {
   font-weight: 600;
-  color: #18203a;
+  color: var(--text);
 }
 .tch-user-role {
-  color: #595959;
+  color: var(--muted);
   font-weight: 500;
   padding-left: 0.5rem;
   border-left: 1px solid var(--tch-border-strong);
@@ -550,7 +573,7 @@ body {
   position: relative;
   overflow: hidden;
   border-radius: 22px;
-  background: linear-gradient(125deg, #182e82 0%, #2c4fd9 60%, #3b63f7 100%);
+  background: var(--grad);
   color: #ffffff;
   padding: 1.5rem 2rem;
   margin-bottom: 1.25rem;
@@ -628,13 +651,13 @@ body {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1rem 1.5rem;
-  background: #ffffff;
+  background: var(--surface);
   border-bottom: 1px solid var(--tch-border);
 }
 .tch-card-header-title {
   font-size: 1rem;
   font-weight: 700;
-  color: #18203a;
+  color: var(--text);
   margin: 0;
   display: flex;
   align-items: center;
@@ -645,7 +668,7 @@ body {
   background: transparent;
   border: none;
   padding: 0;
-  color: #595959;
+  color: var(--muted);
   font-size: 0.85rem;
   font-weight: 500;
   user-select: none;
@@ -657,7 +680,7 @@ body {
 .tch-assignment-table th,
 .tch-assignment-table td {
   padding: 0.9rem 1.5rem;
-  border-bottom: 1px solid #e5ebf7;
+  border-bottom: 1px solid var(--line);
 }
 .tch-assignment-table tbody tr:last-child th,
 .tch-assignment-table tbody tr:last-child td {
@@ -665,7 +688,7 @@ body {
 }
 .tch-assignment-table thead th {
   background: var(--tch-surface-subtle);
-  color: #595959;
+  color: var(--muted);
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -678,7 +701,7 @@ body {
   transition: background-color 0.15s ease;
 }
 .tch-assignment-table tbody tr:hover {
-  background-color: #f4f8ff;
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
 }
 
 .tch-class-tile {
@@ -694,13 +717,13 @@ body {
   height: 2.3rem;
   border-radius: 12px;
   background: var(--tch-primary-soft);
-  color: #2c4fd9;
+  color: var(--primary);
   border: 1px solid rgba(44, 79, 217, 0.2);
 }
 .tch-class-name {
   font-size: 1.02rem;
   font-weight: 700;
-  color: #18203a;
+  color: var(--text);
 }
 
 .tch-grade-badge {
@@ -711,7 +734,7 @@ body {
   background: var(--tch-surface-subtle);
   border: 1px solid var(--tch-border);
   border-radius: 12px;
-  color: #18203a;
+  color: var(--text);
   font-weight: 600;
   font-size: 0.84rem;
 }
@@ -721,14 +744,14 @@ body {
   align-items: center;
   gap: 0.5rem;
   font-weight: 700;
-  color: #18203a;
+  color: var(--text);
   font-size: 0.95rem;
 }
 .tch-subject-dot {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: #2c4fd9;
+  background: var(--primary);
 }
 
 .tch-type-badge {
@@ -736,17 +759,17 @@ body {
   align-items: center;
   gap: 0.35rem;
   padding: 0.28rem 0.75rem;
-  background: #eef8f3;
-  border: 1px solid #b7e1cd;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-bg);
   border-radius: 12px;
-  color: #145939;
+  color: var(--ok);
   font-size: 0.82rem;
   font-weight: 600;
 }
 
 /* ==================== TRANG BẢNG ĐIỂM (SHEET HEADER & TOOLBAR GỌN GÀNG) ==================== */
 .tch-sheet-header-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--tch-border);
   border-radius: 22px;
   padding: 0.95rem 1.35rem;
@@ -761,7 +784,7 @@ body {
   gap: 0.5rem;
   padding-bottom: 0.7rem;
   margin-bottom: 0.75rem;
-  border-bottom: 1px solid #eaeff9;
+  border-bottom: 1px solid var(--line);
 }
 .tch-back-link {
   display: inline-flex;
@@ -769,7 +792,7 @@ body {
   gap: 0.35rem;
   font-size: 0.82rem;
   font-weight: 600;
-  color: #2c4fd9;
+  color: var(--primary);
   text-decoration: none;
   padding: 0.28rem 0.75rem;
   background: var(--tch-primary-soft);
@@ -777,8 +800,8 @@ body {
   border-radius: 14px;
 }
 .tch-back-link:hover {
-  background: #2c4fd9;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .tch-sheet-main-bar {
@@ -804,7 +827,7 @@ body {
   width: 2.85rem;
   height: 2.85rem;
   border-radius: 14px;
-  background: linear-gradient(135deg, #2c4fd9 0%, #1b359e 100%);
+  background: var(--grad);
   color: #ffffff;
   font-weight: 700;
   font-size: 0.95rem;
@@ -826,12 +849,12 @@ body {
   border-radius: 10px;
   background: var(--tch-surface-subtle);
   border: 1px solid var(--tch-border);
-  color: #595959;
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 500;
 }
 .tch-meta-pill strong {
-  color: #18203a;
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -845,31 +868,31 @@ body {
 }
 .tch-semester-nav .nav-link {
   border-radius: 11px;
-  color: #18203a;
+  color: var(--text);
   font-weight: 600;
   font-size: 0.85rem;
   padding: 0.38rem 1rem;
 }
 .tch-semester-nav .nav-link:hover:not(.active) {
-  color: #2c4fd9;
-  background: rgba(255, 255, 255, 0.65);
+  color: var(--primary);
+  background: var(--chip-h);
 }
 .tch-semester-nav .nav-link.active {
-  background: #2c4fd9;
-  color: #ffffff;
+  background: var(--primary);
+  color: var(--on-primary);
   box-shadow: 0 2px 6px rgba(44, 79, 217, 0.28);
 }
 
 /* Thanh hướng dẫn & Chú giải (Xếp ngang gọn gàng trên màn hình lớn, không rớt dòng) */
 .tch-hint {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--tch-border);
-  border-left: 4px solid #2c4fd9;
+  border-left: 4px solid var(--primary);
   border-radius: 16px;
   padding: 0.65rem 1.15rem;
   margin-bottom: 0.85rem;
   font-size: 0.82rem;
-  color: #595959;
+  color: var(--muted);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -883,14 +906,14 @@ body {
   }
 }
 .tch-hint strong {
-  color: #18203a;
+  color: var(--text);
 }
 .tch-kbd {
   display: inline-block;
   padding: 0.05rem 0.4rem;
   font-size: 0.74rem;
   font-weight: 700;
-  color: #18203a;
+  color: var(--text);
   background-color: var(--tch-surface-subtle);
   border: 1px solid var(--tch-border-strong);
   border-bottom-width: 2px;
@@ -914,7 +937,7 @@ body {
   border-radius: 11px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #18203a;
+  color: var(--text);
   white-space: nowrap;
 }
 .tch-legend-swatch {
@@ -928,25 +951,25 @@ body {
   font-weight: 700;
 }
 .tch-legend-empty {
-  border: 1.5px dashed #6c7a96;
-  background: #ffffff;
-  color: #595959;
+  border: 1.5px dashed var(--muted);
+  background: var(--surface);
+  color: var(--muted);
 }
 .tch-legend-draft {
-  border: 1.5px solid #2c4fd9;
+  border: 1.5px solid var(--primary);
   background: var(--tch-primary-soft);
   color: var(--tch-primary-dark);
 }
 .tch-legend-locked {
   border: 1.5px solid var(--tch-locked-border);
   background: var(--tch-locked-bg);
-  color: #18203a;
+  color: var(--text);
 }
 
 /* ==================== BẢNG NHẬP ĐIỂM CHUYÊN NGHIỆP ==================== */
 .score-table {
-  --bs-table-bg: #ffffff;
-  --bs-table-hover-bg: #edf2fc;
+  --bs-table-bg: var(--surface);
+  --bs-table-hover-bg: color-mix(in srgb, var(--primary) 8%, var(--surface));
   border-collapse: separate;
   border-spacing: 0;
   margin-bottom: 0;
@@ -956,8 +979,8 @@ body {
   vertical-align: middle;
   white-space: nowrap;
   padding: 0.45rem 0.55rem;
-  border-bottom: 1px solid #e3eaf6;
-  border-right: 1px solid #edf1fa;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
 }
 .score-table th:last-child,
 .score-table td:last-child {
@@ -971,35 +994,35 @@ body {
 /* Dòng chẵn lẻ và tô nền nhẹ cho 2 cột trọng số cao (GK, CK) */
 .score-table tbody tr:nth-child(even) td,
 .score-table tbody tr:nth-child(even) th {
-  background-color: #fafbff;
+  background-color: color-mix(in srgb, var(--primary) 2%, var(--surface));
 }
 .score-table tbody td:nth-last-child(2) {
-  background-color: #f7f9ff;
+  background-color: color-mix(in srgb, var(--primary) 4%, var(--surface));
 }
 .score-table tbody td:last-child {
-  background-color: #f3f7ff;
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
 }
 .score-table tbody tr:nth-child(even) td:nth-last-child(2) {
-  background-color: #f2f6ff;
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--surface));
 }
 .score-table tbody tr:nth-child(even) td:last-child {
-  background-color: #eef3ff;
+  background-color: color-mix(in srgb, var(--primary) 7%, var(--surface));
 }
 
 .score-table tbody tr:hover th,
 .score-table tbody tr:hover td {
-  background-color: #e9f0fe !important;
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--surface)) !important;
 }
 .score-table tbody tr:focus-within th,
 .score-table tbody tr:focus-within td {
-  background-color: #e0ebfe !important;
+  background-color: color-mix(in srgb, var(--primary) 14%, var(--surface)) !important;
 }
 
 /* Tiêu đề cột bảng điểm */
 .score-table thead th {
   text-align: center;
-  background: #eaf0fc;
-  color: #18203a;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  color: var(--text);
   font-size: 0.8rem;
   font-weight: 700;
   padding: 0.7rem 0.6rem;
@@ -1019,27 +1042,27 @@ body {
   display: inline-block;
   padding: 0.2rem 0.65rem;
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--tch-border-strong);
-  color: #18203a;
+  color: var(--text);
   font-weight: 700;
 }
 /* Phân biệt rõ cột Giữa kỳ (GK) và Cuối kỳ (CK) */
 .score-table thead th[data-col="GK"] {
-  background: #e1e9ff;
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
 }
 .score-table thead th[data-col="GK"] .score-col-badge {
-  background: #2c4fd9;
-  border-color: #2c4fd9;
-  color: #ffffff;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .score-table thead th[data-col="CK"] {
-  background: #d8e3ff;
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
 }
 .score-table thead th[data-col="CK"] .score-col-badge {
-  background: #182e82;
-  border-color: #182e82;
-  color: #ffffff;
+  background: var(--primary-d);
+  border-color: var(--primary-d);
+  color: var(--on-primary);
 }
 
 .score-table tbody th {
@@ -1059,12 +1082,12 @@ body {
   left: 0;
   z-index: 2;
   min-width: 15.5rem;
-  background-color: #ffffff;
+  background-color: var(--surface);
   border-right: 2px solid var(--tch-border-strong);
   box-shadow: 4px 0 10px rgba(24, 32, 58, 0.04);
 }
 .score-table thead th:first-child {
-  background-color: #eaf0fc;
+  background-color: color-mix(in srgb, var(--primary) 9%, var(--surface));
   z-index: 3;
 }
 
@@ -1082,14 +1105,14 @@ body {
   background: var(--tch-surface-subtle);
   border: 1px solid var(--tch-border);
   border-radius: 8px;
-  color: #595959;
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .score-name {
   font-weight: 600;
-  color: #18203a;
+  color: var(--text);
   font-size: 0.88rem;
 }
 
@@ -1109,12 +1132,12 @@ body {
   gap: 0.2rem;
   padding: 0.18rem 0.25rem;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--tch-border);
   box-shadow: 0 1px 3px rgba(24, 32, 58, 0.03);
 }
 .score-capsule:focus-within {
-  border-color: #2c4fd9;
+  border-color: var(--primary);
   box-shadow: 0 3px 10px rgba(44, 79, 217, 0.15);
 }
 
@@ -1137,26 +1160,26 @@ body {
   padding: 0.15rem 0.3rem;
   color: var(--tch-primary-dark);
   background-color: var(--tch-primary-soft);
-  border: 1.5px solid #2c4fd9;
+  border: 1.5px solid var(--primary);
 }
 .score-input::placeholder {
-  color: #595959;
+  color: var(--muted);
   font-weight: 500;
 }
 
 /* Ô trống chưa có điểm (value=""): viền nét đứt trên nền sáng */
 .score-input[value=""] {
-  background-color: #f8faff;
-  border: 1.5px dashed #7684a3;
-  color: #18203a;
+  background-color: color-mix(in srgb, var(--primary) 3%, var(--surface));
+  border: 1.5px dashed var(--muted);
+  color: var(--text);
   font-weight: 600;
 }
 
 .score-input:focus {
-  background-color: #ffffff;
+  background-color: var(--surface);
   border-style: solid;
-  border-color: #2c4fd9;
-  color: #18203a;
+  border-color: var(--primary);
+  color: var(--text);
   box-shadow: none;
 }
 
@@ -1170,7 +1193,7 @@ body {
 }
 
 .score-save-btn {
-  color: #2c4fd9;
+  color: var(--primary);
   border: 1px solid transparent;
   background-color: var(--tch-primary-soft);
   box-shadow: none;
@@ -1178,9 +1201,9 @@ body {
 .score-form:focus-within .score-save-btn,
 .score-save-btn:hover,
 .score-save-btn:focus-visible {
-  background-color: #2c4fd9;
-  border-color: #2c4fd9;
-  color: #ffffff;
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .score-delete {
@@ -1194,7 +1217,7 @@ body {
 }
 .score-delete:hover,
 .score-delete:focus-visible {
-  color: #ffffff;
+  color: var(--surface);
   background-color: var(--tch-danger);
   border-color: var(--tch-danger);
   text-decoration: none;
@@ -1215,10 +1238,10 @@ body {
   font-weight: 700;
   font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
-  color: #18203a;
+  color: var(--text);
 }
 .score-lock {
-  color: #595959;
+  color: var(--muted);
   flex: none;
 }
 
@@ -1231,8 +1254,8 @@ body {
   height: 2.05rem;
   border-radius: 14px;
   border: 1.5px dashed var(--tch-border);
-  background: #fafbfe;
-  color: #595959;
+  background: var(--surface);
+  color: var(--muted);
   font-weight: 600;
 }
 
@@ -1269,12 +1292,20 @@ body {
 .tch-user-menu{position:relative}
 .tch-user-menu>summary{list-style:none;cursor:pointer}
 .tch-user-menu>summary::-webkit-details-marker{display:none}
-.tch-user-menu>summary::after{content:"";width:.45rem;height:.45rem;margin-left:.25rem;border-right:2px solid #595959;border-bottom:2px solid #595959;transform:rotate(45deg) translateY(-2px)}
+.tch-user-menu>summary::after{content:"";width:.45rem;height:.45rem;margin-left:.25rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
 .tch-user-menu[open]>summary::after{transform:rotate(-135deg)}
-.tch-user-list{position:absolute;right:0;top:calc(100% + .5rem);z-index:1030;min-width:12rem;margin:0;padding:.4rem;list-style:none;background:#ffffff;border:1px solid var(--tch-border);border-radius:14px;box-shadow:0 8px 24px rgba(24,32,58,.12)}
+.tch-user-list{position:absolute;right:0;top:calc(100% + .5rem);z-index:1030;min-width:12rem;margin:0;padding:.4rem;list-style:none;background:var(--surface);border:1px solid var(--tch-border);border-radius:14px;box-shadow:0 8px 24px rgba(24,32,58,.12)}
 .tch-user-list form{margin:0}
-.tch-user-list a,.tch-user-list button{display:block;width:100%;padding:.5rem .75rem;border:0;border-radius:10px;background:none;color:#18203a;font:inherit;font-size:.9rem;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
-.tch-user-list a:hover,.tch-user-list button:hover{background:var(--tch-primary-soft);color:#2c4fd9}
+.tch-user-list a,.tch-user-list button{display:block;width:100%;padding:.5rem .75rem;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.tch-user-list a:hover,.tch-user-list button:hover{background:var(--tch-primary-soft);color:var(--primary)}
+
+/* ==================== TÌM HỌC SINH VÀ ĐẾM Ô TRỐNG (Thẻ 11 nhóm 4) ==================== */
+.tch-search{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:.75rem}
+.tch-search .form-control{width:min(20rem,100%)}
+.tch-search-result{color:var(--muted);font-size:.85rem}
+.score-empty-count{display:block;margin-top:.25rem;color:var(--muted);font-size:.72rem;font-weight:600}
+.tch-user-menu>summary::after{border-color:var(--muted)}
+
 
 === FILE: public\js\password-toggle.js
 // Bật/tắt hiển thị mật khẩu cho mọi nút .toggle-password (nút trỏ tới ô nhập qua aria-controls).
@@ -1767,6 +1798,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
 </head>
 <body>
@@ -1826,6 +1858,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 </main>
 </body>
 </html>
+
 
 === FILE: resources\views\layouts\guest.blade.php
 <!DOCTYPE html>
@@ -1958,6 +1991,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
 </head>
 <body>
@@ -2041,6 +2075,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 </main>
 </body>
 </html>
+
 
 === FILE: resources\views\notifications\index.blade.php
 @extends($layout)
@@ -3212,6 +3247,24 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
         $columns[] = ['type' => \App\Enums\ScoreType::Midterm, 'seq' => 1, 'label' => 'GK'];
         $columns[] = ['type' => \App\Enums\ScoreType::Final, 'seq' => 1, 'label' => 'CK'];
     }
+
+    // Số ô trống mỗi cột, tính trên cả lớp (không đổi theo ô tìm kiếm).
+    $emptyCounts = [];
+    foreach ($columns as $col) {
+        $emptyCounts[$col['label']] = $sheet->students
+            ->filter(fn ($student) => $sheet->score($student->id, $col['type'], $col['seq']) === null)
+            ->count();
+    }
+
+    // Tìm theo tên hoặc mã, không phân biệt hoa thường và dấu. Lọc ở máy chủ nên không cần JavaScript.
+    $query = request()->query('q');
+    $query = is_string($query) ? trim($query) : '';
+    $normalize = static fn (string $text): string => mb_strtolower(\Illuminate\Support\Str::ascii($text));
+    $rows = $query === ''
+        ? $sheet->students
+        : $sheet->students->filter(
+            fn ($student) => str_contains($normalize($student->student_code.' '.$student->full_name), $normalize($query))
+        );
 @endphp
 
 <div class="tch-sheet-header-card">
@@ -3302,6 +3355,17 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @elseif (! $sheet->scorable)
   {{-- Không có cột điểm để hiển thị --}}
 @else
+  <form class="tch-search" method="GET" action="{{ route('teacher.scores.show', $assignment) }}" role="search">
+    <input type="hidden" name="semester" value="{{ $sheet->semester->id }}">
+    <label class="visually-hidden" for="q">Tìm học sinh theo tên hoặc mã</label>
+    <input class="form-control" id="q" type="search" name="q" value="{{ $query }}" maxlength="100" placeholder="Tìm theo tên hoặc mã học sinh">
+    <button class="btn btn-outline-primary" type="submit">Tìm</button>
+    @if ($query !== '')
+      <a class="btn btn-outline-secondary" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Bỏ lọc</a>
+      <span class="tch-search-result" role="status">Tìm thấy {{ $rows->count() }} trên {{ $sheet->students->count() }} học sinh.</span>
+    @endif
+  </form>
+
   <div class="tch-card tch-card-flush">
     <div class="table-responsive">
       <table class="table table-hover score-table mb-0"
@@ -3313,13 +3377,14 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
               <th scope="col" data-col="{{ $col['label'] }}" title="Điểm {{ $col['type']->label() }}">
                 <div class="score-col-header">
                   <span class="score-col-badge">{{ $col['label'] }}</span>
+                  <span class="score-empty-count">{{ $emptyCounts[$col['label']] > 0 ? $emptyCounts[$col['label']].' ô trống' : 'Đã đủ' }}</span>
                 </div>
               </th>
             @endforeach
           </tr>
         </thead>
         <tbody>
-          @foreach ($sheet->students as $student)
+          @foreach ($rows as $student)
             <tr>
               <th scope="row">
                 <div class="score-student-wrap">
@@ -3387,6 +3452,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @endif
 @endsection
 
+
 === FILE: resources\views\teacher\scores\unpublish.blade.php
 @extends('layouts.teacher')
 
@@ -3404,6 +3470,8 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     $reasonMax = \App\Services\Scores\ScorePublishService::REASON_MAX;
 @endphp
 
+<a class="tch-back-link mb-3" href="{{ $backUrl }}">&larr; Về bảng điểm</a>
+
 <div class="tch-card">
   <h1 class="h4 fw-bold mb-3">Thu hồi công bố điểm</h1>
 
@@ -3417,10 +3485,10 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     <dt class="col-sm-3">Cột điểm</dt>
     <dd class="col-sm-9">{{ $columnLabel }}</dd>
     <dt class="col-sm-3">Điểm</dt>
-    <dd class="col-sm-9"><strong>{{ $value }}</strong></dd>
+    <dd class="col-sm-9"><span class="score-locked">{{ $value }}</span></dd>
   </dl>
 
-  <p>
+  <p class="alert alert-warning tch-alert">
     Điểm sẽ quay về <strong>nháp</strong>: học sinh và phụ huynh không còn thấy điểm này cho đến khi bạn công bố lại.
     Việc thu hồi được ghi vào nhật ký kèm lý do.
   </p>
@@ -16245,6 +16313,252 @@ class TeacherScorePublishTest extends TestCase
 
             $this->assertSame(ScoreStatus::Published, $score->fresh()->status);
         }
+    }
+}
+
+
+=== FILE: tests\Feature\Scores\TeacherScoreSheetViewTest.php
+<?php
+
+namespace Tests\Feature\Scores;
+
+use App\Enums\ScoreStatus;
+use App\Enums\ScoreType;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\ClassStudent;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Score;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\SubjectLevel;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Thẻ 11 nhóm 4: giao diện giáo viên dùng bộ thiết kế chung, ô tìm học sinh, số ô trống mỗi cột.
+ */
+class TeacherScoreSheetViewTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const PERIODS = 70;
+
+    private School $school;
+
+    private AcademicYear $year;
+
+    private Semester $semester;
+
+    private SchoolClass $class;
+
+    private Subject $math;
+
+    private User $teacherUser;
+
+    private Teacher $teacher;
+
+    private TeachingAssignment $assignment;
+
+    private Student $student;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->school = School::factory()->create();
+
+        $this->year = $this->academicYear('2026-2027', '2026-09-05', '2027-05-31', true);
+        $this->semester = $this->semesterOf($this->year, 1, '2026-09-05', '2027-01-15');
+
+        $this->class = $this->classNamed('12A1', $this->year);
+        $this->math = $this->subject('TOAN');
+
+        [$this->teacherUser, $this->teacher] = $this->teacher('GV001');
+        $this->assignment = $this->assign($this->teacher, $this->class, $this->math);
+
+        $this->student = $this->student('HS001', $this->class, $this->year);
+    }
+
+    // ---------------------------------------------------------------- dựng dữ liệu
+
+    private function academicYear(string $name, string $start, string $end, bool $current): AcademicYear
+    {
+        return AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => $name,
+            'start_date' => $start,
+            'end_date' => $end,
+            'is_current' => $current,
+        ]);
+    }
+
+    private function semesterOf(AcademicYear $year, int $number, string $start, string $end): Semester
+    {
+        return Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'number' => $number,
+            'start_date' => $start,
+            'end_date' => $end,
+        ]);
+    }
+
+    private function classNamed(string $name, AcademicYear $year, int $gradeLevel = 12): SchoolClass
+    {
+        return SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'name' => $name,
+            'grade_level' => $gradeLevel,
+        ]);
+    }
+
+    private function subject(string $code): Subject
+    {
+        $subject = Subject::forceCreate([
+            'school_id' => $this->school->id,
+            'code' => $code,
+            'name' => "Mon {$code}",
+            'type' => SubjectType::Scored,
+        ]);
+
+        SubjectLevel::create(['subject_id' => $subject->id, 'grade_level' => 12, 'periods_per_year' => self::PERIODS]);
+
+        return $subject;
+    }
+
+    /** @return array{0: User, 1: Teacher} */
+    private function teacher(string $code): array
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $user->id,
+            'teacher_code' => $code,
+            'full_name' => "Giao vien {$code}",
+        ]);
+
+        return [$user, $teacher];
+    }
+
+    private function assign(Teacher $teacher, SchoolClass $class, Subject $subject): TeachingAssignment
+    {
+        return TeachingAssignment::create([
+            'school_id' => $this->school->id,
+            'teacher_id' => $teacher->id,
+            'class_id' => $class->id,
+            'subject_id' => $subject->id,
+        ]);
+    }
+
+    private function student(string $code, SchoolClass $class, AcademicYear $year): Student
+    {
+        $student = Student::create([
+            'school_id' => $this->school->id,
+            'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}",
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::create([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $year->id,
+        ]);
+
+        return $student;
+    }
+
+    private function scoreOf(
+        Student $student,
+        Subject $subject,
+        ScoreType $type = ScoreType::Regular,
+        int $seq = 1,
+        string $value = '7.00',
+        ScoreStatus $status = ScoreStatus::Draft,
+    ): Score {
+        return Score::create([
+            'school_id' => $this->school->id,
+            'student_id' => $student->id,
+            'subject_id' => $subject->id,
+            'semester_id' => $this->semester->id,
+            'type' => $type,
+            'seq' => $seq,
+            'value' => $value,
+            'score_date' => '2026-10-01',
+            'status' => $status,
+        ]);
+    }
+
+    private function sheet(array $query = []): string
+    {
+        return $this->actingAs($this->teacherUser)
+            ->get(route('teacher.scores.show', ['assignment' => $this->assignment, 'semester' => $this->semester->id] + $query))
+            ->assertOk()
+            ->getContent();
+    }
+
+    public function test_layout_giao_vien_nap_design_css_truoc_teacher_css(): void
+    {
+        $content = $this->sheet();
+
+        $design = strpos($content, 'css/design.css');
+
+        $this->assertNotFalse($design);
+        $this->assertLessThan(strpos($content, 'css/teacher.css'), $design);
+    }
+
+    public function test_tim_theo_ma_chi_hien_hoc_sinh_khop(): void
+    {
+        $this->student('HS002', $this->class, $this->year);
+
+        $content = $this->sheet(['q' => 'hs002']);
+
+        $this->assertStringContainsString('Hoc sinh HS002', $content);
+        $this->assertStringNotContainsString('Hoc sinh HS001', $content);
+        $this->assertStringContainsString('Tìm thấy 1 trên 2 học sinh.', $content);
+    }
+
+    public function test_tim_khong_phan_biet_dau(): void
+    {
+        $this->student->forceFill(['full_name' => 'Nguyễn Văn Đức'])->save();
+
+        $this->assertStringContainsString('Nguyễn Văn Đức', $this->sheet(['q' => 'duc']));
+    }
+
+    public function test_tim_khong_thay_ai_thi_bao_0(): void
+    {
+        $this->assertStringContainsString('Tìm thấy 0 trên 1 học sinh.', $this->sheet(['q' => 'khongco']));
+    }
+
+    public function test_q_dang_mang_thi_bo_qua(): void
+    {
+        $this->assertStringContainsString('Hoc sinh HS001', $this->sheet(['q' => ['x']]));
+    }
+
+    public function test_dau_cot_hien_so_o_trong_cua_ca_lop_ke_ca_khi_dang_loc(): void
+    {
+        $this->student('HS002', $this->class, $this->year);
+        $this->scoreOf($this->student, $this->math, ScoreType::Midterm);
+
+        $content = $this->sheet(['q' => 'HS001']);
+
+        $this->assertStringContainsString('1 ô trống', $content);
+        $this->assertStringContainsString('2 ô trống', $content);
+    }
+
+    public function test_cot_du_diem_hien_da_du(): void
+    {
+        $this->scoreOf($this->student, $this->math, ScoreType::Midterm);
+
+        $this->assertStringContainsString('Đã đủ', $this->sheet());
     }
 }
 

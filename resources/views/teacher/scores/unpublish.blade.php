@@ -14,6 +14,8 @@
     $reasonMax = \App\Services\Scores\ScorePublishService::REASON_MAX;
 @endphp
 
+<a class="tch-back-link mb-3" href="{{ $backUrl }}">&larr; Về bảng điểm</a>
+
 <div class="tch-card">
   <h1 class="h4 fw-bold mb-3">Thu hồi công bố điểm</h1>
 
@@ -27,10 +29,10 @@
     <dt class="col-sm-3">Cột điểm</dt>
     <dd class="col-sm-9">{{ $columnLabel }}</dd>
     <dt class="col-sm-3">Điểm</dt>
-    <dd class="col-sm-9"><strong>{{ $value }}</strong></dd>
+    <dd class="col-sm-9"><span class="score-locked">{{ $value }}</span></dd>
   </dl>
 
-  <p>
+  <p class="alert alert-warning tch-alert">
     Điểm sẽ quay về <strong>nháp</strong>: học sinh và phụ huynh không còn thấy điểm này cho đến khi bạn công bố lại.
     Việc thu hồi được ghi vào nhật ký kèm lý do.
   </p>

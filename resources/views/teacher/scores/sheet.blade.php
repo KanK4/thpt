@@ -23,6 +23,24 @@
         $columns[] = ['type' => \App\Enums\ScoreType::Midterm, 'seq' => 1, 'label' => 'GK'];
         $columns[] = ['type' => \App\Enums\ScoreType::Final, 'seq' => 1, 'label' => 'CK'];
     }
+
+    // Số ô trống mỗi cột, tính trên cả lớp (không đổi theo ô tìm kiếm).
+    $emptyCounts = [];
+    foreach ($columns as $col) {
+        $emptyCounts[$col['label']] = $sheet->students
+            ->filter(fn ($student) => $sheet->score($student->id, $col['type'], $col['seq']) === null)
+            ->count();
+    }
+
+    // Tìm theo tên hoặc mã, không phân biệt hoa thường và dấu. Lọc ở máy chủ nên không cần JavaScript.
+    $query = request()->query('q');
+    $query = is_string($query) ? trim($query) : '';
+    $normalize = static fn (string $text): string => mb_strtolower(\Illuminate\Support\Str::ascii($text));
+    $rows = $query === ''
+        ? $sheet->students
+        : $sheet->students->filter(
+            fn ($student) => str_contains($normalize($student->student_code.' '.$student->full_name), $normalize($query))
+        );
 @endphp
 
 <div class="tch-sheet-header-card">
@@ -113,6 +131,17 @@
 @elseif (! $sheet->scorable)
   {{-- Không có cột điểm để hiển thị --}}
 @else
+  <form class="tch-search" method="GET" action="{{ route('teacher.scores.show', $assignment) }}" role="search">
+    <input type="hidden" name="semester" value="{{ $sheet->semester->id }}">
+    <label class="visually-hidden" for="q">Tìm học sinh theo tên hoặc mã</label>
+    <input class="form-control" id="q" type="search" name="q" value="{{ $query }}" maxlength="100" placeholder="Tìm theo tên hoặc mã học sinh">
+    <button class="btn btn-outline-primary" type="submit">Tìm</button>
+    @if ($query !== '')
+      <a class="btn btn-outline-secondary" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Bỏ lọc</a>
+      <span class="tch-search-result" role="status">Tìm thấy {{ $rows->count() }} trên {{ $sheet->students->count() }} học sinh.</span>
+    @endif
+  </form>
+
   <div class="tch-card tch-card-flush">
     <div class="table-responsive">
       <table class="table table-hover score-table mb-0"
@@ -124,13 +153,14 @@
               <th scope="col" data-col="{{ $col['label'] }}" title="Điểm {{ $col['type']->label() }}">
                 <div class="score-col-header">
                   <span class="score-col-badge">{{ $col['label'] }}</span>
+                  <span class="score-empty-count">{{ $emptyCounts[$col['label']] > 0 ? $emptyCounts[$col['label']].' ô trống' : 'Đã đủ' }}</span>
                 </div>
               </th>
             @endforeach
           </tr>
         </thead>
         <tbody>
-          @foreach ($sheet->students as $student)
+          @foreach ($rows as $student)
             <tr>
               <th scope="row">
                 <div class="score-student-wrap">
