@@ -259,6 +259,73 @@ main>.ds-card,main>.ds-alert{margin-bottom:var(--s4)}
 @media(min-width:900px){.split{grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:start}}
 .ds-progress{margin:var(--s1) 0}
 
+/* ---- Thẻ 11 N3: Mục tiêu, Tổ hợp, Trợ lý AI, Cá nhân, Thông báo ---- */
+main form button.ds-btn--soft[type="submit"]{background:var(--soft);color:var(--primary);box-shadow:none}
+main form button.ds-btn--soft[type="submit"]:hover{background:var(--primary);color:var(--on-primary)}
+main form button.ds-btn--danger[type="submit"]{background:var(--red-bg);color:var(--red);box-shadow:none}
+main form button.ds-btn--danger[type="submit"]:hover{background:var(--red);color:var(--surface)}
+main form button.ds-btn--sm[type="submit"]{min-height:36px;padding:6px 14px;font-size:var(--fs-sm)}
+main [aria-invalid="true"]{border-color:var(--red)}
+.field{margin-bottom:var(--s4)}
+.form-grid{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:end}
+.form-grid .field{margin-bottom:0}
+.form-grid select,.form-grid input[type="text"]{max-width:none}
+.sec{margin-bottom:var(--s5)}
+.sec>h2{margin:0 0 var(--s3);font-size:var(--fs-lg);font-weight:600}
+
+/* Mục tiêu */
+.items{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s4) var(--s5);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.item form{margin:0}
+.item-end{display:flex;align-items:center;gap:var(--s3)}
+.target{font-size:1.5rem;font-weight:700;line-height:1.2;color:var(--primary)}
+
+/* Tổ hợp */
+.combos{display:grid;gap:var(--s4);grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:var(--s3)}
+.combos>.ds-card{animation:ds-up .5s both}
+.combo{display:flex;flex-direction:column;gap:var(--s2);height:100%}
+.combo h3{margin:0;font-size:var(--fs-lg);font-weight:600}
+.combo .row{margin-bottom:0}
+.combo-total{margin:0;font-size:1.5rem;font-weight:700;line-height:1.2}
+.combo .note{margin:0}
+.combo form{margin:auto 0 0;padding-top:var(--s2)}
+
+/* Trợ lý AI */
+@media(min-width:900px){.split--chat{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.chat{display:flex;flex-direction:column;gap:var(--s3);max-height:60vh;overflow-y:auto;padding:var(--s2) 0 var(--s4)}
+.msg{max-width:min(85%,640px);padding:var(--s3) var(--s4);border-radius:18px}
+.msg small{display:block;margin-bottom:2px;font-size:.8125rem;font-weight:600}
+.msg p{margin:0;white-space:pre-line}
+.msg--me{align-self:flex-end;background:var(--primary);color:var(--on-primary);border-bottom-right-radius:6px}
+.msg--ai{align-self:flex-start;background:var(--chip);border-bottom-left-radius:6px}
+.msg--ai small{color:var(--muted)}
+.chat-form{margin-top:var(--s3)}
+main textarea{width:100%;min-height:88px;font:inherit;color:var(--text);background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;resize:vertical;transition:border-color .2s}
+main textarea:hover{border-color:var(--primary)}
+.list a[aria-current="true"]{color:var(--primary);font-weight:600}
+
+/* Cá nhân */
+.info{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:var(--s3) 0 0}
+.info>div{padding:var(--s3) var(--s4);border-radius:var(--r-ctl);background:var(--chip)}
+.info dt{font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+.info dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.password-field{position:relative;display:grid;max-width:360px}
+main .password-field input[type="password"],main .password-field input[type="text"]{max-width:none;padding-right:56px}
+.password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
+.toggle-password{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
+.toggle-password:hover{color:var(--text);background:var(--chip-h)}
+.toggle-password[aria-pressed="false"] .eye-off,.toggle-password[aria-pressed="true"] .eye-on{display:none}
+
+/* Thông báo */
+.inbox{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
+.inbox-item{display:grid;gap:var(--s1);padding:var(--s4) var(--s5);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.inbox-item.is-unread{border-color:var(--primary);background:var(--soft)}
+.inbox-item p{margin:0}
+.inbox-item form{margin:var(--s2) 0 0}
+.inbox-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
+.inbox-head b{display:flex;align-items:center;gap:var(--s2)}
+.dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--primary)}
+
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
 :root {
@@ -1994,20 +2061,44 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </div>
 
   @if (session('status'))
-    <div class="alert a-goal" role="status"><div><b>Đã xong</b><p>{{ session('status') }}</p></div></div>
+    <div class="ds-alert ds-alert--ok" role="status">
+      <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+      <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
+    </div>
   @endif
 @else
   <h1 class="h4 fw-bold mb-3">Thông báo</h1>
 @endif
 
-<section class="{{ $plain ? 'card' : 'tch-card mb-3' }}" aria-labelledby="h-notes">
+<section class="{{ $plain ? 'ds-card' : 'tch-card mb-3' }}" aria-labelledby="h-notes">
   <h2 id="h-notes" @if (! $plain) class="h5 fw-bold" @endif>Thông báo gần đây</h2>
   @if ($items === [])
     <p class="muted">Chưa có thông báo nào.</p>
-  @else
-    <ul class="{{ $plain ? 'list' : 'list-unstyled mb-0' }}">
+  @elseif ($plain)
+    <ul class="inbox">
       @foreach ($items as $item)
-        <li @if (! $plain) class="border-top py-3" @endif>
+        <li class="inbox-item @if (! $item->isRead()) is-unread @endif">
+          <div class="inbox-head">
+            <b>@if (! $item->isRead())<span class="dot" aria-hidden="true"></span>@endif{{ $item->title }}</b>
+            <span class="ds-badge @if ($item->isRead()) ds-badge--ok @endif">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
+          </div>
+          <small class="muted">{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
+          @if ($item->body)
+            <p>{{ $item->body }}</p>
+          @endif
+          @if (! $item->isRead())
+            <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
+              @csrf
+              <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Đánh dấu đã đọc</button>
+            </form>
+          @endif
+        </li>
+      @endforeach
+    </ul>
+  @else
+    <ul class="list-unstyled mb-0">
+      @foreach ($items as $item)
+        <li class="border-top py-3">
           <div class="row">
             <b>{{ $item->title }}</b>
             <span class="chip">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
@@ -2019,7 +2110,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
           @if (! $item->isRead())
             <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
               @csrf
-              <button type="submit" @if (! $plain) class="btn btn-sm btn-outline-primary" @endif>Đánh dấu đã đọc</button>
+              <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu đã đọc</button>
             </form>
           @endif
         </li>
@@ -2077,12 +2168,12 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 
 @section('content')
 @php
-    // Layout học sinh dùng student.css (không hiện thông báo và lỗi); hai layout còn lại dùng Bootstrap và tự hiện thông báo.
+    // Layout học sinh dùng design.css + student.css; hai layout còn lại dùng Bootstrap và tự hiện thông báo.
     $plain = $layout === 'layouts.student';
-    $card = $plain ? 'card' : 'tch-card mb-3';
+    $card = $plain ? 'ds-card' : 'tch-card mb-3';
     $field = $plain ? '' : 'form-control';
     $label = $plain ? '' : 'form-label fw-semibold';
-    $button = $plain ? '' : 'btn btn-primary';
+    $button = $plain ? 'ds-btn ds-btn--primary' : 'btn btn-primary';
     $rows = ['Họ tên' => $user->full_name, 'Tên đăng nhập' => $user->username, 'Vai trò' => $user->role->label()] + $details;
     $min = config('security.min_password_length');
 @endphp
@@ -2096,11 +2187,15 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </div>
 
   @if (session('status'))
-    <div class="alert a-goal" role="status"><div><b>Đã xong</b><p>{{ session('status') }}</p></div></div>
+    <div class="ds-alert ds-alert--ok" role="status">
+      <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+      <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
+    </div>
   @endif
 
   @if ($errors->any())
-    <div class="alert a-bad" role="alert">
+    <div class="ds-alert ds-alert--bad" role="alert">
+      <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
       <div>
         <b>Chưa đổi được mật khẩu</b>
         @foreach ($errors->all() as $message)
@@ -2115,9 +2210,17 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 
 <section class="{{ $card }}" aria-labelledby="h-info">
   <h2 id="h-info" @if (! $plain) class="h5 fw-bold" @endif>Thông tin tài khoản</h2>
-  @foreach ($rows as $name => $value)
-    <p><b>{{ $name }}:</b> {{ $value }}</p>
-  @endforeach
+  @if ($plain)
+    <dl class="info">
+      @foreach ($rows as $name => $value)
+        <div><dt>{{ $name }}</dt><dd>{{ $value }}</dd></div>
+      @endforeach
+    </dl>
+  @else
+    @foreach ($rows as $name => $value)
+      <p><b>{{ $name }}:</b> {{ $value }}</p>
+    @endforeach
+  @endif
 </section>
 
 <section id="doi-mat-khau" class="{{ $card }}" aria-labelledby="h-password">
@@ -2125,22 +2228,40 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   <form method="POST" action="{{ route('password.update') }}">
     @csrf
     @method('PUT')
-    <p>
-      <label class="{{ $label }}" for="current_password">Mật khẩu hiện tại</label><br>
-      <input class="{{ $field }}" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
-    </p>
-    <p>
-      <label class="{{ $label }}" for="password">Mật khẩu mới</label><br>
-      <input class="{{ $field }}" id="password" name="password" type="password" autocomplete="new-password" minlength="{{ $min }}" required>
-    </p>
-    <p>
-      <label class="{{ $label }}" for="password_confirmation">Nhập lại mật khẩu mới</label><br>
-      <input class="{{ $field }}" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
-    </p>
+    @if ($plain)
+      <div class="field">
+        @include('partials.password-field', ['id' => 'current_password', 'name' => 'current_password', 'label' => 'Mật khẩu hiện tại', 'autocomplete' => 'current-password', 'invalid' => $errors->has('current_password')])
+      </div>
+      <div class="field">
+        @include('partials.password-field', ['id' => 'password', 'name' => 'password', 'label' => 'Mật khẩu mới', 'autocomplete' => 'new-password', 'minlength' => $min, 'invalid' => $errors->has('password')])
+      </div>
+      <div class="field">
+        @include('partials.password-field', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'label' => 'Nhập lại mật khẩu mới', 'autocomplete' => 'new-password'])
+      </div>
+    @else
+      <p>
+        <label class="{{ $label }}" for="current_password">Mật khẩu hiện tại</label><br>
+        <input class="{{ $field }}" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+      </p>
+      <p>
+        <label class="{{ $label }}" for="password">Mật khẩu mới</label><br>
+        <input class="{{ $field }}" id="password" name="password" type="password" autocomplete="new-password" minlength="{{ $min }}" required>
+      </p>
+      <p>
+        <label class="{{ $label }}" for="password_confirmation">Nhập lại mật khẩu mới</label><br>
+        <input class="{{ $field }}" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+      </p>
+    @endif
     <button class="{{ $button }}" type="submit">Đổi mật khẩu</button>
   </form>
   <p class="note">Mật khẩu mới dài tối thiểu {{ $min }} ký tự và phải khác mật khẩu hiện tại.</p>
 </section>
+
+@if ($plain)
+  @push('scripts')
+    <script src="{{ asset('js/password-toggle.js') }}"></script>
+  @endpush
+@endif
 @endsection
 
 === FILE: resources\views\student\ai.blade.php
@@ -2157,7 +2278,8 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 </div>
 
 @if ($errors->any())
-  <div class="alert a-bad" role="alert">
+  <div class="ds-alert ds-alert--bad" role="alert">
+    <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
     <div>
       <b>Chưa gửi được</b>
       @foreach ($errors->all() as $message)
@@ -2168,56 +2290,56 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @endif
 
 @if (! $enabled)
-  <section class="card"><p class="muted">Trợ lý AI đang tắt.</p></section>
+  <section class="ds-card"><p class="muted">Trợ lý AI đang tắt.</p></section>
 @else
-  <section class="card" aria-labelledby="h-chat">
-    <h2 id="h-chat">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
-    @if ($messages->isEmpty())
-      <p class="muted">Hãy đặt câu hỏi đầu tiên cho trợ lý.</p>
-    @else
-      <ul class="list">
-        @foreach ($messages as $item)
-          <li>
-            <div class="row"><b>{{ $item->role->label() }}</b></div>
-            <p style="white-space:pre-line">{{ $item->content }}</p>
-          </li>
-        @endforeach
-      </ul>
-    @endif
-  </section>
-
-  <section class="card" aria-labelledby="h-form">
-    <h2 id="h-form">Gửi câu hỏi</h2>
-    <form method="POST" action="{{ route('student.ai.send', $student) }}">
-      @csrf
-      @if ($conversation)
-        <input type="hidden" name="conversation_id" value="{{ $conversation->id }}">
+  <div class="split split--chat">
+    <section class="ds-card" aria-labelledby="h-chat">
+      <h2 id="h-chat">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
+      @if ($messages->isEmpty())
+        <p class="muted">Hãy đặt câu hỏi đầu tiên cho trợ lý.</p>
+      @else
+        <div class="chat" role="log" aria-label="Nội dung cuộc trò chuyện">
+          @foreach ($messages as $item)
+            @php($mine = $item->role === \App\Enums\MessageRole::User)
+            <div class="msg {{ $mine ? 'msg--me' : 'msg--ai' }}">
+              <small>{{ $item->role->label() }}</small>
+              <p>{{ $item->content }}</p>
+            </div>
+          @endforeach
+        </div>
       @endif
-      <p>
-        <label for="message">Câu hỏi của bạn</label><br>
-        <textarea id="message" name="message" rows="3" maxlength="{{ config('ai.limits.message_max_chars') }}" required style="width:100%;max-width:560px">{{ old('message') }}</textarea>
-      </p>
-      <button type="submit">Gửi</button>
-    </form>
-    <p class="note">Trợ lý chỉ dựa trên điểm đã công bố và chỉ để tham khảo cho việc học.</p>
-  </section>
 
-  <section class="card" aria-labelledby="h-history">
-    <h2 id="h-history">Các cuộc trò chuyện</h2>
-    <p><a href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a></p>
-    @if ($conversations->isEmpty())
-      <p class="muted">Bạn chưa có cuộc trò chuyện nào.</p>
-    @else
-      <ul class="list">
-        @foreach ($conversations as $item)
-          <li>
-            <a href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}">{{ $item->title ?: 'Cuộc trò chuyện' }}</a>
-            <small>{{ $item->created_at->format('d/m/Y H:i') }}</small>
-          </li>
-        @endforeach
-      </ul>
-    @endif
-  </section>
+      <form class="chat-form" method="POST" action="{{ route('student.ai.send', $student) }}">
+        @csrf
+        @if ($conversation)
+          <input type="hidden" name="conversation_id" value="{{ $conversation->id }}">
+        @endif
+        <div class="field">
+          <label for="message">Câu hỏi của bạn</label>
+          <textarea id="message" name="message" rows="3" maxlength="{{ config('ai.limits.message_max_chars') }}" required>{{ old('message') }}</textarea>
+        </div>
+        <button class="ds-btn ds-btn--primary" type="submit">Gửi</button>
+      </form>
+      <p class="note">Trợ lý chỉ dựa trên điểm đã công bố và chỉ để tham khảo cho việc học.</p>
+    </section>
+
+    <section class="ds-card" aria-labelledby="h-history">
+      <h2 id="h-history">Các cuộc trò chuyện</h2>
+      <p><a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a></p>
+      @if ($conversations->isEmpty())
+        <p class="muted">Bạn chưa có cuộc trò chuyện nào.</p>
+      @else
+        <ul class="list">
+          @foreach ($conversations as $item)
+            <li>
+              <a href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}" @if ($conversation?->id === $item->id) aria-current="true" @endif>{{ $item->title ?: 'Cuộc trò chuyện' }}</a>
+              <small>{{ $item->created_at->format('d/m/Y H:i') }}</small>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+    </section>
+  </div>
 @endif
 @endsection
 
@@ -2328,11 +2450,15 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 </div>
 
 @if (session('status'))
-  <div class="alert a-goal" role="status"><div><b>Đã xong</b><p>{{ session('status') }}</p></div></div>
+  <div class="ds-alert ds-alert--ok" role="status">
+    <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+    <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
+  </div>
 @endif
 
 @if ($errors->any())
-  <div class="alert a-bad" role="alert">
+  <div class="ds-alert ds-alert--bad" role="alert">
+    <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
     <div>
       <b>Chưa lưu được</b>
       @foreach ($errors->all() as $message)
@@ -2342,68 +2468,70 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </div>
 @endif
 
-<section class="card" aria-labelledby="h-choices">
+<section class="sec" aria-labelledby="h-choices">
   <h2 id="h-choices">Tổ hợp đã chọn</h2>
   @if ($choices->isEmpty())
-    <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
+    <div class="ds-card"><p class="muted">Bạn chưa chọn tổ hợp nào.</p></div>
   @else
-    <ul class="list">
+    <div class="combos">
       @foreach ($choices as $choice)
         @php($r = $results->get($choice->combination_id))
-        <li>
+        <article class="ds-card combo">
           <div class="row">
-            <b>{{ $choice->combination->code }} · {{ $choice->combination->name }}</b>
-            <span>{{ $choice->score_source->label() }}</span>
+            <h3>{{ $choice->combination->code }} · {{ $choice->combination->name }}</h3>
+            <span class="ds-badge">{{ $choice->score_source->label() }}</span>
           </div>
           @if ($r !== null)
             @if ($r['total'] !== null)
-              <p class="big">{{ $vn($r['total']) }} / {{ $vn($r['max']) }}</p>
+              <p class="combo-total">{{ $vn($r['total']) }} / {{ $vn($r['max']) }}</p>
             @else
-              <p class="big">Chưa đủ điểm</p>
+              <p class="combo-total">Chưa đủ điểm</p>
               @if ($r['missing'] !== [])
                 <p class="note">Thiếu điểm: {{ implode(', ', $r['missing']) }}.</p>
               @endif
             @endif
             @if ($r['provisional'])
-              <p class="note">Có môn dùng điểm tạm tính.</p>
+              <div class="badges"><span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn dùng điểm tạm tính.</span></div>
             @endif
           @endif
           @if ($canManage)
             <form method="POST" action="{{ route('student.combinations.destroy', [$student, $choice]) }}">
               @csrf
               @method('DELETE')
-              <button type="submit" aria-label="Bỏ tổ hợp {{ $choice->combination->code }}">Bỏ tổ hợp</button>
+              <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" aria-label="Bỏ tổ hợp {{ $choice->combination->code }}">Bỏ tổ hợp</button>
             </form>
           @endif
-        </li>
+        </article>
       @endforeach
-    </ul>
+    </div>
     <p class="note">Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
   @endif
 </section>
 
 @if ($canManage)
-  <section class="card" aria-labelledby="h-form">
+  <section class="ds-card" aria-labelledby="h-form">
     <h2 id="h-form">Chọn tổ hợp hoặc đổi nguồn điểm</h2>
     <form method="POST" action="{{ route('student.combinations.store', $student) }}">
       @csrf
-      <p>
-        <label for="combination_id">Tổ hợp</label><br>
-        <select id="combination_id" name="combination_id" required>
-          @foreach ($combinations as $combination)
-            <option value="{{ $combination->id }}" @selected((string) old('combination_id') === (string) $combination->id)>{{ $combination->code }} · {{ $combination->name }}</option>
-          @endforeach
-        </select>
-      </p>
-      <p>
-        <label for="score_source">Nguồn điểm</label><br>
-        <select id="score_source" name="score_source" required>
-          @foreach ($sources as $source)
-            <option value="{{ $source->value }}" @selected(old('score_source') === $source->value)>{{ $source->label() }}</option>
-          @endforeach
-        </select>
-      </p>
-      <button type="submit">Lưu tổ hợp</button>
+      <div class="form-grid">
+        <div class="field">
+          <label for="combination_id">Tổ hợp</label>
+          <select id="combination_id" name="combination_id" required>
+            @foreach ($combinations as $combination)
+              <option value="{{ $combination->id }}" @selected((string) old('combination_id') === (string) $combination->id)>{{ $combination->code }} · {{ $combination->name }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="field">
+          <label for="score_source">Nguồn điểm</label>
+          <select id="score_source" name="score_source" required>
+            @foreach ($sources as $source)
+              <option value="{{ $source->value }}" @selected(old('score_source') === $source->value)>{{ $source->label() }}</option>
+            @endforeach
+          </select>
+        </div>
+      </div>
+      <button class="ds-btn ds-btn--primary" type="submit">Lưu tổ hợp</button>
     </form>
     <p class="note">Chọn lại tổ hợp đã có thì chỉ đổi nguồn điểm. Nguồn "Cả năm" cần đủ điểm cả hai học kỳ.</p>
   </section>
@@ -2647,11 +2775,15 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 </div>
 
 @if (session('status'))
-  <div class="alert a-goal" role="status"><div><b>Đã xong</b><p>{{ session('status') }}</p></div></div>
+  <div class="ds-alert ds-alert--ok" role="status">
+    <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+    <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
+  </div>
 @endif
 
 @if ($errors->any())
-  <div class="alert a-bad" role="alert">
+  <div class="ds-alert ds-alert--bad" role="alert">
+    <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
     <div>
       <b>Chưa lưu được</b>
       @foreach ($errors->all() as $message)
@@ -2662,27 +2794,27 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @endif
 
 @if ($semester === null)
-  <section class="card"><p class="muted">Trường chưa có học kỳ nào.</p></section>
+  <section class="ds-card"><p class="muted">Trường chưa có học kỳ nào.</p></section>
 @else
-  <section class="card" aria-labelledby="h-goals">
+  <section class="ds-card" aria-labelledby="h-goals">
     <h2 id="h-goals">Mục tiêu của học kỳ {{ $semester->number }}</h2>
     @if ($goals->isEmpty())
       <p class="muted">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
     @else
-      <ul class="list">
+      <ul class="items">
         @foreach ($goals as $goal)
-          <li>
-            <div class="row">
-              <b>{{ $goal->subject?->name ?? 'Điểm trung bình chung' }}</b>
-              <span>{{ $vn($goal->target_value) }}</span>
+          <li class="item">
+            <b>{{ $goal->subject?->name ?? 'Điểm trung bình chung' }}</b>
+            <div class="item-end">
+              <span class="target">{{ $vn($goal->target_value) }}</span>
+              @if ($canManage)
+                <form method="POST" action="{{ route('student.goals.destroy', [$student, $goal]) }}">
+                  @csrf
+                  @method('DELETE')
+                  <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" aria-label="Xóa mục tiêu {{ $goal->subject?->name ?? 'điểm trung bình chung' }}">Xóa</button>
+                </form>
+              @endif
             </div>
-            @if ($canManage)
-              <form method="POST" action="{{ route('student.goals.destroy', [$student, $goal]) }}">
-                @csrf
-                @method('DELETE')
-                <button type="submit" aria-label="Xóa mục tiêu {{ $goal->subject?->name ?? 'điểm trung bình chung' }}">Xóa</button>
-              </form>
-            @endif
           </li>
         @endforeach
       </ul>
@@ -2690,25 +2822,27 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </section>
 
   @if ($canManage && ! $ended)
-    <section class="card" aria-labelledby="h-form">
+    <section class="ds-card" aria-labelledby="h-form">
       <h2 id="h-form">Đặt hoặc sửa mục tiêu</h2>
       <form method="POST" action="{{ route('student.goals.store', $student) }}">
         @csrf
         <input type="hidden" name="semester_id" value="{{ $semester->id }}">
-        <p>
-          <label for="subject_id">Áp dụng cho</label><br>
-          <select id="subject_id" name="subject_id">
-            <option value="">Điểm trung bình chung</option>
-            @foreach ($subjects as $subject)
-              <option value="{{ $subject->id }}" @selected((string) old('subject_id') === (string) $subject->id)>{{ $subject->name }}</option>
-            @endforeach
-          </select>
-        </p>
-        <p>
-          <label for="target_value">Mục tiêu (từ 1,0 đến 10,0)</label><br>
-          <input id="target_value" name="target_value" type="text" inputmode="decimal" autocomplete="off" value="{{ old('target_value') }}" required>
-        </p>
-        <button type="submit">Lưu mục tiêu</button>
+        <div class="form-grid">
+          <div class="field">
+            <label for="subject_id">Áp dụng cho</label>
+            <select id="subject_id" name="subject_id">
+              <option value="">Điểm trung bình chung</option>
+              @foreach ($subjects as $subject)
+                <option value="{{ $subject->id }}" @selected((string) old('subject_id') === (string) $subject->id)>{{ $subject->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="field">
+            <label for="target_value">Mục tiêu (từ 1,0 đến 10,0)</label>
+            <input id="target_value" name="target_value" type="text" inputmode="decimal" autocomplete="off" value="{{ old('target_value') }}" required @if ($errors->has('target_value')) aria-invalid="true" @endif>
+          </div>
+        </div>
+        <button class="ds-btn ds-btn--primary" type="submit">Lưu mục tiêu</button>
       </form>
       <p class="note">Đặt lại cho cùng một môn thì mục tiêu cũ được thay bằng mục tiêu mới.</p>
     </section>
