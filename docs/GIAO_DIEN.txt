@@ -1,0 +1,87 @@
+SỔ GIAO DIỆN (không chứa code; code nằm trong docs\GIAO_DIEN_GOP.txt)
+Cập nhật: 05/12/2026
+Lần 1
+
+QUY TRÌNH CHO TỪNG TRANG
+1. AI KHÔNG sửa code khi chưa hỏi. Trước mỗi trang, AI hỏi người dùng thấy xấu ở đâu và muốn sửa gì.
+2. Người dùng gửi ảnh và ý kiến. AI tổng hợp thành các ý, kèm đề xuất cách xử lý, ghi vào đúng mục của trang trong file này.
+3. Người dùng duyệt (hoặc sửa) đề xuất, trạng thái chuyển sang "Đã duyệt". Chỉ khi đó AI mới viết code.
+4. Sửa xong, người dùng nghiệm thu bằng mắt, trạng thái chuyển sang "Xong".
+5. Việc thuộc về dữ liệu hoặc chức năng (không phải giao diện) ghi ở mục "Việc tách riêng", không làm lẫn.
+Trạng thái: Chưa xem / Chờ duyệt / Đã duyệt / Xong
+
+GIỮ NGUYÊN KHI SỬA
+Xanh #2c4fd9 (tối #8fa5ff), font Be Vietnam Pro, thẻ bo 22px, nút và ô nhập bo 14px, số thập phân dùng dấu phẩy,
+không truyền ý nghĩa chỉ bằng màu, có chế độ tối, tắt hiệu ứng khi "giảm chuyển động",
+trang vẫn dùng được khi JavaScript lỗi, aria-label và bàn phím.
+Test HTTP kiểm HTML bằng chuỗi: đổi HTML thì sửa test khớp rồi chạy php artisan test.
+
+==================================================
+HỌC SINH / PHỤ HUYNH
+==================================================
+
+--- Tổng quan --- Trạng thái: CHỜ DUYỆT
+File liên quan: student/dashboard.blade.php, css/student.css, js/student-dashboard.js
+
+Ý kiến của người dùng:
+ a. Màu sắc hơi xấu.
+ b. Cấp 3 phải có 3 năm học.
+ c. Biểu đồ Xu hướng học tập hơi bé, thừa khoảng trắng dưới biểu đồ.
+ d. Lịch học: ô tiết 2 bị lệch. Nếu 5 tiết thì thẻ lịch dài hơn thẻ biểu đồ.
+ e. Thẻ Cần quan tâm và Mục tiêu học kỳ thừa nhiều khoảng trống vì thẻ Điểm tổ hợp quá dài.
+ f. Muốn chia trang trong từng thẻ (trang 1 một tổ hợp, trang 2 một tổ hợp; cảnh báo và mục tiêu cũng vậy).
+ g. Ba thẻ dưới phải ngang nhau; thẻ Xu hướng và thẻ Lịch học cũng phải bằng nhau.
+
+Đề xuất của AI:
+ a. Màu: cam chỉ dùng cho biểu tượng và huy hiệu nhỏ, không tô cả thanh hay cả chữ.
+    Thanh điểm tổ hợp dùng xanh; môn dưới ngưỡng có huy hiệu "Dưới 8,0".
+    KPI: số lớn, phần tăng/giảm thành huy hiệu nhỏ, "tạm tính" thành dấu * kèm chú thích.
+    Biểu đồ: vùng tô gradient xanh, đường dày hơn.
+    Chỉnh riêng trang Tổng quan trước, ưng rồi mới nhân ra các trang khác (không đổi design.css ngay).
+ b. Thuộc dữ liệu, xem mục "Việc tách riêng".
+ c. Hai thẻ luôn bằng nhau; biểu đồ co giãn lấp đầy thẻ, cao tối thiểu khoảng 360px.
+ d. Ô lịch bố cục cố định: trái là huy hiệu "Tiết N" và giờ, phải là tên môn (cắt gọn nếu dài)
+    và "giáo viên · phòng" ở dòng dưới. Nhiều tiết thì danh sách cuộn bên trong thẻ.
+ e, f, g. Ba thẻ dưới cao bằng nhau, mỗi thẻ có nút Trước/Sau và chữ "1/3".
+    Số mục mỗi trang đề xuất: cảnh báo 2, mục tiêu 3, tổ hợp 1.
+    JavaScript lỗi hoặc tắt thì hiện tất cả mục. Nút có aria-label và dùng được bằng bàn phím.
+ Thứ tự làm: bố cục và chiều cao bằng nhau, rồi chia trang, rồi màu.
+ Chờ người dùng xác nhận: (1) số mục mỗi trang 2/3/1 có ổn không; (2) chỉnh màu riêng Tổng quan trước hay sửa design.css luôn.
+
+--- Thời khóa biểu --- Trạng thái: Chưa xem
+--- Điểm học tập --- Trạng thái: Chưa xem
+--- Phân tích --- Trạng thái: Chưa xem
+--- Bài tập --- Trạng thái: Chưa xem
+--- Mục tiêu --- Trạng thái: Chưa xem
+--- Tổ hợp xét tuyển --- Trạng thái: Chưa xem
+--- Trợ lý AI --- Trạng thái: Chưa xem
+--- Cá nhân --- Trạng thái: Chưa xem
+--- Thông báo --- Trạng thái: Chưa xem
+
+==================================================
+GIÁO VIÊN
+==================================================
+--- Danh sách lớp --- Trạng thái: Chưa xem
+--- Bảng điểm --- Trạng thái: Chưa xem
+--- Thu hồi công bố --- Trạng thái: Chưa xem
+
+==================================================
+QUẢN TRỊ
+==================================================
+--- Khóa điểm học kỳ --- Trạng thái: Chưa xem
+--- Trợ lý AI (bật/tắt) --- Trạng thái: Chưa xem
+--- Nhập học sinh (3 bước) --- Trạng thái: Chưa xem
+
+==================================================
+CHUNG
+==================================================
+--- Đăng nhập, 403, trang chủ --- Trạng thái: Chưa xem
+--- Chế độ tối (kiểm cả các trang trên) --- Trạng thái: Chưa xem
+--- Điện thoại (375px) --- Trạng thái: Chưa xem
+
+==================================================
+VIỆC TÁCH RIÊNG (không phải giao diện)
+==================================================
+- Dữ liệu mẫu chỉ có 2 năm học; cần thêm năm 2024-2025 (khối 10) và điểm học kỳ 2 để đủ 3 năm cấp 3.
+- Chưa test: tắt JavaScript rồi lưu một ô điểm, form POST thường vẫn phải lưu được.
+- Người dùng nhận thấy còn thiếu vài chức năng (chưa nêu cụ thể), làm sau Thẻ 11.

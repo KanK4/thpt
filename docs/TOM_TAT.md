@@ -42,3 +42,5 @@ CẢNH BÁO: nhiều test HTTP kiểm HTML bằng chuỗi hoặc regex (aria-cur
 - Mỗi lần cập nhật TOM_TAT.md chỉ sửa dòng "Cập nhật", mục "Trạng thái" và "Việc kế tiếp", không viết nhật ký dài.
 - Cuối mỗi nhóm: chạy php artisan test, chạy lệnh gộp, git add đúng file đã sửa kèm docs/GIAO_DIEN_GOP.txt và docs/TOM_TAT.md, commit, rồi ghi mã git log -1 --format=%h vào dòng "Cập nhật".PS E:\Code\Code\hoc-tap-thpt> git log -1 --format=%h
 de0b95c
+
+- Giao diện: đọc docs\GIAO_DIEN.txt (đính kèm cùng GIAO_DIEN_GOP.txt). Trước khi sửa một trang phải hỏi người dùng muốn sửa gì, ghi đề xuất vào GIAO_DIEN.txt, được duyệt mới viết code.
