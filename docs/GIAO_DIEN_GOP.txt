@@ -198,8 +198,6 @@ main{padding:8px clamp(16px,3vw,40px) 40px;max-width:1280px}
 
 .chip{min-width:84px;text-align:center;padding:5px 10px;border-radius:10px;background:var(--soft);color:var(--primary);font-weight:600;font-size:.875rem;white-space:nowrap}
 .list b{display:block;line-height:1.3}.list small{color:var(--muted)}
-.bar{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;margin:4px 0 0}
-.bar>span{display:block;height:100%;width:0;background:var(--primary);border-radius:99px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
 .big{font-size:2rem;font-weight:700;line-height:1.2}.parts{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}.parts li{display:grid;grid-template-columns:64px 1fr 36px;align-items:center;gap:12px;font-size:.9375rem}.parts b{text-align:right}.mini{height:7px;border-radius:99px;background:var(--soft);overflow:hidden}.mini i{display:block;height:100%;background:var(--ok);border-radius:99px}.mini i.low{background:var(--bar-warn)}.parts .low b{color:var(--amber)}.parts .good b{color:var(--ok)}
 .note{font-size:.8125rem;color:var(--muted);margin:8px 0 0}.grp{display:grid;gap:12px}.grp h2{margin:0}.th{position:relative;display:flex;align-items:center;gap:8px}.th h2{margin:0}.tip{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid var(--muted);background:transparent;color:var(--muted);font:600 .8125rem/1 inherit;cursor:help;display:grid;place-items:center;padding:0;transition:background .2s,color .2s,border-color .2s}.tip:hover,.tip:focus-visible{background:var(--primary);border-color:var(--primary);color:var(--surface)}.tipb{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:15;padding:12px 14px;border-radius:14px;background:var(--text);color:var(--surface);font-size:.8125rem;line-height:1.5;box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}.tipb::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}.tip:hover+.tipb,.tip:focus-visible+.tipb,.tipb:hover{opacity:1;visibility:visible;transform:none;pointer-events:auto}
 @media(min-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.wide{grid-column:span 2}}
@@ -1324,6 +1322,13 @@ a:not([class]) { color: var(--primary); text-decoration: underline; }
 .tch-step.is-current{border-color:var(--primary);background:var(--soft);color:var(--primary)}
 .tch-step.is-current .tch-step-num{background:var(--primary);color:var(--on-primary)}
 
+/* ==================== TRẠNG THÁI LƯU Ô ĐIỂM (Thẻ 11 nhóm 6b) ==================== */
+.tch-save-status{min-height:1.5rem;margin:0 0 .5rem;color:var(--muted);font-size:.85rem;font-weight:600}
+.tch-save-status[data-state="ok"]{color:var(--ok)}
+.tch-save-status[data-state="error"]{color:var(--red)}
+.score-capsule.is-saving{opacity:.6}
+.score-input[aria-invalid="true"]{border-color:var(--red)}
+
 === FILE: public\js\password-toggle.js
 // Bật/tắt hiển thị mật khẩu cho mọi nút .toggle-password (nút trỏ tới ô nhập qua aria-controls).
 document.querySelectorAll('.toggle-password').forEach((button) => {
@@ -1342,6 +1347,249 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   });
 });
 
+
+=== FILE: public\js\score-sheet.js
+// Bảng nhập điểm (Thẻ 11 N6b): lưu và xóa ô điểm bằng fetch không tải lại trang, phím mũi tên di chuyển giữa các ô.
+// Đường lui: nếu JS lỗi hoặc không chạy, các form POST thường vẫn hoạt động như cũ.
+(function () {
+  'use strict';
+
+  var table = document.querySelector('[data-score-table]');
+  if (!table || !window.fetch || !window.FormData) return;
+
+  var statusEl = document.querySelector('[data-score-status]');
+
+  function say(text, state) {
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    if (state) statusEl.dataset.state = state;
+    else delete statusEl.dataset.state;
+  }
+
+  function isDelete(form) {
+    return !!form.querySelector('input[name="_method"]');
+  }
+
+  function labelOf(input) {
+    return (input.getAttribute('aria-label') || 'ô điểm').replace(/^Nhập /, '');
+  }
+
+  // Cập nhật "N ô trống" ở đầu cột theo số thay đổi (không đếm lại, vì bảng có thể đang lọc).
+  function bump(cell, delta) {
+    var head = table.tHead && table.tHead.rows[0];
+    var th = head && head.cells[cell.cellIndex];
+    var el = th && th.querySelector('.score-empty-count');
+    if (!el) return;
+    var match = /\d+/.exec(el.textContent);
+    var n = (match ? parseInt(match[0], 10) : 0) + delta;
+    if (n < 0) n = 0;
+    el.textContent = n > 0 ? n + ' ô trống' : 'Đã đủ';
+  }
+
+  // Cập nhật khung "Công bố N điểm nháp". Nếu trang vừa tải chưa có khung thì hiện lời nhắc tải lại.
+  function drafts(count) {
+    var form = document.querySelector('[data-draft-form]');
+    var note = document.querySelector('[data-draft-reload]');
+    if (form) {
+      var number = form.querySelector('[data-draft-count]');
+      var button = form.querySelector('[data-draft-button]');
+      if (number) number.textContent = count;
+      if (button) button.textContent = 'Công bố ' + count + ' điểm nháp';
+      form.classList.toggle('d-none', count === 0);
+    } else if (note) {
+      note.classList.toggle('d-none', count === 0);
+    }
+  }
+
+  function problem(res, data) {
+    if (res.status === 422 && data && data.errors) {
+      var key = Object.keys(data.errors)[0];
+      return data.errors[key][0];
+    }
+    if (res.status === 419) return 'Phiên làm việc đã hết hạn. Hãy tải lại trang rồi nhập lại.';
+    if (res.status === 401) return 'Bạn đã bị đăng xuất. Hãy đăng nhập lại.';
+    if (res.status === 403) return 'Không sửa được ô này (điểm đã công bố hoặc học kỳ đã khóa). Hãy tải lại trang.';
+    if (res.status === 429) return 'Bạn thao tác quá nhanh. Đợi một lát rồi thử lại.';
+    return 'Chưa lưu được (mã ' + res.status + '). Hãy thử lại.';
+  }
+
+  function fail(input, text) {
+    input.setAttribute('aria-invalid', 'true');
+    say('Lỗi: ' + text, 'error');
+  }
+
+  function busy(form, capsule, on) {
+    if (on) form.dataset.busy = '1';
+    else delete form.dataset.busy;
+    if (capsule) capsule.classList.toggle('is-saving', on);
+  }
+
+  function send(form) {
+    return fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        return { res: res, data: data };
+      });
+    });
+  }
+
+  // Sau lần lưu đầu của một ô, ô cần có nút Xóa (trang được vẽ lúc ô còn trống nên chưa có).
+  function ensureDelete(capsule, saveForm, url, input) {
+    var existing = capsule.querySelector('.score-form input[name="_method"]');
+    if (existing) {
+      existing.form.action = url;
+      return;
+    }
+    var token = saveForm.querySelector('input[name="_token"]');
+    if (!token) return;
+
+    var form = document.createElement('form');
+    form.className = 'score-form';
+    form.method = 'POST';
+    form.action = url;
+
+    [['_token', token.value], ['_method', 'DELETE']].forEach(function (pair) {
+      var hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = pair[0];
+      hidden.value = pair[1];
+      form.appendChild(hidden);
+    });
+
+    var button = document.createElement('button');
+    button.type = 'submit';
+    button.className = 'btn btn-sm score-delete';
+    button.textContent = 'Xóa';
+    button.setAttribute('aria-label', 'Xóa ' + labelOf(input));
+    form.appendChild(button);
+
+    capsule.appendChild(form);
+  }
+
+  function onSave(form) {
+    var input = form.querySelector('.score-input');
+    var cell = form.closest('td');
+    var capsule = form.closest('.score-capsule');
+    var value = input.value.trim();
+
+    if (value === '') {
+      fail(input, 'Hãy nhập điểm trước khi lưu.');
+      return;
+    }
+    if (value === input.getAttribute('value')) {
+      say('Điểm không đổi.');
+      return;
+    }
+
+    var wasEmpty = input.getAttribute('value') === '';
+    busy(form, capsule, true);
+    say('Đang lưu...');
+
+    send(form).then(function (r) {
+      if (r.res.ok && r.data) {
+        input.value = r.data.value;
+        input.setAttribute('value', r.data.value);
+        input.removeAttribute('aria-invalid');
+        if (wasEmpty) bump(cell, -1);
+        ensureDelete(capsule, form, r.data.delete_url, input);
+        drafts(r.data.draft_count);
+        say('Đã lưu ' + labelOf(input) + '.', 'ok');
+      } else {
+        fail(input, problem(r.res, r.data));
+      }
+    }).catch(function () {
+      fail(input, 'Mất kết nối, chưa lưu được. Hãy thử lại.');
+    }).then(function () {
+      busy(form, capsule, false);
+    });
+  }
+
+  function onDelete(form) {
+    var capsule = form.closest('.score-capsule');
+    var cell = form.closest('td');
+    var input = capsule.querySelector('.score-input');
+
+    busy(form, capsule, true);
+    say('Đang xóa...');
+
+    send(form).then(function (r) {
+      if (r.res.ok && r.data) {
+        input.value = '';
+        input.setAttribute('value', '');
+        input.removeAttribute('aria-invalid');
+        bump(cell, 1);
+        drafts(r.data.draft_count);
+        form.remove();
+        say('Đã xóa ' + labelOf(input) + '.', 'ok');
+      } else {
+        fail(input, problem(r.res, r.data));
+        busy(form, capsule, false);
+      }
+    }).catch(function () {
+      fail(input, 'Mất kết nối, chưa xóa được. Hãy thử lại.');
+      busy(form, capsule, false);
+    });
+  }
+
+  table.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form.classList || !form.classList.contains('score-form')) return;
+
+    event.preventDefault();
+    if (form.dataset.busy) return;
+
+    if (isDelete(form)) onDelete(form);
+    else onSave(form);
+  });
+
+  // Phím mũi tên: lên và xuống đổi dòng cùng cột; trái và phải đổi cột khi con trỏ ở mép ô.
+  function neighbour(input, rowStep, colStep) {
+    var cell = input.closest('td');
+    var row = cell.parentElement;
+
+    if (colStep !== 0) {
+      var i = cell.cellIndex + colStep;
+      while (i >= 0 && i < row.cells.length) {
+        var found = row.cells[i].querySelector('.score-input');
+        if (found) return found;
+        i += colStep;
+      }
+      return null;
+    }
+
+    var r = row;
+    while ((r = rowStep > 0 ? r.nextElementSibling : r.previousElementSibling)) {
+      var c = r.cells[cell.cellIndex];
+      var other = c && c.querySelector('.score-input');
+      if (other) return other;
+    }
+    return null;
+  }
+
+  table.addEventListener('keydown', function (event) {
+    var input = event.target;
+    if (!input.classList || !input.classList.contains('score-input')) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+
+    var target = null;
+
+    if (event.key === 'ArrowDown') target = neighbour(input, 1, 0);
+    else if (event.key === 'ArrowUp') target = neighbour(input, -1, 0);
+    else if (event.key === 'ArrowLeft' && input.selectionStart === 0) target = neighbour(input, 0, -1);
+    else if (event.key === 'ArrowRight' && input.selectionEnd === input.value.length) target = neighbour(input, 0, 1);
+    else return;
+
+    event.preventDefault();
+    if (target) {
+      target.focus();
+      target.select();
+    }
+  });
+})();
 
 === FILE: public\js\student-dashboard.js
 (function () {
@@ -1407,6 +1655,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     });
   }
   draw();
+  document.addEventListener('themechange', draw);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 
   // Tooltip hiện title cho menu thu gọn (tablet)
@@ -1433,9 +1682,6 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   document.addEventListener('click', e => document.querySelectorAll('[data-dd].open').forEach(d => {
     if (!d.contains(e.target)) { d.classList.remove('open'); d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false'); }
   }));
-
-  // Thanh tiến độ mục tiêu chạy từ 0 đến giá trị
-  requestAnimationFrame(() => document.querySelectorAll('.bar>span').forEach(b => { b.style.width = b.dataset.w; }));
 
   // Điểm tổ hợp: dưới ngưỡng thì cam, từ ngưỡng trở lên thì xanh lá
   const GOOD = D.goodScore ?? 8;
@@ -2062,6 +2308,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/student.css') }}">
 <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
 <script src="{{ asset('js/password-toggle.js') }}" defer></script>
 </head>
 <body>
@@ -2265,6 +2512,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 
   @yield('content')
 </main>
+@stack('scripts')
 </body>
 </html>
 
@@ -3538,12 +3786,16 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </div>
 
   @if ($draftCount > 0)
-    <form class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}">
+    <form class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}" data-draft-form>
       @csrf
       <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
-      <p class="mb-0">Có <strong>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
-      <button class="btn btn-primary" type="submit">Công bố {{ $draftCount }} điểm nháp</button>
+      <p class="mb-0">Có <strong data-draft-count>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
+      <button class="btn btn-primary" type="submit" data-draft-button>Công bố {{ $draftCount }} điểm nháp</button>
     </form>
+  @else
+    <div class="tch-card d-none mb-3" data-draft-reload role="note">
+      Vừa có điểm nháp mới. <a href="{{ request()->fullUrl() }}">Tải lại trang</a> để hiện nút công bố.
+    </div>
   @endif
 @endif
 
@@ -3563,9 +3815,13 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     @endif
   </form>
 
+  @if ($editable)
+    <p class="tch-save-status" data-score-status role="status" aria-live="polite"></p>
+  @endif
+
   <div class="tch-card tch-card-flush">
     <div class="table-responsive">
-      <table class="table table-hover score-table mb-0"
+      <table class="table table-hover score-table mb-0" @if ($editable) data-score-table @endif
              aria-label="Bảng điểm lớp {{ $class->name }} môn {{ $subject->name }} học kỳ {{ $sheet->semester->number }}">
         <thead>
           <tr>
@@ -3647,8 +3903,13 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     </div>
   </div>
 @endif
-@endsection
 
+@if ($editable)
+  @push('scripts')
+    <script src="{{ asset('js/score-sheet.js') }}"></script>
+  @endpush
+@endif
+@endsection
 
 === FILE: resources\views\teacher\scores\unpublish.blade.php
 @extends('layouts.teacher')
@@ -10156,7 +10417,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Thẻ 11 nhóm 6a: ba layout nạp ui.js ở head và có nút chế độ tối, nút ẩn cho đến khi JavaScript chạy.
+- Thẻ 11 nhóm 6a: ba layout nạp ui.js ở head và có nút chế độ tối, nút ẩn cho đến khi JavaScript chạy.
  */
 class ThemeToggleViewTest extends TestCase
 {
@@ -10230,6 +10491,17 @@ class ThemeToggleViewTest extends TestCase
         foreach ($this->users() as $who => $user) {
             $this->assertSame(1, substr_count($this->page($user), 'data-theme-toggle'), $who);
         }
+    }
+
+    public function test_trang_dang_nhap_nap_ui_js_o_head_nhung_chua_co_nut(): void
+    {
+        $content = $this->get(route('login'))->assertOk()->getContent();
+
+        $script = strpos($content, 'js/ui.js');
+
+        $this->assertNotFalse($script);
+        $this->assertLessThan(strpos($content, '</head>'), $script);
+        $this->assertStringNotContainsString('data-theme-toggle', $content);
     }
 }
 
@@ -16742,6 +17014,293 @@ class TeacherScorePublishTest extends TestCase
     }
 }
 
+
+=== FILE: tests\Feature\Scores\TeacherScoreSheetJsonTest.php
+<?php
+
+namespace Tests\Feature\Scores;
+
+use App\Enums\ScoreStatus;
+use App\Enums\ScoreType;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\ClassStudent;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Score;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\SubjectLevel;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Thẻ 11 nhóm 6b: lưu và xóa ô điểm trả JSON khi gửi Accept: application/json, trang bảng điểm nạp score-sheet.js.
+ * Request thường (redirect) đã có TeacherScoreControllerTest lo.
+ */
+class TeacherScoreSheetJsonTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private AcademicYear $year;
+
+    private Semester $semester;
+
+    private SchoolClass $class;
+
+    private Subject $math;
+
+    private User $teacherUser;
+
+    private TeachingAssignment $assignment;
+
+    private Student $student;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->school = School::factory()->create();
+
+        $this->year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2026-2027',
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-05-31',
+            'is_current' => true,
+        ]);
+
+        $this->semester = Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'number' => 1,
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-01-15',
+        ]);
+
+        $this->class = $this->classNamed('12A1');
+
+        $this->math = Subject::forceCreate([
+            'school_id' => $this->school->id,
+            'code' => 'TOAN',
+            'name' => 'Mon TOAN',
+            'type' => SubjectType::Scored,
+        ]);
+        SubjectLevel::create(['subject_id' => $this->math->id, 'grade_level' => 12, 'periods_per_year' => 70]);
+
+        $this->teacherUser = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $this->teacherUser->id,
+            'teacher_code' => 'GV001',
+            'full_name' => 'Giao vien GV001',
+        ]);
+
+        $this->assignment = TeachingAssignment::create([
+            'school_id' => $this->school->id,
+            'teacher_id' => $teacher->id,
+            'class_id' => $this->class->id,
+            'subject_id' => $this->math->id,
+        ]);
+
+        $this->student = $this->studentIn($this->class, 'HS001');
+    }
+
+    // ---------------------------------------------------------------- dựng dữ liệu
+
+    private function classNamed(string $name): SchoolClass
+    {
+        return SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'name' => $name,
+            'grade_level' => 12,
+        ]);
+    }
+
+    private function studentIn(SchoolClass $class, string $code): Student
+    {
+        $student = Student::create([
+            'school_id' => $this->school->id,
+            'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}",
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::create([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $this->year->id,
+        ]);
+
+        return $student;
+    }
+
+    private function scoreOf(Student $student, int $seq = 1, string $value = '7.00', ScoreStatus $status = ScoreStatus::Draft): Score
+    {
+        return Score::create([
+            'school_id' => $this->school->id,
+            'student_id' => $student->id,
+            'subject_id' => $this->math->id,
+            'semester_id' => $this->semester->id,
+            'type' => ScoreType::Regular,
+            'seq' => $seq,
+            'value' => $value,
+            'score_date' => '2026-10-01',
+            'status' => $status,
+        ]);
+    }
+
+    /** @param array<string, mixed> $override */
+    private function payload(array $override = []): array
+    {
+        return array_merge([
+            'student_id' => $this->student->id,
+            'subject_id' => $this->math->id,
+            'semester_id' => $this->semester->id,
+            'type' => ScoreType::Regular->value,
+            'seq' => 1,
+            'value' => '8,5',
+        ], $override);
+    }
+
+    private function storeUrl(): string
+    {
+        return route('teacher.scores.store', $this->assignment);
+    }
+
+    private function sheet(): \Illuminate\Testing\TestResponse
+    {
+        return $this->actingAs($this->teacherUser)
+            ->get(route('teacher.scores.show', ['assignment' => $this->assignment, 'semester' => $this->semester->id]))
+            ->assertOk();
+    }
+
+    // ---------------------------------------------------------------- lưu
+
+    public function test_luu_o_diem_tra_json_gom_gia_tri_dau_phay_duong_dan_xoa_va_so_diem_nhap(): void
+    {
+        $response = $this->actingAs($this->teacherUser)->postJson($this->storeUrl(), $this->payload());
+
+        $score = Score::query()->sole();
+
+        $response->assertOk()->assertExactJson([
+            'message' => 'Đã lưu điểm.',
+            'value' => '8,5',
+            'delete_url' => route('teacher.scores.destroy', [$this->assignment, $score], false),
+            'draft_count' => 1,
+        ]);
+        $this->assertSame('8.50', $score->value);
+    }
+
+    public function test_sua_o_da_co_tra_gia_tri_moi_bo_so_khong_thua(): void
+    {
+        $this->scoreOf($this->student, 1, '6.00');
+
+        $this->actingAs($this->teacherUser)
+            ->postJson($this->storeUrl(), $this->payload(['value' => '9']))
+            ->assertOk()
+            ->assertJson(['value' => '9', 'draft_count' => 1]);
+
+        $this->assertSame(1, Score::query()->count());
+    }
+
+    public function test_so_diem_nhap_chi_dem_hoc_sinh_cua_lop(): void
+    {
+        $outsider = $this->studentIn($this->classNamed('12A2'), 'HS900');
+        $this->scoreOf($outsider);
+
+        $this->actingAs($this->teacherUser)
+            ->postJson($this->storeUrl(), $this->payload())
+            ->assertOk()
+            ->assertJson(['draft_count' => 1]);
+    }
+
+    public function test_diem_sai_khuon_dang_tra_422_json_va_khong_luu(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->postJson($this->storeUrl(), $this->payload(['value' => '11']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('value');
+
+        $this->assertSame(0, Score::query()->count());
+    }
+
+    public function test_diem_da_cong_bo_thi_json_tra_403(): void
+    {
+        $this->scoreOf($this->student, 1, '6.00', ScoreStatus::Published);
+
+        $this->actingAs($this->teacherUser)
+            ->postJson($this->storeUrl(), $this->payload(['value' => '9']))
+            ->assertForbidden();
+
+        $this->assertSame('6.00', Score::query()->sole()->value);
+    }
+
+    // ---------------------------------------------------------------- xóa
+
+    public function test_xoa_diem_nhap_tra_json_va_so_diem_nhap_con_lai(): void
+    {
+        $score = $this->scoreOf($this->student, 1);
+        $this->scoreOf($this->student, 2);
+
+        $this->actingAs($this->teacherUser)
+            ->deleteJson(route('teacher.scores.destroy', [$this->assignment, $score]))
+            ->assertOk()
+            ->assertExactJson(['message' => 'Đã xóa điểm nháp.', 'draft_count' => 1]);
+
+        $this->assertSame(1, Score::query()->count());
+    }
+
+    public function test_xoa_diem_da_cong_bo_thi_json_tra_403(): void
+    {
+        $score = $this->scoreOf($this->student, 1, '7.00', ScoreStatus::Published);
+
+        $this->actingAs($this->teacherUser)
+            ->deleteJson(route('teacher.scores.destroy', [$this->assignment, $score]))
+            ->assertForbidden();
+
+        $this->assertSame(1, Score::query()->count());
+    }
+
+    // ---------------------------------------------------------------- trang bảng điểm
+
+    public function test_bang_diem_mo_duoc_nap_score_sheet_js_va_co_vung_trang_thai(): void
+    {
+        $content = $this->sheet()->getContent();
+
+        $this->assertStringContainsString('js/score-sheet.js', $content);
+        $this->assertStringContainsString('data-score-table', $content);
+        $this->assertStringContainsString('data-score-status', $content);
+    }
+
+    public function test_hoc_ky_da_khoa_thi_khong_nap_score_sheet_js(): void
+    {
+        $this->semester->forceFill(['grades_locked_at' => now()])->save();
+
+        $content = $this->sheet()->getContent();
+
+        $this->assertStringNotContainsString('js/score-sheet.js', $content);
+        $this->assertStringNotContainsString('data-score-table', $content);
+    }
+
+    public function test_co_diem_nhap_thi_co_khung_cong_bo_con_khong_co_thi_co_loi_nhac_an(): void
+    {
+        $this->assertStringContainsString('data-draft-reload', $this->sheet()->getContent());
+        $this->assertStringNotContainsString('data-draft-form', $this->sheet()->getContent());
+
+        $this->scoreOf($this->student);
+
+        $this->assertStringContainsString('data-draft-form', $this->sheet()->getContent());
+        $this->assertStringNotContainsString('data-draft-reload', $this->sheet()->getContent());
+    }
+}
 
 === FILE: tests\Feature\Scores\TeacherScoreSheetViewTest.php
 <?php
