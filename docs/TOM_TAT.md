@@ -1,12 +1,21 @@
 # TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
-Cập nhật: lần 1 ngày 30/11/2026, kho ở commit 66492e8 (cộng commit tài liệu nếu có). Nếu git log có commit mới hơn thì bản này đã cũ.
+Cập nhật: lần 1 ngày 05/12/2026, kho ở commit d51b140 (cộng commit tài liệu nếu có). Nếu git log có commit mới hơn thì bản này đã cũ.
 
 ## Dự án
 Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
 
 ## Trạng thái
-Thẻ 1 đến 10b XONG: đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Bài tập, Thông báo, Trợ lý AI (Gemini), nhập học sinh CSV, triển khai và sao lưu (db:backup chạy thật, khôi phục thử khớp), trang Điểm học tập. 605 test qua. Mọi thiết kế do AI tự quyết, chưa ai duyệt.
-Việc kế tiếp: Thẻ 11 (làm lại giao diện).
+Thẻ 1 đến 10b XONG: đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Bài tập, Thông báo, Trợ lý AI (Gemini), nhập học sinh CSV, triển khai và sao lưu (db:backup chạy thật, khôi phục thử khớp), trang Điểm học tập. 605 test qua. Mọi thiết kế do AI tự quyết, chưa ai duyệt. Thẻ 11: người dùng đã đồng ý đề xuất ngày 02/12, chưa viết dòng code nào.
+Việc kế tiếp: Thẻ 11 Nhóm 1 (bộ thiết kế chung). Chia 6 nhóm, thay cho 3 bước trong kế hoạch bên dưới:
+- N1: public/css/design.css (mới), student.css, auth.css, layouts/student, layouts/guest.
+- N2: student dashboard, scores, analysis, timetable, homework.
+- N3: student goals, combinations, ai, profile/show, notifications/index.
+- N4: teacher.css, layouts/teacher, teacher/scores (index, sheet, unpublish).
+- N5: layouts/admin, 3 view admin (ai, semesters, students/import), home, auth/login, errors/403.
+- N6: JavaScript (lưu ô điểm không tải lại, phím mũi tên, menu tự đóng, biểu đồ, chế độ tối).
+Hướng: người dùng hài lòng giao diện giáo viên/admin (chỉ tinh chỉnh), thấy giao diện học sinh/phụ huynh tạm và xấu. Lấy ngôn ngữ giáo viên/admin (banner gradient, huy hiệu có biểu tượng, bảng gọn) làm chuẩn chung, giữ menu trái của học sinh, thêm chế độ tối cho giáo viên/admin.
+Đề xuất từng trang: Tổng quan gọn ghi chú tạm tính; Thời khóa biểu nổi bật hôm nay; Điểm học tập kẻ bảng, ĐTB nổi bật; Phân tích chia hai cột, sửa câu "3 môn có điểm giảm"; Bài tập gộp một danh sách, huy hiệu quá hạn; Mục tiêu nút Xóa lên góc, thêm thanh tiến độ; Tổ hợp ba thẻ ngang, số nhỏ lại; Trợ lý AI thành khung chat; Cá nhân lưới thông tin và ô mật khẩu có nút con mắt; Thông báo có chấm chưa đọc. Admin: huy hiệu số điểm nháp và trạng thái, "Đang chạy" chỉ hiện một lần, thanh bước ở trang nhập học sinh. Giáo viên: ô tìm học sinh, đếm ô trống mỗi cột.
+Mã nguồn giao diện và test HTML gộp trong docs\GIAO_DIEN_GOP.txt (tạo bằng lệnh một dòng, đính kèm vào chat khi bắt đầu).
 
 ## Thẻ 11 - kế hoạch
 1. Bộ thiết kế chung (biến CSS màu, cỡ chữ, khoảng cách, thẻ, nút, form, bảng, cảnh báo) và layout chung.
