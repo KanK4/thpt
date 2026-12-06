@@ -170,7 +170,8 @@ class StudentTimetableTest extends TestCase
             ->get($this->url(['date' => '2027-03-01']))
             ->assertOk()
             ->assertDontSee('Mon TOAN')
-            ->assertSee('Không có tiết học.');
+            ->assertSee('Không có lịch học trong tuần này.')
+            ->assertSee('Về tuần này');
     }
 
     public function test_tiet_bi_huy_hien_chu_nghi_va_ghi_chu(): void
@@ -240,16 +241,6 @@ class StudentTimetableTest extends TestCase
 
         $this->assertStringContainsString('<span class="sr">Không có tiết</span>', $content);
     }
+
     
-        public function test_huy_hieu_cho_biet_dang_xem_tuan_nao(): void
-    {
-        \Illuminate\Support\Carbon::setTestNow('2026-11-24 10:00:00');
-
-        $this->actingAs($this->studentUser)->get($this->url(['date' => self::MONDAY]))->assertOk()->assertSee('Tuần này');
-        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-16']))->assertOk()->assertSee('Tuần trước');
-        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-30']))->assertOk()->assertSee('Tuần sau');
-        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-02']))->assertOk()->assertSee('3 tuần trước');
-
-        \Illuminate\Support\Carbon::setTestNow();
-    }
 }

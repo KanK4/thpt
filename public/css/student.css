@@ -302,7 +302,7 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .tt-pick .ds-label{flex-basis:100%;margin-bottom:0}
 .tt-pick .ds-input{width:auto;min-width:170px}
 .tt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}
-.tt{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.tt{width:100%;min-width:1040px;table-layout:fixed;border-collapse:separate;border-spacing:0}
 .tt th,.tt td{padding:10px 12px;text-align:left;vertical-align:top;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .tt th:last-child,.tt td:last-child{border-right:0}
 .tt tbody tr:last-child>*{border-bottom:0}
@@ -335,7 +335,7 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .tt-pick [hidden]{display:none!important}
 .tt-cal{position:relative}
 .tt-cal-btn{min-width:210px;justify-content:space-between}
-.tt-cal-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:300px;padding:var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);box-shadow:var(--shadow)}
+.tt-cal-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:320px;padding:var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);box-shadow:var(--shadow);animation:tt-pop .18s ease-out both;transform-origin:top right}
 .tt-cal-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2)}
 .tt-cal-head b{font-size:var(--fs-md)}
 .tt-cal-nav{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--soft);color:var(--primary);font:inherit;font-size:1.25rem;cursor:pointer;transition:background .2s,color .2s,transform .2s}
@@ -348,3 +348,30 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .tt-cal-day.is-today{border-color:var(--primary);font-weight:700}
 .tt-cal-day[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);font-weight:700}
 @media(max-width:699px){.tt-cal{width:100%}.tt-cal-btn{width:100%}.tt-cal-panel{left:0;right:0;width:auto}}
+
+/* ---- Lịch: chọn tháng/năm, nút Hôm nay, hiệu ứng ---- */
+@keyframes tt-pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.tt-cal-sels{display:flex;gap:6px;min-width:0}
+.tt-cal-sel{width:auto;max-width:none;min-height:36px;padding:4px 8px;font:inherit;font-size:var(--fs-sm);font-weight:600;color:var(--text);background:var(--chip);border:1.5px solid var(--field-border);border-radius:10px;cursor:pointer}
+.tt-cal-sel:hover{background:var(--chip-h)}
+.tt-cal-today{width:100%;margin-top:var(--s2)}
+.tt-cal-day{transition:background .2s,transform .15s}
+.tt-cal-day:hover{transform:scale(1.08)}
+
+/* Trang thời khóa biểu: hiệu ứng nhẹ */
+.tt-wrap{animation:ds-up .4s both}
+.tt tbody tr{animation:ds-up .4s both}
+.tt tbody tr:nth-child(2){animation-delay:.05s}
+.tt tbody tr:nth-child(3){animation-delay:.1s}
+.tt tbody tr:nth-child(4){animation-delay:.15s}
+.tt tbody tr:nth-child(5){animation-delay:.2s}
+.tt td{transition:background .2s}
+.tt td:hover{background:var(--soft)}
+.tt-lesson{transition:transform .2s}
+.tt td:hover .tt-lesson{transform:translateX(3px)}
+.tt-empty{display:grid;justify-items:center;gap:var(--s2);padding:var(--s6) var(--s5);text-align:center}
+.tt-empty .i{width:40px;height:40px;color:var(--primary)}
+.tt-empty p{margin:0}
+@media(max-width:699px){.tt-cal-panel{width:auto}}
+/* iPhone tự phóng to khi chạm vào ô có chữ dưới 16px: giữ 16px trên màn hẹp */
+@media(max-width:899px){.tt-cal-sel,.ds-input,main select,main input[type="text"],main textarea{font-size:1rem}}
