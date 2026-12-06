@@ -19,17 +19,32 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * DỮ LIỆU MẪU: thời khóa biểu của 12 lớp năm học đang chạy (cả hai học kỳ) và vài thay đổi theo ngày cho lớp đầu tiên.
+ * Học thứ Hai đến thứ Sáu; sáng tiết 1-5, chiều tiết 6-7 (chỉ vào các buổi chiều của từng khối); mỗi ngày tối đa 7 tiết.
  * Mỗi lớp một phòng cố định; xếp tham lam để không trùng lớp, giáo viên (ba ràng buộc unique của timetable_entries).
  * Chạy lại được: xóa lịch cũ của các học kỳ năm đang chạy rồi nạp lại. Chạy sau AcademicSeeder và PeopleSeeder.
  */
 class TimetableSeeder extends Seeder
 {
-    private const DAYS = [1, 2, 3, 4, 5, 6];
+    private const DAYS = [1, 2, 3, 4, 5];
 
     private const PERIODS = 10;
 
+    private const MAX_PER_DAY = 7;
+
+    private const MAX_SAME_SUBJECT_PER_DAY = 2;
+
     /** Số tuần học mỗi năm, dùng để đổi số tiết cả năm ra số tiết mỗi tuần. */
     private const WEEKS = 35;
+
+    /** Môn ưu tiên xếp buổi chiều (theo mã môn). */
+    private const AFTERNOON_SUBJECTS = ['GDTC', 'HDTN', 'GDQP', 'GDDP'];
+
+    /** Các ngày có học chiều theo khối (1 = thứ Hai). */
+    private const AFTERNOON_DAYS = [10 => [2, 4], 11 => [2, 4], 12 => [1, 3, 5]];
+
+    private const MORNING = [1, 2, 3, 4, 5];
+
+    private const AFTERNOON = [6, 7];
 
     public function run(): void
     {
@@ -49,13 +64,14 @@ class TimetableSeeder extends Seeder
         $classes = SchoolClass::where('academic_year_id', $year->id)->orderBy('id')->get();
         $rooms = Room::where('school_id', $year->school_id)->orderBy('id')->get()->values();
         $periodIds = Period::where('school_id', $year->school_id)->orderBy('number')->pluck('id', 'number');
+        $subjectCodes = DB::table('subjects')->where('school_id', $year->school_id)->pluck('code', 'id');
 
         $weekly = SubjectLevel::all()->mapWithKeys(
             fn (SubjectLevel $level): array => [$level->subject_id.'-'.$level->grade_level => intdiv($level->periods_per_year, self::WEEKS)],
         );
         $assignments = TeachingAssignment::whereIn('class_id', $classes->modelKeys())->orderBy('subject_id')->get()->groupBy('class_id');
 
-        $plan = $this->plan($classes, $rooms, $assignments, $weekly);
+        $plan = $this->plan($classes, $rooms, $assignments, $weekly, $subjectCodes);
 
         TimetableEntry::whereIn('semester_id', $semesters->modelKeys())->delete();
 
@@ -87,38 +103,49 @@ class TimetableSeeder extends Seeder
      * @param Collection<int, Room> $rooms
      * @param Collection<int, Collection<int, TeachingAssignment>> $assignments
      * @param Collection<string, int> $weekly
+     * @param Collection<int, string> $subjectCodes
      * @return list<array{class_id: int, subject_id: int, teacher_id: int, room_id: int|null, day: int, period: int}>
      */
-    private function plan(Collection $classes, Collection $rooms, Collection $assignments, Collection $weekly): array
+    private function plan(Collection $classes, Collection $rooms, Collection $assignments, Collection $weekly, Collection $subjectCodes): array
     {
         $teacherBusy = [];
         $plan = [];
 
         foreach ($classes->values() as $index => $class) {
             $roomId = $rooms->get($index)?->id;
+            $afternoonDays = self::AFTERNOON_DAYS[$class->grade_level] ?? [2, 4];
             $classBusy = [];
             $perDay = array_fill_keys(self::DAYS, 0);
             $subjectDays = [];
 
-            foreach ($this->lessons($assignments->get($class->id, collect()), $weekly, $class->grade_level) as [$subjectId, $teacherId]) {
+            $lessons = $this->lessons($assignments->get($class->id, collect()), $weekly, $class->grade_level, $subjectCodes);
+
+            foreach ($lessons as [$subjectId, $teacherId, $afternoon]) {
+                $first = $afternoon ? 'afternoon' : 'morning';
+                $second = $afternoon ? 'morning' : 'afternoon';
                 $slot = null;
 
-                foreach ([true, false] as $strict) {
+                foreach ([[$first, true], [$first, false], [$second, true], [$second, false], ['any', false]] as [$session, $strict]) {
                     $days = self::DAYS;
                     usort($days, fn (int $a, int $b): int => [$perDay[$a], $a] <=> [$perDay[$b], $b]);
 
                     foreach ($days as $day) {
-                        if ($strict && isset($subjectDays[$subjectId][$day])) {
+                        if ($perDay[$day] >= self::MAX_PER_DAY) {
                             continue;
                         }
 
-                        for ($period = 1; $period <= self::PERIODS; $period++) {
+                        $sameToday = $subjectDays[$subjectId][$day] ?? 0;
+                        if ($sameToday >= ($strict ? 1 : self::MAX_SAME_SUBJECT_PER_DAY)) {
+                            continue;
+                        }
+
+                        foreach ($this->periodsFor($session, $day, $afternoonDays) as $period) {
                             $key = "{$day}-{$period}";
 
                             if (! isset($classBusy[$key]) && ! isset($teacherBusy[$teacherId][$key])) {
                                 $slot = [$day, $period, $key];
 
-                                break 3;
+                                break 4;
                             }
                         }
                     }
@@ -134,7 +161,7 @@ class TimetableSeeder extends Seeder
                 $classBusy[$key] = true;
                 $teacherBusy[$teacherId][$key] = true;
                 $perDay[$day]++;
-                $subjectDays[$subjectId][$day] = true;
+                $subjectDays[$subjectId][$day] = ($subjectDays[$subjectId][$day] ?? 0) + 1;
 
                 $plan[] = [
                     'class_id' => $class->id,
@@ -151,13 +178,30 @@ class TimetableSeeder extends Seeder
     }
 
     /**
+     * Các tiết có thể xếp trong một ngày theo buổi.
+     *
+     * @param list<int> $afternoonDays
+     * @return list<int>
+     */
+    private function periodsFor(string $session, int $day, array $afternoonDays): array
+    {
+        return match ($session) {
+            'morning' => self::MORNING,
+            'afternoon' => in_array($day, $afternoonDays, true) ? self::AFTERNOON : [],
+            default => range(1, self::PERIODS),
+        };
+    }
+
+    /**
      * Các tiết trong tuần của một lớp, xen kẽ các môn (vòng tròn) để môn nhiều tiết không dồn lại.
+     * Môn ưu tiên buổi chiều được xếp trước để chiếm chỗ buổi chiều.
      *
      * @param Collection<int, TeachingAssignment> $assignments
      * @param Collection<string, int> $weekly
-     * @return list<array{0: int, 1: int}> [môn, giáo viên]
+     * @param Collection<int, string> $subjectCodes
+     * @return list<array{0: int, 1: int, 2: bool}> [môn, giáo viên, ưu tiên chiều]
      */
-    private function lessons(Collection $assignments, Collection $weekly, int $grade): array
+    private function lessons(Collection $assignments, Collection $weekly, int $grade, Collection $subjectCodes): array
     {
         $remaining = [];
 
@@ -165,9 +209,12 @@ class TimetableSeeder extends Seeder
             $count = $weekly->get($assignment->subject_id.'-'.$grade, 0);
 
             if ($count > 0) {
-                $remaining[] = [$assignment->subject_id, $assignment->teacher_id, $count];
+                $afternoon = in_array($subjectCodes->get($assignment->subject_id), self::AFTERNOON_SUBJECTS, true);
+                $remaining[] = [$assignment->subject_id, $assignment->teacher_id, $count, $afternoon];
             }
         }
+
+        usort($remaining, fn (array $a, array $b): int => [! $a[3], $a[0]] <=> [! $b[3], $b[0]]);
 
         $lessons = [];
 
@@ -176,7 +223,7 @@ class TimetableSeeder extends Seeder
 
             foreach ($remaining as &$item) {
                 if ($item[2] > 0) {
-                    $lessons[] = [$item[0], $item[1]];
+                    $lessons[] = [$item[0], $item[1], $item[3]];
                     $item[2]--;
                     $added = true;
                 }
@@ -188,7 +235,7 @@ class TimetableSeeder extends Seeder
     }
 
     /**
-     * Ba thay đổi mẫu cho lớp đầu tiên trong ngày hôm nay (Chủ nhật thì lấy thứ Hai): nghỉ, dạy thay, đổi phòng.
+     * Ba thay đổi mẫu cho lớp đầu tiên trong ngày hôm nay (thứ Bảy hoặc Chủ nhật thì lấy thứ Hai kế tiếp): nghỉ, dạy thay, đổi phòng.
      *
      * @param Collection<int, Semester> $semesters
      * @param Collection<int, Room> $rooms
@@ -200,8 +247,8 @@ class TimetableSeeder extends Seeder
         }
 
         $date = today();
-        if ($date->dayOfWeekIso === 7) {
-            $date = $date->addDay();
+        if ($date->dayOfWeekIso >= 6) {
+            $date = $date->next(1);
         }
 
         $semester = $semesters->first(fn (Semester $s): bool => $s->start_date->lte($date) && $s->end_date->gte($date));
