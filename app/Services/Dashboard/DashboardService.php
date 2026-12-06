@@ -2,7 +2,9 @@
 
 namespace App\Services\Dashboard;
 
+use App\Models\AcademicYear;
 use App\Models\ClassStudent;
+use App\Models\Semester;
 use App\Models\Student;
 use App\Services\Analysis\Insight;
 use App\Services\Analysis\InsightDetector;
@@ -17,13 +19,15 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Auth;
 
 /**
-- Xếp kết quả của StudentReportService thành dữ liệu cho trang Tổng quan của học sinh.
-- Không tính điểm ở đây (mọi phép tính điểm do GradeCalculator qua StudentReportService),
-- chỉ chọn kỳ hiển thị, so sánh với kỳ trước và dựng bộ lọc, biểu đồ.
-- Không kiểm quyền: quyền xem do route (can:view,student).
+ * Xếp kết quả của StudentReportService thành dữ liệu cho trang Tổng quan của học sinh.
+ * Không tính điểm ở đây (mọi phép tính điểm do GradeCalculator qua StudentReportService),
+ * chỉ chọn kỳ hiển thị, so sánh với kỳ trước và dựng bộ lọc, biểu đồ.
+ * Không kiểm quyền: quyền xem do route (can:view,student).
  *
-- Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms, kpis, trend, alerts, goals, combinations, today.
-- Khối chưa có dữ liệu thật do view tự hiện "Chưa có dữ liệu".
+ * Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms,
+ * kpis (mỗi mục có thêm subject, change, provisional bên cạnh note), trend, alerts, goals,
+ * combinations, today.
+ * Khối chưa có dữ liệu thật do view tự hiện "Chưa có dữ liệu".
  */
 final class DashboardService
 {
@@ -39,8 +43,8 @@ final class DashboardService
     ) {}
 
     /**
-- @param int|null $requestedSemesterId kỳ học sinh chọn; không thuộc danh sách kỳ có điểm thì bỏ qua
-- @return array<string, mixed>
+     * @param int|null $requestedSemesterId kỳ học sinh chọn; không thuộc danh sách kỳ có điểm thì bỏ qua
+     * @return array<string, mixed>
      */
     public function build(Student $student, ?int $requestedSemesterId = null, ?CarbonInterface $today = null): array
     {
@@ -50,7 +54,7 @@ final class DashboardService
         $index = $this->pickIndex($reports, $requestedSemesterId);
         $current = $index === null ? null : $reports[$index];
         $previous = ($index === null || $index === 0) ? null : $reports[$index - 1];
-        $filters = $this->filters($reports, $current);
+        $filters = $this->filters($student, $reports, $current);
         $goals = $current === null ? [] : $this->goals($student, $current);
 
         return [
@@ -75,9 +79,9 @@ final class DashboardService
     }
 
     /**
-- Những môn cần quan tâm của kỳ đang xem (so với kỳ liền trước nếu có).
+     * Những môn cần quan tâm của kỳ đang xem (so với kỳ liền trước nếu có).
      *
-- @return list<array{kind: string, level: string, label: string, message: string, subject_id: int}>
+     * @return list<array{kind: string, level: string, label: string, message: string, subject_id: int}>
      */
     private function alerts(SemesterReport $current, ?SemesterReport $previous): array
     {
@@ -102,8 +106,8 @@ final class DashboardService
     }
 
     /**
-- @param list<GoalProgress> $goals
-- @return list<array<string, mixed>>
+     * @param list<GoalProgress> $goals
+     * @return list<array<string, mixed>>
      */
     private function goalRows(array $goals): array
     {
@@ -121,8 +125,8 @@ final class DashboardService
     }
 
     /**
-- @param list<SemesterReport> $reports
-- @return list<array<string, mixed>>
+     * @param list<SemesterReport> $reports
+     * @return list<array<string, mixed>>
      */
     private function combinations(Student $student, array $reports): array
     {
@@ -144,9 +148,9 @@ final class DashboardService
     }
 
     /**
-- Các tiết học của ngày hôm nay (đã áp thay đổi theo ngày). Không phụ thuộc điểm đã công bố.
+     * Các tiết học của ngày hôm nay (đã áp thay đổi theo ngày). Không phụ thuộc điểm đã công bố.
      *
-- @return list<array<string, mixed>>
+     * @return list<array<string, mixed>>
      */
     private function today(Student $student, CarbonInterface $today): array
     {
@@ -230,43 +234,68 @@ final class DashboardService
     }
 
     /**
-- Năm học (mới nhất trước) và học kỳ của năm đang xem, dạng liên kết tới một kỳ có điểm.
+     * Mọi năm học học sinh có học (mới nhất trước) và mọi học kỳ của năm đang xem.
+     * Mục chưa có điểm đã công bố: available = false (năm thì semester_id = null).
      *
-- @param list<SemesterReport> $reports
-- @return array{years: list<array<string, mixed>>, terms: list<array<string, mixed>>}
+     * @param list<SemesterReport> $reports
+     * @return array{years: list<array<string, mixed>>, terms: list<array<string, mixed>>}
      */
-    private function filters(array $reports, ?SemesterReport $current): array
+    private function filters(Student $student, array $reports, ?SemesterReport $current): array
     {
         if ($current === null) {
             return ['years' => [], 'terms' => []];
         }
 
         $currentYearId = (int) $current->semester->academic_year_id;
-        $years = [];
-        $terms = [];
 
+        // Báo cáo xếp cũ trước nên kỳ sau ghi đè kỳ trước: mỗi năm dẫn tới kỳ mới nhất có điểm.
+        $latestByYear = [];
+        $withScores = [];
         foreach ($reports as $report) {
-            $semester = $report->semester;
-            $yearId = (int) $semester->academic_year_id;
-            $inCurrentYear = $yearId === $currentYearId;
-
-            // Báo cáo xếp cũ trước nên kỳ sau ghi đè kỳ trước: năm khác dẫn tới kỳ mới nhất của năm đó.
-            $years[$yearId] = [
-                'label' => $semester->academicYear->name,
-                'semester_id' => $inCurrentYear ? $current->semester->id : $semester->id,
-                'active' => $inCurrentYear,
-            ];
-
-            if ($inCurrentYear) {
-                $terms[] = [
-                    'label' => "Học kỳ {$semester->number}",
-                    'semester_id' => $semester->id,
-                    'active' => $semester->id === $current->semester->id,
-                ];
-            }
+            $latestByYear[(int) $report->semester->academic_year_id] = (int) $report->semester->id;
+            $withScores[(int) $report->semester->id] = true;
         }
 
-        return ['years' => array_reverse(array_values($years)), 'terms' => $terms];
+        $yearIds = ClassStudent::query()
+            ->where('student_id', $student->id)
+            ->pluck('academic_year_id')
+            ->map(fn ($id): int => (int) $id)
+            ->merge(array_keys($latestByYear))
+            ->push($currentYearId)
+            ->unique()
+            ->values()
+            ->all();
+
+        $years = AcademicYear::query()
+            ->whereIn('id', $yearIds)
+            ->orderByDesc('start_date')
+            ->get()
+            ->map(function (AcademicYear $year) use ($latestByYear, $currentYearId, $current): array {
+                $isCurrent = (int) $year->id === $currentYearId;
+                $semesterId = $isCurrent ? (int) $current->semester->id : ($latestByYear[(int) $year->id] ?? null);
+
+                return [
+                    'label' => $year->name,
+                    'semester_id' => $semesterId,
+                    'active' => $isCurrent,
+                    'available' => $semesterId !== null,
+                ];
+            })
+            ->all();
+
+        $terms = Semester::query()
+            ->where('academic_year_id', $currentYearId)
+            ->orderBy('number')
+            ->get()
+            ->map(fn (Semester $semester): array => [
+                'label' => "Học kỳ {$semester->number}",
+                'semester_id' => (int) $semester->id,
+                'active' => (int) $semester->id === (int) $current->semester->id,
+                'available' => isset($withScores[(int) $semester->id]),
+            ])
+            ->all();
+
+        return ['years' => $years, 'terms' => $terms];
     }
 
     /** @return list<array<string, mixed>> */
@@ -323,7 +352,17 @@ final class DashboardService
         bool $provisional,
     ): array {
         if ($value === null) {
-            return ['label' => $label, 'value' => null, 'icon' => $icon, 'tile' => $tile, 'dir' => null, 'note' => 'Chưa có dữ liệu'];
+            return [
+                'label' => $label,
+                'value' => null,
+                'icon' => $icon,
+                'tile' => $tile,
+                'dir' => null,
+                'subject' => null,
+                'change' => 'Chưa có dữ liệu',
+                'provisional' => false,
+                'note' => 'Chưa có dữ liệu',
+            ];
         }
 
         [$dir, $text] = $this->compare($value, $previousValue);
@@ -334,6 +373,9 @@ final class DashboardService
             'icon' => $icon,
             'tile' => $tile,
             'dir' => $dir,
+            'subject' => $subjectName,
+            'change' => $text,
+            'provisional' => $provisional,
             'note' => ($subjectName !== null ? "{$subjectName} · " : '').$text.($provisional ? ' · tạm tính' : ''),
         ];
     }
@@ -359,9 +401,9 @@ final class DashboardService
     }
 
     /**
-- @param list<SemesterReport> $reports
-- @param list<GoalProgress> $goals
-- @return array{labels: list<list<string>>, values: list<float>, goal: float|null, has_provisional: bool}
+     * @param list<SemesterReport> $reports
+     * @param list<GoalProgress> $goals
+     * @return array{labels: list<list<string>>, values: list<float>, goal: float|null, has_provisional: bool}
      */
     private function trend(array $reports, array $goals): array
     {

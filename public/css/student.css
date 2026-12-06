@@ -187,3 +187,164 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .inbox-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
 .inbox-head b{display:flex;align-items:center;gap:var(--s2)}
 .dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--primary)}
+
+/* ---- Thẻ 11 · Giao diện lần 2: trang Tổng quan ---- */
+/* KPI: số lớn, phần tăng/giảm là huy hiệu nhỏ */
+.kpi .d{white-space:normal;margin-top:var(--s1)}
+.kpi .d .i{width:14px;height:14px}
+
+/* Hàng 2: Xu hướng và Lịch học cao bằng nhau, biểu đồ lấp đầy thẻ */
+.grid>.eq{height:100%}
+.chart{flex:1;min-height:360px;padding-right:0}
+.eq>.chart+.note{margin-top:var(--s2)}
+.today-list{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:10px;flex:1;min-height:0;max-height:340px;overflow-y:auto;align-content:start}
+.lesson-row{display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.lesson-time{flex:none;width:84px;display:grid;gap:2px;justify-items:center;text-align:center;padding:6px 4px;border-radius:12px;background:var(--soft);color:var(--primary)}
+.lesson-time b{font-size:.875rem;line-height:1.2}
+.lesson-time small{font-size:.75rem;font-weight:600;color:var(--primary)}
+.lesson-main{min-width:0;flex:1;display:grid;gap:2px}
+.lesson-title{display:flex;align-items:center;gap:var(--s2);min-width:0}
+.lesson-title b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson-title .ds-badge{flex:none}
+.lesson-sub{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Cảnh báo: nền trung tính, màu chỉ ở biểu tượng và huy hiệu */
+.stack{display:grid;gap:10px}
+.note-row{display:flex;gap:var(--s3);padding:12px 14px;border-radius:16px;background:var(--chip)}
+.note-row p{margin:var(--s1) 0 0;font-size:.9375rem}
+.note-ic{flex:none;margin-top:2px}
+.note-ic--red{color:var(--red)}
+.note-ic--amber{color:var(--amber)}
+.note-ic--blue{color:var(--blue)}
+
+/* Điểm tổ hợp: thanh luôn xanh, môn dưới ngưỡng có huy hiệu chữ */
+.parts li{grid-template-columns:minmax(96px,1.3fr) 1fr 40px}
+.parts .pname{display:grid;gap:4px;justify-items:start}
+.mini i,.mini i.low{background:var(--primary)}
+.parts .low b,.parts .good b{color:var(--text)}
+
+/* Chia trang trong thẻ */
+.pager{display:flex;flex-direction:column;flex:1;min-width:0}
+.pager-nav{margin-top:auto;padding-top:var(--s3);display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.pager-nav[hidden]{display:none}
+.pager-label{font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+[data-pager-item][hidden]{display:none!important}
+
+@media(min-width:700px) and (max-width:1099px){.dash-last{grid-column:span 2}}
+
+/* ---- Thẻ 11 · Giao diện lần 3: Tổng quan ---- */
+/* KPI: hàng 1 biểu tượng + tên + số; hàng 2 huy hiệu một dòng trải hết thẻ */
+.kpi{flex-direction:column;align-items:stretch;gap:var(--s3)}
+.kpi-top{display:flex;align-items:center;gap:var(--s4);min-width:0}
+.kpi-main{min-width:0;flex:1}
+.kpi .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-sub{text-transform:none;letter-spacing:0;color:var(--text)}
+.kpi-star{margin-left:2px;font-size:1.25rem;color:var(--muted)}
+.kpi>.d{display:flex;width:100%;min-width:0;margin-top:0;white-space:nowrap;justify-content:flex-start}
+.kpi>.d .i{flex:none}
+.kpi-note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-foot{grid-column:1/-1;margin:0}
+
+/* Biểu đồ lớn, thẻ Lịch học cao bằng và cuộn bên trong */
+.chart{min-height:clamp(420px,55vh,560px)}
+.today-list{max-height:clamp(380px,50vh,520px)}
+
+/* Bộ lọc dạng nút xổ xuống */
+.filters{align-items:flex-end}
+.fdd{min-width:220px}
+.fdd-btn{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:44px;padding:10px 12px 10px 16px;border-radius:var(--r-ctl);background:var(--chip);font-size:.9375rem;transition:background .2s}
+.fdd-btn:hover{background:var(--chip-h)}
+.fdd-btn small{color:var(--muted);font-weight:600;font-size:inherit}
+.fdd .me-list{left:0;right:auto;min-width:100%}
+.fdd .me-list a[aria-current="true"]{background:var(--soft);color:var(--primary);font-weight:600}
+.fdd-off{display:block;padding:10px 12px;font-size:.9375rem;font-style:italic;color:var(--muted);cursor:not-allowed}
+.fdd-off small{font-size:inherit}
+
+/* Chia trang: mục không giãn, cao tối thiểu bằng nhau giữa Cần quan tâm và Mục tiêu */
+[data-pager-body]{align-content:start}
+.pager .note-row[data-pager-item],.pager li[data-pager-item]{min-height:132px}
+.pager .note-row[data-pager-item]{align-items:flex-start}
+.pager li[data-pager-item]{align-content:center}
+
+/* Điểm tổ hợp: điểm to, căn giữa; danh sách môn trải hết chiều ngang */
+.combo-card{justify-items:center;text-align:center;gap:var(--s2)}
+.combo-code{margin:0;font-size:var(--fs-sm)}
+.combo-score{margin:0;line-height:1.15}
+.combo-score-vis{display:flex;align-items:baseline;justify-content:center;gap:var(--s2)}
+.combo-score b{font-size:2.75rem;font-weight:700;color:var(--primary)}
+.combo-score small{font-size:1rem;font-weight:600;color:var(--muted)}
+.combo-card .parts{width:100%;justify-self:stretch;margin-top:var(--s2);text-align:left}
+.combo-card .note{margin:0;text-align:center}
+.parts li{grid-template-columns:auto minmax(32px,1fr) 40px}
+.parts .pname{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+@media(max-width:699px){
+  .filters{width:100%;flex-wrap:nowrap}
+  .filters>.fdd{flex:1;min-width:0}
+  .fdd-btn{width:100%}
+  .fdd .me-list{right:0}
+  .chart{min-height:300px}
+  .today-list{max-height:340px}
+}
+
+/* KPI luôn 3 cột (hoặc 1 cột trên màn hẹp), chú thích không làm thẻ co lại */
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:899px){.kpis{grid-template-columns:minmax(0,1fr)}}
+
+/* Điểm tổ hợp: thân thẻ lấp đầy chiều cao, các khối dàn đều nên không còn khoảng trống lớn */
+.pager[data-per="1"] [data-pager-body]{flex:1;display:flex;min-width:0}
+.pager[data-per="1"] .combo-card{flex:1;min-width:0;align-content:space-evenly}
+.combo-card .parts{gap:var(--s4)}
+
+
+/* ---- Thời khóa biểu: bảng lưới ngày x tiết ---- */
+.tt-pick{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2)}
+.tt-pick .ds-label{flex-basis:100%;margin-bottom:0}
+.tt-pick .ds-input{width:auto;min-width:170px}
+.tt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}
+.tt{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.tt th,.tt td{padding:10px 12px;text-align:left;vertical-align:top;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tt th:last-child,.tt td:last-child{border-right:0}
+.tt tbody tr:last-child>*{border-bottom:0}
+.tt thead th{background:var(--chip);color:var(--muted);font-size:var(--fs-sm);font-weight:600}
+.tt thead th .ds-badge{display:flex;width:fit-content;margin-top:var(--s1)}
+.tt .tt-th{width:120px;position:sticky;left:0;z-index:1;background:var(--surface)}
+.tt .tt-corner{background:var(--chip);z-index:2}
+.tt td{height:132px}
+.tt .is-today{background:var(--soft)}
+.tt thead th.is-today{color:var(--primary);box-shadow:inset 0 3px 0 var(--primary)}
+.tt-period{display:grid;gap:2px;align-content:start}
+.tt-period small{color:var(--muted);font-size:.8125rem;font-weight:500;white-space:nowrap}
+.tt-lesson{display:grid;gap:2px;align-content:start;min-width:0}
+.tt-subject{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.tt-sub{color:var(--muted);font-size:.8125rem;overflow:hidden;text-overflow:ellipsis}
+.tt-lesson .ds-badge{width:fit-content;margin-top:var(--s1)}
+.tt-none{color:var(--muted)}
+.tt-days{display:none}
+.tt-list{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}
+.tt-list>li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:var(--s3);min-height:72px;padding:var(--s3);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+@media(max-width:699px){
+  .tt-wrap{display:none}
+  .tt-days{display:grid;gap:var(--s4)}
+  .tt-pick{width:100%}
+  .tt-pick .ds-input{flex:1;min-width:0}
+  .filters{flex-direction:column;align-items:stretch}
+}
+
+/* Lịch chọn ngày tiếng Việt */
+.tt-pick [hidden]{display:none!important}
+.tt-cal{position:relative}
+.tt-cal-btn{min-width:210px;justify-content:space-between}
+.tt-cal-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:300px;padding:var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);box-shadow:var(--shadow)}
+.tt-cal-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2)}
+.tt-cal-head b{font-size:var(--fs-md)}
+.tt-cal-nav{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--soft);color:var(--primary);font:inherit;font-size:1.25rem;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.tt-cal-nav:hover{background:var(--primary);color:var(--on-primary)}
+.tt-cal-nav:active{transform:scale(.95)}
+.tt-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.tt-cal-dow{padding:4px 0;text-align:center;font-size:.75rem;font-weight:600;color:var(--muted)}
+.tt-cal-day{height:38px;border:1.5px solid transparent;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:var(--fs-sm);cursor:pointer;transition:background .2s}
+.tt-cal-day:hover{background:var(--soft)}
+.tt-cal-day.is-today{border-color:var(--primary);font-weight:700}
+.tt-cal-day[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);font-weight:700}
+@media(max-width:699px){.tt-cal{width:100%}.tt-cal-btn{width:100%}.tt-cal-panel{left:0;right:0;width:auto}}

@@ -1,6 +1,7 @@
 SỔ GIAO DIỆN (không chứa code; code nằm trong docs\GIAO_DIEN_GOP.txt)
 Cập nhật: 05/12/2026
-Lần 1
+
+Sửa / Tạo 5-7 file là bắt buộc phải dừng lại 
 
 QUY TRÌNH CHO TỪNG TRANG
 1. AI KHÔNG sửa code khi chưa hỏi. Trước mỗi trang, AI hỏi người dùng thấy xấu ở đâu và muốn sửa gì.
@@ -20,35 +21,77 @@ Test HTTP kiểm HTML bằng chuỗi: đổi HTML thì sửa test khớp rồi c
 HỌC SINH / PHỤ HUYNH
 ==================================================
 
---- Tổng quan --- Trạng thái: CHỜ DUYỆT
-File liên quan: student/dashboard.blade.php, css/student.css, js/student-dashboard.js
+--- Tổng quan --- Trạng thái: Xong
+File liên quan: student/dashboard.blade.php, css/student.css, js/student-dashboard.js, DashboardService (chỉ mục 3)
 
-Ý kiến của người dùng:
- a. Màu sắc hơi xấu.
- b. Cấp 3 phải có 3 năm học.
- c. Biểu đồ Xu hướng học tập hơi bé, thừa khoảng trắng dưới biểu đồ.
- d. Lịch học: ô tiết 2 bị lệch. Nếu 5 tiết thì thẻ lịch dài hơn thẻ biểu đồ.
- e. Thẻ Cần quan tâm và Mục tiêu học kỳ thừa nhiều khoảng trống vì thẻ Điểm tổ hợp quá dài.
- f. Muốn chia trang trong từng thẻ (trang 1 một tổ hợp, trang 2 một tổ hợp; cảnh báo và mục tiêu cũng vậy).
- g. Ba thẻ dưới phải ngang nhau; thẻ Xu hướng và thẻ Lịch học cũng phải bằng nhau.
+Ý kiến lần 1 (đã làm, giữ lại để tham chiếu): màu cam chỉ ở biểu tượng và huy hiệu; chia trang trong 3 thẻ dưới; hàng 2 cao bằng nhau; ô lịch bố cục cố định.
+
+Ý kiến lần 2 của người dùng:
+ 1. Ba thẻ KPI (Điểm trung bình, Môn cao nhất, Môn thấp nhất) bị lệch, nhìn xấu. Muốn: hàng 1 là biểu tượng, tên chỉ số và số; hàng dưới là dòng "Giảm 0,2 so với học kỳ trước · tạm tính".
+ 2. Biểu đồ Xu hướng học tập vẫn bé. Muốn: mở web ra là thấy biểu đồ đầu tiên.
+ 3. Hai ô năm học (2026-2027, 2025-2026) đổi thành một nút bấm để chọn năm học; ô Học kỳ 1, Học kỳ 2 đổi thành một nút bấm để chọn học kỳ. Giao diện đang thiếu một năm học. Trên điện thoại ba ô đang vướng.
+ 4. Thẻ Cần quan tâm muốn hiện 3 ô như thẻ Mục tiêu học kỳ, độ dài ngang nhau (hiện một ô dài hơn do chữ "tạm tính", sau này sẽ xóa). Ở trang cuối của Cần quan tâm và Mục tiêu chỉ có 1 ô thì không được phóng to chiếm cả thẻ, phải ngang bằng 1 ô ở trang đầu.
+ 5. Điểm trong thẻ Điểm tổ hợp tham khảo phải phóng to và căn giữa thẻ (hiện lệch trái).
 
 Đề xuất của AI:
- a. Màu: cam chỉ dùng cho biểu tượng và huy hiệu nhỏ, không tô cả thanh hay cả chữ.
-    Thanh điểm tổ hợp dùng xanh; môn dưới ngưỡng có huy hiệu "Dưới 8,0".
-    KPI: số lớn, phần tăng/giảm thành huy hiệu nhỏ, "tạm tính" thành dấu * kèm chú thích.
-    Biểu đồ: vùng tô gradient xanh, đường dày hơn.
-    Chỉnh riêng trang Tổng quan trước, ưng rồi mới nhân ra các trang khác (không đổi design.css ngay).
- b. Thuộc dữ liệu, xem mục "Việc tách riêng".
- c. Hai thẻ luôn bằng nhau; biểu đồ co giãn lấp đầy thẻ, cao tối thiểu khoảng 360px.
- d. Ô lịch bố cục cố định: trái là huy hiệu "Tiết N" và giờ, phải là tên môn (cắt gọn nếu dài)
-    và "giáo viên · phòng" ở dòng dưới. Nhiều tiết thì danh sách cuộn bên trong thẻ.
- e, f, g. Ba thẻ dưới cao bằng nhau, mỗi thẻ có nút Trước/Sau và chữ "1/3".
-    Số mục mỗi trang đề xuất: cảnh báo 2, mục tiêu 3, tổ hợp 1.
-    JavaScript lỗi hoặc tắt thì hiện tất cả mục. Nút có aria-label và dùng được bằng bàn phím.
+ 1. KPI: mỗi thẻ có hai hàng cố định.
+    - Hàng 1: ô biểu tượng bên trái, bên phải là tên chỉ số (chữ nhỏ, in hoa) và số lớn nằm cùng khối, căn giữa theo chiều dọc với biểu tượng.
+    - Hàng 2: một huy hiệu trải hết chiều ngang thẻ, luôn 1 dòng, chỉ chứa mức tăng/giảm ("Giảm 0,2 so với học kỳ trước"). Tên môn (Ngữ văn, Sinh học) chuyển lên cạnh tên chỉ số ("Môn cao nhất · Ngữ văn"). Chữ "tạm tính" đổi thành dấu * sau số, chú thích chung "* Có môn tạm tính" nằm ở đầu trang (đã có huy hiệu "Có môn tạm tính").
+    - Ba thẻ cao bằng nhau. Chữ quá dài thì cắt gọn có "…" và có title.
+ 2. Biểu đồ lên đầu: đổi thứ tự trang thành Tiêu đề, lọc, rồi hàng Xu hướng học tập (2/3) + Lịch học hôm nay (1/3), rồi ba thẻ KPI, rồi ba thẻ Cần quan tâm, Mục tiêu, Điểm tổ hợp.
+    - Chiều cao biểu đồ clamp(420px, 55vh, 560px), thẻ Lịch học cao bằng thẻ biểu đồ và cuộn bên trong khi dài.
+    - Trên điện thoại biểu đồ vẫn đứng đầu, cao khoảng 300px, chữ số điểm trên đường giữ 13px.
+    - Ý kiến AI: ba KPI chuyển xuống dưới biểu đồ là hợp lý vì đó là phần tóm tắt của biểu đồ. Nếu muốn KPI vẫn ở trên cùng thì biểu đồ chỉ là thứ hai, nên tôi chọn cách trên theo đúng yêu cầu "đập vào mắt đầu tiên".
+ 3. Bộ lọc: thay hai cụm ô bằng hai nút xổ xuống, "Năm học: 2026-2027 ▾" và "Học kỳ: Học kỳ 1 ▾".
+    - Dùng thẻ details/summary giống menu tên người dùng. Mỗi mục là liên kết ?semester=, bấm là chuyển trang, không cần JavaScript. Tự đóng khi bấm ra ngoài hoặc Esc (ui.js đã lo). Dùng được bàn phím, có aria-label.
+    - Điện thoại: hai nút nằm cùng một hàng, mỗi nút rộng một nửa. Danh sách xổ xuống rộng bằng nút.
+    - Năm học hiện đang chỉ liệt kê năm có điểm đã công bố. Đề xuất liệt kê mọi năm học học sinh có học, năm chưa có điểm hiện chữ "chưa có điểm" và không bấm được. Phần này đụng dữ liệu nên ghi ở "Việc tách riêng".
+ 4. Chia trang trong thẻ:
+    - Số mục mỗi trang đổi thành Cần quan tâm 3, Mục tiêu 3, Điểm tổ hợp 1 (thay cho 2/3/1 ở lần 1).
+    - Mỗi mục của hai thẻ Cần quan tâm và Mục tiêu có cùng chiều cao tối thiểu, nên 3 mục của hai thẻ thẳng hàng nhau.
+    - Nguyên nhân mục bị phóng to ở trang cuối là danh sách tự kéo giãn dòng cho đầy thẻ. Sửa: danh sách xếp từ trên xuống, mục không giãn ra, nút Trước/Sau vẫn dính đáy thẻ. Trang cuối có 1 mục thì mục đó cao bằng 1 mục ở trang đầu, phần dưới để trống.
+    - Chữ "(tạm tính)" trong câu cảnh báo: để nguyên, chờ bạn xóa như đã nói. Không làm gì thêm.
+ 5. Điểm tổ hợp:
+    - Khối giữa thẻ gồm dòng mã tổ hợp (A00 · Toán, Vật lí, Hóa học · Học kỳ 1) căn giữa và điểm tổng thật lớn, khoảng 2,75rem, màu xanh chính, đậm. Phần "/ 30,0" nhỏ hơn và màu chữ phụ. Trường hợp "Chưa đủ điểm" cũng căn giữa, cùng cỡ.
+    - Danh sách điểm từng môn đặt dưới, trải hết chiều ngang thẻ. Huy hiệu "Dưới 8,0" chuyển lên cùng dòng với tên môn (hiện nằm dòng dưới làm mỗi hàng cao), nên ba môn gọn hơn.
+    - Ghi chú cuối thẻ căn giữa. Nút Trước/Sau giữ ở đáy.
+ Thứ tự làm: (a) KPI, (b) sắp lại trang và phóng to biểu đồ, (c) hai nút lọc, (d) sửa chia trang và mục không giãn, (e) thẻ điểm tổ hợp. Mỗi bước sửa test HTTP liên quan nếu đổi HTML (aria-current của bộ lọc, chuỗi huy hiệu KPI).
+ Chờ người dùng xác nhận: (1) KPI nằm dưới biểu đồ có ổn không; (2) có làm thêm mục "liệt kê đủ năm học, năm chưa có điểm thì xám" không.
+     JavaScript lỗi hoặc tắt thì hiện tất cả mục. Nút có aria-label và dùng được bằng bàn phím.
  Thứ tự làm: bố cục và chiều cao bằng nhau, rồi chia trang, rồi màu.
  Chờ người dùng xác nhận: (1) số mục mỗi trang 2/3/1 có ổn không; (2) chỉnh màu riêng Tổng quan trước hay sửa design.css luôn.
 
---- Thời khóa biểu --- Trạng thái: Chưa xem
+ "Còn lại: bộ lọc năm học, chờ dữ liệu mẫu năm 2024-2025 ở mục Việc tách riêng".
+
+--- Thời khóa biểu --- Trạng thái: Chờ duyệt
+File liên quan: student/timetable.blade.php, css/student.css, TimetableService (chỉ thêm lấy danh sách tiết), StudentTimetableTest
+
+Ý kiến của người dùng (ngày 06/12/2026):
+ 1. Các thẻ ngày xếp xấu: 6 thẻ chia 3 cột, cao thấp khác nhau. Giờ học lệch (huy hiệu "Tiết · giờ" xuống dòng khi tên môn dài), các ô tiết không đều nhau.
+ 2. Muốn bảng chia thành các ô bằng nhau, mỗi ô một tiết: ngày 5 tiết chiếm 5 ô, ngày 4 tiết chiếm 4 ô.
+ 3. Phần Tuần trước / Tuần này / Tuần sau còn thiếu: cần chọn được ngày tháng năm để xem lại hoặc xem trước thời khóa biểu.
+
+Đề xuất của AI:
+ 1. Bố cục: một bảng lưới, 6 cột (Thứ Hai đến Thứ Bảy) và 5 hàng (tiết 1 đến 5), mọi ô cao bằng nhau (khoảng 88px).
+    - Cột trái ghi "Tiết N" và giờ học (07:00–07:45) một lần cho mỗi hàng. Trong ô chỉ còn tên môn, giáo viên, phòng, nên không còn huy hiệu giờ bị xuống dòng, giờ luôn thẳng hàng.
+    - Ngày chỉ có 4 tiết thì 4 ô đầu có môn, ô thứ 5 để trống nhạt (dấu "—", có chữ ẩn cho trình đọc màn hình). Số hàng lấy từ bảng tiết của trường, không gán cứng 5.
+    - Tiêu đề cột: "Thứ Hai, 30/11". Cột hôm nay có huy hiệu chữ "Hôm nay", nền nhạt và viền xanh (không chỉ dùng màu).
+    - Tên môn dài ("Giáo dục kinh tế và pháp luật") tối đa 2 dòng, quá thì cắt "…" và có title. Giáo viên và phòng nằm dòng nhỏ bên dưới.
+    - Tiết nghỉ, dạy thay, đổi phòng: huy hiệu chữ ("Nghỉ", "Dạy thay", "Đổi phòng") ngay trong ô, kèm ghi chú nếu có.
+ 2. Chọn thời gian:
+    - Giữ ba nút Tuần trước / Tuần này / Tuần sau.
+    - Thêm ô chọn ngày (input type="date") và nút "Xem". Chọn ngày bất kỳ thì hiện tuần chứa ngày đó. Là form GET với ?date=, nên không cần JavaScript (JS chỉ có thể thêm việc tự gửi khi đổi ngày).
+    - Ô chọn ngày hiện đúng ngày đang xem. Tuần ngoài học kỳ giữ câu "Không có tiết học." như hiện nay.
+    - Ngày sai định dạng vẫn quay về tuần hiện tại như hiện nay.
+ 3. Điện thoại (dưới 700px): 6 cột sẽ quá chật, nên chuyển thành danh sách theo ngày. Mỗi ngày là một thẻ, mỗi tiết là một hàng cao bằng nhau với cột trái "Tiết N + giờ" rộng cố định, bên phải là môn, giáo viên, phòng. Thanh chọn tuần và ô chọn ngày xếp dọc, rộng hết chiều ngang.
+    Máy tính bảng (700 đến 1099px): vẫn là bảng lưới, cuộn ngang trong khung nếu chật, cột Tiết dính bên trái.
+ 4. Giữ nguyên: font, màu, bo góc, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS. Bảng có caption ẩn và th scope cho trình đọc màn hình.
+
+ Thứ tự làm: (a) lấy danh sách tiết và dựng ma trận ngày x tiết trong view, (b) CSS bảng lưới và ô bằng nhau, (c) ô chọn ngày, (d) bản điện thoại, (e) sửa test.
+ Test phải sửa: StudentTimetableTest đang tìm chuỗi 'Tiết 1 · 07:00–07:45'. Giờ sẽ nằm ở cột trái nên đổi sang kiểm 'Tiết 1' và '07:00–07:45' riêng; thêm test cho ô chọn ngày và ô trống. Sau đó chạy php artisan test.
+ Chờ người dùng xác nhận: (1) bảng lưới 6 cột x 5 tiết, giờ ở cột trái có ổn không; (2) điện thoại chuyển sang danh sách theo ngày có ổn không; (3) chọn ngày bằng ô lịch của trình duyệt kèm nút "Xem" có ổn không.
+
+
 --- Điểm học tập --- Trạng thái: Chưa xem
 --- Phân tích --- Trạng thái: Chưa xem
 --- Bài tập --- Trạng thái: Chưa xem
@@ -85,3 +128,4 @@ VIỆC TÁCH RIÊNG (không phải giao diện)
 - Dữ liệu mẫu chỉ có 2 năm học; cần thêm năm 2024-2025 (khối 10) và điểm học kỳ 2 để đủ 3 năm cấp 3.
 - Chưa test: tắt JavaScript rồi lưu một ô điểm, form POST thường vẫn phải lưu được.
 - Người dùng nhận thấy còn thiếu vài chức năng (chưa nêu cụ thể), làm sau Thẻ 11.
+- Bộ lọc năm học của trang học sinh chỉ liệt kê năm có điểm đã công bố; nếu duyệt, đổi DashboardService để liệt kê mọi năm học sinh có học (năm chưa có điểm đánh dấu "chưa có điểm"). Liên quan việc thiếu năm 2024-2025 ở dữ liệu mẫu.

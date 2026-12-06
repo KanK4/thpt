@@ -44,3 +44,4 @@ CẢNH BÁO: nhiều test HTTP kiểm HTML bằng chuỗi hoặc regex (aria-cur
 de0b95c
 
 - Giao diện: đọc docs\GIAO_DIEN.txt (đính kèm cùng GIAO_DIEN_GOP.txt). Trước khi sửa một trang phải hỏi người dùng muốn sửa gì, ghi đề xuất vào GIAO_DIEN.txt, được duyệt mới viết code.
+- Giao diện: Tổng quan đã được người dùng tạm chấp nhận (Xong). Đang làm trang Thời khóa biểu: đề xuất đã ghi ở GIAO_DIEN.txt, trạng thái "Chờ duyệt", chưa viết code.

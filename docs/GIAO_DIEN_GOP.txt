@@ -334,6 +334,167 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .inbox-head b{display:flex;align-items:center;gap:var(--s2)}
 .dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--primary)}
 
+/* ---- Thẻ 11 · Giao diện lần 2: trang Tổng quan ---- */
+/* KPI: số lớn, phần tăng/giảm là huy hiệu nhỏ */
+.kpi .d{white-space:normal;margin-top:var(--s1)}
+.kpi .d .i{width:14px;height:14px}
+
+/* Hàng 2: Xu hướng và Lịch học cao bằng nhau, biểu đồ lấp đầy thẻ */
+.grid>.eq{height:100%}
+.chart{flex:1;min-height:360px;padding-right:0}
+.eq>.chart+.note{margin-top:var(--s2)}
+.today-list{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:10px;flex:1;min-height:0;max-height:340px;overflow-y:auto;align-content:start}
+.lesson-row{display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.lesson-time{flex:none;width:84px;display:grid;gap:2px;justify-items:center;text-align:center;padding:6px 4px;border-radius:12px;background:var(--soft);color:var(--primary)}
+.lesson-time b{font-size:.875rem;line-height:1.2}
+.lesson-time small{font-size:.75rem;font-weight:600;color:var(--primary)}
+.lesson-main{min-width:0;flex:1;display:grid;gap:2px}
+.lesson-title{display:flex;align-items:center;gap:var(--s2);min-width:0}
+.lesson-title b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson-title .ds-badge{flex:none}
+.lesson-sub{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Cảnh báo: nền trung tính, màu chỉ ở biểu tượng và huy hiệu */
+.stack{display:grid;gap:10px}
+.note-row{display:flex;gap:var(--s3);padding:12px 14px;border-radius:16px;background:var(--chip)}
+.note-row p{margin:var(--s1) 0 0;font-size:.9375rem}
+.note-ic{flex:none;margin-top:2px}
+.note-ic--red{color:var(--red)}
+.note-ic--amber{color:var(--amber)}
+.note-ic--blue{color:var(--blue)}
+
+/* Điểm tổ hợp: thanh luôn xanh, môn dưới ngưỡng có huy hiệu chữ */
+.parts li{grid-template-columns:minmax(96px,1.3fr) 1fr 40px}
+.parts .pname{display:grid;gap:4px;justify-items:start}
+.mini i,.mini i.low{background:var(--primary)}
+.parts .low b,.parts .good b{color:var(--text)}
+
+/* Chia trang trong thẻ */
+.pager{display:flex;flex-direction:column;flex:1;min-width:0}
+.pager-nav{margin-top:auto;padding-top:var(--s3);display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.pager-nav[hidden]{display:none}
+.pager-label{font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+[data-pager-item][hidden]{display:none!important}
+
+@media(min-width:700px) and (max-width:1099px){.dash-last{grid-column:span 2}}
+
+/* ---- Thẻ 11 · Giao diện lần 3: Tổng quan ---- */
+/* KPI: hàng 1 biểu tượng + tên + số; hàng 2 huy hiệu một dòng trải hết thẻ */
+.kpi{flex-direction:column;align-items:stretch;gap:var(--s3)}
+.kpi-top{display:flex;align-items:center;gap:var(--s4);min-width:0}
+.kpi-main{min-width:0;flex:1}
+.kpi .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-sub{text-transform:none;letter-spacing:0;color:var(--text)}
+.kpi-star{margin-left:2px;font-size:1.25rem;color:var(--muted)}
+.kpi>.d{display:flex;width:100%;min-width:0;margin-top:0;white-space:nowrap;justify-content:flex-start}
+.kpi>.d .i{flex:none}
+.kpi-note{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-foot{grid-column:1/-1;margin:0}
+
+/* Biểu đồ lớn, thẻ Lịch học cao bằng và cuộn bên trong */
+.chart{min-height:clamp(420px,55vh,560px)}
+.today-list{max-height:clamp(380px,50vh,520px)}
+
+/* Bộ lọc dạng nút xổ xuống */
+.filters{align-items:flex-end}
+.fdd{min-width:220px}
+.fdd-btn{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);min-height:44px;padding:10px 12px 10px 16px;border-radius:var(--r-ctl);background:var(--chip);font-size:.9375rem;transition:background .2s}
+.fdd-btn:hover{background:var(--chip-h)}
+.fdd-btn small{color:var(--muted);font-weight:600;font-size:inherit}
+.fdd .me-list{left:0;right:auto;min-width:100%}
+.fdd .me-list a[aria-current="true"]{background:var(--soft);color:var(--primary);font-weight:600}
+.fdd-off{display:block;padding:10px 12px;font-size:.9375rem;font-style:italic;color:var(--muted);cursor:not-allowed}
+.fdd-off small{font-size:inherit}
+
+/* Chia trang: mục không giãn, cao tối thiểu bằng nhau giữa Cần quan tâm và Mục tiêu */
+[data-pager-body]{align-content:start}
+.pager .note-row[data-pager-item],.pager li[data-pager-item]{min-height:132px}
+.pager .note-row[data-pager-item]{align-items:flex-start}
+.pager li[data-pager-item]{align-content:center}
+
+/* Điểm tổ hợp: điểm to, căn giữa; danh sách môn trải hết chiều ngang */
+.combo-card{justify-items:center;text-align:center;gap:var(--s2)}
+.combo-code{margin:0;font-size:var(--fs-sm)}
+.combo-score{margin:0;line-height:1.15}
+.combo-score-vis{display:flex;align-items:baseline;justify-content:center;gap:var(--s2)}
+.combo-score b{font-size:2.75rem;font-weight:700;color:var(--primary)}
+.combo-score small{font-size:1rem;font-weight:600;color:var(--muted)}
+.combo-card .parts{width:100%;justify-self:stretch;margin-top:var(--s2);text-align:left}
+.combo-card .note{margin:0;text-align:center}
+.parts li{grid-template-columns:auto minmax(32px,1fr) 40px}
+.parts .pname{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+
+@media(max-width:699px){
+  .filters{width:100%;flex-wrap:nowrap}
+  .filters>.fdd{flex:1;min-width:0}
+  .fdd-btn{width:100%}
+  .fdd .me-list{right:0}
+  .chart{min-height:300px}
+  .today-list{max-height:340px}
+}
+
+/* KPI luôn 3 cột (hoặc 1 cột trên màn hẹp), chú thích không làm thẻ co lại */
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:899px){.kpis{grid-template-columns:minmax(0,1fr)}}
+
+/* Điểm tổ hợp: thân thẻ lấp đầy chiều cao, các khối dàn đều nên không còn khoảng trống lớn */
+.pager[data-per="1"] [data-pager-body]{flex:1;display:flex;min-width:0}
+.pager[data-per="1"] .combo-card{flex:1;min-width:0;align-content:space-evenly}
+.combo-card .parts{gap:var(--s4)}
+
+
+/* ---- Thời khóa biểu: bảng lưới ngày x tiết ---- */
+.tt-pick{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--s2)}
+.tt-pick .ds-label{flex-basis:100%;margin-bottom:0}
+.tt-pick .ds-input{width:auto;min-width:170px}
+.tt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow)}
+.tt{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.tt th,.tt td{padding:10px 12px;text-align:left;vertical-align:top;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tt th:last-child,.tt td:last-child{border-right:0}
+.tt tbody tr:last-child>*{border-bottom:0}
+.tt thead th{background:var(--chip);color:var(--muted);font-size:var(--fs-sm);font-weight:600}
+.tt thead th .ds-badge{display:flex;width:fit-content;margin-top:var(--s1)}
+.tt .tt-th{width:120px;position:sticky;left:0;z-index:1;background:var(--surface)}
+.tt .tt-corner{background:var(--chip);z-index:2}
+.tt td{height:132px}
+.tt .is-today{background:var(--soft)}
+.tt thead th.is-today{color:var(--primary);box-shadow:inset 0 3px 0 var(--primary)}
+.tt-period{display:grid;gap:2px;align-content:start}
+.tt-period small{color:var(--muted);font-size:.8125rem;font-weight:500;white-space:nowrap}
+.tt-lesson{display:grid;gap:2px;align-content:start;min-width:0}
+.tt-subject{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.tt-sub{color:var(--muted);font-size:.8125rem;overflow:hidden;text-overflow:ellipsis}
+.tt-lesson .ds-badge{width:fit-content;margin-top:var(--s1)}
+.tt-none{color:var(--muted)}
+.tt-days{display:none}
+.tt-list{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}
+.tt-list>li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:var(--s3);min-height:72px;padding:var(--s3);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+@media(max-width:699px){
+  .tt-wrap{display:none}
+  .tt-days{display:grid;gap:var(--s4)}
+  .tt-pick{width:100%}
+  .tt-pick .ds-input{flex:1;min-width:0}
+  .filters{flex-direction:column;align-items:stretch}
+}
+
+/* Lịch chọn ngày tiếng Việt */
+.tt-pick [hidden]{display:none!important}
+.tt-cal{position:relative}
+.tt-cal-btn{min-width:210px;justify-content:space-between}
+.tt-cal-panel{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:300px;padding:var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-ctl);box-shadow:var(--shadow)}
+.tt-cal-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s2)}
+.tt-cal-head b{font-size:var(--fs-md)}
+.tt-cal-nav{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:10px;background:var(--soft);color:var(--primary);font:inherit;font-size:1.25rem;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.tt-cal-nav:hover{background:var(--primary);color:var(--on-primary)}
+.tt-cal-nav:active{transform:scale(.95)}
+.tt-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.tt-cal-dow{padding:4px 0;text-align:center;font-size:.75rem;font-weight:600;color:var(--muted)}
+.tt-cal-day{height:38px;border:1.5px solid transparent;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:var(--fs-sm);cursor:pointer;transition:background .2s}
+.tt-cal-day:hover{background:var(--soft)}
+.tt-cal-day.is-today{border-color:var(--primary);font-weight:700}
+.tt-cal-day[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);font-weight:700}
+@media(max-width:699px){.tt-cal{width:100%}.tt-cal-btn{width:100%}.tt-cal-panel{left:0;right:0;width:auto}}
+
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
 :root {
@@ -1615,6 +1776,14 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     }
   };
 
+  // Đổi màu #rrggbb sang rgba để làm vùng tô gradient
+  const hexA = (hex, a) => {
+    const m = /^#([0-9a-f]{6})$/i.exec(hex);
+    if (!m) return hex;
+    const n = parseInt(m[1], 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  };
+
   function draw() {
     const t = D.trend;
     const canvas = document.getElementById('trend');
@@ -1624,15 +1793,48 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     Chart.defaults.font.family = '"Be Vietnam Pro", system-ui, sans-serif';
 
     const datasets = [
-      { label: 'ĐTB', data: t.values, borderColor: css('--primary'), backgroundColor: css('--soft'), fill: true, tension: .4, borderWidth: 3, pointRadius: 5, pointHoverRadius: 8, pointBackgroundColor: css('--surface'), pointBorderColor: css('--primary'), pointBorderWidth: 3 }
+      {
+        label: 'ĐTB',
+        data: t.values,
+        borderColor: css('--primary'),
+        backgroundColor: ctx => {
+          const a = ctx.chart.chartArea;
+          if (!a) return css('--soft');
+          const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+          g.addColorStop(0, hexA(css('--primary'), .32));
+          g.addColorStop(1, hexA(css('--primary'), 0));
+          return g;
+        },
+        fill: true,
+        tension: .4,
+        borderWidth: 4,
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        pointBackgroundColor: css('--surface'),
+        pointBorderColor: css('--primary'),
+        pointBorderWidth: 3
+      }
     ];
     // Chưa có mục tiêu thật (goal = null) thì không vẽ đường mục tiêu.
     if (typeof t.goal === 'number') {
       datasets.push({ label: 'Mục tiêu ' + vn(t.goal.toFixed(1)), data: t.values.map(() => t.goal), borderColor: css('--muted'), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, fill: false });
     }
-    // Trục dưới là 6, hạ thấp hơn nếu có điểm (hoặc mục tiêu) dưới 6 để không bị cắt.
-    const lows = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
-    const floor = Math.max(0, Math.min(6, Math.floor(Math.min.apply(null, lows)) - 1));
+    // Trục dọc co theo khoảng điểm thật (gồm cả đường mục tiêu) để đường biểu đồ được phóng to.
+    const all = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
+    const lo = Math.min.apply(null, all);
+    const hi = Math.max.apply(null, all);
+    const pad = Math.max(0.3, (hi - lo) * 0.3);
+    let yMin = lo - pad;
+    let yMax = hi + pad;
+    if (yMax - yMin < 1) { // dữ liệu gần như phẳng: vẫn giữ khoảng nhìn tối thiểu 1 điểm
+      const mid = (yMin + yMax) / 2;
+      yMin = mid - 0.5;
+      yMax = mid + 0.5;
+    }
+    const span = yMax - yMin;
+    const step = span <= 1.6 ? 0.2 : (span <= 4 ? 0.5 : 1);
+    yMin = Math.max(0, Math.floor(yMin / step) * step);
+    yMax = Math.min(10, Math.ceil(yMax / step) * step);
 
     chart = new Chart(canvas, {
       type: 'line',
@@ -1644,7 +1846,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
         animation: calm ? false : { duration: 900 },
         layout: { padding: { top: 16, left: 8, right: 24, bottom: 4 } },
         scales: {
-          y: { min: floor, max: 10, ticks: { color: css('--muted'), callback: vn }, grid: { color: css('--line') }, border: { display: false } },
+          y: { min: yMin, max: yMax, ticks: { color: css('--muted'), stepSize: step, callback: v => vn(+v.toFixed(1)) }, grid: { color: css('--line') }, border: { display: false } },
           x: { offset: true, ticks: { color: css('--muted') }, grid: { display: false }, border: { display: false } }
         },
         plugins: {
@@ -1683,18 +1885,183 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     if (!d.contains(e.target)) { d.classList.remove('open'); d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false'); }
   }));
 
-  // Điểm tổ hợp: dưới ngưỡng thì cam, từ ngưỡng trở lên thì xanh lá
+  // Điểm tổ hợp: môn dưới ngưỡng có huy hiệu "Dưới 8,0"; thanh luôn xanh
   const GOOD = D.goodScore ?? 8;
   document.querySelectorAll('.parts li').forEach(li => {
     const low = parseFloat(li.dataset.score) < GOOD;
     li.classList.add(low ? 'low' : 'good');
-    li.querySelector('.mini i').classList.toggle('low', low);
-    li.querySelector('b').insertAdjacentHTML('beforeend', '<span class="sr">' + (low ? ' (dưới ' : ' (từ ') + vn(GOOD.toFixed(1)) + (low ? ')' : ' trở lên)') + '</span>');
+    if (low) li.querySelector('.pname').insertAdjacentHTML('beforeend', '<span class="ds-badge ds-badge--warn">Dưới ' + vn(GOOD.toFixed(1)) + '</span>');
   });
+
+  // Chia trang trong thẻ: JS lỗi hoặc tắt thì nút ẩn và hiện tất cả mục
+  const fits = [...document.querySelectorAll('[data-pager]')].map(root => {
+    const items = [...root.querySelectorAll('[data-pager-item]')];
+    const per = parseInt(root.dataset.per, 10) || 1;
+    const pages = Math.ceil(items.length / per);
+    if (pages < 2) return null;
+    const body = root.querySelector('[data-pager-body]');
+    const nav = root.querySelector('[data-pager-nav]');
+    const label = nav.querySelector('[data-pager-label]');
+    const [prev, next] = nav.querySelectorAll('button');
+    let p = 0;
+    const show = n => {
+      p = (n + pages) % pages;
+      items.forEach((e, i) => { e.hidden = Math.floor(i / per) !== p; });
+      label.textContent = (p + 1) + '/' + pages;
+    };
+    // Đo trang cao nhất để các trang không làm thẻ nhảy chiều cao
+    const fit = () => {
+      const cur = p;
+      body.style.minHeight = '';
+      let h = 0;
+      for (let i = 0; i < pages; i++) { show(i); h = Math.max(h, body.offsetHeight); }
+      body.style.minHeight = h + 'px';
+      show(cur);
+    };
+    nav.hidden = false;
+    prev.onclick = () => show(p - 1);
+    next.onclick = () => show(p + 1);
+    show(0);
+    fit();
+    return fit;
+  }).filter(Boolean);
+  addEventListener('resize', () => fits.forEach(f => f()));
+  addEventListener('load', () => fits.forEach(f => f()));
 
   // Esc đóng tooltip (WCAG 1.4.13)
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && document.activeElement.classList.contains('tip')) document.activeElement.blur();
+  });
+})();
+
+=== FILE: public\js\timetable-picker.js
+// Lịch chọn ngày tiếng Việt cho trang Thời khóa biểu. JS lỗi thì ô ngày gốc và nút "Xem" vẫn dùng được.
+(function () {
+  'use strict';
+
+  var form = document.querySelector('[data-tt-pick]');
+  if (!form) return;
+  var input = form.querySelector('input[type="date"]');
+  var submit = form.querySelector('[data-tt-submit]');
+  if (!input) return;
+
+  var DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  var DAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function same(a, b) { return iso(a) === iso(b); }
+  function parse(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  }
+  function full(d) { return DAYS[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear(); }
+
+  var selected = parse(input.value);
+  var today = new Date();
+  var view = new Date(selected.getFullYear(), selected.getMonth(), 1);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'tt-cal';
+
+  var toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'ds-btn ds-btn--outline tt-cal-btn';
+  toggle.setAttribute('aria-haspopup', 'dialog');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = full(selected);
+
+  var panel = document.createElement('div');
+  panel.className = 'tt-cal-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Chọn ngày');
+  panel.hidden = true;
+
+  wrap.appendChild(toggle);
+  wrap.appendChild(panel);
+  input.hidden = true;
+  if (submit) submit.hidden = true;
+  form.appendChild(wrap);
+
+  function nav(label, text, step) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tt-cal-nav';
+    b.setAttribute('aria-label', label);
+    b.textContent = text;
+    b.addEventListener('click', function () {
+      view = new Date(view.getFullYear(), view.getMonth() + step, 1);
+      render();
+      var again = panel.querySelector('[aria-label="' + label + '"]');
+      if (again) again.focus();
+    });
+    return b;
+  }
+
+  function render() {
+    panel.textContent = '';
+
+    var head = document.createElement('div');
+    head.className = 'tt-cal-head';
+    var title = document.createElement('b');
+    title.setAttribute('aria-live', 'polite');
+    title.textContent = 'Tháng ' + (view.getMonth() + 1) + ' năm ' + view.getFullYear();
+    head.appendChild(nav('Tháng trước', '‹', -1));
+    head.appendChild(title);
+    head.appendChild(nav('Tháng sau', '›', 1));
+    panel.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'tt-cal-grid';
+    DOW.forEach(function (name) {
+      var cell = document.createElement('span');
+      cell.className = 'tt-cal-dow';
+      cell.textContent = name;
+      grid.appendChild(cell);
+    });
+
+    var offset = (new Date(view.getFullYear(), view.getMonth(), 1).getDay() + 6) % 7;
+    for (var i = 0; i < offset; i++) grid.appendChild(document.createElement('span'));
+
+    var count = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    for (var day = 1; day <= count; day++) {
+      var date = new Date(view.getFullYear(), view.getMonth(), day);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tt-cal-day' + (same(date, today) ? ' is-today' : '');
+      b.textContent = day;
+      b.setAttribute('aria-label', full(date));
+      b.setAttribute('aria-pressed', String(same(date, selected)));
+      b.dataset.date = iso(date);
+      grid.appendChild(b);
+    }
+    panel.appendChild(grid);
+  }
+
+  panel.addEventListener('click', function (event) {
+    var b = event.target.closest('[data-date]');
+    if (!b) return;
+    input.value = b.dataset.date;
+    form.submit();
+  });
+
+  function open(on) {
+    panel.hidden = !on;
+    toggle.setAttribute('aria-expanded', String(on));
+    if (on) {
+      view = new Date(selected.getFullYear(), selected.getMonth(), 1);
+      render();
+      var current = panel.querySelector('[aria-pressed="true"]') || panel.querySelector('.tt-cal-day');
+      if (current) current.focus();
+    }
+  }
+
+  toggle.addEventListener('click', function () { open(panel.hidden); });
+  document.addEventListener('click', function (event) {
+    if (!panel.hidden && !wrap.contains(event.target)) open(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !panel.hidden) { open(false); toggle.focus(); }
   });
 })();
 
@@ -3029,8 +3396,21 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     $trend = $d['trend'];
     $hasTrend = $trend['values'] !== [];
     $link = fn (int $semesterId): string => route('student.dashboard', ['student' => $student, 'semester' => $semesterId]);
-    $alertClass = ['red' => 'ds-alert--bad', 'amber' => 'ds-alert--warn', 'blue' => ''];
     $alertIcon = ['red' => 'warn', 'amber' => 'warn', 'blue' => 'info'];
+    $badgeClass = ['red' => 'ds-badge--bad', 'amber' => 'ds-badge--warn', 'blue' => ''];
+    $anyProvisional = collect($d['kpis'])->contains(fn ($k) => $k['provisional']);
+
+    // Năm học/học kỳ: dòng có 'available' => false (hoặc không có semester_id) hiện xám, không bấm được.
+    $toItems = fn (array $rows): array => array_map(function ($row) use ($link) {
+        $available = ($row['available'] ?? true) && ! empty($row['semester_id']);
+
+        return [
+            'label' => $row['label'],
+            'url' => $available ? $link($row['semester_id']) : null,
+            'active' => (bool) $row['active'],
+            'available' => $available,
+        ];
+    }, $rows);
 @endphp
 
 <div class="head">
@@ -3048,35 +3428,32 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </div>
   @if ($d['years'] !== [])
     <div class="filters">
-      <nav aria-label="Chọn năm học">
-        @foreach ($d['years'] as $year)
-          <a class="btn" href="{{ $link($year['semester_id']) }}" @if ($year['active']) aria-current="true" @endif>{{ $year['label'] }}</a>
-        @endforeach
-      </nav>
-      <nav aria-label="Chọn học kỳ">
-        @foreach ($d['terms'] as $term)
-          <a class="btn" href="{{ $link($term['semester_id']) }}" @if ($term['active']) aria-current="true" @endif>{{ $term['label'] }}</a>
-        @endforeach
-      </nav>
+      @include('student.partials.filter-dropdown', ['title' => 'Năm học', 'items' => $toItems($d['years'])])
+      @include('student.partials.filter-dropdown', ['title' => 'Học kỳ', 'items' => $toItems($d['terms'])])
     </div>
   @endif
 </div>
 
-<div class="grid">
+<div class="grid dash">
   <section class="full kpis" aria-label="Chỉ số chính">
     @foreach ($d['kpis'] as $k)
       <article class="ds-card kpi">
-        <span class="tile {{ $k['tile'] }}" aria-hidden="true"><svg class="i"><use href="#{{ $k['icon'] }}"/></svg></span>
-        <div>
-          <p class="l">{{ $k['label'] }}</p>
-          <p class="v">{{ $vn($k['value']) }}</p>
-          <span class="d {{ $k['dir'] === 'up' ? 'up' : ($k['dir'] === 'down' ? 'dn' : '') }}">@if ($k['dir'])<svg class="i" @if ($k['dir'] === 'down') style="transform:rotate(180deg)" @endif aria-hidden="true"><use href="#arr"/></svg>@endif{{ $k['note'] }}</span>
+        <div class="kpi-top">
+          <span class="tile {{ $k['tile'] }}" aria-hidden="true"><svg class="i"><use href="#{{ $k['icon'] }}"/></svg></span>
+          <div class="kpi-main">
+            <p class="l" title="{{ $k['label'] }}@if ($k['subject']) · {{ $k['subject'] }}@endif">{{ $k['label'] }}@if ($k['subject']) <span class="kpi-sub">· {{ $k['subject'] }}</span>@endif</p>
+            <p class="v">{{ $vn($k['value']) }}@if ($k['provisional'])<span class="kpi-star" aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif</p>
+          </div>
         </div>
+        <span class="d ds-badge {{ $k['dir'] === 'up' ? 'ds-badge--ok' : ($k['dir'] === 'down' ? 'ds-badge--warn' : '') }}" title="{{ $k['change'] }}">@if ($k['dir'])<svg class="i" @if ($k['dir'] === 'down') style="transform:rotate(180deg)" @endif aria-hidden="true"><use href="#arr"/></svg>@endif<span class="kpi-note">{{ $k['change'] }}</span></span>
       </article>
     @endforeach
+    @if ($anyProvisional)
+      <p class="note kpi-foot">* Có môn tạm tính (chưa đủ điểm).</p>
+    @endif
   </section>
 
-  <section class="ds-card wide" aria-labelledby="h-trend">
+  <section class="ds-card wide eq" aria-labelledby="h-trend">
     <div class="row">
       <div><h2 id="h-trend">Xu hướng học tập</h2><p class="muted">Điểm trung bình qua các học kỳ</p></div>
       @if ($hasTrend)
@@ -3102,7 +3479,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     @endif
   </section>
 
-  <section class="ds-card" aria-labelledby="h-today">
+  <section class="ds-card eq" aria-labelledby="h-today">
     <div class="row">
       <h2 id="h-today">Lịch học hôm nay</h2>
       <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.timetable', $student) }}">Xem cả tuần<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
@@ -3110,22 +3487,26 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     @if ($d['today'] === [])
       <p class="muted">Hôm nay không có tiết học.</p>
     @else
-      <ul class="list">
+      <ul class="today-list">
         @foreach ($d['today'] as $lesson)
-          <li>
-            <div class="row">
-              <b>{{ $lesson['subject'] }}</b>
-              <div class="badges">
-                <span class="ds-badge">Tiết {{ $lesson['period'] }} · {{ $lesson['start'] }}–{{ $lesson['end'] }}</span>
+          <li class="lesson-row">
+            <div class="lesson-time" aria-hidden="true">
+              <b>Tiết {{ $lesson['period'] }}</b>
+              <small>{{ $lesson['start'] }}–{{ $lesson['end'] }}</small>
+            </div>
+            <span class="sr">Tiết {{ $lesson['period'] }} · {{ $lesson['start'] }}–{{ $lesson['end'] }}</span>
+            <div class="lesson-main">
+              <div class="lesson-title">
+                <b title="{{ $lesson['subject'] }}">{{ $lesson['subject'] }}</b>
                 @if ($lesson['status_label'])
                   <span class="ds-badge {{ $lesson['status'] === 'cancelled' ? 'ds-badge--bad' : 'ds-badge--warn' }}">{{ $lesson['status_label'] }}</span>
                 @endif
               </div>
+              <small class="lesson-sub">{{ $lesson['teacher'] }}@if ($lesson['room']) · Phòng {{ $lesson['room'] }}@endif</small>
+              @if ($lesson['note'])
+                <small class="lesson-sub">{{ $lesson['note'] }}</small>
+              @endif
             </div>
-            <small>{{ $lesson['teacher'] }}@if ($lesson['room']) · Phòng {{ $lesson['room'] }}@endif</small>
-            @if ($lesson['note'])
-              <small>{{ $lesson['note'] }}</small>
-            @endif
           </li>
         @endforeach
       </ul>
@@ -3139,15 +3520,20 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     @elseif ($d['alerts'] === [])
       <p class="muted">Chưa có môn nào cần quan tâm.</p>
     @else
-      @foreach ($d['alerts'] as $alert)
-        <div class="ds-alert {{ $alertClass[$alert['level']] }}">
-          <svg class="i" aria-hidden="true"><use href="#{{ $alertIcon[$alert['level']] }}"/></svg>
-          <div>
-            <b>{{ $alert['label'] }}</b>
-            <p>{{ $alert['message'] }}</p>
-          </div>
+      <div class="pager" data-pager data-per="3">
+        <div class="stack" data-pager-body>
+          @foreach ($d['alerts'] as $alert)
+            <div class="note-row" data-pager-item>
+              <span class="note-ic note-ic--{{ $alert['level'] }}"><svg class="i" aria-hidden="true"><use href="#{{ $alertIcon[$alert['level']] }}"/></svg></span>
+              <div>
+                <span class="ds-badge {{ $badgeClass[$alert['level']] }}">{{ $alert['label'] }}</span>
+                <p>{{ $alert['message'] }}</p>
+              </div>
+            </div>
+          @endforeach
         </div>
-      @endforeach
+        @include('student.partials.pager-nav', ['what' => 'cảnh báo'])
+      </div>
     @endif
   </section>
 
@@ -3158,56 +3544,67 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     @elseif ($d['goals'] === [])
       <p class="muted">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
     @else
-      <ul class="list">
-        @foreach ($d['goals'] as $g)
-          <li>
-            <div class="row"><b>{{ $g['label'] }}</b><span class="ds-badge">{{ $vn($g['current']) }} / {{ $vn($g['target']) }}</span></div>
-            <div class="ds-progress" role="progressbar" aria-label="Tiến độ mục tiêu {{ $g['label'] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $g['percent'] }}"><span style="width:{{ $g['percent'] }}%"></span></div>
-            <small>
-              @if ($g['reached'])
-                Đã đạt mục tiêu
-              @elseif ($g['current'] === null)
-                Chưa có điểm đã công bố
-              @else
-                Còn thiếu {{ $g['remaining'] }} điểm
-              @endif
-              @if ($g['provisional']) · tạm tính @endif
-            </small>
-          </li>
-        @endforeach
-      </ul>
+      <div class="pager" data-pager data-per="3">
+        <ul class="list" data-pager-body>
+          @foreach ($d['goals'] as $g)
+            <li data-pager-item>
+              <div class="row"><b>{{ $g['label'] }}</b><span class="ds-badge">{{ $vn($g['current']) }} / {{ $vn($g['target']) }}</span></div>
+              <div class="ds-progress" role="progressbar" aria-label="Tiến độ mục tiêu {{ $g['label'] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $g['percent'] }}"><span style="width:{{ $g['percent'] }}%"></span></div>
+              <small>
+                @if ($g['reached'])
+                  Đã đạt mục tiêu
+                @elseif ($g['current'] === null)
+                  Chưa có điểm đã công bố
+                @else
+                  Còn thiếu {{ $g['remaining'] }} điểm
+                @endif
+                @if ($g['provisional']) · tạm tính @endif
+              </small>
+            </li>
+          @endforeach
+        </ul>
+        @include('student.partials.pager-nav', ['what' => 'mục tiêu'])
+      </div>
     @endif
   </section>
 
-  <section class="ds-card eq" aria-labelledby="h-combo">
+  <section class="ds-card eq dash-last" aria-labelledby="h-combo">
     <h2 id="h-combo">Điểm tổ hợp tham khảo</h2>
     @if ($d['combinations'] === [])
       <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
     @else
-      @foreach ($d['combinations'] as $c)
-        <div class="grp">
-          <p class="muted">{{ $c['code'] }} · {{ $c['name'] }} · {{ $c['source_label'] }}</p>
-          @if ($c['total'] !== null)
-            <p class="big">{{ $vn($c['total']) }} / {{ $vn($c['max']) }}</p>
-          @else
-            <p class="big">Chưa đủ điểm</p>
-          @endif
-          @if ($c['parts'] !== [])
-            <ul class="parts">
-              @foreach ($c['parts'] as $p)
-                <li data-score="{{ $p['average'] }}"><span>{{ $p['name'] }}</span><span class="mini"><i style="width:{{ (int) str_replace('.', '', $p['average']) }}%"></i></span><b>{{ $vn($p['average']) }}</b></li>
-              @endforeach
-            </ul>
-          @endif
-          @if ($c['missing'] !== [])
-            <p class="note">Thiếu điểm: {{ implode(', ', $c['missing']) }}.</p>
-          @endif
-          <p class="note">
-            @if ($c['provisional']) Có môn dùng điểm tạm tính. @endif
-            Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.
-          </p>
+      <div class="pager" data-pager data-per="1">
+        <div data-pager-body>
+          @foreach ($d['combinations'] as $c)
+            <div class="grp combo-card" data-pager-item>
+              <p class="muted combo-code">{{ $c['code'] }} · {{ $c['name'] }} · {{ $c['source_label'] }}</p>
+              @if ($c['total'] !== null)
+                <p class="combo-score">
+                  <span class="sr">{{ $vn($c['total']) }} / {{ $vn($c['max']) }}</span>
+                  <span class="combo-score-vis" aria-hidden="true"><b>{{ $vn($c['total']) }}</b><small>/ {{ $vn($c['max']) }}</small></span>
+                </p>
+              @else
+                <p class="combo-score combo-score--none"><b>Chưa đủ điểm</b></p>
+              @endif
+              @if ($c['parts'] !== [])
+                <ul class="parts">
+                  @foreach ($c['parts'] as $p)
+                    <li data-score="{{ $p['average'] }}"><span class="pname">{{ $p['name'] }}</span><span class="mini"><i style="width:{{ (int) str_replace('.', '', $p['average']) }}%"></i></span><b>{{ $vn($p['average']) }}</b></li>
+                  @endforeach
+                </ul>
+              @endif
+              @if ($c['missing'] !== [])
+                <p class="note">Thiếu điểm: {{ implode(', ', $c['missing']) }}.</p>
+              @endif
+              <p class="note">
+                @if ($c['provisional']) Có môn dùng điểm tạm tính. @endif
+                Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.
+              </p>
+            </div>
+          @endforeach
         </div>
-      @endforeach
+        @include('student.partials.pager-nav', ['what' => 'tổ hợp'])
+      </div>
     @endif
   </section>
 </div>
@@ -3219,8 +3616,8 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   window.DASH = @json(['trend' => $trend]);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="{{ asset('js/student-dashboard.js') }}"></script>
 @endif
+<script src="{{ asset('js/student-dashboard.js') }}"></script>
 @endpush
 
 === FILE: resources\views\student\goals.blade.php
@@ -3508,12 +3905,45 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @php
     $link = fn (string $date): string => route('student.timetable', ['student' => $student, 'date' => $date]);
     $cancelled = \App\Services\Timetable\TimetableLesson::CANCELLED;
+
+    // Ma trận ngày x tiết, dựng từ các tiết có trong tuần.
+    $grid = [];
+    $times = [];
+    $last = 0;
+    foreach ($days as $index => $day) {
+        foreach ($day['lessons'] as $lesson) {
+            $grid[$index][$lesson->periodNumber][] = $lesson;
+            $times[$lesson->periodNumber] ??= $lesson->startTime.'–'.$lesson->endTime;
+            $last = max($last, $lesson->periodNumber);
+        }
+    }
+    $periods = $last > 0 ? range(1, $last) : [];
+
+    // Ô chọn ngày hiện đúng ngày đang xem.
+    $raw = request()->query('date');
+    $parsed = is_string($raw) ? \DateTime::createFromFormat('!Y-m-d', $raw) : false;
+    $picked = ($parsed && $parsed->format('Y-m-d') === $raw)
+        ? $raw
+        : ($isCurrentWeek ? today()->toDateString() : $monday->toDateString());
+
+    $thisMonday = \Illuminate\Support\Carbon::today()->startOfWeek();
+    $offset = (int) round(($monday->startOfDay()->getTimestamp() - $thisMonday->getTimestamp()) / 604800);
+    $weekLabel = match (true) {
+        $offset === 0 => 'Tuần này',
+        $offset === -1 => 'Tuần trước',
+        $offset === 1 => 'Tuần sau',
+        $offset < 0 => abs($offset).' tuần trước',
+        default => $offset.' tuần sau',
+    };
 @endphp
 
 <div class="head">
   <div>
     <h1>Thời khóa biểu</h1>
-    <p class="muted">Tuần {{ $monday->format('d/m/Y') }} – {{ $monday->addDays(5)->format('d/m/Y') }}</p>
+    <p class="muted">
+      Tuần {{ $monday->format('d/m/Y') }} – {{ $monday->addDays(5)->format('d/m/Y') }}
+      <span class="ds-badge {{ $offset === 0 ? 'ds-badge--ok' : 'ds-badge--warn' }}">{{ $weekLabel }}</span>
+    </p>
   </div>
   <div class="filters">
     <nav aria-label="Chọn tuần">
@@ -3521,45 +3951,139 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
       <a class="btn" href="{{ route('student.timetable', $student) }}" @if ($isCurrentWeek) aria-current="true" @endif>Tuần này</a>
       <a class="btn" href="{{ $link($next) }}">Tuần sau</a>
     </nav>
+    <form class="tt-pick" method="GET" action="{{ route('student.timetable', $student) }}" data-tt-pick>
+      <label class="ds-label" for="tt-date">Chọn ngày</label>
+      <input class="ds-input" id="tt-date" type="date" name="date" value="{{ $picked }}" required>
+      <button class="ds-btn ds-btn--soft" type="submit" data-tt-submit>Xem</button>
+    </form>
   </div>
 </div>
 
-<div class="grid">
-  @foreach ($days as $day)
-    <section class="ds-card @if ($day['is_today']) is-today @endif" aria-labelledby="day-{{ $day['date']->format('Ymd') }}">
-      <div class="row">
-        <h2 id="day-{{ $day['date']->format('Ymd') }}">{{ $day['label'] }}, {{ $day['date']->format('d/m') }}</h2>
-        @if ($day['is_today'])
-          <span class="ds-badge">Hôm nay</span>
-        @endif
-      </div>
-      @if ($day['lessons'] === [])
-        <p class="muted">Không có tiết học.</p>
-      @else
-        <ul class="list">
-          @foreach ($day['lessons'] as $lesson)
-            <li>
-              <div class="row">
-                <b>{{ $lesson->subjectName }}</b>
-                <div class="badges">
-                  <span class="ds-badge">Tiết {{ $lesson->periodNumber }} · {{ $lesson->startTime }}–{{ $lesson->endTime }}</span>
-                  @if ($lesson->statusLabel())
-                    <span class="ds-badge {{ $lesson->status === $cancelled ? 'ds-badge--bad' : 'ds-badge--warn' }}">{{ $lesson->statusLabel() }}</span>
-                  @endif
-                </div>
-              </div>
-              <small>{{ $lesson->teacherName }}@if ($lesson->roomName) · Phòng {{ $lesson->roomName }}@endif</small>
-              @if ($lesson->note)
-                <small>{{ $lesson->note }}</small>
+@if ($periods === [])
+  <section class="ds-card">
+    <p class="muted">Không có tiết học.</p>
+  </section>
+@else
+  <div class="tt-wrap">
+    <table class="tt">
+      <caption class="sr">Thời khóa biểu tuần {{ $monday->format('d/m/Y') }}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="tt-th tt-corner">Tiết</th>
+          @foreach ($days as $day)
+            <th scope="col" @if ($day['is_today']) class="is-today" @endif>
+              {{ $day['label'] }}, {{ $day['date']->format('d/m') }}
+              @if ($day['is_today'])
+                <span class="ds-badge">Hôm nay</span>
               @endif
-            </li>
+            </th>
           @endforeach
-        </ul>
-      @endif
-    </section>
-  @endforeach
-</div>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach ($periods as $number)
+          <tr>
+            <th scope="row" class="tt-th">
+              <div class="tt-period">
+                <b>Tiết {{ $number }}</b>
+                @if (isset($times[$number]))
+                  <small>{{ $times[$number] }}</small>
+                @endif
+              </div>
+            </th>
+            @foreach ($days as $index => $day)
+              <td @if ($day['is_today']) class="is-today" @endif>
+                @forelse ($grid[$index][$number] ?? [] as $lesson)
+                  @include('student.partials.lesson-cell', ['lesson' => $lesson, 'cancelled' => $cancelled])
+                @empty
+                  <span class="tt-none" aria-hidden="true">—</span>
+                  <span class="sr">Không có tiết</span>
+                @endforelse
+              </td>
+            @endforeach
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tt-days">
+    @foreach ($days as $day)
+      <section class="ds-card @if ($day['is_today']) is-today @endif" aria-labelledby="m-day-{{ $day['date']->format('Ymd') }}">
+        <div class="row">
+          <h2 id="m-day-{{ $day['date']->format('Ymd') }}">{{ $day['label'] }}, {{ $day['date']->format('d/m') }}</h2>
+          @if ($day['is_today'])
+            <span class="ds-badge">Hôm nay</span>
+          @endif
+        </div>
+        @if ($day['lessons'] === [])
+          <p class="muted">Không có tiết học.</p>
+        @else
+          <ul class="tt-list">
+            @foreach ($day['lessons'] as $lesson)
+              <li>
+                <div class="tt-period">
+                  <b>Tiết {{ $lesson->periodNumber }}</b>
+                  <small>{{ $lesson->startTime }}–{{ $lesson->endTime }}</small>
+                </div>
+                @include('student.partials.lesson-cell', ['lesson' => $lesson, 'cancelled' => $cancelled])
+              </li>
+            @endforeach
+          </ul>
+        @endif
+      </section>
+    @endforeach
+  </div>
+@endif
+
+@push('scripts')
+  <script src="{{ asset('js/timetable-picker.js') }}"></script>
+@endpush
 @endsection
+
+=== FILE: resources\views\student\partials\filter-dropdown.blade.php
+@php
+    $active = collect($items)->firstWhere('active', true);
+@endphp
+<details class="me-menu fdd">
+  <summary class="fdd-btn" aria-label="{{ $title }}: đang chọn {{ $active['label'] ?? 'chưa chọn' }}">
+    <span class="fdd-text"><small>{{ $title }}:</small> <b>{{ $active['label'] ?? '—' }}</b></span>
+    <svg class="i chev" aria-hidden="true"><use href="#chev"/></svg>
+  </summary>
+  <ul class="me-list">
+    @foreach ($items as $item)
+      <li>
+        @if ($item['available'])
+          <a href="{{ $item['url'] }}" @if ($item['active']) aria-current="true" @endif>{{ $item['label'] }}</a>
+        @else
+          <span class="fdd-off" aria-disabled="true">{{ $item['label'] }} <small>· chưa có điểm</small></span>
+        @endif
+      </li>
+    @endforeach
+  </ul>
+</details>
+
+=== FILE: resources\views\student\partials\lesson-cell.blade.php
+<div class="tt-lesson">
+  <b class="tt-subject" title="{{ $lesson->subjectName }}">{{ $lesson->subjectName }}</b>
+  <span class="tt-sub">{{ $lesson->teacherName }}</span>
+  @if ($lesson->roomName)
+    <span class="tt-sub">Phòng {{ $lesson->roomName }}</span>
+  @endif
+  @if ($lesson->statusLabel())
+    <span class="ds-badge {{ $lesson->status === $cancelled ? 'ds-badge--bad' : 'ds-badge--warn' }}">{{ $lesson->statusLabel() }}</span>
+  @endif
+  @if ($lesson->note)
+    <span class="tt-sub">{{ $lesson->note }}</span>
+  @endif
+</div>
+
+=== FILE: resources\views\student\partials\pager-nav.blade.php
+<div class="pager-nav" data-pager-nav hidden>
+  <button class="ds-btn ds-btn--soft ds-btn--sm" type="button" aria-label="Trang trước, {{ $what }}"><svg class="i" style="transform:rotate(180deg)" aria-hidden="true"><use href="#go"/></svg>Trước</button>
+  <span class="pager-label" data-pager-label aria-live="polite">1/1</span>
+  <button class="ds-btn ds-btn--soft ds-btn--sm" type="button" aria-label="Trang sau, {{ $what }}">Sau<svg class="i" aria-hidden="true"><use href="#go"/></svg></button>
+</div>
 
 === FILE: resources\views\teacher\scores\index.blade.php
 @extends('layouts.teacher')
@@ -6743,8 +7267,8 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
-- Dữ liệu trang Tổng quan: chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc.
-- Số kỳ vọng: Toán (8,7,9 / GK 6 / CK 9) = 7.9; Văn (9,9,9 / 9 / 9) = 9.0; (6,6,6 / 6 / 6) = 6.0.
+ * Dữ liệu trang Tổng quan: chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc.
+ * Số kỳ vọng: Toán (8,7,9 / GK 6 / CK 9) = 7.9; Văn (9,9,9 / 9 / 9) = 9.0; (6,6,6 / 6 / 6) = 6.0.
  */
 class DashboardServiceTest extends TestCase
 {
@@ -6931,6 +7455,11 @@ class DashboardServiceTest extends TestCase
 
         $this->assertSame('7.9', $lowest['value']);
         $this->assertSame('Mon TOAN · Tăng 1,9 so với học kỳ trước', $lowest['note']);
+
+        $this->assertSame('Mon VAN', $highest['subject']);
+        $this->assertSame('Tăng 3,0 so với học kỳ trước', $highest['change']);
+        $this->assertFalse($highest['provisional']);
+        $this->assertNull($overall['subject']);
     }
 
     public function test_ky_dau_tien_khong_co_ky_truoc_va_mot_mon_thi_khong_co_mon_thap_nhat(): void
@@ -6958,6 +7487,8 @@ class DashboardServiceTest extends TestCase
         $this->assertTrue($d['semester']['provisional']);
         $this->assertSame([['HK1', 'Lớp 12*']], $d['trend']['labels']);
         $this->assertTrue($d['trend']['has_provisional']);
+        $this->assertTrue($d['kpis'][0]['provisional']);
+        $this->assertStringNotContainsString('tạm tính', $d['kpis'][0]['change']);
     }
 
     public function test_xu_huong_gom_moi_ky_co_diem_theo_thoi_gian(): void
@@ -6984,18 +7515,38 @@ class DashboardServiceTest extends TestCase
 
         $this->assertSame(
             [
-                ['label' => '2026-2027', 'semester_id' => $second->id, 'active' => true],
-                ['label' => '2025-2026', 'semester_id' => $this->oldSemester->id, 'active' => false],
+                ['label' => '2026-2027', 'semester_id' => $second->id, 'active' => true, 'available' => true],
+                ['label' => '2025-2026', 'semester_id' => $this->oldSemester->id, 'active' => false, 'available' => true],
             ],
             $d['years'],
         );
         $this->assertSame(
             [
-                ['label' => 'Học kỳ 1', 'semester_id' => $this->semester->id, 'active' => false],
-                ['label' => 'Học kỳ 2', 'semester_id' => $second->id, 'active' => true],
+                ['label' => 'Học kỳ 1', 'semester_id' => $this->semester->id, 'active' => false, 'available' => true],
+                ['label' => 'Học kỳ 2', 'semester_id' => $second->id, 'active' => true, 'available' => true],
             ],
             $d['terms'],
         );
+    }
+
+    public function test_bo_loc_liet_ke_nam_hoc_va_hoc_ky_chua_co_diem_o_dang_khong_chon_duoc(): void
+    {
+        $emptyTerm = $this->semesterOf($this->year, 2, '2027-01-25', '2027-05-31'); // chưa có điểm
+        $earlyYear = $this->academicYear('2024-2025', '2024-09-05', '2025-05-31', false);
+        $this->enroll('10A1', 10, $earlyYear); // có học nhưng chưa có điểm
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');
+        $this->fill($this->math, $this->oldSemester, ['6', '6', '6'], '6', '6');
+
+        $d = $this->service->build($this->student);
+
+        $this->assertSame(['2026-2027', '2025-2026', '2024-2025'], array_column($d['years'], 'label'));
+        $this->assertSame([true, true, false], array_column($d['years'], 'available'));
+        $this->assertNull($d['years'][2]['semester_id']);
+        $this->assertSame($this->semester->id, $d['years'][0]['semester_id']);
+
+        $this->assertSame([true, false], array_column($d['terms'], 'available'));
+        $this->assertSame($emptyTerm->id, $d['terms'][1]['semester_id']);
+        $this->assertFalse($d['terms'][1]['active']);
     }
 
     public function test_canh_bao_mon_duoi_muc_dat_va_mon_giam_diem(): void
@@ -10204,8 +10755,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Trang Thời khóa biểu theo tuần qua HTTP thật: quyền xem, nội dung tuần, trạng thái tiết, chọn tuần, menu.
- * Dùng tuần cố định có thứ Hai 2026-11-23 (không phụ thuộc ngày máy).
+- Trang Thời khóa biểu theo tuần qua HTTP thật: quyền xem, nội dung tuần, trạng thái tiết, chọn tuần, menu.
+- Dùng tuần cố định có thứ Hai 2026-11-23 (không phụ thuộc ngày máy).
  */
 class StudentTimetableTest extends TestCase
 {
@@ -10332,7 +10883,8 @@ class StudentTimetableTest extends TestCase
         $response->assertOk()
             ->assertViewIs('student.timetable')
             ->assertSee('Mon TOAN')
-            ->assertSee('Tiết 1 · 07:00–07:45')
+            ->assertSee('Tiết 1')
+            ->assertSee('07:00–07:45')
             ->assertSee('Giao vien GV001')
             ->assertSee('Phòng A101');
         $this->assertSame(self::MONDAY, $response->viewData('monday')->toDateString());
@@ -10401,6 +10953,39 @@ class StudentTimetableTest extends TestCase
             '/href="'.preg_quote($this->url(), '/').'"\s+aria-current="page"/',
             $content,
         );
+    }
+
+    public function test_co_o_chon_ngay_hien_dung_ngay_dang_xem(): void
+    {
+        $this->actingAs($this->studentUser)
+            ->get($this->url(['date' => '2026-11-26']))
+            ->assertOk()
+            ->assertSee('type="date"', false)
+            ->assertSee('name="date"', false)
+            ->assertSee('value="2026-11-26"', false);
+    }
+
+    public function test_ngay_khong_co_tiet_hien_o_trong_co_chu_an_cho_trinh_doc(): void
+    {
+        $content = $this->actingAs($this->studentUser)
+            ->get($this->url(['date' => self::MONDAY]))
+            ->assertOk()
+            ->assertSee('scope="row"', false)
+            ->getContent();
+
+        $this->assertStringContainsString('<span class="sr">Không có tiết</span>', $content);
+    }
+    
+        public function test_huy_hieu_cho_biet_dang_xem_tuan_nao(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-11-24 10:00:00');
+
+        $this->actingAs($this->studentUser)->get($this->url(['date' => self::MONDAY]))->assertOk()->assertSee('Tuần này');
+        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-16']))->assertOk()->assertSee('Tuần trước');
+        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-30']))->assertOk()->assertSee('Tuần sau');
+        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-02']))->assertOk()->assertSee('3 tuần trước');
+
+        \Illuminate\Support\Carbon::setTestNow();
     }
 }
 

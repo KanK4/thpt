@@ -21,6 +21,14 @@
     }
   };
 
+  // Đổi màu #rrggbb sang rgba để làm vùng tô gradient
+  const hexA = (hex, a) => {
+    const m = /^#([0-9a-f]{6})$/i.exec(hex);
+    if (!m) return hex;
+    const n = parseInt(m[1], 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  };
+
   function draw() {
     const t = D.trend;
     const canvas = document.getElementById('trend');
@@ -30,15 +38,48 @@
     Chart.defaults.font.family = '"Be Vietnam Pro", system-ui, sans-serif';
 
     const datasets = [
-      { label: 'ĐTB', data: t.values, borderColor: css('--primary'), backgroundColor: css('--soft'), fill: true, tension: .4, borderWidth: 3, pointRadius: 5, pointHoverRadius: 8, pointBackgroundColor: css('--surface'), pointBorderColor: css('--primary'), pointBorderWidth: 3 }
+      {
+        label: 'ĐTB',
+        data: t.values,
+        borderColor: css('--primary'),
+        backgroundColor: ctx => {
+          const a = ctx.chart.chartArea;
+          if (!a) return css('--soft');
+          const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
+          g.addColorStop(0, hexA(css('--primary'), .32));
+          g.addColorStop(1, hexA(css('--primary'), 0));
+          return g;
+        },
+        fill: true,
+        tension: .4,
+        borderWidth: 4,
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        pointBackgroundColor: css('--surface'),
+        pointBorderColor: css('--primary'),
+        pointBorderWidth: 3
+      }
     ];
     // Chưa có mục tiêu thật (goal = null) thì không vẽ đường mục tiêu.
     if (typeof t.goal === 'number') {
       datasets.push({ label: 'Mục tiêu ' + vn(t.goal.toFixed(1)), data: t.values.map(() => t.goal), borderColor: css('--muted'), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, fill: false });
     }
-    // Trục dưới là 6, hạ thấp hơn nếu có điểm (hoặc mục tiêu) dưới 6 để không bị cắt.
-    const lows = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
-    const floor = Math.max(0, Math.min(6, Math.floor(Math.min.apply(null, lows)) - 1));
+    // Trục dọc co theo khoảng điểm thật (gồm cả đường mục tiêu) để đường biểu đồ được phóng to.
+    const all = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
+    const lo = Math.min.apply(null, all);
+    const hi = Math.max.apply(null, all);
+    const pad = Math.max(0.3, (hi - lo) * 0.3);
+    let yMin = lo - pad;
+    let yMax = hi + pad;
+    if (yMax - yMin < 1) { // dữ liệu gần như phẳng: vẫn giữ khoảng nhìn tối thiểu 1 điểm
+      const mid = (yMin + yMax) / 2;
+      yMin = mid - 0.5;
+      yMax = mid + 0.5;
+    }
+    const span = yMax - yMin;
+    const step = span <= 1.6 ? 0.2 : (span <= 4 ? 0.5 : 1);
+    yMin = Math.max(0, Math.floor(yMin / step) * step);
+    yMax = Math.min(10, Math.ceil(yMax / step) * step);
 
     chart = new Chart(canvas, {
       type: 'line',
@@ -50,7 +91,7 @@
         animation: calm ? false : { duration: 900 },
         layout: { padding: { top: 16, left: 8, right: 24, bottom: 4 } },
         scales: {
-          y: { min: floor, max: 10, ticks: { color: css('--muted'), callback: vn }, grid: { color: css('--line') }, border: { display: false } },
+          y: { min: yMin, max: yMax, ticks: { color: css('--muted'), stepSize: step, callback: v => vn(+v.toFixed(1)) }, grid: { color: css('--line') }, border: { display: false } },
           x: { offset: true, ticks: { color: css('--muted') }, grid: { display: false }, border: { display: false } }
         },
         plugins: {
@@ -89,14 +130,48 @@
     if (!d.contains(e.target)) { d.classList.remove('open'); d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false'); }
   }));
 
-  // Điểm tổ hợp: dưới ngưỡng thì cam, từ ngưỡng trở lên thì xanh lá
+  // Điểm tổ hợp: môn dưới ngưỡng có huy hiệu "Dưới 8,0"; thanh luôn xanh
   const GOOD = D.goodScore ?? 8;
   document.querySelectorAll('.parts li').forEach(li => {
     const low = parseFloat(li.dataset.score) < GOOD;
     li.classList.add(low ? 'low' : 'good');
-    li.querySelector('.mini i').classList.toggle('low', low);
-    li.querySelector('b').insertAdjacentHTML('beforeend', '<span class="sr">' + (low ? ' (dưới ' : ' (từ ') + vn(GOOD.toFixed(1)) + (low ? ')' : ' trở lên)') + '</span>');
+    if (low) li.querySelector('.pname').insertAdjacentHTML('beforeend', '<span class="ds-badge ds-badge--warn">Dưới ' + vn(GOOD.toFixed(1)) + '</span>');
   });
+
+  // Chia trang trong thẻ: JS lỗi hoặc tắt thì nút ẩn và hiện tất cả mục
+  const fits = [...document.querySelectorAll('[data-pager]')].map(root => {
+    const items = [...root.querySelectorAll('[data-pager-item]')];
+    const per = parseInt(root.dataset.per, 10) || 1;
+    const pages = Math.ceil(items.length / per);
+    if (pages < 2) return null;
+    const body = root.querySelector('[data-pager-body]');
+    const nav = root.querySelector('[data-pager-nav]');
+    const label = nav.querySelector('[data-pager-label]');
+    const [prev, next] = nav.querySelectorAll('button');
+    let p = 0;
+    const show = n => {
+      p = (n + pages) % pages;
+      items.forEach((e, i) => { e.hidden = Math.floor(i / per) !== p; });
+      label.textContent = (p + 1) + '/' + pages;
+    };
+    // Đo trang cao nhất để các trang không làm thẻ nhảy chiều cao
+    const fit = () => {
+      const cur = p;
+      body.style.minHeight = '';
+      let h = 0;
+      for (let i = 0; i < pages; i++) { show(i); h = Math.max(h, body.offsetHeight); }
+      body.style.minHeight = h + 'px';
+      show(cur);
+    };
+    nav.hidden = false;
+    prev.onclick = () => show(p - 1);
+    next.onclick = () => show(p + 1);
+    show(0);
+    fit();
+    return fit;
+  }).filter(Boolean);
+  addEventListener('resize', () => fits.forEach(f => f()));
+  addEventListener('load', () => fits.forEach(f => f()));
 
   // Esc đóng tooltip (WCAG 1.4.13)
   document.addEventListener('keydown', e => {

@@ -20,8 +20,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Trang Thời khóa biểu theo tuần qua HTTP thật: quyền xem, nội dung tuần, trạng thái tiết, chọn tuần, menu.
- * Dùng tuần cố định có thứ Hai 2026-11-23 (không phụ thuộc ngày máy).
+- Trang Thời khóa biểu theo tuần qua HTTP thật: quyền xem, nội dung tuần, trạng thái tiết, chọn tuần, menu.
+- Dùng tuần cố định có thứ Hai 2026-11-23 (không phụ thuộc ngày máy).
  */
 class StudentTimetableTest extends TestCase
 {
@@ -148,7 +148,8 @@ class StudentTimetableTest extends TestCase
         $response->assertOk()
             ->assertViewIs('student.timetable')
             ->assertSee('Mon TOAN')
-            ->assertSee('Tiết 1 · 07:00–07:45')
+            ->assertSee('Tiết 1')
+            ->assertSee('07:00–07:45')
             ->assertSee('Giao vien GV001')
             ->assertSee('Phòng A101');
         $this->assertSame(self::MONDAY, $response->viewData('monday')->toDateString());
@@ -217,5 +218,38 @@ class StudentTimetableTest extends TestCase
             '/href="'.preg_quote($this->url(), '/').'"\s+aria-current="page"/',
             $content,
         );
+    }
+
+    public function test_co_o_chon_ngay_hien_dung_ngay_dang_xem(): void
+    {
+        $this->actingAs($this->studentUser)
+            ->get($this->url(['date' => '2026-11-26']))
+            ->assertOk()
+            ->assertSee('type="date"', false)
+            ->assertSee('name="date"', false)
+            ->assertSee('value="2026-11-26"', false);
+    }
+
+    public function test_ngay_khong_co_tiet_hien_o_trong_co_chu_an_cho_trinh_doc(): void
+    {
+        $content = $this->actingAs($this->studentUser)
+            ->get($this->url(['date' => self::MONDAY]))
+            ->assertOk()
+            ->assertSee('scope="row"', false)
+            ->getContent();
+
+        $this->assertStringContainsString('<span class="sr">Không có tiết</span>', $content);
+    }
+    
+        public function test_huy_hieu_cho_biet_dang_xem_tuan_nao(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow('2026-11-24 10:00:00');
+
+        $this->actingAs($this->studentUser)->get($this->url(['date' => self::MONDAY]))->assertOk()->assertSee('Tuần này');
+        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-16']))->assertOk()->assertSee('Tuần trước');
+        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-30']))->assertOk()->assertSee('Tuần sau');
+        $this->actingAs($this->studentUser)->get($this->url(['date' => '2026-11-02']))->assertOk()->assertSee('3 tuần trước');
+
+        \Illuminate\Support\Carbon::setTestNow();
     }
 }

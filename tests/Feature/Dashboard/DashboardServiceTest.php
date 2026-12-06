@@ -33,8 +33,8 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
-- Dữ liệu trang Tổng quan: chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc.
-- Số kỳ vọng: Toán (8,7,9 / GK 6 / CK 9) = 7.9; Văn (9,9,9 / 9 / 9) = 9.0; (6,6,6 / 6 / 6) = 6.0.
+ * Dữ liệu trang Tổng quan: chọn kỳ, so với kỳ trước, thẻ chỉ số, biểu đồ, bộ lọc.
+ * Số kỳ vọng: Toán (8,7,9 / GK 6 / CK 9) = 7.9; Văn (9,9,9 / 9 / 9) = 9.0; (6,6,6 / 6 / 6) = 6.0.
  */
 class DashboardServiceTest extends TestCase
 {
@@ -221,6 +221,11 @@ class DashboardServiceTest extends TestCase
 
         $this->assertSame('7.9', $lowest['value']);
         $this->assertSame('Mon TOAN · Tăng 1,9 so với học kỳ trước', $lowest['note']);
+
+        $this->assertSame('Mon VAN', $highest['subject']);
+        $this->assertSame('Tăng 3,0 so với học kỳ trước', $highest['change']);
+        $this->assertFalse($highest['provisional']);
+        $this->assertNull($overall['subject']);
     }
 
     public function test_ky_dau_tien_khong_co_ky_truoc_va_mot_mon_thi_khong_co_mon_thap_nhat(): void
@@ -248,6 +253,8 @@ class DashboardServiceTest extends TestCase
         $this->assertTrue($d['semester']['provisional']);
         $this->assertSame([['HK1', 'Lớp 12*']], $d['trend']['labels']);
         $this->assertTrue($d['trend']['has_provisional']);
+        $this->assertTrue($d['kpis'][0]['provisional']);
+        $this->assertStringNotContainsString('tạm tính', $d['kpis'][0]['change']);
     }
 
     public function test_xu_huong_gom_moi_ky_co_diem_theo_thoi_gian(): void
@@ -274,18 +281,38 @@ class DashboardServiceTest extends TestCase
 
         $this->assertSame(
             [
-                ['label' => '2026-2027', 'semester_id' => $second->id, 'active' => true],
-                ['label' => '2025-2026', 'semester_id' => $this->oldSemester->id, 'active' => false],
+                ['label' => '2026-2027', 'semester_id' => $second->id, 'active' => true, 'available' => true],
+                ['label' => '2025-2026', 'semester_id' => $this->oldSemester->id, 'active' => false, 'available' => true],
             ],
             $d['years'],
         );
         $this->assertSame(
             [
-                ['label' => 'Học kỳ 1', 'semester_id' => $this->semester->id, 'active' => false],
-                ['label' => 'Học kỳ 2', 'semester_id' => $second->id, 'active' => true],
+                ['label' => 'Học kỳ 1', 'semester_id' => $this->semester->id, 'active' => false, 'available' => true],
+                ['label' => 'Học kỳ 2', 'semester_id' => $second->id, 'active' => true, 'available' => true],
             ],
             $d['terms'],
         );
+    }
+
+    public function test_bo_loc_liet_ke_nam_hoc_va_hoc_ky_chua_co_diem_o_dang_khong_chon_duoc(): void
+    {
+        $emptyTerm = $this->semesterOf($this->year, 2, '2027-01-25', '2027-05-31'); // chưa có điểm
+        $earlyYear = $this->academicYear('2024-2025', '2024-09-05', '2025-05-31', false);
+        $this->enroll('10A1', 10, $earlyYear); // có học nhưng chưa có điểm
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');
+        $this->fill($this->math, $this->oldSemester, ['6', '6', '6'], '6', '6');
+
+        $d = $this->service->build($this->student);
+
+        $this->assertSame(['2026-2027', '2025-2026', '2024-2025'], array_column($d['years'], 'label'));
+        $this->assertSame([true, true, false], array_column($d['years'], 'available'));
+        $this->assertNull($d['years'][2]['semester_id']);
+        $this->assertSame($this->semester->id, $d['years'][0]['semester_id']);
+
+        $this->assertSame([true, false], array_column($d['terms'], 'available'));
+        $this->assertSame($emptyTerm->id, $d['terms'][1]['semester_id']);
+        $this->assertFalse($d['terms'][1]['active']);
     }
 
     public function test_canh_bao_mon_duoi_muc_dat_va_mon_giam_diem(): void
