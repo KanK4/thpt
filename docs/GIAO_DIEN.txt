@@ -63,7 +63,7 @@ File liên quan: student/dashboard.blade.php, css/student.css, js/student-dashbo
 
  "Còn lại: bộ lọc năm học, chờ dữ liệu mẫu năm 2024-2025 ở mục Việc tách riêng".
 
---- Thời khóa biểu --- Trạng thái: Chờ duyệt
+--- Thời khóa biểu --- Trạng thái: Xong
 File liên quan: student/timetable.blade.php, css/student.css, TimetableService (chỉ thêm lấy danh sách tiết), StudentTimetableTest
 
 Ý kiến của người dùng (ngày 06/12/2026):
