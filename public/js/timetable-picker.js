@@ -1,191 +1,270 @@
-@extends('layouts.student')
+// Lịch chọn ngày tiếng Việt cho trang Thời khóa biểu.
+// Nâng cấp từ ô <input type="date"> gốc. JS lỗi hoặc tắt thì ô gốc và nút "Xem" vẫn dùng được.
+(function () {
+  'use strict';
 
-@section('title', 'Thời khóa biểu')
+  var form = document.querySelector('[data-tt-pick]');
+  if (!form) return;
 
-@section('content')
-@php
-    $link = fn (string $date): string => route('student.timetable', ['student' => $student, 'date' => $date]);
-    $cancelled = \App\Services\Timetable\TimetableLesson::CANCELLED;
+  var input = form.querySelector('input[name="date"]');
+  var submit = form.querySelector('[data-tt-submit]');
+  var label = form.querySelector('label');
+  if (!input) return;
 
-    // Chủ nhật của tuần đang xem (bảng chỉ lấy dữ liệu T2 đến T7, Chủ nhật luôn không có tiết).
-    $sunday = $monday->copy()->addDays(6);
-    $sundayIsToday = $sunday->isToday();
+  var DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  var DAY_NAMES = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-    // Ma trận ngày x tiết, dựng từ các tiết có trong tuần.
-    $grid = [];
-    $times = [];
-    $last = 0;
-    foreach ($days as $index => $day) {
-        foreach ($day['lessons'] as $lesson) {
-            $grid[$index][$lesson->periodNumber][] = $lesson;
-            $times[$lesson->periodNumber] ??= $lesson->startTime.'–'.$lesson->endTime;
-            $last = max($last, $lesson->periodNumber);
-        }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function daysIn(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+  function parse(text) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text || '');
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return iso(d) === text ? d : null;
+  }
+
+  function fullLabel(d) {
+    return DAY_NAMES[d.getDay()] + ', ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var selected = parse(input.value) || today;
+  var viewY = selected.getFullYear();
+  var viewM = selected.getMonth();
+  var focusKey = iso(selected);
+
+  // ---- Dựng giao diện ----
+  var wrap = document.createElement('div');
+  wrap.className = 'tt-cal';
+
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.id = 'tt-cal-btn';
+  btn.className = 'ds-btn ds-btn--outline tt-cal-btn';
+  btn.setAttribute('aria-haspopup', 'dialog');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<span class="tt-cal-text"></span><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg>';
+  var btnText = btn.querySelector('.tt-cal-text');
+
+  var panel = document.createElement('div');
+  panel.className = 'tt-cal-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Chọn ngày');
+  panel.hidden = true;
+
+  var head = document.createElement('div');
+  head.className = 'tt-cal-head';
+
+  var prev = document.createElement('button');
+  prev.type = 'button';
+  prev.className = 'tt-cal-nav';
+  prev.setAttribute('aria-label', 'Tháng trước');
+  prev.textContent = '‹';
+
+  var next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'tt-cal-nav';
+  next.setAttribute('aria-label', 'Tháng sau');
+  next.textContent = '›';
+
+  var sels = document.createElement('div');
+  sels.className = 'tt-cal-sels';
+
+  var monthSel = document.createElement('select');
+  monthSel.className = 'tt-cal-sel';
+  monthSel.setAttribute('aria-label', 'Chọn tháng');
+  for (var i = 0; i < 12; i++) {
+    var mo = document.createElement('option');
+    mo.value = i;
+    mo.textContent = 'Tháng ' + (i + 1);
+    monthSel.appendChild(mo);
+  }
+
+  var yearSel = document.createElement('select');
+  yearSel.className = 'tt-cal-sel';
+  yearSel.setAttribute('aria-label', 'Chọn năm');
+  var yearMin = 0;
+  var yearMax = 0;
+
+  function buildYears(y) {
+    var lo = Math.min(today.getFullYear() - 6, y);
+    var hi = Math.max(today.getFullYear() + 4, y);
+    if (yearSel.options.length && lo >= yearMin && hi <= yearMax) return;
+    yearMin = lo;
+    yearMax = hi;
+    yearSel.innerHTML = '';
+    for (var k = lo; k <= hi; k++) {
+      var op = document.createElement('option');
+      op.value = k;
+      op.textContent = k;
+      yearSel.appendChild(op);
     }
-    $periods = $last > 0 ? range(1, $last) : [];
+  }
 
-    // Ô chọn ngày hiện đúng ngày đang xem.
-    $raw = request()->query('date');
-    $parsed = is_string($raw) ? \DateTime::createFromFormat('!Y-m-d', $raw) : false;
-    $picked = ($parsed && $parsed->format('Y-m-d') === $raw)
-        ? $raw
-        : ($isCurrentWeek ? today()->toDateString() : $monday->toDateString());
+  sels.appendChild(monthSel);
+  sels.appendChild(yearSel);
+  head.appendChild(prev);
+  head.appendChild(sels);
+  head.appendChild(next);
 
-    $thisMonday = \Illuminate\Support\Carbon::today()->startOfWeek();
-    $offset = (int) round(($monday->copy()->startOfDay()->getTimestamp() - $thisMonday->getTimestamp()) / 604800);
-    $weekLabel = match (true) {
-        $offset === 0 => 'Tuần này',
-        $offset === -1 => 'Tuần trước',
-        $offset === 1 => 'Tuần sau',
-        $offset < 0 => abs($offset).' tuần trước',
-        default => $offset.' tuần sau',
-    };
-@endphp
+  var grid = document.createElement('div');
+  grid.className = 'tt-cal-grid';
+  grid.setAttribute('role', 'group');
 
-<div class="head">
-  <div>
-    <h1>Thời khóa biểu</h1>
-    <p class="muted">
-      Tuần {{ $monday->format('d/m/Y') }} – {{ $sunday->format('d/m/Y') }}
-      <span class="ds-badge {{ $offset === 0 ? 'ds-badge--ok' : 'ds-badge--warn' }}">{{ $weekLabel }}</span>
-    </p>
-  </div>
-  <div class="filters">
-    <nav aria-label="Chọn tuần">
-      <a class="btn" href="{{ $link($previous) }}">Tuần trước</a>
-      <a class="btn" href="{{ route('student.timetable', $student) }}" @if ($isCurrentWeek) aria-current="true" @endif>Tuần này</a>
-      <a class="btn" href="{{ $link($next) }}">Tuần sau</a>
-    </nav>
-    <form class="tt-pick" method="GET" action="{{ route('student.timetable', $student) }}" data-tt-pick>
-      <label class="ds-label" for="tt-date">Chọn ngày</label>
-      <input class="ds-input" id="tt-date" type="date" name="date" value="{{ $picked }}" required>
-      <button class="ds-btn ds-btn--soft" type="submit" data-tt-submit>Xem</button>
-    </form>
-  </div>
-</div>
+  var todayBtn = document.createElement('button');
+  todayBtn.type = 'button';
+  todayBtn.className = 'ds-btn ds-btn--soft tt-cal-today';
+  todayBtn.textContent = 'Hôm nay';
 
-@if ($periods === [])
-  <section class="ds-card tt-empty" role="status">
-    <svg class="i" aria-hidden="true"><use href="#cal"/></svg>
-    <p><b>Không có lịch học trong tuần này.</b></p>
-    <p class="muted">Tuần này nằm ngoài học kỳ hoặc chưa được xếp thời khóa biểu.</p>
-    @unless ($isCurrentWeek)
-      <a class="ds-btn ds-btn--soft" href="{{ route('student.timetable', $student) }}">Về tuần này</a>
-    @endunless
-  </section>
-@else
-  <div class="tt-wrap">
-    <table class="tt">
-      <caption class="sr">Thời khóa biểu tuần {{ $monday->format('d/m/Y') }}</caption>
-      <thead>
-        <tr>
-          <th scope="col" class="tt-th tt-corner">Tiết</th>
-          @foreach ($days as $day)
-            <th scope="col" @if ($day['is_today']) class="is-today" @endif>
-              {{ $day['label'] }}, {{ $day['date']->format('d/m') }}
-              @if ($day['is_today'])
-                <span class="ds-badge">Hôm nay</span>
-              @endif
-            </th>
-          @endforeach
-          <th scope="col" @if ($sundayIsToday) class="is-today" @endif>
-            Chủ nhật, {{ $sunday->format('d/m') }}
-            @if ($sundayIsToday)
-              <span class="ds-badge">Hôm nay</span>
-            @endif
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        @php
-            $lastSession = null;
-            $sundayNoted = false;
-        @endphp
-        @foreach ($periods as $number)
-          @php
-              $start = substr($times[$number] ?? '', 0, 5);
-              $session = $start === '' ? ($lastSession ?? 'sang') : ($start >= '12:00' ? 'chieu' : 'sang');
-          @endphp
-          @if ($session !== $lastSession)
-            @php $lastSession = $session; @endphp
-            <tr class="tt-session">
-              <th scope="colgroup" colspan="8">{{ $session === 'chieu' ? 'Buổi chiều' : 'Buổi sáng' }}</th>
-            </tr>
-          @endif
-          <tr>
-            <th scope="row" class="tt-th">
-              <div class="tt-period">
-                <b>Tiết {{ $number }}</b>
-                @if (isset($times[$number]))
-                  <small>{{ $times[$number] }}</small>
-                @endif
-              </div>
-            </th>
-            @foreach ($days as $index => $day)
-              <td @if ($day['is_today']) class="is-today" @endif>
-                @forelse ($grid[$index][$number] ?? [] as $lesson)
-                  @include('student.partials.lesson-cell', ['lesson' => $lesson, 'cancelled' => $cancelled])
-                @empty
-                  <span class="tt-none" aria-hidden="true">—</span>
-                  <span class="sr">Không có tiết</span>
-                @endforelse
-              </td>
-            @endforeach
-            <td @if ($sundayIsToday) class="is-today" @endif>
-              @if (! $sundayNoted)
-                @php $sundayNoted = true; @endphp
-                <span class="tt-none">Không có lịch học</span>
-              @else
-                <span class="tt-none" aria-hidden="true">—</span>
-                <span class="sr">Không có tiết</span>
-              @endif
-            </td>
-          </tr>
-        @endforeach
-      </tbody>
-    </table>
-  </div>
+  panel.appendChild(head);
+  panel.appendChild(grid);
+  panel.appendChild(todayBtn);
+  wrap.appendChild(btn);
+  wrap.appendChild(panel);
 
-  <div class="tt-days">
-    @foreach ($days as $day)
-      <section class="ds-card @if ($day['is_today']) is-today @endif" aria-labelledby="m-day-{{ $day['date']->format('Ymd') }}">
-        <div class="row">
-          <h2 id="m-day-{{ $day['date']->format('Ymd') }}">{{ $day['label'] }}, {{ $day['date']->format('d/m') }}</h2>
-          @if ($day['is_today'])
-            <span class="ds-badge">Hôm nay</span>
-          @endif
-        </div>
-        @if ($day['lessons'] === [])
-          <p class="muted">Không có lịch học.</p>
-        @else
-          <ul class="tt-list">
-            @foreach ($day['lessons'] as $lesson)
-              <li>
-                <div class="tt-period">
-                  <b>Tiết {{ $lesson->periodNumber }}</b>
-                  <small>{{ $lesson->startTime }}–{{ $lesson->endTime }}</small>
-                </div>
-                @include('student.partials.lesson-cell', ['lesson' => $lesson, 'cancelled' => $cancelled])
-              </li>
-            @endforeach
-          </ul>
-        @endif
-      </section>
-    @endforeach
+  // Thay ô ngày gốc bằng nút; ô gốc giữ lại (ẩn) để form vẫn gửi ?date=
+  input.parentNode.insertBefore(wrap, input);
+  input.type = 'hidden';
+  if (submit) submit.hidden = true; // chọn ngày là tự chuyển trang
+  if (label) label.setAttribute('for', btn.id);
+  btnText.textContent = fullLabel(selected);
 
-    <section class="ds-card @if ($sundayIsToday) is-today @endif" aria-labelledby="m-day-sun">
-      <div class="row">
-        <h2 id="m-day-sun">Chủ nhật, {{ $sunday->format('d/m') }}</h2>
-        @if ($sundayIsToday)
-          <span class="ds-badge">Hôm nay</span>
-        @endif
-      </div>
-      <p class="muted">Không có lịch học.</p>
-    </section>
-  </div>
-@endif
+  // ---- Vẽ tháng ----
+  function render() {
+    buildYears(viewY);
+    monthSel.value = String(viewM);
+    yearSel.value = String(viewY);
+    grid.innerHTML = '';
 
-@push('scripts')
-  <script src="{{ asset('js/timetable-picker.js') }}"></script>
-@endpush
-@endsection
+    DOW.forEach(function (name) {
+      var cell = document.createElement('div');
+      cell.className = 'tt-cal-dow';
+      cell.textContent = name;
+      grid.appendChild(cell);
+    });
+
+    var lead = (new Date(viewY, viewM, 1).getDay() + 6) % 7; // thứ Hai đứng đầu tuần
+    for (var b = 0; b < lead; b++) {
+      var blank = document.createElement('div');
+      blank.setAttribute('aria-hidden', 'true');
+      grid.appendChild(blank);
+    }
+
+    var total = daysIn(viewY, viewM);
+    var key = iso(selected);
+    var todayKey = iso(today);
+    var hasFocus = false;
+
+    for (var day = 1; day <= total; day++) {
+      var date = new Date(viewY, viewM, day);
+      var k = iso(date);
+      var cellBtn = document.createElement('button');
+      cellBtn.type = 'button';
+      cellBtn.className = 'tt-cal-day' + (k === todayKey ? ' is-today' : '');
+      cellBtn.textContent = day;
+      cellBtn.dataset.date = k;
+      cellBtn.setAttribute('aria-label', fullLabel(date));
+      cellBtn.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+      if (k === focusKey) hasFocus = true;
+      cellBtn.tabIndex = k === focusKey ? 0 : -1;
+      grid.appendChild(cellBtn);
+    }
+
+    if (!hasFocus) {
+      var first = grid.querySelector('.tt-cal-day');
+      if (first) first.tabIndex = 0;
+    }
+  }
+
+  function goTo(date, focus) {
+    viewY = date.getFullYear();
+    viewM = date.getMonth();
+    focusKey = iso(date);
+    render();
+    if (focus) {
+      var el = grid.querySelector('[data-date="' + focusKey + '"]');
+      if (el) el.focus();
+    }
+  }
+
+  function shiftMonth(delta) {
+    var d = new Date(viewY, viewM + delta, 1);
+    viewY = d.getFullYear();
+    viewM = d.getMonth();
+    focusKey = iso(new Date(viewY, viewM, 1));
+    render();
+  }
+
+  function choose(key) {
+    input.value = key;
+    form.submit();
+  }
+
+  // ---- Mở và đóng ----
+  function open() {
+    goTo(selected, false);
+    panel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    var el = grid.querySelector('.tt-cal-day[tabindex="0"]');
+    if (el) el.focus();
+  }
+
+  function close(refocus) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (refocus) btn.focus();
+  }
+
+  btn.addEventListener('click', function () {
+    if (panel.hidden) open();
+    else close(false);
+  });
+
+  prev.addEventListener('click', function () { shiftMonth(-1); });
+  next.addEventListener('click', function () { shiftMonth(1); });
+  monthSel.addEventListener('change', function () { viewM = +monthSel.value; focusKey = iso(new Date(viewY, viewM, 1)); render(); });
+  yearSel.addEventListener('change', function () { viewY = +yearSel.value; focusKey = iso(new Date(viewY, viewM, 1)); render(); });
+  todayBtn.addEventListener('click', function () { choose(iso(today)); });
+
+  grid.addEventListener('click', function (event) {
+    var cell = event.target.closest('.tt-cal-day');
+    if (cell) choose(cell.dataset.date);
+  });
+
+  // Bàn phím: mũi tên đổi ngày, PageUp/PageDown đổi tháng
+  grid.addEventListener('keydown', function (event) {
+    var cell = event.target.closest('.tt-cal-day');
+    if (!cell) return;
+    var date = parse(cell.dataset.date);
+    if (!date) return;
+
+    var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (steps[event.key] !== undefined) {
+      event.preventDefault();
+      goTo(new Date(date.getFullYear(), date.getMonth(), date.getDate() + steps[event.key]), true);
+    } else if (event.key === 'PageUp' || event.key === 'PageDown') {
+      event.preventDefault();
+      var delta = event.key === 'PageUp' ? -1 : 1;
+      var y = date.getFullYear();
+      var m = date.getMonth() + delta;
+      var target = new Date(y, m, 1);
+      var d = Math.min(date.getDate(), daysIn(target.getFullYear(), target.getMonth()));
+      goTo(new Date(target.getFullYear(), target.getMonth(), d), true);
+    }
+  });
+
+  wrap.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !panel.hidden) {
+      event.stopPropagation();
+      close(true);
+    }
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!wrap.contains(event.target)) close(false);
+  });
+})();

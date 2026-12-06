@@ -375,3 +375,7 @@ main .password-field input[type="password"],main .password-field input[type="tex
 @media(max-width:699px){.tt-cal-panel{width:auto}}
 /* iPhone tự phóng to khi chạm vào ô có chữ dưới 16px: giữ 16px trên màn hẹp */
 @media(max-width:899px){.tt-cal-sel,.ds-input,main select,main input[type="text"],main textarea{font-size:1rem}}
+/* Thời khóa biểu: dòng ngăn buổi sáng, buổi chiều */
+.tt .tt-session th{padding:8px 12px;text-align:left;background:var(--chip);color:var(--primary);font-size:var(--fs-sm);font-weight:700;letter-spacing:.04em;text-transform:uppercase;position:sticky;left:0}
+.tt .tt-rest td{height:64px;vertical-align:middle}
+.tt .tt-rest .tt-th{vertical-align:middle}

@@ -239,8 +239,19 @@ class StudentTimetableTest extends TestCase
             ->assertSee('scope="row"', false)
             ->getContent();
 
-        $this->assertStringContainsString('<span class="sr">Không có tiết</span>', $content);
+        $this->assertStringContainsString('<span class="tt-none">Không có lịch học</span>', $content);
     }
 
-    
+    public function test_luon_co_dong_ngan_buoi_sang_va_buoi_chieu_ke_ca_khi_khong_co_tiet_chieu(): void
+    {
+        $content = $this->actingAs($this->studentUser)
+            ->get($this->url(['date' => self::MONDAY]))
+            ->assertOk()
+            ->assertSee('Buổi sáng')
+            ->assertSee('Buổi chiều')
+            ->getContent();
+
+        // Dữ liệu thử chỉ có tiết 1 buổi sáng: buổi chiều là một hàng ghi rõ không có lịch học ở cả 6 ngày.
+                $this->assertSame(11, substr_count($content, '<span class="tt-none">Không có lịch học</span>'));
+    }
 }
