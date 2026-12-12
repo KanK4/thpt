@@ -562,6 +562,15 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .an-card-top .note-ic{margin-top:0;display:grid}
 .an-card>.ds-btn{margin-top:auto;align-self:flex-start}
 
+/* Phân tích: dải tóm tắt gọn, huy hiệu sát chữ */
+.an-sum{display:flex;align-items:center;justify-content:flex-start;gap:var(--s4)}
+.an-sum-text{min-width:0}
+.an-sum .badges{margin-top:var(--s2)}
+
+/* Điểm học tập: dòng môn được nhảy tới từ trang Phân tích */
+.sc-table tbody tr{scroll-margin-top:96px}
+.sc-table tbody tr:target th,.sc-table tbody tr:target td{background:color-mix(in srgb,var(--primary) 16%,var(--surface));box-shadow:inset 0 -2px 0 var(--primary)}
+
 
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
@@ -3428,7 +3437,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
         ];
     }, $rows);
 
-    $scoresUrl = $d['semester']
+    $scoresBase = $d['semester']
         ? route('student.scores', ['student' => $student, 'semester' => $d['semester']['id']])
         : null;
 @endphp
@@ -3468,17 +3477,15 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </section>
 @else
   <section class="ds-card an-sum" aria-labelledby="h-summary">
-    <div class="an-sum-main">
-      <span class="an-count" aria-hidden="true">{{ count($alerts) }}</span>
-      <div>
-        <h2 id="h-summary">Tóm tắt</h2>
-        <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
+    <span class="an-count" aria-hidden="true">{{ count($alerts) }}</span>
+    <div class="an-sum-text">
+      <h2 id="h-summary">Tóm tắt</h2>
+      <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
+      <div class="badges">
+        @foreach ($groups as $label => $group)
+          <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn · {{ mb_strtolower($label) }}</span>
+        @endforeach
       </div>
-    </div>
-    <div class="badges">
-      @foreach ($groups as $label => $group)
-        <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn · {{ mb_strtolower($label) }}</span>
-      @endforeach
     </div>
   </section>
 
@@ -3492,8 +3499,8 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
             <span class="ds-badge {{ $badgeClass[$alert['level']] }}">{{ $alert['label'] }}</span>
           </div>
           <p>{{ $alert['message'] }}</p>
-          @if ($scoresUrl)
-            <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ $scoresUrl }}">Xem bảng điểm<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+          @if ($scoresBase)
+            <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ $scoresBase }}@if ($alert['subject_id'])#mon-{{ $alert['subject_id'] }}@endif">Xem bảng điểm<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
           @endif
         </article>
       @endforeach
@@ -4107,7 +4114,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
         </thead>
         <tbody>
           @foreach ($table->scored as $row)
-            <tr>
+            <tr id="mon-{{ $row->subjectId }}">
               <th scope="row">{{ $row->subjectName }}</th>
               @for ($i = 0; $i < $columns; $i++)
                 <td>{{ $cell($row->regular[$i] ?? null) }}</td>
@@ -8520,7 +8527,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Trang Phân tích của học sinh qua HTTP thật: quyền, nội dung cảnh báo, chọn kỳ, mục menu.
+- Trang Phân tích của học sinh qua HTTP thật: quyền, nội dung cảnh báo, chọn kỳ, mục menu.
  */
 class StudentAnalysisTest extends TestCase
 {
@@ -8665,7 +8672,8 @@ class StudentAnalysisTest extends TestCase
         $response->assertOk()
             ->assertViewIs('student.analysis')
             ->assertSee('Có 1 môn cần quan tâm.')
-            ->assertSee('1 môn · dưới mức đạt')            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
+            ->assertSee('1 môn · dưới mức đạt')
+            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
         $this->assertCount(1, $response->viewData('d')['alerts']);
     }
 
@@ -8738,7 +8746,7 @@ class StudentAnalysisTest extends TestCase
 
         $this->assertSame(2, substr_count($content, 'class="fdd-btn"'));
         $this->assertStringContainsString('Xem bảng điểm', $content);
-        $this->assertStringContainsString(route('student.scores', ['student' => $this->student, 'semester' => $second->id]), $content);
+        $this->assertStringContainsString(route('student.scores', ['student' => $this->student, 'semester' => $second->id]).'#mon-'.$this->math->id, $content);
     }
 
     public function test_menu_phan_tich_tro_toi_route_that_va_duoc_danh_dau_dang_xem(): void
@@ -10810,6 +10818,16 @@ class StudentScoresTest extends TestCase
             ->get($this->url())
             ->assertOk()
             ->assertSee('Dưới 5,0');
+    }
+
+        public function test_moi_dong_mon_co_id_de_nhay_toi_tu_trang_phan_tich(): void
+    {
+        $this->fillMath($this->first);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('<tr id="mon-'.$this->math->id.'">', false);
     }
 }
 

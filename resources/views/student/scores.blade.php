@@ -90,7 +90,7 @@
         </thead>
         <tbody>
           @foreach ($table->scored as $row)
-            <tr>
+            <tr id="mon-{{ $row->subjectId }}">
               <th scope="row">{{ $row->subjectName }}</th>
               @for ($i = 0; $i < $columns; $i++)
                 <td>{{ $cell($row->regular[$i] ?? null) }}</td>

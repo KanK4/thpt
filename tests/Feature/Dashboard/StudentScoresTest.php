@@ -368,4 +368,14 @@ class StudentScoresTest extends TestCase
             ->assertOk()
             ->assertSee('Dưới 5,0');
     }
+
+        public function test_moi_dong_mon_co_id_de_nhay_toi_tu_trang_phan_tich(): void
+    {
+        $this->fillMath($this->first);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('<tr id="mon-'.$this->math->id.'">', false);
+    }
 }

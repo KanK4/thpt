@@ -26,7 +26,7 @@
         ];
     }, $rows);
 
-    $scoresUrl = $d['semester']
+    $scoresBase = $d['semester']
         ? route('student.scores', ['student' => $student, 'semester' => $d['semester']['id']])
         : null;
 @endphp
@@ -66,17 +66,15 @@
   </section>
 @else
   <section class="ds-card an-sum" aria-labelledby="h-summary">
-    <div class="an-sum-main">
-      <span class="an-count" aria-hidden="true">{{ count($alerts) }}</span>
-      <div>
-        <h2 id="h-summary">Tóm tắt</h2>
-        <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
+    <span class="an-count" aria-hidden="true">{{ count($alerts) }}</span>
+    <div class="an-sum-text">
+      <h2 id="h-summary">Tóm tắt</h2>
+      <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
+      <div class="badges">
+        @foreach ($groups as $label => $group)
+          <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn · {{ mb_strtolower($label) }}</span>
+        @endforeach
       </div>
-    </div>
-    <div class="badges">
-      @foreach ($groups as $label => $group)
-        <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn · {{ mb_strtolower($label) }}</span>
-      @endforeach
     </div>
   </section>
 
@@ -90,8 +88,8 @@
             <span class="ds-badge {{ $badgeClass[$alert['level']] }}">{{ $alert['label'] }}</span>
           </div>
           <p>{{ $alert['message'] }}</p>
-          @if ($scoresUrl)
-            <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ $scoresUrl }}">Xem bảng điểm<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+          @if ($scoresBase)
+            <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ $scoresBase }}@if ($alert['subject_id'])#mon-{{ $alert['subject_id'] }}@endif">Xem bảng điểm<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
           @endif
         </article>
       @endforeach

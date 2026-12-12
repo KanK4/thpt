@@ -19,7 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Trang Phân tích của học sinh qua HTTP thật: quyền, nội dung cảnh báo, chọn kỳ, mục menu.
+- Trang Phân tích của học sinh qua HTTP thật: quyền, nội dung cảnh báo, chọn kỳ, mục menu.
  */
 class StudentAnalysisTest extends TestCase
 {
@@ -164,7 +164,8 @@ class StudentAnalysisTest extends TestCase
         $response->assertOk()
             ->assertViewIs('student.analysis')
             ->assertSee('Có 1 môn cần quan tâm.')
-            ->assertSee('1 môn · dưới mức đạt')            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
+            ->assertSee('1 môn · dưới mức đạt')
+            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
         $this->assertCount(1, $response->viewData('d')['alerts']);
     }
 
@@ -237,7 +238,7 @@ class StudentAnalysisTest extends TestCase
 
         $this->assertSame(2, substr_count($content, 'class="fdd-btn"'));
         $this->assertStringContainsString('Xem bảng điểm', $content);
-        $this->assertStringContainsString(route('student.scores', ['student' => $this->student, 'semester' => $second->id]), $content);
+        $this->assertStringContainsString(route('student.scores', ['student' => $this->student, 'semester' => $second->id]).'#mon-'.$this->math->id, $content);
     }
 
     public function test_menu_phan_tich_tro_toi_route_that_va_duoc_danh_dau_dang_xem(): void

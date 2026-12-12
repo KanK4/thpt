@@ -415,3 +415,12 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .an-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
 .an-card-top .note-ic{margin-top:0;display:grid}
 .an-card>.ds-btn{margin-top:auto;align-self:flex-start}
+
+/* Phân tích: dải tóm tắt gọn, huy hiệu sát chữ */
+.an-sum{display:flex;align-items:center;justify-content:flex-start;gap:var(--s4)}
+.an-sum-text{min-width:0}
+.an-sum .badges{margin-top:var(--s2)}
+
+/* Điểm học tập: dòng môn được nhảy tới từ trang Phân tích */
+.sc-table tbody tr{scroll-margin-top:96px}
+.sc-table tbody tr:target th,.sc-table tbody tr:target td{background:color-mix(in srgb,var(--primary) 16%,var(--surface));box-shadow:inset 0 -2px 0 var(--primary)}
