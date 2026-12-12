@@ -120,7 +120,7 @@ File liên quan: student/scores.blade.php, css/student.css, student/partials/fil
  Test phải xem: StudentScoresTest đang tìm '(tạm tính)'. Chữ ẩn cho trình đọc màn hình vẫn giữ chuỗi này nên test hiện tại vẫn qua; thêm test cho hai nút lọc và cho "7,0". Sau đó chạy php artisan test.
  Chờ người dùng xác nhận: (1) hai nút Năm học và Học kỳ có đúng ý bạn không, hay muốn một nút duy nhất liệt kê 4 kỳ; (2) dấu * thay cho "(tạm tính)" có ổn không; (3) có thêm huy hiệu "Dưới 5,0" ở cột ĐTB không.
 
---- Phân tích --- Trạng thái: duyệt
+--- Phân tích --- Trạng thái: Xong
  Người dùng đã duyệt cả 3 (ngày 12/12/2026): bố cục hai tầng, có nút "Xem bảng điểm", nền trung tính.
 File liên quan: student/analysis.blade.php, css/student.css, student/partials/filter-dropdown.blade.php (dùng lại), StudentAnalysisTest
 
@@ -143,7 +143,12 @@ File liên quan: student/analysis.blade.php, css/student.css, student/partials/f
  Chờ người dùng xác nhận: (1) bố cục hai tầng; (2) nút "Xem bảng điểm"; (3) nền trung tính hay giữ vàng.
 
 --- Bài tập --- Trạng thái: Chưa xem
---- Mục tiêu --- Trạng thái: Chưa xem
+
+--- Mục tiêu --- Trạng thái: Xong
+Ý kiến người dùng (12/12/2026): thấy xấu, giao AI tự đề xuất.
+Đã làm: học kỳ thành nút xổ xuống (kèm năm học ở dòng "Đang xem"), điểm trung bình chung thành khung nổi bật, môn thành lưới thẻ, form một hàng, trạng thái rỗng có biểu tượng.
+Còn lại: thanh tiến độ "hiện tại / mục tiêu" cho từng mục tiêu, cần sửa controller, ghi ở "Việc tách riêng".
+
 --- Tổ hợp xét tuyển --- Trạng thái: Chưa xem
 --- Trợ lý AI --- Trạng thái: Chưa xem
 --- Cá nhân --- Trạng thái: Chưa xem

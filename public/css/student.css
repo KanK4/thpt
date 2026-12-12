@@ -424,3 +424,33 @@ main .password-field input[type="password"],main .password-field input[type="tex
 /* Điểm học tập: dòng môn được nhảy tới từ trang Phân tích */
 .sc-table tbody tr{scroll-margin-top:96px}
 .sc-table tbody tr:target th,.sc-table tbody tr:target td{background:color-mix(in srgb,var(--primary) 16%,var(--surface));box-shadow:inset 0 -2px 0 var(--primary)}
+/* ---- Mục tiêu: khung điểm chung nổi bật, lưới thẻ môn, form một hàng ---- */
+.goal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s4)}
+.goal-head h2{margin:0}
+.goal-hero{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4);padding:var(--s4) var(--s5);margin-bottom:var(--s4);border:0;border-radius:var(--r-ctl);background:var(--soft);box-shadow:none}
+.goal-hero:hover{transform:none}
+.goal-hero form{margin:0}
+.goal-hero-main{flex:1;min-width:0}
+.goal-hero--empty{border:1.5px dashed var(--field-border);background:var(--chip)}
+.goal-hero--empty .goal-label{margin:0}
+.goal-hero--empty .note{margin:var(--s1) 0 0}
+.goal-label{margin:0;font-size:var(--fs-sm);font-weight:600;color:var(--muted)}
+.goal-val{margin:0;display:flex;align-items:baseline;gap:6px;line-height:1.1}
+.goal-val b{font-size:2.75rem;font-weight:700;color:var(--primary)}
+.goal-val small{font-size:1rem;font-weight:600;color:var(--muted)}
+.goal-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.goal-card{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s4);border:1px solid var(--line);border-radius:16px;background:var(--surface);transition:transform .2s,border-color .2s}
+.goal-card:hover{transform:translateY(-2px);border-color:var(--primary)}
+.goal-card-top{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.goal-card-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal-card .goal-val b{font-size:2rem}
+.goal-card form{margin:0;margin-top:auto}
+.tile.tile--sm{width:40px;height:40px;border-radius:12px}
+.tile.tile--sm .i{width:20px;height:20px}
+.goal-form{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;align-items:end}
+.goal-form .field{margin-bottom:0}
+.goal-form select,.goal-form input[type="text"]{max-width:none}
+@media(max-width:699px){.goal-form{grid-template-columns:minmax(0,1fr)}.goal-hero{padding:var(--s4)}.goal-val b{font-size:2.25rem}}
+/* Mục tiêu: hai ô của form cùng chiều cao để nhãn và ô thẳng hàng */
+.goal-form select,.goal-form input[type="text"]{height:52px;min-height:52px}
+.goal-form .ds-btn{min-height:52px}

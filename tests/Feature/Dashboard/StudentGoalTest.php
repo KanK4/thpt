@@ -321,4 +321,56 @@ class StudentGoalTest extends TestCase
 
         $this->assertSame(1, Goal::query()->count());
     }
+        // ---------------------------------------------------------------- giao diện
+
+    public function test_diem_chung_la_khung_noi_bat_va_mon_la_the_rieng(): void
+    {
+        $this->goal($this->student, null, '8.00');
+        $this->goal($this->student, $this->math, '9.00');
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="ds-card goal-hero"', $content);
+        $this->assertSame(1, substr_count($content, 'class="goal-card"'));
+        $this->assertStringContainsString('Mon TOAN', $content);
+        $this->assertStringContainsString('2 mục tiêu', $content);
+    }
+
+    public function test_chua_co_muc_tieu_chung_thi_hien_khung_goi_y(): void
+    {
+        $this->goal($this->student, $this->math, '9.00');
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('Chưa đặt mục tiêu điểm trung bình chung.', $content);
+        $this->assertStringNotContainsString('class="ds-card goal-hero"', $content);
+    }
+
+    public function test_hoc_ky_la_mot_nut_xo_xuong_khi_co_tu_hai_hoc_ky(): void
+    {
+        $second = Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'number' => 2,
+            'start_date' => '2027-01-25',
+            'end_date' => '2027-05-31',
+        ]);
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertSame(1, substr_count($content, 'class="fdd-btn"'));
+        $this->assertStringContainsString('Học kỳ:', $content);
+        $this->assertStringContainsString($this->url(['semester' => $second->id]), $content);
+    }
+
+    public function test_phu_huynh_khong_thay_nut_xoa_tren_the_mon(): void
+    {
+        $goal = $this->goal($this->student, $this->math, '9.00');
+
+        $this->actingAs($this->guardianUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Mon TOAN')
+            ->assertDontSee(route('student.goals.destroy', [$this->student, $goal]), false);
+    }
 }

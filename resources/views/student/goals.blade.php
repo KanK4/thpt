@@ -7,6 +7,16 @@
     $vn = fn (string $n): string => str_replace('.', ',', number_format((float) $n, 1, '.', ''));
     $link = fn (int $semesterId): string => route('student.goals', ['student' => $student, 'semester' => $semesterId]);
     $ended = $semester !== null && $semester->end_date->lt(today());
+
+    $general = $goals->first(fn ($goal) => $goal->subject_id === null);
+    $subjectGoals = $goals->filter(fn ($goal) => $goal->subject_id !== null)->values();
+
+    $termItems = $semesters->map(fn ($item) => [
+        'label' => 'Học kỳ '.$item->number,
+        'url' => $link($item->id),
+        'active' => $item->id === $semester?->id,
+        'available' => true,
+    ])->all();
 @endphp
 
 <div class="head">
@@ -14,16 +24,17 @@
     <h1>Mục tiêu học tập</h1>
     <p class="muted">Đặt mục tiêu điểm trung bình cho từng học kỳ</p>
     @if ($semester)
-      <p class="muted">Đang xem: Học kỳ {{ $semester->number }}@if ($ended) (đã kết thúc)@endif</p>
+      <p class="muted">
+        Đang xem: Học kỳ {{ $semester->number }} · {{ $semester->academicYear->name }}
+        @if ($ended)
+          <span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Đã kết thúc</span>
+        @endif
+      </p>
     @endif
   </div>
   @if ($semesters->count() > 1)
-    <div class="filters">
-      <nav aria-label="Chọn học kỳ">
-        @foreach ($semesters as $item)
-          <a class="btn" href="{{ $link($item->id) }}" @if ($item->id === $semester?->id) aria-current="true" @endif>Học kỳ {{ $item->number }}</a>
-        @endforeach
-      </nav>
+    <div class="filters filters--row">
+      @include('student.partials.filter-dropdown', ['title' => 'Học kỳ', 'items' => $termItems])
     </div>
   @endif
 </div>
@@ -48,30 +59,60 @@
 @endif
 
 @if ($semester === null)
-  <section class="ds-card"><p class="muted">Trường chưa có học kỳ nào.</p></section>
+  <section class="ds-card tt-empty">
+    <svg class="i" aria-hidden="true"><use href="#target"/></svg>
+    <p class="muted">Trường chưa có học kỳ nào.</p>
+  </section>
 @else
   <section class="ds-card" aria-labelledby="h-goals">
-    <h2 id="h-goals">Mục tiêu của học kỳ {{ $semester->number }}</h2>
+    <div class="goal-head">
+      <h2 id="h-goals">Mục tiêu của học kỳ {{ $semester->number }}</h2>
+      <span class="ds-badge">{{ $goals->count() }} mục tiêu</span>
+    </div>
+
     @if ($goals->isEmpty())
-      <p class="muted">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
+      <div class="tt-empty">
+        <svg class="i" aria-hidden="true"><use href="#target"/></svg>
+        <p class="muted">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
+      </div>
     @else
-      <ul class="items">
-        @foreach ($goals as $goal)
-          <li class="item">
-            <b>{{ $goal->subject?->name ?? 'Điểm trung bình chung' }}</b>
-            <div class="item-end">
-              <span class="target">{{ $vn($goal->target_value) }}</span>
+      @if ($general)
+        <article class="ds-card goal-hero">
+          <span class="tile" aria-hidden="true"><svg class="i"><use href="#target"/></svg></span>
+          <div class="goal-hero-main">
+            <p class="goal-label">Điểm trung bình chung</p>
+            <p class="goal-val"><b>{{ $vn($general->target_value) }}</b><small>/ 10</small></p>
+          </div>
+          @if ($canManage)
+            @include('student.partials.goal-delete', ['goal' => $general, 'name' => 'điểm trung bình chung'])
+          @endif
+        </article>
+      @else
+        <div class="goal-hero goal-hero--empty">
+          <span class="tile" aria-hidden="true"><svg class="i"><use href="#target"/></svg></span>
+          <div class="goal-hero-main">
+            <p class="goal-label">Chưa đặt mục tiêu điểm trung bình chung.</p>
+            <p class="note">Hãy đặt một con số chung cho cả học kỳ ở khung bên dưới.</p>
+          </div>
+        </div>
+      @endif
+
+      @if ($subjectGoals->isNotEmpty())
+        <ul class="goal-grid" aria-label="Mục tiêu từng môn">
+          @foreach ($subjectGoals as $goal)
+            <li class="goal-card">
+              <div class="goal-card-top">
+                <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#book"/></svg></span>
+                <b title="{{ $goal->subject?->name }}">{{ $goal->subject?->name }}</b>
+              </div>
+              <p class="goal-val"><b>{{ $vn($goal->target_value) }}</b><small>/ 10</small></p>
               @if ($canManage)
-                <form method="POST" action="{{ route('student.goals.destroy', [$student, $goal]) }}">
-                  @csrf
-                  @method('DELETE')
-                  <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" aria-label="Xóa mục tiêu {{ $goal->subject?->name ?? 'điểm trung bình chung' }}">Xóa</button>
-                </form>
+                @include('student.partials.goal-delete', ['goal' => $goal, 'name' => $goal->subject?->name])
               @endif
-            </div>
-          </li>
-        @endforeach
-      </ul>
+            </li>
+          @endforeach
+        </ul>
+      @endif
     @endif
   </section>
 
@@ -81,7 +122,7 @@
       <form method="POST" action="{{ route('student.goals.store', $student) }}">
         @csrf
         <input type="hidden" name="semester_id" value="{{ $semester->id }}">
-        <div class="form-grid">
+        <div class="goal-form">
           <div class="field">
             <label for="subject_id">Áp dụng cho</label>
             <select id="subject_id" name="subject_id">
@@ -93,10 +134,10 @@
           </div>
           <div class="field">
             <label for="target_value">Mục tiêu (từ 1,0 đến 10,0)</label>
-            <input id="target_value" name="target_value" type="text" inputmode="decimal" autocomplete="off" value="{{ old('target_value') }}" required @if ($errors->has('target_value')) aria-invalid="true" @endif>
+            <input id="target_value" name="target_value" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 8,5" value="{{ old('target_value') }}" required @if ($errors->has('target_value')) aria-invalid="true" @endif>
           </div>
+          <button class="ds-btn ds-btn--primary" type="submit">Lưu mục tiêu</button>
         </div>
-        <button class="ds-btn ds-btn--primary" type="submit">Lưu mục tiêu</button>
       </form>
       <p class="note">Đặt lại cho cùng một môn thì mục tiêu cũ được thay bằng mục tiêu mới.</p>
     </section>
