@@ -46,3 +46,4 @@ de0b95c
 - Giao diện: đọc docs\GIAO_DIEN.txt (đính kèm cùng GIAO_DIEN_GOP.txt). Trước khi sửa một trang phải hỏi người dùng muốn sửa gì, ghi đề xuất vào GIAO_DIEN.txt, được duyệt mới viết code.
 - Giao diện: Tổng quan đã được người dùng tạm chấp nhận (Xong). Đang làm trang Thời khóa biểu: đề xuất đã ghi ở GIAO_DIEN.txt, trạng thái "Chờ duyệt", chưa viết code.
 - Giao diện: trang Điểm học tập đã Xong (644 test qua). Trang kế tiếp: Phân tích, phải hỏi người dùng muốn sửa gì trước khi viết code.
+- Giao diện: trang Mục tiêu đã Xong. Trang kế tiếp: Tổ hợp xét tuyển, phải ghi đề xuất vào GIAO_DIEN.txt trước khi viết code. Còn việc tách riêng: thanh tiến độ cho Mục tiêu (cần đọc StudentGoalController).
