@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\HomeworkKind;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,11 +14,14 @@ class Homework extends Model
 
     protected $table = 'homeworks';
 
+    /** title = nội dung báo lịch; description = ghi chú. */
     protected $fillable = [
         'school_id',
         'class_id',
         'subject_id',
         'teacher_id',
+        'kind',
+        'period_id',
         'title',
         'description',
         'due_at',
@@ -27,6 +31,7 @@ class Homework extends Model
     {
         return [
             'due_at' => 'datetime',
+            'kind' => HomeworkKind::class,
         ];
     }
 
@@ -43,6 +48,11 @@ class Homework extends Model
     public function teacher(): BelongsTo
     {
         return $this->belongsTo(Teacher::class);
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(Period::class);
     }
 
     public function statuses(): HasMany
