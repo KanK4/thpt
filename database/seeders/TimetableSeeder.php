@@ -145,7 +145,7 @@ class TimetableSeeder extends Seeder
                             if (! isset($classBusy[$key]) && ! isset($teacherBusy[$teacherId][$key])) {
                                 $slot = [$day, $period, $key];
 
-                                break 4;
+                                break 3;
                             }
                         }
                     }
