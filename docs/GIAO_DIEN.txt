@@ -92,7 +92,34 @@ File liên quan: student/timetable.blade.php, css/student.css, TimetableService 
  Chờ người dùng xác nhận: (1) bảng lưới 6 cột x 5 tiết, giờ ở cột trái có ổn không; (2) điện thoại chuyển sang danh sách theo ngày có ổn không; (3) chọn ngày bằng ô lịch của trình duyệt kèm nút "Xem" có ổn không.
 
 
---- Điểm học tập --- Trạng thái: Chưa xem
+--- Điểm học tập --- Trạng thái: Xong
+File liên quan: student/scores.blade.php, css/student.css, student/partials/filter-dropdown.blade.php (dùng lại), StudentScoresTest
+
+Ý kiến của người dùng (ngày 12/12/2026):
+ 1. Bốn nút chọn kỳ (2025-2026 · HK1 ... 2026-2027 · HK2) đổi thành nút bấm để chọn, cho thẩm mỹ.
+ 2. Cho AI đề xuất thêm các chỗ nên sửa.
+
+Đề xuất của AI:
+ 1. Bộ lọc: thay 4 nút bằng hai nút xổ xuống giống trang Tổng quan, "Năm học: 2026-2027 ▾" và "Học kỳ: Học kỳ 1 ▾".
+    - Dùng lại partial filter-dropdown (details/summary, liên kết ?semester=, không cần JavaScript, đóng bằng Esc hoặc bấm ra ngoài).
+    - Nhóm các học kỳ theo năm học ngay trong view, không đổi controller hay service.
+    - Chọn năm học khác thì mở học kỳ cùng số (HK1 sang HK1) của năm đó, không có thì lấy học kỳ đầu của năm.
+    - Điện thoại: hai nút nằm cùng một hàng, mỗi nút rộng một nửa.
+ 2. Dòng "Đang xem: Học kỳ 1 · 2026-2027" giữ lại nhưng bỏ trùng lặp: chỉ còn một dòng phụ, thêm huy hiệu "Có môn tạm tính" như trang Tổng quan.
+ 3. Chữ "(tạm tính)" lặp ở 10 hàng làm cột ĐTB rối. Đổi thành dấu * sau số (có chữ ẩn "(tạm tính)" cho trình đọc màn hình), chú thích chung "* Có môn tạm tính (chưa đủ điểm)" ở dưới bảng. Làm giống Tổng quan.
+ 4. Định dạng điểm: hiện có ô "7" lẫn với "7,6". Đổi tất cả thành 1 chữ số thập phân ("7,0") cho thẳng hàng và đồng đều. Số TX/GK/CK nhập có 2 chữ số thập phân (như 7,25) thì giữ nguyên, chỉ thêm ",0" cho số nguyên.
+ 5. Khung "Điểm trung bình chung": số 7,2 đang nằm lơ lửng giữa, "(tạm tính)" trôi sang phải. Sửa: nhãn bên trái; số lớn và dấu * gộp thành một khối bên phải. Điện thoại thì xếp dọc.
+ 6. Bảng:
+    - Các cột TX, GK, CK, ĐTB rộng bằng nhau, chữ số căn giữa.
+    - Cột "Môn" dính bên trái, bảng cuộn ngang trong khung khi màn hẹp (hiện 8 cột sẽ chật ở 375px).
+    - Cột ĐTB giữ nền xanh nhạt. Môn có ĐTB dưới mức đạt (5,0) thêm huy hiệu chữ "Dưới 5,0" cạnh số, không chỉ dựa vào màu.
+ 7. Môn nhận xét: hai môn xếp 2 cột trên máy tính. Huy hiệu "Chưa có" màu trung tính, "Đạt" màu xanh lá (kèm chữ).
+ 8. Giữ nguyên: font, màu, bo góc, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+ Thứ tự làm: (a) hai nút lọc, (b) định dạng điểm và dấu *, (c) khung điểm trung bình chung, (d) cuộn ngang và cột dính, (e) môn nhận xét, rồi sửa test.
+ Test phải xem: StudentScoresTest đang tìm '(tạm tính)'. Chữ ẩn cho trình đọc màn hình vẫn giữ chuỗi này nên test hiện tại vẫn qua; thêm test cho hai nút lọc và cho "7,0". Sau đó chạy php artisan test.
+ Chờ người dùng xác nhận: (1) hai nút Năm học và Học kỳ có đúng ý bạn không, hay muốn một nút duy nhất liệt kê 4 kỳ; (2) dấu * thay cho "(tạm tính)" có ổn không; (3) có thêm huy hiệu "Dưới 5,0" ở cột ĐTB không.
+
 --- Phân tích --- Trạng thái: Chưa xem
 --- Bài tập --- Trạng thái: Chưa xem
 --- Mục tiêu --- Trạng thái: Chưa xem

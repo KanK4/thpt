@@ -316,4 +316,56 @@ class StudentScoresTest extends TestCase
             $content,
         );
     }
+    
+    public function test_hai_nut_loc_nam_hoc_va_hoc_ky_thay_cho_bon_nut(): void
+    {
+        $oldYear = $this->yearOf('2025-2026', '2025-09-05', '2026-05-31', false);
+        $old = $this->semesterOf($oldYear, 2, '2026-01-16', '2026-05-31');
+        $this->enroll($this->student, $oldYear, '11A1', 11);
+        $second = $this->semesterOf($this->year, 2, '2027-01-25', '2027-05-31');
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($content, 'class="fdd-btn"'));
+        $this->assertStringContainsString('Năm học:', $content);
+        $this->assertStringContainsString('Học kỳ:', $content);
+        $this->assertStringContainsString($this->url(['semester' => $old->id]), $content);
+        $this->assertStringContainsString($this->url(['semester' => $second->id]), $content);
+    }
+
+    public function test_diem_nguyen_hien_mot_chu_so_thap_phan(): void
+    {
+        $this->fillMath($this->first);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('<td>8,0</td>', false)
+            ->assertSee('<td>6,0</td>', false)
+            ->assertDontSee('<td>8</td>', false);
+    }
+
+    public function test_diem_tam_tinh_hien_dau_sao_va_chu_an_cho_trinh_doc(): void
+    {
+        $this->score($this->first, ScoreType::Regular, 1, '8', ScoreStatus::Published);
+        $this->score($this->first, ScoreType::Midterm, 1, '6', ScoreStatus::Published);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('class="sc-star"', false)
+            ->assertSee('(tạm tính)')
+            ->assertSee('Có môn tạm tính');
+    }
+
+    public function test_mon_duoi_muc_dat_co_huy_hieu_chu(): void
+    {
+        $this->fillMath($this->first);
+        Score::query()->update(['value' => '4.00']);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Dưới 5,0');
+    }
 }

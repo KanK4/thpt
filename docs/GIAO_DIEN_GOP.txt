@@ -526,6 +526,28 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .tt .tt-rest td{height:64px;vertical-align:middle}
 .tt .tt-rest .tt-th{vertical-align:middle}
 
+/* ---- Điểm học tập: bảng, điểm trung bình chung, môn nhận xét ---- */
+.sc-table{min-width:680px}
+.sc-table th,.sc-table td{white-space:nowrap}
+.sc-table thead th:first-child,.sc-table tbody th{position:sticky;left:0;z-index:1;min-width:190px;text-align:left}
+.sc-table tbody th{background:var(--surface)}
+.sc-table thead th:first-child{background:var(--chip);z-index:2}
+.sc-table tbody tr:hover th{background:color-mix(in srgb,var(--primary) 10%,var(--surface))}
+.sc-table th:not(:first-child),.sc-table td{text-align:center;font-variant-numeric:tabular-nums}
+.sc-table .avg-wrap{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.sc-star{margin-left:-4px;font-size:1.125rem;font-weight:700;color:var(--muted)}
+.overall{align-items:center}
+.overall-val{display:flex;align-items:baseline;gap:2px}
+.overall-val b{font-size:2.5rem;line-height:1.1;color:var(--primary)}
+.overall-val .sc-star{font-size:1.5rem}
+.sc-comments{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.sc-comments{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:699px){
+  .filters.filters--row{flex-direction:row;align-items:flex-end;flex-wrap:nowrap}
+  .overall{flex-direction:column;align-items:flex-start}
+}
+
+
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
 :root {
@@ -3969,12 +3991,42 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @section('content')
 @php
     $vn = fn (?string $n): string => $n === null ? '—' : str_replace('.', ',', $n);
-    // Điểm gốc "8.00" -> "8", "8.50" -> "8,5"
-    $cell = fn (?string $n): string => $n === null
-        ? '—'
-        : rtrim(rtrim(number_format((float) $n, 2, ',', ''), '0'), ',');
+    // Điểm gốc: "8.00" -> "8,0", "8.50" -> "8,5", "7.25" -> "7,25"
+    $cell = function (?string $n): string {
+        if ($n === null) {
+            return '—';
+        }
+        $text = rtrim(number_format((float) $n, 2, ',', ''), '0');
+
+        return str_ends_with($text, ',') ? $text.'0' : $text;
+    };
     $link = fn (int $semesterId): string => route('student.scores', ['student' => $student, 'semester' => $semesterId]);
     $columns = $table === null ? 0 : max(array_map(fn ($row) => count($row->regular), $table->scored) ?: [0]);
+    $pass = 5.0; // mức đạt, khớp ngưỡng cảnh báo ở trang Phân tích
+
+    // Hai nút lọc: năm học (mới nhất trước) và học kỳ của năm đang xem.
+    $yearItems = [];
+    $termItems = [];
+    if ($semester !== null && $semesters->count() > 1) {
+        foreach ($semesters->groupBy('academic_year_id')->reverse() as $list) {
+            $head = $list->first();
+            $target = $list->firstWhere('number', $semester->number) ?? $head;
+            $yearItems[] = [
+                'label' => $head->academicYear->name,
+                'url' => $link($target->id),
+                'active' => $head->academic_year_id === $semester->academic_year_id,
+                'available' => true,
+            ];
+        }
+        foreach ($semesters->where('academic_year_id', $semester->academic_year_id)->values() as $item) {
+            $termItems[] = [
+                'label' => 'Học kỳ '.$item->number,
+                'url' => $link($item->id),
+                'active' => $item->id === $semester->id,
+                'available' => true,
+            ];
+        }
+    }
 @endphp
 
 <div class="head">
@@ -3982,16 +4034,18 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     <h1>Điểm học tập</h1>
     <p class="muted">Điểm đã được giáo viên công bố</p>
     @if ($semester)
-      <p class="muted">Đang xem: Học kỳ {{ $semester->number }} · {{ $semester->academicYear->name }}</p>
+      <p class="muted">
+        Đang xem: Học kỳ {{ $semester->number }} · {{ $semester->academicYear->name }}
+        @if ($table !== null && $table->provisional)
+          <span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn tạm tính</span>
+        @endif
+      </p>
     @endif
   </div>
-  @if ($semesters->count() > 1)
-    <div class="filters">
-      <nav aria-label="Chọn học kỳ">
-        @foreach ($semesters as $item)
-          <a class="btn" href="{{ $link($item->id) }}" @if ($item->id === $semester?->id) aria-current="true" @endif>{{ $item->academicYear->name }} · HK{{ $item->number }}</a>
-        @endforeach
-      </nav>
+  @if ($yearItems !== [])
+    <div class="filters filters--row">
+      @include('student.partials.filter-dropdown', ['title' => 'Năm học', 'items' => $yearItems])
+      @include('student.partials.filter-dropdown', ['title' => 'Học kỳ', 'items' => $termItems])
     </div>
   @endif
 </div>
@@ -4007,7 +4061,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   <section class="ds-card" aria-labelledby="h-scored">
     <h2 id="h-scored">Môn tính điểm</h2>
     <div class="ds-table-wrap">
-      <table class="ds-table ds-table--grid">
+      <table class="ds-table ds-table--grid sc-table">
         <caption class="sr">Bảng điểm các môn tính điểm</caption>
         <thead>
           <tr>
@@ -4030,21 +4084,27 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
               <td>{{ $cell($row->midterm) }}</td>
               <td>{{ $cell($row->final) }}</td>
               <td class="avg">
-                <b>{{ $vn($row->average) }}</b>
-                @if ($row->provisional) <small>(tạm tính)</small> @endif
+                <span class="avg-wrap">
+                  <b>{{ $vn($row->average) }}</b>@if ($row->provisional)<span class="sc-star" aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif
+                  @if ($row->average !== null && (float) $row->average < $pass)
+                    <span class="ds-badge ds-badge--warn">Dưới {{ $vn(number_format($pass, 1, '.', '')) }}</span>
+                  @endif
+                </span>
               </td>
             </tr>
           @endforeach
         </tbody>
       </table>
     </div>
+
     <div class="overall">
       <span>Điểm trung bình chung</span>
-      <b>{{ $vn($table->overall) }}</b>
-      @if ($table->provisional) <small>(tạm tính)</small> @endif
+      <span class="overall-val">
+        <b>{{ $vn($table->overall) }}</b>@if ($table->provisional)<span class="sc-star" aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif
+      </span>
     </div>
     @if ($table->provisional)
-      <p class="note">Có môn đang tạm tính vì chưa đủ điểm. Dấu "—" là ô chưa có điểm đã công bố.</p>
+      <p class="note">* Có môn tạm tính vì chưa đủ điểm. Dấu "—" là ô chưa có điểm đã công bố.</p>
     @else
       <p class="note">Dấu "—" là ô chưa có điểm đã công bố.</p>
     @endif
@@ -4053,12 +4113,12 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   @if ($table->commented !== [])
     <section class="ds-card" aria-labelledby="h-comment">
       <h2 id="h-comment">Môn nhận xét</h2>
-      <ul class="list">
+      <ul class="list sc-comments">
         @foreach ($table->commented as $row)
           <li>
             <div class="row">
               <b>{{ $row->subjectName }}</b>
-              <span class="ds-badge">{{ $row->result?->label() ?? 'Chưa có' }}</span>
+              <span class="ds-badge {{ $row->result === null ? '' : ($row->result === \App\Enums\CommentOutcome::Pass ? 'ds-badge--ok' : 'ds-badge--warn') }}">{{ $row->result?->label() ?? 'Chưa có' }}</span>
             </div>
           </li>
         @endforeach
@@ -10655,6 +10715,58 @@ class StudentScoresTest extends TestCase
             '/href="'.preg_quote($this->url(), '/').'"\s+aria-current="page"/',
             $content,
         );
+    }
+    
+    public function test_hai_nut_loc_nam_hoc_va_hoc_ky_thay_cho_bon_nut(): void
+    {
+        $oldYear = $this->yearOf('2025-2026', '2025-09-05', '2026-05-31', false);
+        $old = $this->semesterOf($oldYear, 2, '2026-01-16', '2026-05-31');
+        $this->enroll($this->student, $oldYear, '11A1', 11);
+        $second = $this->semesterOf($this->year, 2, '2027-01-25', '2027-05-31');
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($content, 'class="fdd-btn"'));
+        $this->assertStringContainsString('Năm học:', $content);
+        $this->assertStringContainsString('Học kỳ:', $content);
+        $this->assertStringContainsString($this->url(['semester' => $old->id]), $content);
+        $this->assertStringContainsString($this->url(['semester' => $second->id]), $content);
+    }
+
+    public function test_diem_nguyen_hien_mot_chu_so_thap_phan(): void
+    {
+        $this->fillMath($this->first);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('<td>8,0</td>', false)
+            ->assertSee('<td>6,0</td>', false)
+            ->assertDontSee('<td>8</td>', false);
+    }
+
+    public function test_diem_tam_tinh_hien_dau_sao_va_chu_an_cho_trinh_doc(): void
+    {
+        $this->score($this->first, ScoreType::Regular, 1, '8', ScoreStatus::Published);
+        $this->score($this->first, ScoreType::Midterm, 1, '6', ScoreStatus::Published);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('class="sc-star"', false)
+            ->assertSee('(tạm tính)')
+            ->assertSee('Có môn tạm tính');
+    }
+
+    public function test_mon_duoi_muc_dat_co_huy_hieu_chu(): void
+    {
+        $this->fillMath($this->first);
+        Score::query()->update(['value' => '4.00']);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Dưới 5,0');
     }
 }
 

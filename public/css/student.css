@@ -379,3 +379,24 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .tt .tt-session th{padding:8px 12px;text-align:left;background:var(--chip);color:var(--primary);font-size:var(--fs-sm);font-weight:700;letter-spacing:.04em;text-transform:uppercase;position:sticky;left:0}
 .tt .tt-rest td{height:64px;vertical-align:middle}
 .tt .tt-rest .tt-th{vertical-align:middle}
+
+/* ---- Điểm học tập: bảng, điểm trung bình chung, môn nhận xét ---- */
+.sc-table{min-width:680px}
+.sc-table th,.sc-table td{white-space:nowrap}
+.sc-table thead th:first-child,.sc-table tbody th{position:sticky;left:0;z-index:1;min-width:190px;text-align:left}
+.sc-table tbody th{background:var(--surface)}
+.sc-table thead th:first-child{background:var(--chip);z-index:2}
+.sc-table tbody tr:hover th{background:color-mix(in srgb,var(--primary) 10%,var(--surface))}
+.sc-table th:not(:first-child),.sc-table td{text-align:center;font-variant-numeric:tabular-nums}
+.sc-table .avg-wrap{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.sc-star{margin-left:-4px;font-size:1.125rem;font-weight:700;color:var(--muted)}
+.overall{align-items:center}
+.overall-val{display:flex;align-items:baseline;gap:2px}
+.overall-val b{font-size:2.5rem;line-height:1.1;color:var(--primary)}
+.overall-val .sc-star{font-size:1.5rem}
+.sc-comments{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.sc-comments{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:699px){
+  .filters.filters--row{flex-direction:row;align-items:flex-end;flex-wrap:nowrap}
+  .overall{flex-direction:column;align-items:flex-start}
+}
