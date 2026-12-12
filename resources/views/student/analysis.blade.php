@@ -5,7 +5,6 @@
 @section('content')
 @php
     $link = fn (int $semesterId): string => route('student.analysis', ['student' => $student, 'semester' => $semesterId]);
-    $alertClass = ['red' => 'ds-alert--bad', 'amber' => 'ds-alert--warn', 'blue' => ''];
     $badgeClass = ['red' => 'ds-badge--bad', 'amber' => 'ds-badge--warn', 'blue' => ''];
     $icon = ['red' => 'warn', 'amber' => 'warn', 'blue' => 'info'];
     $alerts = $d['alerts'];
@@ -14,6 +13,22 @@
         $groups[$alert['label']] ??= ['n' => 0, 'level' => $alert['level']];
         $groups[$alert['label']]['n']++;
     }
+
+    // Năm học/học kỳ: dòng không có semester_id hoặc available = false hiện xám, không bấm được.
+    $toItems = fn (array $rows): array => array_map(function ($row) use ($link) {
+        $available = ($row['available'] ?? true) && ! empty($row['semester_id']);
+
+        return [
+            'label' => $row['label'],
+            'url' => $available ? $link($row['semester_id']) : null,
+            'active' => (bool) $row['active'],
+            'available' => $available,
+        ];
+    }, $rows);
+
+    $scoresUrl = $d['semester']
+        ? route('student.scores', ['student' => $student, 'semester' => $d['semester']['id']])
+        : null;
 @endphp
 
 <div class="head">
@@ -30,58 +45,59 @@
     @endif
   </div>
   @if ($d['years'] !== [])
-    <div class="filters">
-      <nav aria-label="Chọn năm học">
-        @foreach ($d['years'] as $year)
-          <a class="btn" href="{{ $link($year['semester_id']) }}" @if ($year['active']) aria-current="true" @endif>{{ $year['label'] }}</a>
-        @endforeach
-      </nav>
-      <nav aria-label="Chọn học kỳ">
-        @foreach ($d['terms'] as $term)
-          <a class="btn" href="{{ $link($term['semester_id']) }}" @if ($term['active']) aria-current="true" @endif>{{ $term['label'] }}</a>
-        @endforeach
-      </nav>
+    <div class="filters filters--row">
+      @include('student.partials.filter-dropdown', ['title' => 'Năm học', 'items' => $toItems($d['years'])])
+      @include('student.partials.filter-dropdown', ['title' => 'Học kỳ', 'items' => $toItems($d['terms'])])
     </div>
   @endif
 </div>
 
 @if (! $d['has_data'])
-  <section class="ds-card" aria-labelledby="h-insights">
+  <section class="ds-card tt-empty" aria-labelledby="h-insights">
+    <svg class="i" aria-hidden="true"><use href="#chart"/></svg>
     <h2 id="h-insights">Môn cần quan tâm</h2>
     <p class="muted">Chưa có dữ liệu</p>
-    <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
   </section>
 @elseif ($alerts === [])
-  <section class="ds-card" aria-labelledby="h-insights">
+  <section class="ds-card tt-empty" aria-labelledby="h-insights">
+    <svg class="i" aria-hidden="true"><use href="#trophy"/></svg>
     <h2 id="h-insights">Môn cần quan tâm</h2>
     <p class="muted">Chưa có môn nào cần quan tâm.</p>
-    <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
   </section>
 @else
-  <div class="split">
-    <section class="ds-card" aria-labelledby="h-summary">
-      <h2 id="h-summary">Tóm tắt</h2>
-      <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
-      <div class="badges" style="margin-top:var(--s3)">
-        @foreach ($groups as $label => $group)
-          <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn {{ $label }}</span>
-        @endforeach
+  <section class="ds-card an-sum" aria-labelledby="h-summary">
+    <div class="an-sum-main">
+      <span class="an-count" aria-hidden="true">{{ count($alerts) }}</span>
+      <div>
+        <h2 id="h-summary">Tóm tắt</h2>
+        <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
       </div>
-      <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
-    </section>
-
-    <section class="ds-card" aria-labelledby="h-insights">
-      <h2 id="h-insights">Chi tiết từng môn</h2>
-      @foreach ($alerts as $alert)
-        <div class="ds-alert {{ $alertClass[$alert['level']] }}">
-          <svg class="i" aria-hidden="true"><use href="#{{ $icon[$alert['level']] }}"/></svg>
-          <div>
-            <b>{{ $alert['label'] }}</b>
-            <p>{{ $alert['message'] }}</p>
-          </div>
-        </div>
+    </div>
+    <div class="badges">
+      @foreach ($groups as $label => $group)
+        <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn · {{ mb_strtolower($label) }}</span>
       @endforeach
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-insights">
+    <h2 id="h-insights" class="sr">Chi tiết từng môn</h2>
+    <div class="an-grid">
+      @foreach ($alerts as $alert)
+        <article class="ds-card an-card">
+          <div class="an-card-top">
+            <span class="note-ic note-ic--{{ $alert['level'] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$alert['level']] }}"/></svg></span>
+            <span class="ds-badge {{ $badgeClass[$alert['level']] }}">{{ $alert['label'] }}</span>
+          </div>
+          <p>{{ $alert['message'] }}</p>
+          @if ($scoresUrl)
+            <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ $scoresUrl }}">Xem bảng điểm<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+          @endif
+        </article>
+      @endforeach
+    </div>
+  </section>
 @endif
+
+<p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
 @endsection

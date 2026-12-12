@@ -547,6 +547,21 @@ main .password-field input[type="password"],main .password-field input[type="tex
   .overall{flex-direction:column;align-items:flex-start}
 }
 
+/* ---- Phân tích: dải tóm tắt và lưới thẻ từng môn ---- */
+.an-sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s4)}
+.an-sum-main{display:flex;align-items:center;gap:var(--s4);min-width:0}
+.an-sum h2{margin:0}
+.an-sum p{margin:0}
+.an-count{width:64px;height:64px;flex:none;display:grid;place-items:center;border-radius:18px;background:var(--amber-bg);color:var(--amber);font-size:2rem;font-weight:700;line-height:1}
+.an-grid{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);margin-bottom:var(--s4)}
+@media(min-width:700px){.an-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.an-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.an-card{display:flex;flex-direction:column;gap:var(--s3)}
+.an-card p{margin:0}
+.an-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.an-card-top .note-ic{margin-top:0;display:grid}
+.an-card>.ds-btn{margin-top:auto;align-self:flex-start}
+
 
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
@@ -3392,7 +3407,6 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @section('content')
 @php
     $link = fn (int $semesterId): string => route('student.analysis', ['student' => $student, 'semester' => $semesterId]);
-    $alertClass = ['red' => 'ds-alert--bad', 'amber' => 'ds-alert--warn', 'blue' => ''];
     $badgeClass = ['red' => 'ds-badge--bad', 'amber' => 'ds-badge--warn', 'blue' => ''];
     $icon = ['red' => 'warn', 'amber' => 'warn', 'blue' => 'info'];
     $alerts = $d['alerts'];
@@ -3401,6 +3415,22 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
         $groups[$alert['label']] ??= ['n' => 0, 'level' => $alert['level']];
         $groups[$alert['label']]['n']++;
     }
+
+    // Năm học/học kỳ: dòng không có semester_id hoặc available = false hiện xám, không bấm được.
+    $toItems = fn (array $rows): array => array_map(function ($row) use ($link) {
+        $available = ($row['available'] ?? true) && ! empty($row['semester_id']);
+
+        return [
+            'label' => $row['label'],
+            'url' => $available ? $link($row['semester_id']) : null,
+            'active' => (bool) $row['active'],
+            'available' => $available,
+        ];
+    }, $rows);
+
+    $scoresUrl = $d['semester']
+        ? route('student.scores', ['student' => $student, 'semester' => $d['semester']['id']])
+        : null;
 @endphp
 
 <div class="head">
@@ -3417,60 +3447,61 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     @endif
   </div>
   @if ($d['years'] !== [])
-    <div class="filters">
-      <nav aria-label="Chọn năm học">
-        @foreach ($d['years'] as $year)
-          <a class="btn" href="{{ $link($year['semester_id']) }}" @if ($year['active']) aria-current="true" @endif>{{ $year['label'] }}</a>
-        @endforeach
-      </nav>
-      <nav aria-label="Chọn học kỳ">
-        @foreach ($d['terms'] as $term)
-          <a class="btn" href="{{ $link($term['semester_id']) }}" @if ($term['active']) aria-current="true" @endif>{{ $term['label'] }}</a>
-        @endforeach
-      </nav>
+    <div class="filters filters--row">
+      @include('student.partials.filter-dropdown', ['title' => 'Năm học', 'items' => $toItems($d['years'])])
+      @include('student.partials.filter-dropdown', ['title' => 'Học kỳ', 'items' => $toItems($d['terms'])])
     </div>
   @endif
 </div>
 
 @if (! $d['has_data'])
-  <section class="ds-card" aria-labelledby="h-insights">
+  <section class="ds-card tt-empty" aria-labelledby="h-insights">
+    <svg class="i" aria-hidden="true"><use href="#chart"/></svg>
     <h2 id="h-insights">Môn cần quan tâm</h2>
     <p class="muted">Chưa có dữ liệu</p>
-    <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
   </section>
 @elseif ($alerts === [])
-  <section class="ds-card" aria-labelledby="h-insights">
+  <section class="ds-card tt-empty" aria-labelledby="h-insights">
+    <svg class="i" aria-hidden="true"><use href="#trophy"/></svg>
     <h2 id="h-insights">Môn cần quan tâm</h2>
     <p class="muted">Chưa có môn nào cần quan tâm.</p>
-    <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
   </section>
 @else
-  <div class="split">
-    <section class="ds-card" aria-labelledby="h-summary">
-      <h2 id="h-summary">Tóm tắt</h2>
-      <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
-      <div class="badges" style="margin-top:var(--s3)">
-        @foreach ($groups as $label => $group)
-          <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn {{ $label }}</span>
-        @endforeach
+  <section class="ds-card an-sum" aria-labelledby="h-summary">
+    <div class="an-sum-main">
+      <span class="an-count" aria-hidden="true">{{ count($alerts) }}</span>
+      <div>
+        <h2 id="h-summary">Tóm tắt</h2>
+        <p class="muted">Có {{ count($alerts) }} môn cần quan tâm.</p>
       </div>
-      <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
-    </section>
-
-    <section class="ds-card" aria-labelledby="h-insights">
-      <h2 id="h-insights">Chi tiết từng môn</h2>
-      @foreach ($alerts as $alert)
-        <div class="ds-alert {{ $alertClass[$alert['level']] }}">
-          <svg class="i" aria-hidden="true"><use href="#{{ $icon[$alert['level']] }}"/></svg>
-          <div>
-            <b>{{ $alert['label'] }}</b>
-            <p>{{ $alert['message'] }}</p>
-          </div>
-        </div>
+    </div>
+    <div class="badges">
+      @foreach ($groups as $label => $group)
+        <span class="ds-badge {{ $badgeClass[$group['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$group['level']] }}"/></svg>{{ $group['n'] }} môn · {{ mb_strtolower($label) }}</span>
       @endforeach
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-insights">
+    <h2 id="h-insights" class="sr">Chi tiết từng môn</h2>
+    <div class="an-grid">
+      @foreach ($alerts as $alert)
+        <article class="ds-card an-card">
+          <div class="an-card-top">
+            <span class="note-ic note-ic--{{ $alert['level'] }}"><svg class="i" aria-hidden="true"><use href="#{{ $icon[$alert['level']] }}"/></svg></span>
+            <span class="ds-badge {{ $badgeClass[$alert['level']] }}">{{ $alert['label'] }}</span>
+          </div>
+          <p>{{ $alert['message'] }}</p>
+          @if ($scoresUrl)
+            <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ $scoresUrl }}">Xem bảng điểm<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+          @endif
+        </article>
+      @endforeach
+    </div>
+  </section>
 @endif
+
+<p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
 @endsection
 
 === FILE: resources\views\student\combinations.blade.php
@@ -8634,8 +8665,7 @@ class StudentAnalysisTest extends TestCase
         $response->assertOk()
             ->assertViewIs('student.analysis')
             ->assertSee('Có 1 môn cần quan tâm.')
-            ->assertSee('1 môn Dưới mức đạt')
-            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
+            ->assertSee('1 môn · dưới mức đạt')            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
         $this->assertCount(1, $response->viewData('d')['alerts']);
     }
 
@@ -8696,6 +8726,19 @@ class StudentAnalysisTest extends TestCase
             ->assertOk()
             ->assertSee($this->url(['semester' => $this->semester->id]), false)
             ->assertSee($this->url(['semester' => $second->id]), false);
+    }
+
+    public function test_hai_nut_loc_va_nut_xem_bang_diem_dung_hoc_ky(): void
+    {
+        $second = $this->semesterNumber(2);
+        $this->fillMath($this->semester, '4');
+        $this->fillMath($second, '4');
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($content, 'class="fdd-btn"'));
+        $this->assertStringContainsString('Xem bảng điểm', $content);
+        $this->assertStringContainsString(route('student.scores', ['student' => $this->student, 'semester' => $second->id]), $content);
     }
 
     public function test_menu_phan_tich_tro_toi_route_that_va_duoc_danh_dau_dang_xem(): void

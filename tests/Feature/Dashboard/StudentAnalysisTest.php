@@ -164,8 +164,7 @@ class StudentAnalysisTest extends TestCase
         $response->assertOk()
             ->assertViewIs('student.analysis')
             ->assertSee('Có 1 môn cần quan tâm.')
-            ->assertSee('1 môn Dưới mức đạt')
-            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
+            ->assertSee('1 môn · dưới mức đạt')            ->assertSee('Mon TOAN: điểm trung bình 4,0 đang dưới mức đạt');
         $this->assertCount(1, $response->viewData('d')['alerts']);
     }
 
@@ -226,6 +225,19 @@ class StudentAnalysisTest extends TestCase
             ->assertOk()
             ->assertSee($this->url(['semester' => $this->semester->id]), false)
             ->assertSee($this->url(['semester' => $second->id]), false);
+    }
+
+    public function test_hai_nut_loc_va_nut_xem_bang_diem_dung_hoc_ky(): void
+    {
+        $second = $this->semesterNumber(2);
+        $this->fillMath($this->semester, '4');
+        $this->fillMath($second, '4');
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($content, 'class="fdd-btn"'));
+        $this->assertStringContainsString('Xem bảng điểm', $content);
+        $this->assertStringContainsString(route('student.scores', ['student' => $this->student, 'semester' => $second->id]), $content);
     }
 
     public function test_menu_phan_tich_tro_toi_route_that_va_duoc_danh_dau_dang_xem(): void

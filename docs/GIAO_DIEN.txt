@@ -120,7 +120,28 @@ File liên quan: student/scores.blade.php, css/student.css, student/partials/fil
  Test phải xem: StudentScoresTest đang tìm '(tạm tính)'. Chữ ẩn cho trình đọc màn hình vẫn giữ chuỗi này nên test hiện tại vẫn qua; thêm test cho hai nút lọc và cho "7,0". Sau đó chạy php artisan test.
  Chờ người dùng xác nhận: (1) hai nút Năm học và Học kỳ có đúng ý bạn không, hay muốn một nút duy nhất liệt kê 4 kỳ; (2) dấu * thay cho "(tạm tính)" có ổn không; (3) có thêm huy hiệu "Dưới 5,0" ở cột ĐTB không.
 
---- Phân tích --- Trạng thái: Chưa xem
+--- Phân tích --- Trạng thái: duyệt
+ Người dùng đã duyệt cả 3 (ngày 12/12/2026): bố cục hai tầng, có nút "Xem bảng điểm", nền trung tính.
+File liên quan: student/analysis.blade.php, css/student.css, student/partials/filter-dropdown.blade.php (dùng lại), StudentAnalysisTest
+
+Ý kiến của người dùng (ngày 12/12/2026):
+ 1. Bộ lọc năm học, học kỳ đổi thành nút bấm để chọn, cho thẩm mỹ.
+ 2. Hai thẻ Tóm tắt và Chi tiết lệch nhau (một ngắn, một dài), xấu. Cần xếp lại cho đẹp.
+ 3. Cho AI đề xuất thêm.
+
+Đề xuất của AI:
+ 1. Bộ lọc: hai nút xổ xuống "Năm học: ... ▾" và "Học kỳ: ... ▾", dùng lại partial filter-dropdown, không đổi controller. Điện thoại: hai nút cùng một hàng, mỗi nút một nửa.
+ 2. Bố cục hai tầng: (a) dải Tóm tắt rộng hết ngang: ô biểu tượng, số lớn "N môn cần quan tâm", huy hiệu đếm theo loại; (b) lưới thẻ từng môn, cao bằng nhau, 3 cột máy tính, 2 cột máy tính bảng, 1 cột điện thoại. Câu "Chỉ dựa trên điểm đã công bố..." chuyển xuống ghi chú cuối trang.
+ 3. Màu: nền trung tính, màu chỉ ở biểu tượng và huy hiệu (giống Tổng quan).
+ 4. Huy hiệu đếm viết "3 môn · điểm giảm" (không viết hoa giữa câu). Phải sửa assert '1 môn Dưới mức đạt' trong StudentAnalysisTest.
+ 5. (Tùy chọn) Mỗi thẻ có nút "Xem bảng điểm" dẫn tới trang Điểm học tập đúng học kỳ.
+ 6. Trạng thái rỗng: thẻ có biểu tượng, căn giữa.
+ 7. Chữ "(tạm tính)" trong câu cảnh báo: để nguyên, chờ người dùng xóa.
+ 8. Giữ nguyên: font, màu, bo góc, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+ Thứ tự làm: (a) hai nút lọc, (b) dải Tóm tắt, (c) lưới thẻ chi tiết, (d) màu và trạng thái rỗng, (e) sửa test, chạy php artisan test.
+ Chờ người dùng xác nhận: (1) bố cục hai tầng; (2) nút "Xem bảng điểm"; (3) nền trung tính hay giữ vàng.
+
 --- Bài tập --- Trạng thái: Chưa xem
 --- Mục tiêu --- Trạng thái: Chưa xem
 --- Tổ hợp xét tuyển --- Trạng thái: Chưa xem
