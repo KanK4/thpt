@@ -176,7 +176,7 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
 .toggle-password{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
 .toggle-password:hover{color:var(--text);background:var(--chip-h)}
-.toggle-password[aria-pressed="false"] .eye-off,.toggle-password[aria-pressed="true"] .eye-on{display:none}
+.toggle-password[aria-pressed="false"] .eye-on,.toggle-password[aria-pressed="true"] .eye-off{display:none}
 
 /* Thông báo */
 .inbox{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
@@ -550,3 +550,22 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .ai-conv-item .ai-conv{padding-right:76px}
 .ai-conv-del{position:absolute;top:50%;right:10px;margin:0;transform:translateY(-50%)}
 .ai-clear{width:100%}
+
+/* ---- Cá nhân: thẻ thông tin dạng danh sách + form đổi mật khẩu ---- */
+.profile-layout{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);align-items:stretch}
+@media(min-width:900px){.profile-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.profile-head{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s4)}
+.av.av--lg{width:72px;height:72px;font-size:1.5rem;flex:none}
+.profile-id{min-width:0;display:grid;gap:var(--s2);justify-items:start}
+.profile-name{margin:0;font-size:1.375rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.info-list{margin:0;display:grid;border:1px solid var(--line);border-radius:var(--r-ctl);overflow:hidden}
+.info-list>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.info-list>div:last-child{border-bottom:0}
+.info-list dt{flex:none;color:var(--muted);font-size:var(--fs-sm);font-weight:600}
+.info-list dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.pw-form{display:grid;gap:var(--s4);margin-top:var(--s3)}
+.pw-form .field{margin-bottom:0}
+.pw-form .password-field{max-width:none}
+.pw-form .field .note{margin:var(--s1) 0 0}
+.pw-form .ds-btn{justify-self:start}
+@media(max-width:699px){.pw-form .ds-btn{justify-self:stretch}}

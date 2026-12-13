@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Services\Dashboard\DashboardService;
+use App\Services\Profile\StudentCohort;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -15,7 +16,7 @@ use Illuminate\View\View;
  */
 final class ProfileController extends Controller
 {
-    public function __invoke(Request $request, DashboardService $dashboard): View
+    public function __invoke(Request $request, DashboardService $dashboard, StudentCohort $cohort): View
     {
         $user = $request->user();
 
@@ -35,6 +36,12 @@ final class ProfileController extends Controller
             Role::Teacher => $user->teacher === null ? [] : ['Mã giáo viên' => $user->teacher->teacher_code],
             Role::Admin => [],
         };
+
+        // Khóa học chỉ có nghĩa với học sinh và phụ huynh (khóa của con); chưa có lớp thì không hiện dòng này.
+        $cohortLabel = $student === null ? null : $cohort->label($student);
+        if ($cohortLabel !== null) {
+            $details['Khóa học'] = $cohortLabel;
+        }
 
         return view('profile.show', [
             'layout' => match ($user->role) {

@@ -24,7 +24,7 @@ body{margin:0;padding:0;min-height:100dvh}
 .password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
 .toggle-password{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
 .toggle-password:hover{color:var(--text);background:var(--chip-h)}
-.toggle-password[aria-pressed="false"] .eye-off,.toggle-password[aria-pressed="true"] .eye-on{display:none}
+.toggle-password[aria-pressed="false"] .eye-on,.toggle-password[aria-pressed="true"] .eye-off{display:none}
 
 .form-error{display:flex;gap:10px;align-items:flex-start;color:var(--red);background:var(--red-bg);border-radius:var(--r-ctl);padding:12px 14px;font-size:.9375rem}
 .form-error .i{flex-shrink:0;margin-top:2px}
@@ -322,7 +322,7 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
 .toggle-password{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
 .toggle-password:hover{color:var(--text);background:var(--chip-h)}
-.toggle-password[aria-pressed="false"] .eye-off,.toggle-password[aria-pressed="true"] .eye-on{display:none}
+.toggle-password[aria-pressed="false"] .eye-on,.toggle-password[aria-pressed="true"] .eye-off{display:none}
 
 /* Thông báo */
 .inbox{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
@@ -690,12 +690,31 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .ai-text ul,.ai-text ol{margin:0 0 var(--s2);padding-left:1.25rem;display:grid;gap:4px}
 .ai-text>:last-child{margin-bottom:0}
 .ai-text strong{color:var(--primary);font-weight:700}
-.ai-num{padding:0 5px;border-radius:6px;background:var(--soft);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ai-num{display:inline-block;padding:0 6px;border-radius:8px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:.9em;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Trợ lý AI: nút xóa cuộc trò chuyện */
 .ai-conv-item{position:relative}
 .ai-conv-item .ai-conv{padding-right:76px}
 .ai-conv-del{position:absolute;top:50%;right:10px;margin:0;transform:translateY(-50%)}
 .ai-clear{width:100%}
+
+/* ---- Cá nhân: thẻ thông tin dạng danh sách + form đổi mật khẩu ---- */
+.profile-layout{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);align-items:stretch}
+@media(min-width:900px){.profile-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.profile-head{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s4)}
+.av.av--lg{width:72px;height:72px;font-size:1.5rem;flex:none}
+.profile-id{min-width:0;display:grid;gap:var(--s2);justify-items:start}
+.profile-name{margin:0;font-size:1.375rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.info-list{margin:0;display:grid;border:1px solid var(--line);border-radius:var(--r-ctl);overflow:hidden}
+.info-list>div{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s4);padding:var(--s3) var(--s4);border-bottom:1px solid var(--line)}
+.info-list>div:last-child{border-bottom:0}
+.info-list dt{flex:none;color:var(--muted);font-size:var(--fs-sm);font-weight:600}
+.info-list dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.pw-form{display:grid;gap:var(--s4);margin-top:var(--s3)}
+.pw-form .field{margin-bottom:0}
+.pw-form .password-field{max-width:none}
+.pw-form .field .note{margin:var(--s1) 0 0}
+.pw-form .ds-btn{justify-self:start}
+@media(max-width:699px){.pw-form .ds-btn{justify-self:stretch}}
 
 
 === FILE: public\css\teacher.css
@@ -3457,6 +3476,13 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     $button = $plain ? 'ds-btn ds-btn--primary' : 'btn btn-primary';
     $rows = ['Họ tên' => $user->full_name, 'Tên đăng nhập' => $user->username, 'Vai trò' => $user->role->label()] + $details;
     $min = config('security.min_password_length');
+
+    // Avatar: chữ cái đầu của họ và tên (giống khối người dùng ở góc phải).
+    $words = preg_split('/\s+/u', trim($user->full_name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    $initials = $words === []
+        ? ''
+        : mb_strtoupper(mb_substr($words[0], 0, 1).(count($words) > 1 ? mb_substr($words[array_key_last($words)], 0, 1) : ''));
+    $inHead = ['Họ tên', 'Vai trò']; // đã hiện ở đầu thẻ, không lặp lại trong danh sách
 @endphp
 
 @if ($plain)
@@ -3489,54 +3515,68 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   <h1 class="h4 fw-bold mb-3">Cá nhân</h1>
 @endif
 
-<section class="{{ $card }}" aria-labelledby="h-info">
-  <h2 id="h-info" @if (! $plain) class="h5 fw-bold" @endif>Thông tin tài khoản</h2>
-  @if ($plain)
-    <dl class="info">
-      @foreach ($rows as $name => $value)
-        <div><dt>{{ $name }}</dt><dd>{{ $value }}</dd></div>
-      @endforeach
-    </dl>
-  @else
-    @foreach ($rows as $name => $value)
-      <p><b>{{ $name }}:</b> {{ $value }}</p>
-    @endforeach
-  @endif
-</section>
-
-<section id="doi-mat-khau" class="{{ $card }}" aria-labelledby="h-password">
-  <h2 id="h-password" @if (! $plain) class="h5 fw-bold" @endif>Đổi mật khẩu</h2>
-  <form method="POST" action="{{ route('password.update') }}">
-    @csrf
-    @method('PUT')
+<div @if ($plain) class="profile-layout" @endif>
+  <section class="{{ $card }}" aria-labelledby="h-info">
     @if ($plain)
-      <div class="field">
-        @include('partials.password-field', ['id' => 'current_password', 'name' => 'current_password', 'label' => 'Mật khẩu hiện tại', 'autocomplete' => 'current-password', 'invalid' => $errors->has('current_password')])
+      <h2 id="h-info" class="sr">Thông tin tài khoản</h2>
+      <div class="profile-head">
+        <span class="av av--lg" aria-hidden="true">{{ $initials }}</span>
+        <div class="profile-id">
+          <p class="profile-name">{{ $user->full_name }}</p>
+          <span class="ds-badge">{{ $user->role->label() }}</span>
+        </div>
       </div>
-      <div class="field">
-        @include('partials.password-field', ['id' => 'password', 'name' => 'password', 'label' => 'Mật khẩu mới', 'autocomplete' => 'new-password', 'minlength' => $min, 'invalid' => $errors->has('password')])
-      </div>
-      <div class="field">
-        @include('partials.password-field', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'label' => 'Nhập lại mật khẩu mới', 'autocomplete' => 'new-password'])
-      </div>
+      <dl class="info-list">
+        @foreach ($rows as $name => $value)
+          @continue(in_array($name, $inHead, true))
+          <div><dt>{{ $name }}</dt><dd>{{ $value }}</dd></div>
+        @endforeach
+      </dl>
     @else
-      <p>
-        <label class="{{ $label }}" for="current_password">Mật khẩu hiện tại</label><br>
-        <input class="{{ $field }}" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
-      </p>
-      <p>
-        <label class="{{ $label }}" for="password">Mật khẩu mới</label><br>
-        <input class="{{ $field }}" id="password" name="password" type="password" autocomplete="new-password" minlength="{{ $min }}" required>
-      </p>
-      <p>
-        <label class="{{ $label }}" for="password_confirmation">Nhập lại mật khẩu mới</label><br>
-        <input class="{{ $field }}" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
-      </p>
+      <h2 id="h-info" class="h5 fw-bold">Thông tin tài khoản</h2>
+      @foreach ($rows as $name => $value)
+        <p><b>{{ $name }}:</b> {{ $value }}</p>
+      @endforeach
     @endif
-    <button class="{{ $button }}" type="submit">Đổi mật khẩu</button>
-  </form>
-  <p class="note">Mật khẩu mới dài tối thiểu {{ $min }} ký tự và phải khác mật khẩu hiện tại.</p>
-</section>
+  </section>
+
+  <section id="doi-mat-khau" class="{{ $card }}" aria-labelledby="h-password">
+    <h2 id="h-password" @if (! $plain) class="h5 fw-bold" @endif>Đổi mật khẩu</h2>
+    <form @if ($plain) class="pw-form" @endif method="POST" action="{{ route('password.update') }}">
+      @csrf
+      @method('PUT')
+      @if ($plain)
+        <div class="field">
+          @include('partials.password-field', ['id' => 'current_password', 'name' => 'current_password', 'label' => 'Mật khẩu hiện tại', 'autocomplete' => 'current-password', 'invalid' => $errors->has('current_password')])
+        </div>
+        <div class="field">
+          @include('partials.password-field', ['id' => 'password', 'name' => 'password', 'label' => 'Mật khẩu mới', 'autocomplete' => 'new-password', 'minlength' => $min, 'invalid' => $errors->has('password')])
+          <p class="note">Tối thiểu {{ $min }} ký tự và phải khác mật khẩu hiện tại.</p>
+        </div>
+        <div class="field">
+          @include('partials.password-field', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'label' => 'Nhập lại mật khẩu mới', 'autocomplete' => 'new-password'])
+        </div>
+      @else
+        <p>
+          <label class="{{ $label }}" for="current_password">Mật khẩu hiện tại</label><br>
+          <input class="{{ $field }}" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+        </p>
+        <p>
+          <label class="{{ $label }}" for="password">Mật khẩu mới</label><br>
+          <input class="{{ $field }}" id="password" name="password" type="password" autocomplete="new-password" minlength="{{ $min }}" required>
+        </p>
+        <p>
+          <label class="{{ $label }}" for="password_confirmation">Nhập lại mật khẩu mới</label><br>
+          <input class="{{ $field }}" id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required>
+        </p>
+      @endif
+      <button class="{{ $button }}" type="submit">Đổi mật khẩu</button>
+    </form>
+    @if (! $plain)
+      <p class="note">Mật khẩu mới dài tối thiểu {{ $min }} ký tự và phải khác mật khẩu hiện tại.</p>
+    @endif
+  </section>
+</div>
 
 @if ($plain)
   @push('scripts')
@@ -6664,6 +6704,13 @@ class StudentAiContextFullTest extends TestCase
         $this->assertStringContainsString('Ghi chú: Mang may tinh', $text);
         $this->assertStringContainsString('Thông báo gần đây:', $text);
         $this->assertStringContainsString('Nghi hoc thu Sau (chưa đọc): Truong cho nghi ngay 27.', $text);
+    }
+
+        public function test_co_muc_lich_hoc_ngay_mai_kem_thu_va_ngay(): void
+    {
+        $text = $this->context->build($this->student, Carbon::parse('2026-11-24 10:00:00')); // thứ Ba
+
+        $this->assertStringContainsString('Lịch học ngày mai (Thứ Tư 25/11/2026):', $text);
     }
 
     public function test_khong_lo_ten_ma_lop_va_ten_giao_vien(): void
@@ -16636,6 +16683,78 @@ class ProfileTest extends TestCase
                 ->assertSee('<details', false)
                 ->assertSee(route('profile.show').'#doi-mat-khau', false);
         }
+    }
+
+        public function test_hoc_sinh_thay_khung_ca_nhan_moi(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+
+        $content = $this->actingAs($user)->get(route('profile.show'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="profile-layout"', $content);
+        $this->assertStringContainsString('class="info-list"', $content);
+        $this->assertStringContainsString('class="pw-form"', $content);
+        $this->assertStringContainsString('aria-hidden="true">NA</span>', $content);
+    }
+
+        private function enrollInGrade(Student $student, int $grade): void
+    {
+        $year = \App\Models\AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2026-2027',
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-05-31',
+            'is_current' => true,
+        ]);
+
+        $class = \App\Models\SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'name' => $grade.'A1',
+            'grade_level' => $grade,
+        ]);
+
+        \App\Models\ClassStudent::create([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $year->id,
+        ]);
+    }
+
+    public function test_hoc_sinh_va_phu_huynh_thay_khoa_hoc_suy_ra_tu_lop_12(): void
+    {
+        $studentUser = $this->user('student', 'Nguyen Van An');
+        $guardian = $this->user('guardian', 'Tran Thi Mai');
+        $this->enrollInGrade($this->profileOf($studentUser, $guardian), 12);
+
+        foreach ([$studentUser, $guardian] as $user) {
+            $this->actingAs($user)
+                ->get(route('profile.show'))
+                ->assertOk()
+                ->assertSee('Khóa học')
+                ->assertSee('2024–2027');
+        }
+    }
+
+    public function test_hoc_sinh_lop_10_thi_khoa_bat_dau_tu_nam_hoc_hien_tai(): void
+    {
+        $studentUser = $this->user('student', 'Nguyen Van An');
+        $this->enrollInGrade($this->profileOf($studentUser), 10);
+
+        $this->actingAs($studentUser)
+            ->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('2026–2029');
+    }
+
+    public function test_chua_co_lop_thi_khong_hien_dong_khoa_hoc_va_giao_vien_khong_co(): void
+    {
+        $studentUser = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($studentUser);
+
+        $this->actingAs($studentUser)->get(route('profile.show'))->assertOk()->assertDontSee('Khóa học');
+        $this->actingAs($this->user('admin', 'Quan Tri Vien'))->get(route('profile.show'))->assertOk()->assertDontSee('Khóa học');
     }
 }
 

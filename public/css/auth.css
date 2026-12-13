@@ -23,7 +23,7 @@ body{margin:0;padding:0;min-height:100dvh}
 .password-field input::-ms-reveal,.password-field input::-ms-clear{display:none}
 .toggle-password{position:absolute;top:2px;right:2px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
 .toggle-password:hover{color:var(--text);background:var(--chip-h)}
-.toggle-password[aria-pressed="false"] .eye-off,.toggle-password[aria-pressed="true"] .eye-on{display:none}
+.toggle-password[aria-pressed="false"] .eye-on,.toggle-password[aria-pressed="true"] .eye-off{display:none}
 
 .form-error{display:flex;gap:10px;align-items:flex-start;color:var(--red);background:var(--red-bg);border-radius:var(--r-ctl);padding:12px 14px;font-size:.9375rem}
 .form-error .i{flex-shrink:0;margin-top:2px}

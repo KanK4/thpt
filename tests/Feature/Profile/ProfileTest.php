@@ -177,4 +177,76 @@ class ProfileTest extends TestCase
                 ->assertSee(route('profile.show').'#doi-mat-khau', false);
         }
     }
+
+        public function test_hoc_sinh_thay_khung_ca_nhan_moi(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+
+        $content = $this->actingAs($user)->get(route('profile.show'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="profile-layout"', $content);
+        $this->assertStringContainsString('class="info-list"', $content);
+        $this->assertStringContainsString('class="pw-form"', $content);
+        $this->assertStringContainsString('aria-hidden="true">NA</span>', $content);
+    }
+
+        private function enrollInGrade(Student $student, int $grade): void
+    {
+        $year = \App\Models\AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2026-2027',
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-05-31',
+            'is_current' => true,
+        ]);
+
+        $class = \App\Models\SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'name' => $grade.'A1',
+            'grade_level' => $grade,
+        ]);
+
+        \App\Models\ClassStudent::create([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $year->id,
+        ]);
+    }
+
+    public function test_hoc_sinh_va_phu_huynh_thay_khoa_hoc_suy_ra_tu_lop_12(): void
+    {
+        $studentUser = $this->user('student', 'Nguyen Van An');
+        $guardian = $this->user('guardian', 'Tran Thi Mai');
+        $this->enrollInGrade($this->profileOf($studentUser, $guardian), 12);
+
+        foreach ([$studentUser, $guardian] as $user) {
+            $this->actingAs($user)
+                ->get(route('profile.show'))
+                ->assertOk()
+                ->assertSee('Khóa học')
+                ->assertSee('2024–2027');
+        }
+    }
+
+    public function test_hoc_sinh_lop_10_thi_khoa_bat_dau_tu_nam_hoc_hien_tai(): void
+    {
+        $studentUser = $this->user('student', 'Nguyen Van An');
+        $this->enrollInGrade($this->profileOf($studentUser), 10);
+
+        $this->actingAs($studentUser)
+            ->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('2026–2029');
+    }
+
+    public function test_chua_co_lop_thi_khong_hien_dong_khoa_hoc_va_giao_vien_khong_co(): void
+    {
+        $studentUser = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($studentUser);
+
+        $this->actingAs($studentUser)->get(route('profile.show'))->assertOk()->assertDontSee('Khóa học');
+        $this->actingAs($this->user('admin', 'Quan Tri Vien'))->get(route('profile.show'))->assertOk()->assertDontSee('Khóa học');
+    }
 }
