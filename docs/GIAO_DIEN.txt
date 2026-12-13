@@ -202,6 +202,9 @@ File liên quan: notifications/index.blade.php (chỉ phần học sinh/phụ hu
  6. Thông báo "Đã đánh dấu đã đọc" thu gọn thành một dòng.
  7. Điện thoại: biểu tượng nhỏ hơn, nút xuống hàng và đủ lớn để chạm.
 
+ Ý kiến người dùng (13/12/2026): bỏ thanh cuộn của cả trang cho vừa màn hình máy tính, danh sách thông báo có thanh cuộn riêng; hỏi vì sao còn khoảng trắng thừa bên phải.
+Đã làm: bỏ giới hạn rộng 880px (nguyên nhân khoảng trắng), vùng nội dung rộng hết, thẳng mép với thanh trên. Máy tính (từ 700px rộng, 560px cao): trang cố định, chỉ vùng danh sách cuộn, có role region và tabindex. Điện thoại giữ cuộn cả trang.
+
 ==================================================
 GIÁO VIÊN
 ==================================================

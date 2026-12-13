@@ -299,4 +299,16 @@ class NotificationPageTest extends TestCase
             ->assertOk()
             ->assertSee('Xem lịch bài tập');
     }
+
+        public function test_danh_sach_thong_bao_hoc_sinh_nam_trong_khung_cuon_co_nhan(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $this->announce('Tin A', [$user->id]);
+
+        $content = $this->actingAs($user)->get(route('notifications.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="nt-scroll" role="region" aria-label="Danh sách thông báo" tabindex="0"', $content);
+        $this->assertStringContainsString('Tin A', $content);
+    }
 }

@@ -179,7 +179,7 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .toggle-password[aria-pressed="false"] .eye-on,.toggle-password[aria-pressed="true"] .eye-off{display:none}
 
 /* Thông báo */
-.nt{max-width:880px;display:grid;gap:var(--s4)}
+.nt{display:grid;gap:var(--s4)}
 .nt .head{margin-bottom:0}
 .nt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3)}
 .nt-bar form{margin:0}
@@ -599,3 +599,15 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .ds-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 .info-list>div{padding:10px var(--s4)}
 @media(max-width:699px){.avatar-row{flex-wrap:wrap}.avatar-name{order:3;flex-basis:100%}}
+
+/* Thông báo: trang vừa màn hình máy tính, chỉ danh sách cuộn bên trong */
+main:has(> .nt){max-width:none}
+.nt-scroll{display:block}
+@media(min-width:700px) and (min-height:560px){
+  .app:has(.nt){height:100dvh;overflow:hidden}
+  .app:has(.nt) .col{display:flex;flex-direction:column;height:100dvh;min-height:0}
+  .app:has(.nt) .col>main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:var(--s5)}
+  .nt{flex:1;min-height:0;display:flex;flex-direction:column}
+  .nt-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:var(--s1) var(--s2) var(--s1) var(--s1);margin:calc(var(--s1) * -1) 0 0 calc(var(--s1) * -1)}
+  .nt-scroll:focus-visible{outline-offset:-3px}
+}

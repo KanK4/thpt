@@ -325,14 +325,25 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .toggle-password[aria-pressed="false"] .eye-on,.toggle-password[aria-pressed="true"] .eye-off{display:none}
 
 /* Thông báo */
-.inbox{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
-.inbox-item{display:grid;gap:var(--s1);padding:var(--s4) var(--s5);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
-.inbox-item.is-unread{border-color:var(--primary);background:var(--soft)}
-.inbox-item p{margin:0}
-.inbox-item form{margin:var(--s2) 0 0}
-.inbox-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
-.inbox-head b{display:flex;align-items:center;gap:var(--s2)}
-.dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--primary)}
+.nt{display:grid;gap:var(--s4)}
+.nt .head{margin-bottom:0}
+.nt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3)}
+.nt-bar form{margin:0}
+.nt-flash{margin:0;display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4);border-radius:var(--r-ctl);background:var(--ok-bg);color:var(--ok);font-size:var(--fs-sm);font-weight:600}
+.nt-flash .i{width:18px;height:18px}
+.nt-group{margin:0 0 var(--s2);font-size:var(--fs-sm);font-weight:700;color:var(--muted)}
+.inbox{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.inbox-item{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.inbox-item.is-unread{border-left:4px solid var(--primary)}
+.nt-main{min-width:0;flex:1;display:grid;gap:2px}
+.nt-main p{margin:0;font-size:.9375rem;overflow-wrap:anywhere}
+.nt-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px var(--s3)}
+.nt-head h3{margin:0;font-size:var(--fs-md);font-weight:500}
+.is-unread .nt-head h3{font-weight:700}
+.nt-head time{color:var(--muted);font-size:.8125rem}
+.nt-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
+.nt-actions form{margin:0}
+@media(max-width:699px){.inbox-item{padding:var(--s3);gap:var(--s2)}.inbox-item .tile.tile--sm{width:32px;height:32px}main .nt-actions form button.ds-btn--sm[type="submit"],main .nt-actions a.ds-btn{min-height:44px}}
 
 /* ---- Thẻ 11 · Giao diện lần 2: trang Tổng quan ---- */
 /* KPI: số lớn, phần tăng/giảm là huy hiệu nhỏ */
@@ -734,6 +745,18 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .ds-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 .info-list>div{padding:10px var(--s4)}
 @media(max-width:699px){.avatar-row{flex-wrap:wrap}.avatar-name{order:3;flex-basis:100%}}
+
+/* Thông báo: trang vừa màn hình máy tính, chỉ danh sách cuộn bên trong */
+main:has(> .nt){max-width:none}
+.nt-scroll{display:block}
+@media(min-width:700px) and (min-height:560px){
+  .app:has(.nt){height:100dvh;overflow:hidden}
+  .app:has(.nt) .col{display:flex;flex-direction:column;height:100dvh;min-height:0}
+  .app:has(.nt) .col>main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:var(--s5)}
+  .nt{flex:1;min-height:0;display:flex;flex-direction:column}
+  .nt-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:var(--s1) var(--s2) var(--s1) var(--s1);margin:calc(var(--s1) * -1) 0 0 calc(var(--s1) * -1)}
+  .nt-scroll:focus-visible{outline-offset:-3px}
+}
 
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
@@ -3429,71 +3452,131 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @endphp
 
 @if ($plain)
-  <div class="head">
-    <div>
-      <h1>Thông báo</h1>
-      <p class="muted">Tin mới dành cho bạn</p>
+  @php
+      $unreadOnly = request()->query('loc') === 'chua-doc';
+      $unread = array_values(array_filter($items, fn ($item) => ! $item->isRead()));
+      $read = array_values(array_filter($items, fn ($item) => $item->isRead()));
+      $groups = $unreadOnly ? ['Chưa đọc' => $unread] : ['Chưa đọc' => $unread, 'Đã đọc' => $read];
+      $unreadTotal = $d['notifications'];
+  @endphp
+
+  <div class="nt">
+    <div class="head">
+      <div>
+        <h1>Thông báo</h1>
+        <p class="muted">{{ $unreadTotal }} chưa đọc · {{ count($items) }} thông báo gần đây</p>
+      </div>
+    </div>
+
+    @if (session('status'))
+      <p class="nt-flash" role="status"><svg class="i" aria-hidden="true"><use href="#info"/></svg>{{ session('status') }}</p>
+    @endif
+
+    <div class="nt-bar">
+      <div class="filters">
+        <nav aria-label="Lọc thông báo">
+          <a class="btn" href="{{ route('notifications.index') }}" @if (! $unreadOnly) aria-current="true" @endif>Tất cả</a>
+          <a class="btn" href="{{ route('notifications.index', ['loc' => 'chua-doc']) }}" @if ($unreadOnly) aria-current="true" @endif>Chưa đọc</a>
+        </nav>
+      </div>
+      @if ($unreadTotal > 0)
+        <form method="POST" action="{{ route('notifications.read-all') }}">
+          @csrf
+          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Đánh dấu tất cả đã đọc</button>
+        </form>
+      @endif
+    </div>
+
+    <div class="nt-scroll" role="region" aria-label="Danh sách thông báo" tabindex="0">
+    @if ($items === [])
+      <section class="ds-card tt-empty">
+        <svg class="i" aria-hidden="true"><use href="#bell"/></svg>
+        <p class="muted">Chưa có thông báo nào.</p>
+      </section>
+    @elseif ($unreadOnly && $unread === [])
+      <section class="ds-card tt-empty">
+        <svg class="i" aria-hidden="true"><use href="#bell"/></svg>
+        <p class="muted">Không có thông báo chưa đọc trong các tin gần đây.</p>
+      </section>
+    @else
+      @foreach ($groups as $heading => $list)
+        @continue($list === [])
+        <section aria-labelledby="h-notes-{{ $loop->index }}">
+          <h2 class="nt-group" id="h-notes-{{ $loop->index }}">{{ $heading }} ({{ count($list) }})</h2>
+          <ul class="inbox">
+            @foreach ($list as $item)
+              @php
+                  [$icon, $route, $action] = match ($item->type) {
+                      \App\Enums\AnnouncementType::GradesPublished => ['book', 'student.scores', 'Xem điểm'],
+                      \App\Enums\AnnouncementType::Homework => ['task', 'student.homework', 'Xem lịch bài tập'],
+                      \App\Enums\AnnouncementType::Timetable => ['cal', 'student.timetable', 'Xem thời khóa biểu'],
+                      \App\Enums\AnnouncementType::General => ['bell', null, null],
+                  };
+              @endphp
+              <li class="inbox-item @if (! $item->isRead()) is-unread @endif">
+                <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#{{ $icon }}"/></svg></span>
+                <div class="nt-main">
+                  <div class="nt-head">
+                    <h3>{{ $item->title }}</h3>
+                    <time datetime="{{ $item->createdAt->toIso8601String() }}">{{ $item->createdAt->format('d/m/Y H:i') }}</time>
+                  </div>
+                  <span class="sr">{{ $item->type->label() }}</span>
+                  @if ($item->body)
+                    <p>{{ $item->body }}</p>
+                  @endif
+                  @if ($route || ! $item->isRead())
+                    <div class="nt-actions">
+                      @if ($route)
+                        <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($route, $student) }}">{{ $action }}<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+                      @endif
+                      @if (! $item->isRead())
+                        <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
+                          @csrf
+                          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit" aria-label="Đánh dấu đã đọc: {{ $item->title }}">Đánh dấu đã đọc</button>
+                        </form>
+                      @endif
+                    </div>
+                  @endif
+                </div>
+              </li>
+            @endforeach
+          </ul>
+        </section>
+      @endforeach
+    @endif
     </div>
   </div>
-
-  @if (session('status'))
-    <div class="ds-alert ds-alert--ok" role="status">
-      <svg class="i" aria-hidden="true"><use href="#info"/></svg>
-      <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
-    </div>
-  @endif
 @else
   <h1 class="h4 fw-bold mb-3">Thông báo</h1>
-@endif
 
-<section class="{{ $plain ? 'ds-card' : 'tch-card mb-3' }}" aria-labelledby="h-notes">
-  <h2 id="h-notes" @if (! $plain) class="h5 fw-bold" @endif>Thông báo gần đây</h2>
-  @if ($items === [])
-    <p class="muted">Chưa có thông báo nào.</p>
-  @elseif ($plain)
-    <ul class="inbox">
-      @foreach ($items as $item)
-        <li class="inbox-item @if (! $item->isRead()) is-unread @endif">
-          <div class="inbox-head">
-            <b>@if (! $item->isRead())<span class="dot" aria-hidden="true"></span>@endif{{ $item->title }}</b>
-            <span class="ds-badge @if ($item->isRead()) ds-badge--ok @endif">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
-          </div>
-          <small class="muted">{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
-          @if ($item->body)
-            <p>{{ $item->body }}</p>
-          @endif
-          @if (! $item->isRead())
-            <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
-              @csrf
-              <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Đánh dấu đã đọc</button>
-            </form>
-          @endif
-        </li>
-      @endforeach
-    </ul>
-  @else
-    <ul class="list-unstyled mb-0">
-      @foreach ($items as $item)
-        <li class="border-top py-3">
-          <div class="row">
-            <b>{{ $item->title }}</b>
-            <span class="chip">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
-          </div>
-          <small>{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
-          @if ($item->body)
-            <small>{{ $item->body }}</small>
-          @endif
-          @if (! $item->isRead())
-            <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
-              @csrf
-              <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu đã đọc</button>
-            </form>
-          @endif
-        </li>
-      @endforeach
-    </ul>
-  @endif
-</section>
+  <section class="tch-card mb-3" aria-labelledby="h-notes">
+    <h2 id="h-notes" class="h5 fw-bold">Thông báo gần đây</h2>
+    @if ($items === [])
+      <p class="muted">Chưa có thông báo nào.</p>
+    @else
+      <ul class="list-unstyled mb-0">
+        @foreach ($items as $item)
+          <li class="border-top py-3">
+            <div class="row">
+              <b>{{ $item->title }}</b>
+              <span class="chip">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
+            </div>
+            <small>{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
+            @if ($item->body)
+              <small>{{ $item->body }}</small>
+            @endif
+            @if (! $item->isRead())
+              <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu đã đọc</button>
+              </form>
+            @endif
+          </li>
+        @endforeach
+      </ul>
+    @endif
+  </section>
+@endif
 @endsection
 
 === FILE: resources\views\partials\avatar.blade.php
@@ -16653,6 +16736,66 @@ class NotificationPageTest extends TestCase
             ->assertOk()
             ->assertSee('Tin cho giao vien')
             ->assertSee('Đánh dấu đã đọc');
+    }
+
+        public function test_danh_dau_tat_ca_chi_anh_huong_thong_bao_cua_minh(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $other = $this->user('teacher', 'Le Van Binh');
+        $this->announce('Tin A', [$user->id, $other->id]);
+        $this->announce('Tin B', [$user->id]);
+
+        $this->actingAs($user)
+            ->post(route('notifications.read-all'))
+            ->assertRedirect(route('notifications.index'));
+
+        $this->assertSame(0, AnnouncementRecipient::query()->where('user_id', $user->id)->whereNull('read_at')->count());
+        $this->assertSame(1, AnnouncementRecipient::query()->where('user_id', $other->id)->whereNull('read_at')->count());
+    }
+
+    public function test_khach_khong_danh_dau_tat_ca_duoc(): void
+    {
+        $this->post(route('notifications.read-all'))->assertRedirect(route('login'));
+    }
+
+    public function test_loc_chua_doc_an_tin_da_doc(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $first = $this->announce('Tin A', [$user->id]);
+        $this->announce('Tin B', [$user->id]);
+        (new AnnouncementService())->markRead($user, $first);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index', ['loc' => 'chua-doc']))
+            ->assertOk()
+            ->assertSee('Tin B')
+            ->assertDontSee('Tin A');
+    }
+
+    public function test_thong_bao_bai_tap_co_nut_xem_lich(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        (new AnnouncementService())->createForUsers($this->school->id, null, AnnouncementType::Homework, 'Tin C', null, null, [$user->id]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Xem lịch bài tập');
+    }
+
+        public function test_danh_sach_thong_bao_hoc_sinh_nam_trong_khung_cuon_co_nhan(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $this->announce('Tin A', [$user->id]);
+
+        $content = $this->actingAs($user)->get(route('notifications.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="nt-scroll" role="region" aria-label="Danh sách thông báo" tabindex="0"', $content);
+        $this->assertStringContainsString('Tin A', $content);
     }
 }
 

@@ -43,6 +43,7 @@
       @endif
     </div>
 
+    <div class="nt-scroll" role="region" aria-label="Danh sách thông báo" tabindex="0">
     @if ($items === [])
       <section class="ds-card tt-empty">
         <svg class="i" aria-hidden="true"><use href="#bell"/></svg>
@@ -99,6 +100,7 @@
         </section>
       @endforeach
     @endif
+    </div>
   </div>
 @else
   <h1 class="h4 fw-bold mb-3">Thông báo</h1>
