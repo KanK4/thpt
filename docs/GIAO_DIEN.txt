@@ -191,7 +191,16 @@ Giữ nguyên font, màu, bo góc, chế độ tối, giảm chuyển động, a
 Đã làm (nhóm 1): dòng "Khóa học" (ví dụ 2024–2027) cho học sinh và phụ huynh, tính từ lớp và năm học gần nhất, không thêm cột CSDL. Lệch nếu học sinh học lại lớp hoặc chuyển trường.
 Đang làm: đổi ảnh đại diện, chia 2 nhóm (nhóm 2 phía sau: migration users.avatar_path, lưu ảnh, route; nhóm 3 giao diện).
 
---- Thông báo --- Trạng thái: Chưa xem
+--- Thông báo --- Trạng thái: Chờ duyệt
+File liên quan: notifications/index.blade.php (chỉ phần học sinh/phụ huynh), css/student.css, NotificationPageTest
+Đề xuất của AI (13/12/2026):
+ 1. Bỏ thẻ lớn bọc ngoài, chia 2 nhóm "Chưa đọc" và "Đã đọc"; danh sách rộng tối đa khoảng 880px.
+ 2. Mỗi tin có ô biểu tượng theo loại (điểm, bài tập, thời khóa biểu, chung), giờ nằm bên phải.
+ 3. Tin chưa đọc: vạch xanh bên trái, tiêu đề đậm, nằm trong nhóm "Chưa đọc". Bỏ chấm và huy hiệu từng tin.
+ 4. Nút "Xem điểm / Xem lịch bài tập / Xem thời khóa biểu" dẫn sang đúng trang.
+ 5. Lọc Tất cả / Chưa đọc bằng liên kết, không cần JavaScript (lọc trong số tin gần đây).
+ 6. Thông báo "Đã đánh dấu đã đọc" thu gọn thành một dòng.
+ 7. Điện thoại: biểu tượng nhỏ hơn, nút xuống hàng và đủ lớn để chạm.
 
 ==================================================
 GIÁO VIÊN

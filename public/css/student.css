@@ -179,14 +179,25 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .toggle-password[aria-pressed="false"] .eye-on,.toggle-password[aria-pressed="true"] .eye-off{display:none}
 
 /* Thông báo */
-.inbox{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
-.inbox-item{display:grid;gap:var(--s1);padding:var(--s4) var(--s5);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
-.inbox-item.is-unread{border-color:var(--primary);background:var(--soft)}
-.inbox-item p{margin:0}
-.inbox-item form{margin:var(--s2) 0 0}
-.inbox-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
-.inbox-head b{display:flex;align-items:center;gap:var(--s2)}
-.dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--primary)}
+.nt{max-width:880px;display:grid;gap:var(--s4)}
+.nt .head{margin-bottom:0}
+.nt-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s3)}
+.nt-bar form{margin:0}
+.nt-flash{margin:0;display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s4);border-radius:var(--r-ctl);background:var(--ok-bg);color:var(--ok);font-size:var(--fs-sm);font-weight:600}
+.nt-flash .i{width:18px;height:18px}
+.nt-group{margin:0 0 var(--s2);font-size:var(--fs-sm);font-weight:700;color:var(--muted)}
+.inbox{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.inbox-item{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.inbox-item.is-unread{border-left:4px solid var(--primary)}
+.nt-main{min-width:0;flex:1;display:grid;gap:2px}
+.nt-main p{margin:0;font-size:.9375rem;overflow-wrap:anywhere}
+.nt-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px var(--s3)}
+.nt-head h3{margin:0;font-size:var(--fs-md);font-weight:500}
+.is-unread .nt-head h3{font-weight:700}
+.nt-head time{color:var(--muted);font-size:.8125rem}
+.nt-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
+.nt-actions form{margin:0}
+@media(max-width:699px){.inbox-item{padding:var(--s3);gap:var(--s2)}.inbox-item .tile.tile--sm{width:32px;height:32px}main .nt-actions form button.ds-btn--sm[type="submit"],main .nt-actions a.ds-btn{min-height:44px}}
 
 /* ---- Thẻ 11 · Giao diện lần 2: trang Tổng quan ---- */
 /* KPI: số lớn, phần tăng/giảm là huy hiệu nhỏ */

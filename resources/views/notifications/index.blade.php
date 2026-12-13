@@ -8,69 +8,127 @@
 @endphp
 
 @if ($plain)
-  <div class="head">
-    <div>
-      <h1>Thông báo</h1>
-      <p class="muted">Tin mới dành cho bạn</p>
-    </div>
-  </div>
+  @php
+      $unreadOnly = request()->query('loc') === 'chua-doc';
+      $unread = array_values(array_filter($items, fn ($item) => ! $item->isRead()));
+      $read = array_values(array_filter($items, fn ($item) => $item->isRead()));
+      $groups = $unreadOnly ? ['Chưa đọc' => $unread] : ['Chưa đọc' => $unread, 'Đã đọc' => $read];
+      $unreadTotal = $d['notifications'];
+  @endphp
 
-  @if (session('status'))
-    <div class="ds-alert ds-alert--ok" role="status">
-      <svg class="i" aria-hidden="true"><use href="#info"/></svg>
-      <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
+  <div class="nt">
+    <div class="head">
+      <div>
+        <h1>Thông báo</h1>
+        <p class="muted">{{ $unreadTotal }} chưa đọc · {{ count($items) }} thông báo gần đây</p>
+      </div>
     </div>
-  @endif
+
+    @if (session('status'))
+      <p class="nt-flash" role="status"><svg class="i" aria-hidden="true"><use href="#info"/></svg>{{ session('status') }}</p>
+    @endif
+
+    <div class="nt-bar">
+      <div class="filters">
+        <nav aria-label="Lọc thông báo">
+          <a class="btn" href="{{ route('notifications.index') }}" @if (! $unreadOnly) aria-current="true" @endif>Tất cả</a>
+          <a class="btn" href="{{ route('notifications.index', ['loc' => 'chua-doc']) }}" @if ($unreadOnly) aria-current="true" @endif>Chưa đọc</a>
+        </nav>
+      </div>
+      @if ($unreadTotal > 0)
+        <form method="POST" action="{{ route('notifications.read-all') }}">
+          @csrf
+          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Đánh dấu tất cả đã đọc</button>
+        </form>
+      @endif
+    </div>
+
+    @if ($items === [])
+      <section class="ds-card tt-empty">
+        <svg class="i" aria-hidden="true"><use href="#bell"/></svg>
+        <p class="muted">Chưa có thông báo nào.</p>
+      </section>
+    @elseif ($unreadOnly && $unread === [])
+      <section class="ds-card tt-empty">
+        <svg class="i" aria-hidden="true"><use href="#bell"/></svg>
+        <p class="muted">Không có thông báo chưa đọc trong các tin gần đây.</p>
+      </section>
+    @else
+      @foreach ($groups as $heading => $list)
+        @continue($list === [])
+        <section aria-labelledby="h-notes-{{ $loop->index }}">
+          <h2 class="nt-group" id="h-notes-{{ $loop->index }}">{{ $heading }} ({{ count($list) }})</h2>
+          <ul class="inbox">
+            @foreach ($list as $item)
+              @php
+                  [$icon, $route, $action] = match ($item->type) {
+                      \App\Enums\AnnouncementType::GradesPublished => ['book', 'student.scores', 'Xem điểm'],
+                      \App\Enums\AnnouncementType::Homework => ['task', 'student.homework', 'Xem lịch bài tập'],
+                      \App\Enums\AnnouncementType::Timetable => ['cal', 'student.timetable', 'Xem thời khóa biểu'],
+                      \App\Enums\AnnouncementType::General => ['bell', null, null],
+                  };
+              @endphp
+              <li class="inbox-item @if (! $item->isRead()) is-unread @endif">
+                <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#{{ $icon }}"/></svg></span>
+                <div class="nt-main">
+                  <div class="nt-head">
+                    <h3>{{ $item->title }}</h3>
+                    <time datetime="{{ $item->createdAt->toIso8601String() }}">{{ $item->createdAt->format('d/m/Y H:i') }}</time>
+                  </div>
+                  <span class="sr">{{ $item->type->label() }}</span>
+                  @if ($item->body)
+                    <p>{{ $item->body }}</p>
+                  @endif
+                  @if ($route || ! $item->isRead())
+                    <div class="nt-actions">
+                      @if ($route)
+                        <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($route, $student) }}">{{ $action }}<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+                      @endif
+                      @if (! $item->isRead())
+                        <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
+                          @csrf
+                          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit" aria-label="Đánh dấu đã đọc: {{ $item->title }}">Đánh dấu đã đọc</button>
+                        </form>
+                      @endif
+                    </div>
+                  @endif
+                </div>
+              </li>
+            @endforeach
+          </ul>
+        </section>
+      @endforeach
+    @endif
+  </div>
 @else
   <h1 class="h4 fw-bold mb-3">Thông báo</h1>
-@endif
 
-<section class="{{ $plain ? 'ds-card' : 'tch-card mb-3' }}" aria-labelledby="h-notes">
-  <h2 id="h-notes" @if (! $plain) class="h5 fw-bold" @endif>Thông báo gần đây</h2>
-  @if ($items === [])
-    <p class="muted">Chưa có thông báo nào.</p>
-  @elseif ($plain)
-    <ul class="inbox">
-      @foreach ($items as $item)
-        <li class="inbox-item @if (! $item->isRead()) is-unread @endif">
-          <div class="inbox-head">
-            <b>@if (! $item->isRead())<span class="dot" aria-hidden="true"></span>@endif{{ $item->title }}</b>
-            <span class="ds-badge @if ($item->isRead()) ds-badge--ok @endif">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
-          </div>
-          <small class="muted">{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
-          @if ($item->body)
-            <p>{{ $item->body }}</p>
-          @endif
-          @if (! $item->isRead())
-            <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
-              @csrf
-              <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Đánh dấu đã đọc</button>
-            </form>
-          @endif
-        </li>
-      @endforeach
-    </ul>
-  @else
-    <ul class="list-unstyled mb-0">
-      @foreach ($items as $item)
-        <li class="border-top py-3">
-          <div class="row">
-            <b>{{ $item->title }}</b>
-            <span class="chip">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
-          </div>
-          <small>{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
-          @if ($item->body)
-            <small>{{ $item->body }}</small>
-          @endif
-          @if (! $item->isRead())
-            <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
-              @csrf
-              <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu đã đọc</button>
-            </form>
-          @endif
-        </li>
-      @endforeach
-    </ul>
-  @endif
-</section>
+  <section class="tch-card mb-3" aria-labelledby="h-notes">
+    <h2 id="h-notes" class="h5 fw-bold">Thông báo gần đây</h2>
+    @if ($items === [])
+      <p class="muted">Chưa có thông báo nào.</p>
+    @else
+      <ul class="list-unstyled mb-0">
+        @foreach ($items as $item)
+          <li class="border-top py-3">
+            <div class="row">
+              <b>{{ $item->title }}</b>
+              <span class="chip">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
+            </div>
+            <small>{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
+            @if ($item->body)
+              <small>{{ $item->body }}</small>
+            @endif
+            @if (! $item->isRead())
+              <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu đã đọc</button>
+              </form>
+            @endif
+          </li>
+        @endforeach
+      </ul>
+    @endif
+  </section>
+@endif
 @endsection

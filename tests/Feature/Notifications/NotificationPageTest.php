@@ -251,4 +251,52 @@ class NotificationPageTest extends TestCase
             ->assertSee('Tin cho giao vien')
             ->assertSee('Đánh dấu đã đọc');
     }
+
+        public function test_danh_dau_tat_ca_chi_anh_huong_thong_bao_cua_minh(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $other = $this->user('teacher', 'Le Van Binh');
+        $this->announce('Tin A', [$user->id, $other->id]);
+        $this->announce('Tin B', [$user->id]);
+
+        $this->actingAs($user)
+            ->post(route('notifications.read-all'))
+            ->assertRedirect(route('notifications.index'));
+
+        $this->assertSame(0, AnnouncementRecipient::query()->where('user_id', $user->id)->whereNull('read_at')->count());
+        $this->assertSame(1, AnnouncementRecipient::query()->where('user_id', $other->id)->whereNull('read_at')->count());
+    }
+
+    public function test_khach_khong_danh_dau_tat_ca_duoc(): void
+    {
+        $this->post(route('notifications.read-all'))->assertRedirect(route('login'));
+    }
+
+    public function test_loc_chua_doc_an_tin_da_doc(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $first = $this->announce('Tin A', [$user->id]);
+        $this->announce('Tin B', [$user->id]);
+        (new AnnouncementService())->markRead($user, $first);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index', ['loc' => 'chua-doc']))
+            ->assertOk()
+            ->assertSee('Tin B')
+            ->assertDontSee('Tin A');
+    }
+
+    public function test_thong_bao_bai_tap_co_nut_xem_lich(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        (new AnnouncementService())->createForUsers($this->school->id, null, AnnouncementType::Homework, 'Tin C', null, null, [$user->id]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Xem lịch bài tập');
+    }
 }

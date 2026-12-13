@@ -23,6 +23,7 @@ use App\Http\Controllers\TeacherHomeworkNoticeController;
 use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotificationReadAllController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -52,6 +53,9 @@ Route::middleware('auth')->group(function () {
 
     // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
     Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
+        Route::post('/thong-bao/da-doc-tat-ca', NotificationReadAllController::class)
+        ->middleware('throttle:20,1')
+        ->name('notifications.read-all');
     Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
         ->middleware('throttle:60,1')
         ->name('notifications.read')

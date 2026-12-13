@@ -116,4 +116,13 @@ final class AnnouncementService
             $recipient->update(['read_at' => now()]);
         }
     }
+
+        /** Đánh dấu đã đọc mọi thông báo chưa đọc của chính người dùng. Trả về số dòng đã đổi. */
+    public function markAllRead(User $user): int
+    {
+        return AnnouncementRecipient::query()
+            ->where('user_id', $user->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+    }
 }
