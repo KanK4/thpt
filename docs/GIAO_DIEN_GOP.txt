@@ -720,14 +720,20 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .av{overflow:hidden}
 .av.has-img{background:var(--chip)}
 .av img{display:block;width:100%;height:100%;object-fit:cover}
-.avatar-box{display:grid;gap:var(--s3);justify-items:start;margin-bottom:var(--s4);padding:var(--s4);border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--chip)}
+.profile-head{margin-bottom:var(--s3)}
+.avatar-box{margin-bottom:var(--s3);padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--chip)}
 .avatar-box form{margin:0}
-.avatar-form{display:grid;gap:var(--s2);justify-items:start;width:100%}
-.avatar-form .ds-input{max-width:none}
-.avatar-form input[type="file"]{height:auto;padding:8px 12px;cursor:pointer}
-.avatar-form input[type="file"]::file-selector-button{margin-right:var(--s3);padding:6px 14px;border:0;border-radius:10px;background:var(--soft);color:var(--primary);font:inherit;font-weight:600;cursor:pointer}
+.avatar-form{display:grid;gap:var(--s2);width:100%}
 .avatar-form .note{margin:0}
-
+.avatar-row{display:flex;align-items:center;gap:var(--s2);min-width:0}
+.avatar-row label{flex:none;cursor:pointer}
+.avatar-row .ds-btn{flex:none}
+.avatar-file:focus-visible+.avatar-row label{outline:3px solid var(--primary);outline-offset:2px}
+.avatar-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);color:var(--muted)}
+.avatar-name[data-error="true"]{color:var(--red);font-weight:600;white-space:normal}
+.ds-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.info-list>div{padding:10px var(--s4)}
+@media(max-width:699px){.avatar-row{flex-wrap:wrap}.avatar-name{order:3;flex-basis:100%}}
 
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
@@ -1736,6 +1742,55 @@ a:not([class]) { color: var(--primary); text-decoration: underline; }
 .tch-save-status[data-state="error"]{color:var(--red)}
 .score-capsule.is-saving{opacity:.6}
 .score-input[aria-invalid="true"]{border-color:var(--red)}
+
+=== FILE: public\js\avatar-picker.js
+// Chọn ảnh đại diện: hiện tên tệp, chặn sớm ảnh quá 2 MB, chỉ bật nút Tải lên khi đã chọn ảnh.
+// JS lỗi hoặc tắt thì nút vẫn bấm được và server vẫn kiểm tra lại.
+(function () {
+  'use strict';
+
+  var input = document.getElementById('avatar');
+  var name = document.querySelector('[data-avatar-name]');
+  var submit = document.querySelector('[data-avatar-submit]');
+  if (!input || !name) return;
+
+  var MAX = 2 * 1024 * 1024;
+  var EMPTY = 'Chưa chọn ảnh';
+
+  function ready(on) {
+    if (submit) submit.disabled = !on;
+  }
+
+  ready(false);
+
+  input.addEventListener('change', function () {
+    var file = input.files && input.files[0];
+
+    if (!file) {
+      name.textContent = EMPTY;
+      name.removeAttribute('data-error');
+      ready(false);
+      return;
+    }
+
+    if (file.size > MAX) {
+      input.value = '';
+      name.textContent = 'Ảnh vượt quá 2 MB, hãy chọn ảnh nhỏ hơn.';
+      name.setAttribute('data-error', 'true');
+      ready(false);
+      return;
+    }
+
+    name.textContent = file.name;
+    name.removeAttribute('data-error');
+    ready(true);
+  });
+
+  // Quay lại bằng nút Back thì trình duyệt có thể giữ tệp cũ: đồng bộ lại.
+  window.addEventListener('pageshow', function () {
+    ready(!!(input.files && input.files[0]));
+  });
+})();
 
 === FILE: public\js\password-toggle.js
 // Bật/tắt hiển thị mật khẩu cho mọi nút .toggle-password (nút trỏ tới ô nhập qua aria-controls).
@@ -3580,18 +3635,23 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
       </div>
 
       <div class="avatar-box">
-        <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data">
+        <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data" aria-label="Ảnh đại diện">
           @csrf
-          <label class="ds-label" for="avatar">Ảnh đại diện</label>
-          <input class="ds-input" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note" @if ($errors->has('avatar')) aria-invalid="true" @endif>
+          <input class="avatar-file sr" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note avatar-name" @if ($errors->has('avatar')) aria-invalid="true" @endif>
+          <div class="avatar-row">
+            <label class="ds-btn ds-btn--outline ds-btn--sm" for="avatar">Chọn ảnh</label>
+            <span class="avatar-name" id="avatar-name" data-avatar-name>Chưa chọn ảnh</span>
+            <button class="ds-btn ds-btn--primary ds-btn--sm" type="submit" data-avatar-submit>Tải lên</button>
+            @if ($avatarUrl)
+              <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" form="avatar-delete">Xóa ảnh</button>
+            @endif
+          </div>
           <p class="note" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
-          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Tải ảnh lên</button>
         </form>
         @if ($avatarUrl)
-          <form method="POST" action="{{ route('profile.avatar.destroy') }}" onsubmit="return confirm('Xóa ảnh đại diện? Avatar sẽ quay về chữ cái.');">
+          <form id="avatar-delete" method="POST" action="{{ route('profile.avatar.destroy') }}" onsubmit="return confirm('Xóa ảnh đại diện? Avatar sẽ quay về chữ cái.');">
             @csrf
             @method('DELETE')
-            <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit">Xóa ảnh</button>
           </form>
         @endif
       </div>
@@ -3672,6 +3732,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @if ($plain)
   @push('scripts')
     <script src="{{ asset('js/password-toggle.js') }}"></script>
+    <script src="{{ asset('js/avatar-picker.js') }}"></script>
   @endpush
 @endif
 @endsection
@@ -16937,6 +16998,8 @@ class AvatarViewTest extends TestCase
         $this->assertStringContainsString('action="'.route('profile.avatar.store').'"', $content);
         $this->assertStringContainsString('enctype="multipart/form-data"', $content);
         $this->assertStringContainsString('name="avatar"', $content);
+                $this->assertStringContainsString('>Chọn ảnh</label>', $content);
+        $this->assertStringContainsString('Chưa chọn ảnh', $content);
         $this->assertStringContainsString('aria-hidden="true">NA</span>', $content);
         $this->assertStringNotContainsString('class="av has-img"', $content);
         $this->assertStringNotContainsString('Xóa ảnh', $content);
