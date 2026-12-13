@@ -601,6 +601,97 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .goal-form select,.goal-form input[type="text"]{height:52px;min-height:52px}
 .goal-form .ds-btn{min-height:52px}
 
+/* ---- Tổ hợp xét tuyển: lưới đầy chiều ngang, thẻ bố cục cố định, form một hàng ---- */
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s3)}
+.sec-head h2{margin:0;font-size:var(--fs-lg);font-weight:600}
+.sec>.sec-head+.ds-card,.sec>.sec-head+.combos{margin-top:0}
+.combos{grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.combos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.combos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.combo{gap:var(--s3)}
+.combo-top{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.combo-top h3{margin:0;font-size:1.5rem;line-height:1.2;color:var(--primary)}
+.combo-name{margin:0;min-height:3.1em;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.combo-body{flex:1;min-height:150px;display:grid;align-content:center;justify-items:center;gap:var(--s2);padding:var(--s4);border-radius:var(--r-ctl);background:var(--soft);text-align:center}
+.combo-body .note,.combo-body .badges{margin:0;justify-content:center;text-align:center}
+.combo-total{display:flex;align-items:baseline;justify-content:center;gap:var(--s2);margin:0;line-height:1.15}
+.combo-total-vis{display:flex;align-items:baseline;justify-content:center;gap:var(--s2)}
+.combo-total b{font-size:2.5rem;font-weight:700;color:var(--primary)}
+.combo-total small{font-size:1rem;font-weight:600;color:var(--muted)}
+.combo-total--none b{font-size:1.5rem;color:var(--text)}
+.combo form{margin:0;padding-top:0}
+.combo form .ds-btn{width:100%}
+.combo-form{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:end}
+.combo-form .field{margin-bottom:0}
+.combo-form select{max-width:none;height:52px;min-height:52px}
+.combo-form .ds-btn{min-height:52px}
+@media(max-width:699px){.combo-form{grid-template-columns:minmax(0,1fr)}.combo-total b{font-size:2.25rem}}
+/* ---- Trợ lý AI: hai thẻ cao bằng nhau, khung chat cuộn bên trong ---- */
+.ai-layout{align-items:stretch}
+.ai-chat{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.ai-chat-head{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.ai-chat-title{min-width:0}
+.ai-chat-title h2{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-chat-title p{margin:0;font-size:var(--fs-sm)}
+.ai-body{flex:1;display:flex;flex-direction:column;min-height:clamp(320px,52vh,520px);max-height:clamp(320px,52vh,520px)}
+
+.ai-empty{flex:1;display:grid;place-content:center;justify-items:center;gap:var(--s2);padding:var(--s5) var(--s4);border-radius:var(--r-ctl);background:var(--soft);text-align:center}
+.ai-empty p{margin:0}
+.ai-empty-ic{width:56px;height:56px;display:grid;place-items:center;border-radius:16px;background:var(--surface);color:var(--primary)}
+.ai-empty-title{font-size:var(--fs-lg);font-weight:600}
+.ai-suggest{list-style:none;margin:var(--s2) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2)}
+.ai-suggest[hidden]{display:none}
+.ai-chip{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface);color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:500;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,color .2s,transform .2s}
+.ai-chip:hover{border-color:var(--primary);background:var(--soft);color:var(--primary)}
+.ai-chip:active{transform:scale(.97)}
+
+.ai-log{flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--s3);overflow-y:auto;padding:var(--s1) var(--s2) var(--s1) 0}
+.ai-msg{display:flex;align-items:flex-end;gap:var(--s2);max-width:min(88%,680px)}
+.ai-msg--me{align-self:flex-end}
+.ai-msg--ai{align-self:flex-start}
+.ai-av{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--primary)}
+.ai-av .i{width:18px;height:18px}
+.ai-bubble{min-width:0;padding:var(--s3) var(--s4);border-radius:18px}
+.ai-bubble small{display:block;margin-bottom:2px;font-size:.8125rem;font-weight:600}
+.ai-bubble p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.ai-msg--me .ai-bubble{background:var(--primary);color:var(--on-primary);border-bottom-right-radius:6px}
+.ai-msg--ai .ai-bubble{background:var(--chip);border-bottom-left-radius:6px}
+.ai-msg--ai .ai-bubble small{color:var(--muted)}
+
+.ai-form{margin:0}
+.ai-compose{display:flex;align-items:flex-end;gap:var(--s3)}
+.ai-compose textarea{flex:1;width:auto;min-width:0;min-height:52px;max-height:160px;resize:none;border-radius:var(--r-ctl)}
+.ai-send{flex:none;min-height:52px}
+.ai-meta{display:flex;justify-content:space-between;gap:var(--s3);margin-top:var(--s2)}
+.ai-meta .note{margin:0}
+.ai-meta [hidden]{display:none}
+.ai-pending{margin:0;color:var(--primary);font-weight:600}
+.ai-pending:not(:empty){margin-top:var(--s2)}
+
+.ai-history{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.ai-history .row{margin-bottom:0}
+.ai-history>.muted{margin:0}
+.ai-new{width:100%}
+.ai-convs{list-style:none;margin:0;padding:0 4px 0 0;display:grid;gap:var(--s2);align-content:start;overflow-y:auto;max-height:clamp(240px,40vh,420px)}
+.ai-conv{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);transition:border-color .2s,background .2s}
+.ai-conv:hover{border-color:var(--primary);background:var(--soft)}
+.ai-conv.is-active{border-color:var(--primary);background:var(--soft);box-shadow:inset 3px 0 0 var(--primary)}
+.ai-conv-title{font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-conv-meta{color:var(--muted)}
+.ai-conv.is-active .ai-conv-meta b{color:var(--primary)}
+
+@media(max-width:899px){
+  .ai-body{min-height:clamp(280px,48vh,460px);max-height:clamp(280px,48vh,460px)}
+  .ai-msg{max-width:94%}
+}
+/* Trợ lý AI: câu trả lời có đậm, danh sách, số điểm nổi bật */
+.ai-text{overflow-wrap:anywhere}
+.ai-text p{margin:0 0 var(--s2);white-space:normal}
+.ai-text ul,.ai-text ol{margin:0 0 var(--s2);padding-left:1.25rem;display:grid;gap:4px}
+.ai-text>:last-child{margin-bottom:0}
+.ai-text strong{color:var(--primary);font-weight:700}
+.ai-num{padding:0 5px;border-radius:6px;background:var(--soft);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+
 
 === FILE: public\css\teacher.css
 /* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
@@ -1857,6 +1948,90 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
       target.select();
     }
   });
+})();
+
+=== FILE: public\js\student-ai.js
+// Trợ lý AI: câu hỏi gợi ý, Enter để gửi, ô nhập tự cao, đếm ký tự, khóa nút khi đang gửi.
+// JS lỗi hoặc tắt thì form POST thường vẫn gửi được, nút gợi ý chỉ đơn giản không hiện.
+(function () {
+  'use strict';
+
+  var form = document.querySelector('[data-ai-form]');
+  if (!form) return;
+
+  var input = form.querySelector('[data-ai-input]');
+  var send = form.querySelector('[data-ai-send]');
+  var pending = form.querySelector('[data-ai-pending]');
+  var hint = form.querySelector('[data-ai-hint]');
+  var count = form.querySelector('[data-ai-count]');
+  var log = document.querySelector('[data-ai-log]');
+  var suggest = document.querySelector('[data-ai-suggest]');
+  if (!input) return;
+
+  var limit = parseInt(input.getAttribute('maxlength'), 10) || 0;
+  var fine = matchMedia('(pointer: fine)').matches;
+
+  function resize() {
+    input.style.height = 'auto';
+    var extra = input.offsetHeight - input.clientHeight;
+    input.style.height = Math.min(input.scrollHeight + extra, 160) + 'px';
+  }
+
+  function updateCount() {
+    if (!count || limit <= 0) return;
+    count.hidden = false;
+    count.textContent = input.value.length + '/' + limit;
+  }
+
+  if (log) log.scrollTop = log.scrollHeight;
+  if (hint && fine) hint.hidden = false;
+
+  if (suggest) {
+    suggest.hidden = false;
+    suggest.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-ai-fill]');
+      if (!button) return;
+      input.value = button.getAttribute('data-ai-fill');
+      resize();
+      updateCount();
+      input.focus();
+    });
+  }
+
+  input.addEventListener('input', function () {
+    resize();
+    updateCount();
+  });
+
+  // Enter gửi trên máy có chuột; không gửi khi đang gõ tiếng Việt (IME) hoặc giữ Shift.
+  input.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229 || !fine) return;
+    event.preventDefault();
+    if (input.value.trim() === '') return;
+    if (form.requestSubmit) form.requestSubmit();
+    else form.submit();
+  });
+
+  form.addEventListener('submit', function (event) {
+    if (form.dataset.busy) {
+      event.preventDefault();
+      return;
+    }
+    form.dataset.busy = '1';
+    if (send) send.disabled = true;
+    if (pending) pending.textContent = 'Trợ lý đang soạn câu trả lời, vui lòng đợi…';
+  });
+
+  // Quay lại bằng nút Back của trình duyệt thì mở khóa lại.
+  window.addEventListener('pageshow', function (event) {
+    if (!event.persisted) return;
+    delete form.dataset.busy;
+    if (send) send.disabled = false;
+    if (pending) pending.textContent = '';
+  });
+
+  resize();
+  updateCount();
 })();
 
 === FILE: public\js\student-dashboard.js
@@ -3371,6 +3546,16 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @section('title', 'Trợ lý AI')
 
 @section('content')
+@php
+    $limit = (int) config('ai.limits.message_max_chars');
+    $suggestions = [
+        'Điểm trung bình học kỳ này của mình thế nào?',
+        'Môn nào mình cần ôn tập trước?',
+        'Làm sao để đạt mục tiêu điểm của mình?',
+        'Hôm nay mình có những tiết học nào?',
+    ];
+@endphp
+
 <div class="head">
   <div>
     <h1>Trợ lý AI</h1>
@@ -3391,56 +3576,102 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @endif
 
 @if (! $enabled)
-  <section class="ds-card"><p class="muted">Trợ lý AI đang tắt.</p></section>
+  <section class="ds-card tt-empty">
+    <svg class="i" aria-hidden="true"><use href="#ai"/></svg>
+    <p><b>Trợ lý AI đang tắt.</b></p>
+    <p class="muted">Hãy quay lại khi nhà trường bật lại tính năng này.</p>
+  </section>
 @else
-  <div class="split split--chat">
-    <section class="ds-card" aria-labelledby="h-chat">
-      <h2 id="h-chat">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
-      @if ($messages->isEmpty())
-        <p class="muted">Hãy đặt câu hỏi đầu tiên cho trợ lý.</p>
-      @else
-        <div class="chat" role="log" aria-label="Nội dung cuộc trò chuyện">
-          @foreach ($messages as $item)
-            @php($mine = $item->role === \App\Enums\MessageRole::User)
-            <div class="msg {{ $mine ? 'msg--me' : 'msg--ai' }}">
-              <small>{{ $item->role->label() }}</small>
-              <p>{{ $item->content }}</p>
-            </div>
-          @endforeach
+  <div class="split split--chat ai-layout">
+    <section class="ds-card ai-chat" aria-labelledby="h-chat">
+      <div class="ai-chat-head">
+        <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
+        <div class="ai-chat-title">
+          <h2 id="h-chat" title="{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
+          <p class="muted">Chỉ dựa trên điểm đã công bố</p>
         </div>
-      @endif
+      </div>
 
-      <form class="chat-form" method="POST" action="{{ route('student.ai.send', $student) }}">
+      <div class="ai-body">
+        @if ($messages->isEmpty())
+          <div class="ai-empty">
+            <span class="ai-empty-ic" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
+            <p class="ai-empty-title">Hãy đặt câu hỏi đầu tiên cho trợ lý.</p>
+            <p class="muted">Trợ lý trả lời dựa trên điểm số, mục tiêu và lịch học của bạn.</p>
+            <ul class="ai-suggest" data-ai-suggest hidden aria-label="Câu hỏi gợi ý">
+              @foreach ($suggestions as $text)
+                <li><button class="ai-chip" type="button" data-ai-fill="{{ $text }}">{{ $text }}</button></li>
+              @endforeach
+            </ul>
+          </div>
+        @else
+          <div class="ai-log" role="log" aria-label="Nội dung cuộc trò chuyện" tabindex="0" data-ai-log>
+            @foreach ($messages as $item)
+              @php($mine = $item->role === \App\Enums\MessageRole::User)
+              <div class="ai-msg {{ $mine ? 'ai-msg--me' : 'ai-msg--ai' }}">
+                @unless ($mine)
+                  <span class="ai-av" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
+                @endunless
+                <div class="ai-bubble">
+                  <small>{{ $item->role->label() }}</small>
+                  @if ($mine)
+                    <p>{{ $item->content }}</p>
+                  @else
+                    <div class="ai-text">{!! \App\Support\ChatFormatter::html($item->content) !!}</div>
+                  @endif
+                </div>
+              </div>
+            @endforeach
+          </div>
+        @endif
+      </div>
+
+      <form class="ai-form" method="POST" action="{{ route('student.ai.send', $student) }}" data-ai-form>
         @csrf
         @if ($conversation)
           <input type="hidden" name="conversation_id" value="{{ $conversation->id }}">
         @endif
-        <div class="field">
-          <label for="message">Câu hỏi của bạn</label>
-          <textarea id="message" name="message" rows="3" maxlength="{{ config('ai.limits.message_max_chars') }}" required>{{ old('message') }}</textarea>
+        <label class="sr" for="message">Câu hỏi của bạn</label>
+        <div class="ai-compose">
+          <textarea id="message" name="message" rows="2" @if ($limit > 0) maxlength="{{ $limit }}" @endif placeholder="Nhập câu hỏi, ví dụ: Môn nào mình cần ôn trước?" required data-ai-input>{{ old('message') }}</textarea>
+          <button class="ds-btn ds-btn--primary ai-send" type="submit" data-ai-send>Gửi<svg class="i" aria-hidden="true"><use href="#go"/></svg></button>
         </div>
-        <button class="ds-btn ds-btn--primary" type="submit">Gửi</button>
+        <div class="ai-meta">
+          <span class="note" data-ai-hint hidden>Enter để gửi · Shift + Enter để xuống dòng</span>
+          <span class="note" data-ai-count hidden aria-hidden="true"></span>
+        </div>
+        <p class="note ai-pending" data-ai-pending role="status"></p>
       </form>
       <p class="note">Trợ lý chỉ dựa trên điểm đã công bố và chỉ để tham khảo cho việc học.</p>
     </section>
 
-    <section class="ds-card" aria-labelledby="h-history">
-      <h2 id="h-history">Các cuộc trò chuyện</h2>
-      <p><a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a></p>
+    <section class="ds-card ai-history" aria-labelledby="h-history">
+      <div class="row">
+        <h2 id="h-history">Các cuộc trò chuyện</h2>
+        <span class="ds-badge">{{ $conversations->count() }}</span>
+      </div>
+      <a class="ds-btn ds-btn--soft ai-new" href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a>
       @if ($conversations->isEmpty())
         <p class="muted">Bạn chưa có cuộc trò chuyện nào.</p>
       @else
-        <ul class="list">
+        <ul class="ai-convs">
           @foreach ($conversations as $item)
+            @php($active = $conversation?->id === $item->id)
             <li>
-              <a href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}" @if ($conversation?->id === $item->id) aria-current="true" @endif>{{ $item->title ?: 'Cuộc trò chuyện' }}</a>
-              <small>{{ $item->created_at->format('d/m/Y H:i') }}</small>
+              <a class="ai-conv{{ $active ? ' is-active' : '' }}" href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}" @if ($active) aria-current="true" @endif>
+                <span class="ai-conv-title">{{ $item->title ?: 'Cuộc trò chuyện' }}</span>
+                <small class="ai-conv-meta">{{ $item->created_at->format('d/m/Y H:i') }}@if ($active) · <b>Đang xem</b>@endif</small>
+              </a>
             </li>
           @endforeach
         </ul>
       @endif
     </section>
   </div>
+
+  @push('scripts')
+    <script src="{{ asset('js/student-ai.js') }}" defer></script>
+  @endpush
 @endif
 @endsection
 
@@ -3584,31 +3815,45 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 @endif
 
 <section class="sec" aria-labelledby="h-choices">
-  <h2 id="h-choices">Tổ hợp đã chọn</h2>
+  <div class="sec-head">
+    <h2 id="h-choices">Tổ hợp đã chọn</h2>
+    <span class="ds-badge">{{ $choices->count() }}/{{ $max }} tổ hợp</span>
+  </div>
   @if ($choices->isEmpty())
-    <div class="ds-card"><p class="muted">Bạn chưa chọn tổ hợp nào.</p></div>
+    <div class="ds-card tt-empty">
+      <svg class="i" aria-hidden="true"><use href="#cap"/></svg>
+      <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
+    </div>
   @else
     <div class="combos">
       @foreach ($choices as $choice)
         @php($r = $results->get($choice->combination_id))
         <article class="ds-card combo">
-          <div class="row">
-            <h3>{{ $choice->combination->code }} · {{ $choice->combination->name }}</h3>
+          <div class="combo-top">
+            <h3>{{ $choice->combination->code }}</h3>
             <span class="ds-badge">{{ $choice->score_source->label() }}</span>
           </div>
-          @if ($r !== null)
-            @if ($r['total'] !== null)
-              <p class="combo-total">{{ $vn($r['total']) }} / {{ $vn($r['max']) }}</p>
-            @else
-              <p class="combo-total">Chưa đủ điểm</p>
-              @if ($r['missing'] !== [])
-                <p class="note">Thiếu điểm: {{ implode(', ', $r['missing']) }}.</p>
+          <p class="combo-name muted" title="{{ $choice->combination->name }}">{{ $choice->combination->name }}</p>
+
+          <div class="combo-body">
+            @if ($r !== null)
+              @if ($r['total'] !== null)
+                <p class="combo-total">
+                  <span class="sr">{{ $vn($r['total']) }} / {{ $vn($r['max']) }}</span>
+                  <span class="combo-total-vis" aria-hidden="true"><b>{{ $vn($r['total']) }}</b><small>/ {{ $vn($r['max']) }}</small></span>
+                </p>
+              @else
+                <p class="combo-total combo-total--none"><b>Chưa đủ điểm</b></p>
+                @if ($r['missing'] !== [])
+                  <p class="note">Thiếu điểm: {{ implode(', ', $r['missing']) }}.</p>
+                @endif
+              @endif
+              @if ($r['provisional'])
+                <div class="badges"><span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn dùng điểm tạm tính.</span></div>
               @endif
             @endif
-            @if ($r['provisional'])
-              <div class="badges"><span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn dùng điểm tạm tính.</span></div>
-            @endif
-          @endif
+          </div>
+
           @if ($canManage)
             <form method="POST" action="{{ route('student.combinations.destroy', [$student, $choice]) }}">
               @csrf
@@ -3628,7 +3873,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
     <h2 id="h-form">Chọn tổ hợp hoặc đổi nguồn điểm</h2>
     <form method="POST" action="{{ route('student.combinations.store', $student) }}">
       @csrf
-      <div class="form-grid">
+      <div class="combo-form">
         <div class="field">
           <label for="combination_id">Tổ hợp</label>
           <select id="combination_id" name="combination_id" required>
@@ -3645,8 +3890,8 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
             @endforeach
           </select>
         </div>
+        <button class="ds-btn ds-btn--primary" type="submit">Lưu tổ hợp</button>
       </div>
-      <button class="ds-btn ds-btn--primary" type="submit">Lưu tổ hợp</button>
     </form>
     <p class="note">Chọn lại tổ hợp đã có thì chỉ đổi nguồn điểm. Nguồn "Cả năm" cần đủ điểm cả hai học kỳ.</p>
   </section>
@@ -5905,6 +6150,65 @@ class AiToggleServiceTest extends TestCase
 
         $this->assertTrue($this->enabled($this->school));
         $this->assertFalse($this->enabled($other));
+    }
+}
+
+=== FILE: tests\Feature\Ai\ChatFormatterTest.php
+<?php
+
+namespace Tests\Feature\Ai;
+
+use App\Support\ChatFormatter;
+use Tests\TestCase;
+
+/**
+ * Hiển thị câu trả lời của AI: thoát HTML, in đậm, danh sách, số điểm. Không cần CSDL.
+ */
+class ChatFormatterTest extends TestCase
+{
+    private function html(string $text): string
+    {
+        return (string) ChatFormatter::html($text);
+    }
+
+    public function test_thoat_html_truoc_khi_dinh_dang(): void
+    {
+        $html = $this->html('<script>alert(1)</script> **an toan**');
+
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+        $this->assertStringContainsString('<strong>an toan</strong>', $html);
+    }
+
+    public function test_gach_dau_dong_thanh_danh_sach_va_bo_dau_sao(): void
+    {
+        $html = $this->html("Mo dau\n- **Sinh hoc:** 6,5 diem\n- Toan: 7,1 diem");
+
+        $this->assertStringContainsString('<ul><li><strong>Sinh hoc:</strong> <span class="ai-num">6,5</span> diem</li>', $html);
+        $this->assertSame(2, substr_count($html, '<li>'));
+        $this->assertStringNotContainsString('**', $html);
+    }
+
+    public function test_danh_sach_so_giu_so_bat_dau(): void
+    {
+        $html = $this->html("1. Mot\n- a\n2. Hai");
+
+        $this->assertStringContainsString('<ol><li>Mot</li></ol>', $html);
+        $this->assertStringContainsString('<ol start="2"><li>Hai</li></ol>', $html);
+    }
+
+    public function test_ngay_thang_khong_bi_to_nhu_diem(): void
+    {
+        $this->assertStringNotContainsString('ai-num', $this->html('Hom nay la 13/12/2026.'));
+    }
+
+    public function test_tieu_de_va_doan_van(): void
+    {
+        $html = $this->html("### Ket luan\nDong 1\nDong 2\n\nDoan hai");
+
+        $this->assertStringContainsString('<p><strong>Ket luan</strong></p>', $html);
+        $this->assertStringContainsString('<p>Dong 1<br>Dong 2</p>', $html);
+        $this->assertStringContainsString('<p>Doan hai</p>', $html);
     }
 }
 
@@ -8791,6 +9095,46 @@ class StudentAiTest extends TestCase
             ->assertOk()
             ->assertSee('Trợ lý AI đang bận, bạn thử lại sau ít phút nhé.');
     }
+        // ---------------------------------------------------------------- giao diện
+
+    public function test_chua_co_tin_nhan_thi_hien_goi_y_va_nap_student_ai_js(): void
+    {
+        $this->enableAi();
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="ds-card ai-chat"', $content);
+        $this->assertSame(4, substr_count($content, 'data-ai-fill="'));
+        $this->assertStringNotContainsString('class="ai-log"', $content);
+        $this->assertStringContainsString('js/student-ai.js', $content);
+    }
+
+    public function test_cuoc_tro_chuyen_dang_xem_co_chu_dang_xem_va_khung_tin_nhan(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+        $this->conversationOf($this->student, 'Cau hoi khac');
+
+        $content = $this->actingAs($this->studentUser)
+            ->get($this->url(['conversation' => $conversation->id]))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertSame(1, substr_count($content, 'ai-conv is-active'));
+        $this->assertStringContainsString('Đang xem', $content);
+        $this->assertStringContainsString('class="ai-log"', $content);
+        $this->assertSame(1, substr_count($content, 'ai-msg ai-msg--me'));
+        $this->assertSame(1, substr_count($content, 'ai-msg ai-msg--ai'));
+        $this->assertStringNotContainsString('data-ai-fill="', $content);
+    }
+
+    public function test_ai_tat_thi_khong_nap_student_ai_js(): void
+    {
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('Trợ lý AI đang tắt.', $content);
+        $this->assertStringNotContainsString('js/student-ai.js', $content);
+    }
 }
 
 === FILE: tests\Feature\Dashboard\StudentAnalysisTest.php
@@ -9065,7 +9409,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Trang Tổ hợp xét tuyển của học sinh qua HTTP thật: quyền xem, quyền ghi, chọn, đổi nguồn điểm, bỏ, giới hạn, menu.
+- Trang Tổ hợp xét tuyển của học sinh qua HTTP thật: quyền xem, quyền ghi, chọn, đổi nguồn điểm, bỏ, giới hạn, menu.
  */
 class StudentCombinationTest extends TestCase
 {
@@ -9336,6 +9680,29 @@ class StudentCombinationTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame(1, StudentCombination::query()->count());
+    }
+
+    // ---------------------------------------------------------------- giao diện
+
+    public function test_huy_hieu_dem_to_hop_va_the_dung_bo_cuc_moi(): void
+    {
+        $this->choice($this->student, $this->a00);
+        $this->choice($this->student, $this->combination('A01'));
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('2/3 tổ hợp', $content);
+        $this->assertSame(2, substr_count($content, 'class="combo-body"'));
+        $this->assertStringContainsString('class="combo-form"', $content);
+    }
+
+    public function test_chua_chon_to_hop_thi_hien_0_tren_3_va_khung_rong(): void
+    {
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('0/3 tổ hợp', $content);
+        $this->assertStringContainsString('class="ds-card tt-empty"', $content);
+        $this->assertStringNotContainsString('class="combo-body"', $content);
     }
 }
 

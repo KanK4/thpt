@@ -292,4 +292,44 @@ class StudentAiTest extends TestCase
             ->assertOk()
             ->assertSee('Trợ lý AI đang bận, bạn thử lại sau ít phút nhé.');
     }
+        // ---------------------------------------------------------------- giao diện
+
+    public function test_chua_co_tin_nhan_thi_hien_goi_y_va_nap_student_ai_js(): void
+    {
+        $this->enableAi();
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="ds-card ai-chat"', $content);
+        $this->assertSame(4, substr_count($content, 'data-ai-fill="'));
+        $this->assertStringNotContainsString('class="ai-log"', $content);
+        $this->assertStringContainsString('js/student-ai.js', $content);
+    }
+
+    public function test_cuoc_tro_chuyen_dang_xem_co_chu_dang_xem_va_khung_tin_nhan(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+        $this->conversationOf($this->student, 'Cau hoi khac');
+
+        $content = $this->actingAs($this->studentUser)
+            ->get($this->url(['conversation' => $conversation->id]))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertSame(1, substr_count($content, 'ai-conv is-active'));
+        $this->assertStringContainsString('Đang xem', $content);
+        $this->assertStringContainsString('class="ai-log"', $content);
+        $this->assertSame(1, substr_count($content, 'ai-msg ai-msg--me'));
+        $this->assertSame(1, substr_count($content, 'ai-msg ai-msg--ai'));
+        $this->assertStringNotContainsString('data-ai-fill="', $content);
+    }
+
+    public function test_ai_tat_thi_khong_nap_student_ai_js(): void
+    {
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('Trợ lý AI đang tắt.', $content);
+        $this->assertStringNotContainsString('js/student-ai.js', $content);
+    }
 }

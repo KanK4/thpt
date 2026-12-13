@@ -3,6 +3,16 @@
 @section('title', 'Trợ lý AI')
 
 @section('content')
+@php
+    $limit = (int) config('ai.limits.message_max_chars');
+    $suggestions = [
+        'Điểm trung bình học kỳ này của mình thế nào?',
+        'Môn nào mình cần ôn tập trước?',
+        'Làm sao để đạt mục tiêu điểm của mình?',
+        'Hôm nay mình có những tiết học nào?',
+    ];
+@endphp
+
 <div class="head">
   <div>
     <h1>Trợ lý AI</h1>
@@ -23,55 +33,101 @@
 @endif
 
 @if (! $enabled)
-  <section class="ds-card"><p class="muted">Trợ lý AI đang tắt.</p></section>
+  <section class="ds-card tt-empty">
+    <svg class="i" aria-hidden="true"><use href="#ai"/></svg>
+    <p><b>Trợ lý AI đang tắt.</b></p>
+    <p class="muted">Hãy quay lại khi nhà trường bật lại tính năng này.</p>
+  </section>
 @else
-  <div class="split split--chat">
-    <section class="ds-card" aria-labelledby="h-chat">
-      <h2 id="h-chat">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
-      @if ($messages->isEmpty())
-        <p class="muted">Hãy đặt câu hỏi đầu tiên cho trợ lý.</p>
-      @else
-        <div class="chat" role="log" aria-label="Nội dung cuộc trò chuyện">
-          @foreach ($messages as $item)
-            @php($mine = $item->role === \App\Enums\MessageRole::User)
-            <div class="msg {{ $mine ? 'msg--me' : 'msg--ai' }}">
-              <small>{{ $item->role->label() }}</small>
-              <p>{{ $item->content }}</p>
-            </div>
-          @endforeach
+  <div class="split split--chat ai-layout">
+    <section class="ds-card ai-chat" aria-labelledby="h-chat">
+      <div class="ai-chat-head">
+        <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
+        <div class="ai-chat-title">
+          <h2 id="h-chat" title="{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
+          <p class="muted">Chỉ dựa trên điểm đã công bố</p>
         </div>
-      @endif
+      </div>
 
-      <form class="chat-form" method="POST" action="{{ route('student.ai.send', $student) }}">
+      <div class="ai-body">
+        @if ($messages->isEmpty())
+          <div class="ai-empty">
+            <span class="ai-empty-ic" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
+            <p class="ai-empty-title">Hãy đặt câu hỏi đầu tiên cho trợ lý.</p>
+            <p class="muted">Trợ lý trả lời dựa trên điểm số, mục tiêu và lịch học của bạn.</p>
+            <ul class="ai-suggest" data-ai-suggest hidden aria-label="Câu hỏi gợi ý">
+              @foreach ($suggestions as $text)
+                <li><button class="ai-chip" type="button" data-ai-fill="{{ $text }}">{{ $text }}</button></li>
+              @endforeach
+            </ul>
+          </div>
+        @else
+          <div class="ai-log" role="log" aria-label="Nội dung cuộc trò chuyện" tabindex="0" data-ai-log>
+            @foreach ($messages as $item)
+              @php($mine = $item->role === \App\Enums\MessageRole::User)
+              <div class="ai-msg {{ $mine ? 'ai-msg--me' : 'ai-msg--ai' }}">
+                @unless ($mine)
+                  <span class="ai-av" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
+                @endunless
+                <div class="ai-bubble">
+                  <small>{{ $item->role->label() }}</small>
+                  @if ($mine)
+                    <p>{{ $item->content }}</p>
+                  @else
+                    <div class="ai-text">{!! \App\Support\ChatFormatter::html($item->content) !!}</div>
+                  @endif
+                </div>
+              </div>
+            @endforeach
+          </div>
+        @endif
+      </div>
+
+      <form class="ai-form" method="POST" action="{{ route('student.ai.send', $student) }}" data-ai-form>
         @csrf
         @if ($conversation)
           <input type="hidden" name="conversation_id" value="{{ $conversation->id }}">
         @endif
-        <div class="field">
-          <label for="message">Câu hỏi của bạn</label>
-          <textarea id="message" name="message" rows="3" maxlength="{{ config('ai.limits.message_max_chars') }}" required>{{ old('message') }}</textarea>
+        <label class="sr" for="message">Câu hỏi của bạn</label>
+        <div class="ai-compose">
+          <textarea id="message" name="message" rows="2" @if ($limit > 0) maxlength="{{ $limit }}" @endif placeholder="Nhập câu hỏi, ví dụ: Môn nào mình cần ôn trước?" required data-ai-input>{{ old('message') }}</textarea>
+          <button class="ds-btn ds-btn--primary ai-send" type="submit" data-ai-send>Gửi<svg class="i" aria-hidden="true"><use href="#go"/></svg></button>
         </div>
-        <button class="ds-btn ds-btn--primary" type="submit">Gửi</button>
+        <div class="ai-meta">
+          <span class="note" data-ai-hint hidden>Enter để gửi · Shift + Enter để xuống dòng</span>
+          <span class="note" data-ai-count hidden aria-hidden="true"></span>
+        </div>
+        <p class="note ai-pending" data-ai-pending role="status"></p>
       </form>
       <p class="note">Trợ lý chỉ dựa trên điểm đã công bố và chỉ để tham khảo cho việc học.</p>
     </section>
 
-    <section class="ds-card" aria-labelledby="h-history">
-      <h2 id="h-history">Các cuộc trò chuyện</h2>
-      <p><a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a></p>
+    <section class="ds-card ai-history" aria-labelledby="h-history">
+      <div class="row">
+        <h2 id="h-history">Các cuộc trò chuyện</h2>
+        <span class="ds-badge">{{ $conversations->count() }}</span>
+      </div>
+      <a class="ds-btn ds-btn--soft ai-new" href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a>
       @if ($conversations->isEmpty())
         <p class="muted">Bạn chưa có cuộc trò chuyện nào.</p>
       @else
-        <ul class="list">
+        <ul class="ai-convs">
           @foreach ($conversations as $item)
+            @php($active = $conversation?->id === $item->id)
             <li>
-              <a href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}" @if ($conversation?->id === $item->id) aria-current="true" @endif>{{ $item->title ?: 'Cuộc trò chuyện' }}</a>
-              <small>{{ $item->created_at->format('d/m/Y H:i') }}</small>
+              <a class="ai-conv{{ $active ? ' is-active' : '' }}" href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}" @if ($active) aria-current="true" @endif>
+                <span class="ai-conv-title">{{ $item->title ?: 'Cuộc trò chuyện' }}</span>
+                <small class="ai-conv-meta">{{ $item->created_at->format('d/m/Y H:i') }}@if ($active) · <b>Đang xem</b>@endif</small>
+              </a>
             </li>
           @endforeach
         </ul>
       @endif
     </section>
   </div>
+
+  @push('scripts')
+    <script src="{{ asset('js/student-ai.js') }}" defer></script>
+  @endpush
 @endif
 @endsection

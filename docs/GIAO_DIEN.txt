@@ -164,6 +164,16 @@ File liên quan: student/combinations.blade.php, css/student.css, StudentCombina
  7. Giữ nguyên: font, màu, bo góc, chế độ tối, aria, dùng được khi tắt JS.
 
 --- Trợ lý AI --- Trạng thái: Chưa xem
+Hai thẻ cao bằng nhau. Khung chat cao cố định theo màn hình, tin nhắn dài thì cuộn bên trong. Danh sách bên phải cuộn khi dài.
+Đầu thẻ chat có ô biểu tượng AI, tên cuộc trò chuyện (cắt gọn một dòng) và dòng phụ "Chỉ dựa trên điểm đã công bố".
+Trạng thái trống căn giữa, có biểu tượng, câu hướng dẫn và 4 nút câu hỏi gợi ý. Bấm nút thì điền vào ô nhập, chưa gửi ngay. Nếu JavaScript tắt thì nút gợi ý ẩn đi.
+Tin nhắn: bong bóng của học sinh nằm phải (xanh), của trợ lý nằm trái kèm avatar AI nhỏ. Mở trang là tự cuộn xuống tin mới nhất.
+Ô nhập và nút Gửi nằm cùng một hàng. Ô nhập tự cao thêm theo nội dung, có bộ đếm ký tự. Máy tính: Enter gửi, Shift+Enter xuống dòng (có xử lý gõ tiếng Việt Telex). Điện thoại: Enter vẫn xuống dòng.
+Khi bấm Gửi: nút bị khóa để không gửi đôi, hiện dòng "Trợ lý đang soạn câu trả lời…" cho trình đọc màn hình.
+Danh sách cuộc trò chuyện: mỗi mục là một thẻ bấm được (tiêu đề tối đa 2 dòng, ngày giờ bên dưới). Mục đang xem có viền xanh và chữ "Đang xem", không chỉ dựa vào màu. Nút "Cuộc trò chuyện mới" rộng hết thẻ, kèm huy hiệu đếm số cuộc.
+AI tắt: thẻ căn giữa có biểu tượng thay cho một dòng chữ.
+Giữ nguyên font, màu, bo góc, chế độ tối, giảm chuyển động, aria, bàn phím và dùng được khi tắt JS.
+
 --- Cá nhân --- Trạng thái: Chưa xem
 --- Thông báo --- Trạng thái: Chưa xem
 

@@ -14,15 +14,21 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 /**
- * NƠI DUY NHẤT học sinh chat với Trợ lý AI. Thứ tự: kiểm quyền (StudentPolicy::chat), công tắc bật/tắt,
- * độ dài tin, giới hạn mỗi ngày, gọi mô hình, rồi mới lưu hội thoại và tin nhắn trong một transaction.
- * Gọi mô hình lỗi thì KHÔNG lưu gì (không có tin trợ lý rỗng, tin lỗi không tính vào giới hạn ngày).
- * Ngữ cảnh gửi mô hình do StudentAiContext dựng (chỉ điểm đã công bố, không định danh).
+- NƠI DUY NHẤT học sinh chat với Trợ lý AI. Thứ tự: kiểm quyền (StudentPolicy::chat), công tắc bật/tắt,
+- độ dài tin, giới hạn mỗi ngày, gọi mô hình, rồi mới lưu hội thoại và tin nhắn trong một transaction.
+- Gọi mô hình lỗi thì KHÔNG lưu gì (không có tin trợ lý rỗng, tin lỗi không tính vào giới hạn ngày).
+- Ngữ cảnh gửi mô hình do StudentAiContext dựng (chỉ điểm đã công bố, không định danh).
  */
 final class AiChatService
 {
     private const SYSTEM_PROMPT = <<<'TEXT'
-Bạn là Trợ lý học tập của một học sinh trung học phổ thông. Hãy trả lời bằng tiếng Việt, ngắn gọn, thân thiện, dễ hiểu.
+Bạn là Trợ lý học tập của một học sinh trung học phổ thông. Hãy trả lời bằng tiếng Việt, thân thiện, dễ hiểu.
+Cách trả lời:
+- Ngắn gọn, tối đa khoảng 120 từ. Không chào hỏi dài dòng, không nhắc lại câu hỏi.
+- Mở đầu bằng kết luận chính trong một câu, sau đó đến lời khuyên cụ thể.
+- Chỉ dùng văn bản thuần, không dùng ký hiệu markdown như ** hay # hay dấu huyền. Muốn liệt kê thì mỗi ý một dòng, bắt đầu bằng "- ". Tối đa 4 ý.
+- Viết số điểm bằng dấu phẩy, ví dụ 7,5. Tên môn viết đúng như trong dữ liệu.
+- Có thể kết thúc bằng một câu hỏi ngắn để hỏi học sinh muốn làm gì tiếp.
 Quy tắc:
 - Chỉ hỗ trợ việc học: giải thích điểm số, gợi ý cách ôn tập, đặt mục tiêu, sắp xếp thời gian.
 - Chỉ dùng số liệu trong phần "Dữ liệu học tập" bên dưới. Không bịa điểm hay thông tin khác. Nếu chưa có dữ liệu thì nói rõ là chưa có.
@@ -40,9 +46,9 @@ TEXT;
     ) {}
 
     /**
-     * Gửi một tin của học sinh và trả về tin trả lời của trợ lý (đã lưu).
-     * Ném AuthorizationException nếu không có quyền hoặc hội thoại không thuộc học sinh,
-     * ValidationException (khóa "message") nếu AI tắt, tin sai độ dài, hết lượt trong ngày hoặc mô hình lỗi.
+- Gửi một tin của học sinh và trả về tin trả lời của trợ lý (đã lưu).
+- Ném AuthorizationException nếu không có quyền hoặc hội thoại không thuộc học sinh,
+- ValidationException (khóa "message") nếu AI tắt, tin sai độ dài, hết lượt trong ngày hoặc mô hình lỗi.
      */
     public function send(User $actor, Student $student, string $message, ?int $conversationId = null): AiMessage
     {
