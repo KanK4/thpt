@@ -1,5 +1,5 @@
 ﻿# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
-Cập nhật: lần 1 ngày 12/12/2026, sau commit "Bao lich cho lop nhom 1" ở <MA>. Nếu git log có commit mới hơn thì bản này đã cũ.
+Cập nhật: lần 2 ngày 13/12/2026, sau commit "Bao lich cho lop nhom 2 luot 1" ở 6508ac3. Nếu git log có commit mới hơn thì bản này đã cũ.
 
 ## Dự án
 Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
@@ -24,13 +24,14 @@ Nhóm 1 XONG (6 file, chưa có giao diện), commit <MA>:
 - `app/Models/Homework.php` (thêm `kind` cast enum, `period_id` fillable, quan hệ `period()`)
 - `app/Policies/HomeworkPolicy.php` (`create(User, TeachingAssignment)`, `update`, `delete`)
 - `app/Services/Homework/HomeworkNoticeService.php` (`create(User, TeachingAssignment, HomeworkKind, string $content, CarbonInterface $date, ?int $periodNumber, ?string $note): Homework`, `update(User, Homework, ...cùng tham số trừ assignment)`, `delete(User, Homework)`; hằng `CONTENT_MAX` 200, `NOTE_MAX` 1000; lỗi dữ liệu ném `ValidationException` khóa `content`, `note`, `date`, `period`; `$periodNumber` là SỐ tiết, service tự đổi sang `period_id` theo trường)
-- `tests/Feature/Homework/HomeworkNoticeServiceTest.php` (9 test)
-- Đã sửa một lỗi: closure `DB::transaction` trong `create()` thiếu `$actor` trong `use`. Kết quả chạy test nhóm 1: <ĐIỀN SỐ TEST QUA / LỖI NẾU CÓ>.
+- `tests/Feature/Homework/HomeworkNoticeServiceTest.php` (10 test)
+- Đã sửa một lỗi: closure `DB::transaction` trong `create()` thiếu `$actor` trong `use`. Kết quả chạy test nhóm 1: 10 test qua (38 assertion). Commit nhóm 1: 9203b50.
 - Lưu ý: `HomeworkPolicy` có thể cần đăng ký nếu Laravel không tự dò (kiểm khi làm nhóm 2: Policy đặt đúng tên `Homework` + `Policy` trong `App\Policies` thì tự nhận). `HomeworkSeeder` cũ vẫn chạy được vì cột `kind` có mặc định.
 
-Nhóm 2 (việc kế tiếp): trang giáo viên "Báo lịch cho lớp":
-- `Requests\Homework\SaveHomeworkNoticeRequest` (assignment_id/chọn Lớp·Môn, kind, content, date, period nullable, note nullable; ngày nhập dd/mm/yyyy hoặc yyyy-mm-dd tùy ô `type="date"`).
-- `TeacherHomeworkNoticeController` (index: form tạo + danh sách mục mình đã gửi; store; edit/update; destroy), route nhóm `giao-vien/bao-lich` (`EnsureRole::allow(Teacher)`; chọn Lớp·Môn phải thuộc phân công của chính giáo viên, sai thì 403/404), view `teacher/homework/index` (+ form sửa), mục "Báo lịch" trong menu `layouts/teacher`, test HTTP mới. Nhớ: mỗi view mới cần test HTTP mở trang; test kiểm HTML bằng chuỗi nên nhạy với việc đổi HTML.
+Nhóm 2 ĐANG LÀM (lượt 1 xong, commit 6508ac3; chưa chạy thử trên trình duyệt):
+- Đã có: `Requests\Homework\SaveHomeworkNoticeRequest` (một request cho cả tạo và sửa; `assignment_id` chỉ bắt buộc khi POST; độ dài nội dung, ghi chú, ngày quá khứ, số tiết do HomeworkNoticeService kiểm), `TeacherHomeworkNoticeController` (index, store, edit, update, destroy), route nhóm `giao-vien/bao-lich` tên `teacher.homework.*` (index, store, edit, update, destroy), mục "Báo lịch" trong `layouts/teacher`, view `teacher/homework/index` và partial `teacher/homework/partials/fields` (dùng chung tạo và sửa, nhận `$homework` và `$periods`).
+- Còn thiếu (lượt 2): `resources/views/teacher/homework/edit.blade.php` (nút "Sửa" ở index đang lỗi vì thiếu view này) và test HTTP `tests/Feature/Homework/TeacherHomeworkNoticeTest.php`: khách bị chuyển về đăng nhập; vai trò khác giáo viên 403; index chỉ hiện mục của chính mình; tạo thành công và có thông báo; gửi assignment_id của giáo viên khác thì 403; ngày quá khứ, nội dung rỗng, tiết không tồn tại thì báo lỗi; mở trang sửa, sửa, xóa; giáo viên khác sửa hoặc xóa thì 403; menu "Báo lịch" có và được đánh dấu aria-current.
+- Cuối nhóm: php artisan test, lệnh gộp, git add các file đã sửa kèm docs/GIAO_DIEN_GOP.txt và docs/TOM_TAT.md, commit, ghi mã vào dòng "Cập nhật".
 Nhóm 3: trang học sinh "Lịch bài tập & kiểm tra": viết lại `HomeworkService` (hoặc service mới) gom theo ngày tăng dần, ngày đã qua thu gọn cuối trang ghi "Đã qua"; sửa `student/homework.blade.php`, `StudentHomeworkController`, `HomeworkServiceTest`, `StudentHomeworkTest` cho khớp (bỏ nhãn "Đã hoàn thành", "Đã quá hạn"); đổi tên mục menu "Bài tập" thành "Lịch bài tập & kiểm tra" (route `student.homework` giữ nguyên để khỏi sửa nhiều); cân nhắc cập nhật `HomeworkSeeder` có kind và period. Hiện tiết/giờ từ `period`.
 
 ## Thẻ 11 (giao diện) - đã xong code, chờ nghiệm thu

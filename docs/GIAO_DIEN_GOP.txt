@@ -3073,6 +3073,12 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
           </svg>
           <span>Nhập điểm</span>
         </a>
+        <a class="tch-link" href="{{ route('teacher.homework.index') }}" @if (request()->routeIs('teacher.homework.*')) aria-current="page" @endif>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
+          </svg>
+          <span>Báo lịch</span>
+        </a>
       </nav>
     </div>
 
@@ -4472,6 +4478,199 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   <button class="ds-btn ds-btn--soft ds-btn--sm" type="button" aria-label="Trang trước, {{ $what }}"><svg class="i" style="transform:rotate(180deg)" aria-hidden="true"><use href="#go"/></svg>Trước</button>
   <span class="pager-label" data-pager-label aria-live="polite">1/1</span>
   <button class="ds-btn ds-btn--soft ds-btn--sm" type="button" aria-label="Trang sau, {{ $what }}">Sau<svg class="i" aria-hidden="true"><use href="#go"/></svg></button>
+</div>
+
+=== FILE: resources\views\teacher\homework\edit.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Sửa báo lịch')
+
+@section('content')
+<div class="tch-hero-banner">
+  <div>
+    <h1 class="tch-hero-title">Sửa báo lịch</h1>
+    <p class="tch-hero-desc">
+      Lớp và môn giữ nguyên. Lưu thay đổi sẽ không gửi lại thông báo cho học sinh và phụ huynh.
+    </p>
+  </div>
+</div>
+
+<div class="tch-card">
+  <form method="POST" action="{{ route('teacher.homework.update', $homework) }}">
+    @csrf
+    @method('PUT')
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold" for="class_subject">Lớp · Môn</label>
+      <input class="form-control" id="class_subject" type="text" value="{{ $homework->schoolClass->name }} · {{ $homework->subject->name }}" readonly>
+    </div>
+
+    @include('teacher.homework.partials.fields', ['homework' => $homework, 'periods' => $periods])
+
+    <div class="mt-3 d-flex gap-2">
+      <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+      <a class="btn btn-outline-secondary" href="{{ route('teacher.homework.index') }}">Hủy</a>
+    </div>
+  </form>
+</div>
+@endsection
+
+=== FILE: resources\views\teacher\homework\index.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Báo lịch cho lớp')
+
+@section('content')
+<div class="tch-hero-banner">
+  <div>
+    <h1 class="tch-hero-title">Báo lịch cho lớp</h1>
+    <p class="tch-hero-desc">
+      Báo bài tập về nhà, kiểm tra hoặc việc khác. Khi gửi, học sinh và phụ huynh của lớp nhận thông báo.
+      Sửa hoặc xóa mục đã gửi thì không gửi lại thông báo.
+    </p>
+  </div>
+</div>
+
+@if ($assignments->isEmpty())
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
+  </div>
+@else
+  <div class="tch-card mb-3">
+    <h2 class="h5 fw-bold mb-3">Báo lịch mới</h2>
+    <form method="POST" action="{{ route('teacher.homework.store') }}">
+      @csrf
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="assignment_id">Lớp · Môn</label>
+        <select class="form-select @error('assignment_id') is-invalid @enderror" id="assignment_id" name="assignment_id" required>
+          <option value="" disabled @selected(! old('assignment_id'))>Chọn lớp và môn</option>
+          @foreach ($assignments as $assignment)
+            <option value="{{ $assignment->id }}" @selected((string) old('assignment_id') === (string) $assignment->id)>{{ $assignment->schoolClass->name }} · {{ $assignment->subject->name }}</option>
+          @endforeach
+        </select>
+        @error('assignment_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+      </div>
+
+      @include('teacher.homework.partials.fields', ['homework' => null, 'periods' => $periods])
+
+      <div class="mt-3">
+        <button class="btn btn-primary" type="submit">Gửi báo lịch</button>
+      </div>
+    </form>
+  </div>
+@endif
+
+<div class="tch-card tch-card-flush">
+  <div class="tch-card-header">
+    <h2 class="tch-card-header-title">Các mục bạn đã gửi</h2>
+    <span class="tch-meta-pill">{{ $homeworks->count() }} mục</span>
+  </div>
+
+  @if ($homeworks->isEmpty())
+    <p class="text-secondary text-center py-4 mb-0">Bạn chưa gửi báo lịch nào.</p>
+  @else
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 tch-assignment-table">
+        <caption class="visually-hidden">Danh sách báo lịch đã gửi</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ngày</th>
+            <th scope="col">Loại</th>
+            <th scope="col">Lớp · Môn</th>
+            <th scope="col">Nội dung</th>
+            <th scope="col" class="text-end"><span class="visually-hidden">Thao tác</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($homeworks as $item)
+            @php
+                $past = $item->due_at->lt(today());
+                $what = $item->kind->label().' ngày '.$item->due_at->format('d/m/Y').' lớp '.$item->schoolClass->name.' môn '.$item->subject->name;
+            @endphp
+            <tr>
+              <th scope="row">
+                {{ $item->due_at->format('d/m/Y') }}
+                @if ($item->period)
+                  <small class="d-block text-secondary fw-normal">Tiết {{ $item->period->number }}</small>
+                @endif
+                @if ($past)
+                  <span class="ds-badge ds-badge--warn mt-1">Đã qua</span>
+                @endif
+              </th>
+              <td><span class="ds-badge">{{ $item->kind->label() }}</span></td>
+              <td>{{ $item->schoolClass->name }} · {{ $item->subject->name }}</td>
+              <td>
+                {{ $item->title }}
+                @if ($item->description)
+                  <small class="d-block text-secondary">{{ $item->description }}</small>
+                @endif
+              </td>
+              <td class="text-end">
+                <div class="d-flex gap-2 justify-content-end">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ route('teacher.homework.edit', $item) }}" aria-label="Sửa {{ $what }}">Sửa</a>
+                  <form method="POST" action="{{ route('teacher.homework.destroy', $item) }}" onsubmit="return confirm('Xóa báo lịch này? Học sinh sẽ không còn thấy mục này.');">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Xóa {{ $what }}">Xóa</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</div>
+@endsection
+
+=== FILE: resources\views\teacher\homework\partials\fields.blade.php
+@php
+    $homework = $homework ?? null;
+    $kindValue = old('kind', $homework?->kind->value ?? \App\Enums\HomeworkKind::Homework->value);
+    $dateValue = old('date', $homework?->due_at->format('Y-m-d') ?? today()->toDateString());
+    $periodValue = (string) old('period', $homework?->period?->number);
+@endphp
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <label class="form-label fw-semibold" for="kind">Loại</label>
+    <select class="form-select @error('kind') is-invalid @enderror" id="kind" name="kind" required>
+      @foreach (\App\Enums\HomeworkKind::cases() as $kind)
+        <option value="{{ $kind->value }}" @selected($kindValue === $kind->value)>{{ $kind->label() }}</option>
+      @endforeach
+    </select>
+    @error('kind') <div class="invalid-feedback">{{ $message }}</div> @enderror
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label fw-semibold" for="date">Ngày</label>
+    <input class="form-control @error('date') is-invalid @enderror" id="date" type="date" name="date" value="{{ $dateValue }}" @if (! $homework) min="{{ today()->toDateString() }}" @endif required>
+    @error('date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label fw-semibold" for="period">Tiết (không bắt buộc)</label>
+    <select class="form-select @error('period') is-invalid @enderror" id="period" name="period">
+      <option value="">Không chọn tiết</option>
+      @foreach ($periods as $period)
+        <option value="{{ $period->number }}" @selected($periodValue === (string) $period->number)>Tiết {{ $period->number }} · {{ substr((string) $period->start_time, 0, 5) }}–{{ substr((string) $period->end_time, 0, 5) }}</option>
+      @endforeach
+    </select>
+    @error('period') <div class="invalid-feedback">{{ $message }}</div> @enderror
+  </div>
+
+  <div class="col-12">
+    <label class="form-label fw-semibold" for="content">Nội dung</label>
+    <input class="form-control @error('content') is-invalid @enderror" id="content" type="text" name="content" maxlength="{{ \App\Services\Homework\HomeworkNoticeService::CONTENT_MAX }}" value="{{ old('content', $homework?->title) }}" placeholder="Ví dụ: Kiểm tra 15 phút chương 2" required>
+    @error('content') <div class="invalid-feedback">{{ $message }}</div> @enderror
+  </div>
+
+  <div class="col-12">
+    <label class="form-label fw-semibold" for="note">Ghi chú (không bắt buộc)</label>
+    <textarea class="form-control @error('note') is-invalid @enderror" id="note" name="note" rows="3" maxlength="{{ \App\Services\Homework\HomeworkNoticeService::NOTE_MAX }}">{{ old('note', $homework?->description) }}</textarea>
+    @error('note') <div class="invalid-feedback">{{ $message }}</div> @enderror
+  </div>
 </div>
 
 === FILE: resources\views\teacher\scores\index.blade.php
@@ -12994,6 +13193,302 @@ class GoalServiceTest extends TestCase
     }
 }
 
+=== FILE: tests\Feature\Homework\HomeworkNoticeServiceTest.php
+<?php
+
+namespace Tests\Feature\Homework;
+
+use App\Enums\AnnouncementType;
+use App\Enums\HomeworkKind;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
+use App\Models\ClassStudent;
+use App\Models\Homework;
+use App\Models\Period;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\User;
+use App\Services\Homework\HomeworkNoticeService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+use Throwable;
+
+/**
+ * Báo lịch cho lớp: tạo kèm thông báo, quyền tạo, sửa, xóa, kiểm tra dữ liệu.
+ * Thời điểm cố định 2026-11-24 để không phụ thuộc ngày máy.
+ */
+class HomeworkNoticeServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private AcademicYear $year;
+
+    private SchoolClass $class;
+
+    private Subject $math;
+
+    private User $teacherUser;
+
+    private Teacher $teacher;
+
+    private TeachingAssignment $assignment;
+
+    private Student $student;
+
+    private HomeworkNoticeService $service;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow('2026-11-24 10:00:00');
+
+        $this->service = new HomeworkNoticeService();
+        $this->school = School::factory()->create();
+
+        $this->year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2026-2027',
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-05-31',
+            'is_current' => true,
+        ]);
+
+        $this->class = SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'name' => '12A1',
+            'grade_level' => 12,
+        ]);
+
+        $this->math = Subject::forceCreate([
+            'school_id' => $this->school->id,
+            'code' => 'TOAN',
+            'name' => 'Mon TOAN',
+            'type' => SubjectType::Scored,
+        ]);
+
+        [$this->teacherUser, $this->teacher] = $this->newTeacher('GV001');
+        $this->assignment = TeachingAssignment::create([
+            'school_id' => $this->school->id,
+            'teacher_id' => $this->teacher->id,
+            'class_id' => $this->class->id,
+            'subject_id' => $this->math->id,
+        ]);
+
+        $this->student = $this->studentWithAccounts('HS001');
+
+        Period::forceCreate(['school_id' => $this->school->id, 'number' => 3, 'start_time' => '09:00', 'end_time' => '09:45']);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
+    // ---------------------------------------------------------------- dựng dữ liệu
+
+    /** @return array{0: User, 1: Teacher} */
+    private function newTeacher(string $code): array
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $user->id,
+            'teacher_code' => $code,
+            'full_name' => "Giao vien {$code}",
+        ]);
+
+        return [$user, $teacher];
+    }
+
+    private function studentWithAccounts(string $code): Student
+    {
+        $studentUser = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+        $guardianUser = User::factory()->passwordChanged()->guardian()->create(['school_id' => $this->school->id]);
+
+        $student = Student::create([
+            'school_id' => $this->school->id,
+            'user_id' => $studentUser->id,
+            'parent_user_id' => $guardianUser->id,
+            'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}",
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::create([
+            'class_id' => $this->class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $this->year->id,
+        ]);
+
+        return $student;
+    }
+
+    private function create(?User $actor = null, HomeworkKind $kind = HomeworkKind::Test, string $content = 'Kiem tra 15 phut', string $date = '2026-11-27', ?int $period = 3, ?string $note = 'Mang may tinh'): Homework
+    {
+        return $this->service->create($actor ?? $this->teacherUser, $this->assignment, $kind, $content, Carbon::parse($date), $period, $note);
+    }
+
+    /** @param class-string<Throwable> $class */
+    private function assertRaises(string $class, callable $action, string $message): void
+    {
+        try {
+            $action();
+        } catch (Throwable $e) {
+            $this->assertInstanceOf($class, $e, $message);
+
+            return;
+        }
+
+        $this->fail($message);
+    }
+
+    // ---------------------------------------------------------------- kiểm tra
+
+    public function test_tao_bao_lich_luu_du_thong_tin(): void
+    {
+        $homework = $this->create();
+
+        $this->assertSame(HomeworkKind::Test, $homework->fresh()->kind);
+        $this->assertSame('Kiem tra 15 phut', $homework->title);
+        $this->assertSame('Mang may tinh', $homework->description);
+        $this->assertSame('2026-11-27', $homework->due_at->toDateString());
+        $this->assertSame($this->class->id, $homework->class_id);
+        $this->assertSame($this->math->id, $homework->subject_id);
+        $this->assertSame($this->teacher->id, $homework->teacher_id);
+        $this->assertNotNull($homework->period_id);
+    }
+
+    public function test_tiet_va_ghi_chu_khong_bat_buoc(): void
+    {
+        $homework = $this->create(period: null, note: '  ');
+
+        $this->assertNull($homework->period_id);
+        $this->assertNull($homework->description);
+    }
+
+    public function test_tao_gui_mot_thong_bao_cho_hoc_sinh_va_phu_huynh_cua_lop(): void
+    {
+        $second = $this->studentWithAccounts('HS002');
+        $this->create();
+
+        $announcement = Announcement::query()->sole();
+        $this->assertSame(AnnouncementType::Homework, $announcement->type);
+        $this->assertSame($this->class->id, $announcement->class_id);
+        $this->assertSame($this->teacherUser->id, $announcement->created_by);
+
+        $expected = [$this->student->user_id, $this->student->parent_user_id, $second->user_id, $second->parent_user_id];
+        $this->assertEqualsCanonicalizing($expected, AnnouncementRecipient::query()->pluck('user_id')->all());
+    }
+
+    public function test_hoc_sinh_da_roi_lop_khong_nhan_thong_bao(): void
+    {
+        $left = $this->studentWithAccounts('HS002');
+        ClassStudent::query()->where('student_id', $left->id)->update(['left_at' => '2026-10-01']);
+
+        $this->create();
+
+        $this->assertEqualsCanonicalizing(
+            [$this->student->user_id, $this->student->parent_user_id],
+            AnnouncementRecipient::query()->pluck('user_id')->all(),
+        );
+    }
+
+    public function test_giao_vien_khong_duoc_phan_cong_hoac_vai_tro_khac_khong_tao_duoc(): void
+    {
+        [$other] = $this->newTeacher('GV002');
+        $users = [
+            'giao vien khac' => $other,
+            'admin' => User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]),
+            'hoc sinh' => $this->student->user,
+        ];
+
+        foreach ($users as $who => $user) {
+            $this->assertRaises(AuthorizationException::class, fn () => $this->create($user), "{$who} khong duoc bao lich");
+        }
+
+        $this->assertSame(0, Homework::query()->count());
+        $this->assertSame(0, Announcement::query()->count());
+    }
+
+    public function test_du_lieu_sai_thi_bi_tu_choi_va_khong_luu(): void
+    {
+        $cases = [
+            'noi dung rong' => fn () => $this->create(content: '   '),
+            'noi dung qua dai' => fn () => $this->create(content: str_repeat('a', 201)),
+            'ghi chu qua dai' => fn () => $this->create(note: str_repeat('a', 1001)),
+            'ngay o qua khu' => fn () => $this->create(date: '2026-11-23'),
+            'tiet khong ton tai' => fn () => $this->create(period: 99),
+        ];
+
+        foreach ($cases as $name => $action) {
+            $this->assertRaises(ValidationException::class, $action, "{$name} phai bi tu choi");
+        }
+
+        $this->assertSame(0, Homework::query()->count());
+        $this->assertSame(0, Announcement::query()->count());
+    }
+
+    public function test_ngay_hom_nay_duoc_chap_nhan(): void
+    {
+        $this->assertSame('2026-11-24', $this->create(date: '2026-11-24')->due_at->toDateString());
+    }
+
+    public function test_nguoi_tao_sua_duoc_va_khong_gui_lai_thong_bao(): void
+    {
+        $homework = $this->create();
+
+        $this->service->update($this->teacherUser, $homework, HomeworkKind::Other, 'Noi dung moi', Carbon::parse('2026-11-20'), null, null);
+
+        $fresh = $homework->fresh();
+        $this->assertSame(HomeworkKind::Other, $fresh->kind);
+        $this->assertSame('Noi dung moi', $fresh->title);
+        $this->assertSame('2026-11-20', $fresh->due_at->toDateString());
+        $this->assertNull($fresh->period_id);
+        $this->assertSame(1, Announcement::query()->count());
+    }
+
+    public function test_giao_vien_khac_khong_sua_hoac_xoa_duoc(): void
+    {
+        $homework = $this->create();
+        [$other] = $this->newTeacher('GV002');
+
+        $this->assertRaises(
+            AuthorizationException::class,
+            fn () => $this->service->update($other, $homework, HomeworkKind::Test, 'x', Carbon::parse('2026-11-27'), null, null),
+            'Nguoi khac khong duoc sua',
+        );
+        $this->assertRaises(AuthorizationException::class, fn () => $this->service->delete($other, $homework), 'Nguoi khac khong duoc xoa');
+
+        $this->assertSame('Kiem tra 15 phut', $homework->fresh()->title);
+        $this->assertSame(1, Homework::query()->count());
+    }
+
+    public function test_nguoi_tao_xoa_duoc(): void
+    {
+        $homework = $this->create();
+
+        $this->service->delete($this->teacherUser, $homework);
+
+        $this->assertSame(0, Homework::query()->count());
+    }
+}
+
 === FILE: tests\Feature\Homework\HomeworkServiceTest.php
 <?php
 
@@ -13225,6 +13720,491 @@ class HomeworkServiceTest extends TestCase
         $this->assertSame('Giao vien GV001', $item->teacherName);
         $this->assertSame('2026-11-27 17:00:00', $item->dueAt->format('Y-m-d H:i:s'));
         $this->assertFalse($item->completed);
+    }
+}
+
+=== FILE: tests\Feature\Homework\TeacherHomeworkNoticeTest.php
+<?php
+
+namespace Tests\Feature\Homework;
+
+use App\Enums\AnnouncementType;
+use App\Enums\HomeworkKind;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
+use App\Models\ClassStudent;
+use App\Models\Homework;
+use App\Models\Period;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Trang "Báo lịch cho lớp" của giáo viên qua HTTP thật: route, EnsureRole, controller, request,
+ * HomeworkNoticeService (HomeworkPolicy) và view.
+ */
+class TeacherHomeworkNoticeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private AcademicYear $year;
+
+    private SchoolClass $class;
+
+    private Subject $math;
+
+    private User $teacherUser;
+
+    private Teacher $teacher;
+
+    private TeachingAssignment $assignment;
+
+    private User $studentUser;
+
+    private User $guardianUser;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->school = School::factory()->create();
+
+        $this->year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2026-2027',
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-05-31',
+            'is_current' => true,
+        ]);
+
+        $this->class = $this->classNamed('12A1');
+        $this->math = $this->subject('TOAN');
+
+        [$this->teacherUser, $this->teacher] = $this->teacher('GV001');
+        $this->assignment = $this->assign($this->teacher, $this->class, $this->math);
+
+        $this->period(1, '07:00:00', '07:45:00');
+        $this->period(2, '07:50:00', '08:35:00');
+
+        [$this->studentUser, $this->guardianUser] = $this->studentIn($this->class, 'HS001');
+    }
+
+    // ---------------------------------------------------------------- dựng dữ liệu
+
+    private function classNamed(string $name): SchoolClass
+    {
+        return SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'name' => $name,
+            'grade_level' => 12,
+        ]);
+    }
+
+    private function subject(string $code): Subject
+    {
+        return Subject::forceCreate([
+            'school_id' => $this->school->id,
+            'code' => $code,
+            'name' => "Mon {$code}",
+            'type' => SubjectType::Scored,
+        ]);
+    }
+
+    /** @return array{0: User, 1: Teacher} */
+    private function teacher(string $code): array
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $user->id,
+            'teacher_code' => $code,
+            'full_name' => "Giao vien {$code}",
+        ]);
+
+        return [$user, $teacher];
+    }
+
+    private function assign(Teacher $teacher, SchoolClass $class, Subject $subject): TeachingAssignment
+    {
+        return TeachingAssignment::create([
+            'school_id' => $this->school->id,
+            'teacher_id' => $teacher->id,
+            'class_id' => $class->id,
+            'subject_id' => $subject->id,
+        ]);
+    }
+
+    private function period(int $number, string $start, string $end): Period
+    {
+        return Period::forceCreate([
+            'school_id' => $this->school->id,
+            'number' => $number,
+            'start_time' => $start,
+            'end_time' => $end,
+        ]);
+    }
+
+    /**
+     * Học sinh có tài khoản học sinh và tài khoản phụ huynh, đang học lớp (hoặc đã rời lớp).
+     *
+     * @return array{0: User, 1: User}
+     */
+    private function studentIn(SchoolClass $class, string $code, bool $left = false): array
+    {
+        $studentUser = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+        $guardianUser = User::factory()->passwordChanged()->guardian()->create(['school_id' => $this->school->id]);
+
+        $student = Student::forceCreate([
+            'school_id' => $this->school->id,
+            'user_id' => $studentUser->id,
+            'parent_user_id' => $guardianUser->id,
+            'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}",
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::forceCreate([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $this->year->id,
+            'left_at' => $left ? '2026-10-01' : null,
+        ]);
+
+        return [$studentUser, $guardianUser];
+    }
+
+    private function homeworkOf(
+        Teacher $teacher,
+        string $title = 'Lam bai 1',
+        ?string $date = null,
+        HomeworkKind $kind = HomeworkKind::Homework,
+        ?SchoolClass $class = null,
+    ): Homework {
+        return Homework::forceCreate([
+            'school_id' => $this->school->id,
+            'class_id' => ($class ?? $this->class)->id,
+            'subject_id' => $this->math->id,
+            'teacher_id' => $teacher->id,
+            'kind' => $kind,
+            'period_id' => null,
+            'title' => $title,
+            'description' => null,
+            'due_at' => ($date ?? today()->addDays(3)->toDateString()).' 00:00:00',
+        ]);
+    }
+
+    /** @return array<string, User> tài khoản không phải giáo viên */
+    private function nonTeacherUsers(): array
+    {
+        $make = fn (string $state): User => User::factory()->passwordChanged()->{$state}()
+            ->create(['school_id' => $this->school->id]);
+
+        return ['student' => $make('student'), 'guardian' => $make('guardian'), 'admin' => $make('admin')];
+    }
+
+    /** @param array<string, mixed> $override */
+    private function payload(array $override = []): array
+    {
+        return array_merge([
+            'assignment_id' => $this->assignment->id,
+            'kind' => HomeworkKind::Test->value,
+            'content' => 'Kiem tra 15 phut chuong 2',
+            'date' => today()->addDays(2)->toDateString(),
+            'period' => 1,
+            'note' => 'Mang may tinh',
+        ], $override);
+    }
+
+    // ---------------------------------------------------------------- truy cập
+
+    public function test_khach_chua_dang_nhap_bi_chuyen_ve_trang_dang_nhap(): void
+    {
+        $this->get(route('teacher.homework.index'))->assertRedirect(route('login'));
+        $this->post(route('teacher.homework.store'), $this->payload())->assertRedirect(route('login'));
+    }
+
+    public function test_vai_tro_khac_giao_vien_bi_403(): void
+    {
+        $homework = $this->homeworkOf($this->teacher);
+
+        foreach ($this->nonTeacherUsers() as $user) {
+            $this->actingAs($user)->get(route('teacher.homework.index'))->assertForbidden();
+            $this->actingAs($user)->post(route('teacher.homework.store'), $this->payload())->assertForbidden();
+            $this->actingAs($user)->get(route('teacher.homework.edit', $homework))->assertForbidden();
+        }
+
+        $this->assertSame(1, Homework::query()->count());
+    }
+
+    public function test_tai_khoan_giao_vien_khong_co_ho_so_giao_vien_bi_403(): void
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+
+        $this->actingAs($user)->get(route('teacher.homework.index'))->assertForbidden();
+    }
+
+    // ---------------------------------------------------------------- danh sách
+
+    public function test_trang_bao_lich_chi_hien_muc_cua_chinh_minh(): void
+    {
+        [, $otherTeacher] = $this->teacher('GV002');
+        $this->homeworkOf($this->teacher, 'Muc cua toi');
+        $this->homeworkOf($otherTeacher, 'Muc cua nguoi khac');
+
+        $response = $this->actingAs($this->teacherUser)->get(route('teacher.homework.index'));
+
+        $response->assertOk()
+            ->assertViewIs('teacher.homework.index')
+            ->assertSee('Muc cua toi')
+            ->assertDontSee('Muc cua nguoi khac');
+        $response->assertViewHas('homeworks', fn ($items): bool => $items->count() === 1);
+    }
+
+    public function test_menu_bao_lich_co_va_duoc_danh_dau_aria_current(): void
+    {
+        $html = $this->actingAs($this->teacherUser)->get(route('teacher.homework.index'))->getContent();
+
+        $homeworkHref = preg_quote(route('teacher.homework.index'), '/');
+        $scoresHref = preg_quote(route('teacher.scores.index'), '/');
+
+        $this->assertMatchesRegularExpression('/href="'.$homeworkHref.'"\s+aria-current="page"/', $html);
+        $this->assertDoesNotMatchRegularExpression('/href="'.$scoresHref.'"\s+aria-current="page"/', $html);
+        $this->assertStringContainsString('Báo lịch', $html);
+    }
+
+    // ---------------------------------------------------------------- tạo
+
+    public function test_tao_bao_lich_thanh_cong_va_gui_thong_bao(): void
+    {
+        // Học sinh đã rời lớp thì không nhận thông báo.
+        $this->studentIn($this->class, 'HS002', left: true);
+
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload())
+            ->assertRedirect(route('teacher.homework.index'))
+            ->assertSessionHas('status', 'Đã báo lịch cho lớp 12A1, môn Mon TOAN.');
+
+        $homework = Homework::query()->sole();
+        $this->assertSame(HomeworkKind::Test, $homework->kind);
+        $this->assertSame('Kiem tra 15 phut chuong 2', $homework->title);
+        $this->assertSame('Mang may tinh', $homework->description);
+        $this->assertSame($this->teacher->id, $homework->teacher_id);
+        $this->assertSame($this->class->id, $homework->class_id);
+        $this->assertSame(1, $homework->period->number);
+        $this->assertSame(today()->addDays(2)->toDateString(), $homework->due_at->toDateString());
+
+        $announcement = Announcement::query()->sole();
+        $this->assertSame(AnnouncementType::Homework, $announcement->type);
+        $this->assertSame($this->class->id, $announcement->class_id);
+
+        $recipientIds = AnnouncementRecipient::query()->pluck('user_id')->sort()->values()->all();
+        $expected = collect([$this->studentUser->id, $this->guardianUser->id])->sort()->values()->all();
+        $this->assertSame($expected, $recipientIds);
+    }
+
+    public function test_tao_khong_chon_tiet_van_thanh_cong(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['period' => '', 'note' => '']))
+            ->assertRedirect(route('teacher.homework.index'));
+
+        $homework = Homework::query()->sole();
+        $this->assertNull($homework->period_id);
+        $this->assertNull($homework->description);
+    }
+
+    public function test_gui_assignment_cua_giao_vien_khac_thi_403(): void
+    {
+        [$otherUser, $otherTeacher] = $this->teacher('GV002');
+        $otherAssignment = $this->assign($otherTeacher, $this->classNamed('12A2'), $this->math);
+
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['assignment_id' => $otherAssignment->id]))
+            ->assertForbidden();
+
+        $this->assertSame(0, Homework::query()->count());
+        $this->assertSame(0, Announcement::query()->count());
+    }
+
+    public function test_ngay_qua_khu_bi_tu_choi(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['date' => today()->subDay()->toDateString()]))
+            ->assertSessionHasErrors('date');
+
+        $this->assertSame(0, Homework::query()->count());
+        $this->assertSame(0, Announcement::query()->count());
+    }
+
+    public function test_hom_nay_van_duoc_chap_nhan(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['date' => today()->toDateString()]))
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('teacher.homework.index'));
+
+        $this->assertSame(1, Homework::query()->count());
+    }
+
+    public function test_noi_dung_rong_bi_tu_choi(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['content' => '']))
+            ->assertSessionHasErrors('content');
+
+        $this->assertSame(0, Homework::query()->count());
+    }
+
+    public function test_noi_dung_qua_200_ky_tu_bi_tu_choi(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['content' => str_repeat('a', 201)]))
+            ->assertSessionHasErrors('content');
+
+        $this->assertSame(0, Homework::query()->count());
+    }
+
+    public function test_tiet_khong_ton_tai_trong_truong_bi_tu_choi(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['period' => 25]))
+            ->assertSessionHasErrors('period');
+
+        $this->assertSame(0, Homework::query()->count());
+    }
+
+    public function test_loai_khong_hop_le_va_thieu_lop_mon_bi_tu_choi(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['kind' => 'khong-co']))
+            ->assertSessionHasErrors('kind');
+
+        $this->actingAs($this->teacherUser)
+            ->post(route('teacher.homework.store'), $this->payload(['assignment_id' => '']))
+            ->assertSessionHasErrors('assignment_id');
+
+        $this->assertSame(0, Homework::query()->count());
+    }
+
+    // ---------------------------------------------------------------- sửa
+
+    public function test_mo_trang_sua_cua_chinh_minh(): void
+    {
+        $homework = $this->homeworkOf($this->teacher, 'Lam bai tap trang 10');
+
+        $this->actingAs($this->teacherUser)
+            ->get(route('teacher.homework.edit', $homework))
+            ->assertOk()
+            ->assertViewIs('teacher.homework.edit')
+            ->assertSee('Lam bai tap trang 10')
+            ->assertSee('12A1 · Mon TOAN');
+    }
+
+    public function test_sua_thanh_cong_khong_gui_lai_thong_bao(): void
+    {
+        $homework = $this->homeworkOf($this->teacher, 'Lam bai 1');
+
+        $this->actingAs($this->teacherUser)
+            ->put(route('teacher.homework.update', $homework), [
+                'kind' => HomeworkKind::Other->value,
+                'content' => 'Noi dung moi',
+                'date' => today()->addDays(5)->toDateString(),
+                'period' => 2,
+                'note' => 'Ghi chu moi',
+            ])
+            ->assertRedirect(route('teacher.homework.index'))
+            ->assertSessionHas('status', 'Đã cập nhật báo lịch.');
+
+        $homework->refresh();
+        $this->assertSame(HomeworkKind::Other, $homework->kind);
+        $this->assertSame('Noi dung moi', $homework->title);
+        $this->assertSame('Ghi chu moi', $homework->description);
+        $this->assertSame(2, $homework->period->number);
+        $this->assertSame(today()->addDays(5)->toDateString(), $homework->due_at->toDateString());
+        $this->assertSame($this->class->id, $homework->class_id);
+        $this->assertSame(0, Announcement::query()->count());
+    }
+
+    public function test_sua_duoc_muc_co_ngay_o_qua_khu(): void
+    {
+        $homework = $this->homeworkOf($this->teacher, 'Muc cu', today()->subDays(4)->toDateString());
+
+        $this->actingAs($this->teacherUser)
+            ->put(route('teacher.homework.update', $homework), [
+                'kind' => HomeworkKind::Homework->value,
+                'content' => 'Muc cu da sua',
+                'date' => today()->subDays(4)->toDateString(),
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('teacher.homework.index'));
+
+        $this->assertSame('Muc cu da sua', $homework->refresh()->title);
+    }
+
+    public function test_sua_voi_noi_dung_rong_bi_tu_choi(): void
+    {
+        $homework = $this->homeworkOf($this->teacher, 'Giu nguyen');
+
+        $this->actingAs($this->teacherUser)
+            ->put(route('teacher.homework.update', $homework), [
+                'kind' => HomeworkKind::Homework->value,
+                'content' => '',
+                'date' => today()->addDay()->toDateString(),
+            ])
+            ->assertSessionHasErrors('content');
+
+        $this->assertSame('Giu nguyen', $homework->refresh()->title);
+    }
+
+    // ---------------------------------------------------------------- xóa
+
+    public function test_xoa_muc_cua_chinh_minh(): void
+    {
+        $homework = $this->homeworkOf($this->teacher);
+
+        $this->actingAs($this->teacherUser)
+            ->delete(route('teacher.homework.destroy', $homework))
+            ->assertRedirect(route('teacher.homework.index'))
+            ->assertSessionHas('status', 'Đã xóa báo lịch.');
+
+        $this->assertSame(0, Homework::query()->count());
+    }
+
+    // ---------------------------------------------------------------- giáo viên khác
+
+    public function test_giao_vien_khac_khong_sua_hoac_xoa_duoc(): void
+    {
+        [$otherUser, $otherTeacher] = $this->teacher('GV002');
+        // Cùng dạy lớp này (môn khác), nhưng không phải người tạo mục.
+        $this->assign($otherTeacher, $this->class, $this->subject('VAN'));
+        $homework = $this->homeworkOf($this->teacher, 'Cua GV001');
+
+        $this->actingAs($otherUser)->get(route('teacher.homework.edit', $homework))->assertForbidden();
+
+        $this->actingAs($otherUser)
+            ->put(route('teacher.homework.update', $homework), [
+                'kind' => HomeworkKind::Homework->value,
+                'content' => 'Bi sua trai phep',
+                'date' => today()->addDay()->toDateString(),
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($otherUser)->delete(route('teacher.homework.destroy', $homework))->assertForbidden();
+
+        $this->assertSame(1, Homework::query()->count());
+        $this->assertSame('Cua GV001', $homework->refresh()->title);
     }
 }
 
