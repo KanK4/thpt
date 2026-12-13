@@ -80,21 +80,18 @@
       </div>
 
       <div class="avatar-box">
-        <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data">
+        <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data" aria-label="Ảnh đại diện">
           @csrf
-          <span class="ds-label">Ảnh đại diện</span>
           <input class="avatar-file sr" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note avatar-name" @if ($errors->has('avatar')) aria-invalid="true" @endif>
-          <div class="avatar-pick">
+          <div class="avatar-row">
             <label class="ds-btn ds-btn--outline ds-btn--sm" for="avatar">Chọn ảnh</label>
             <span class="avatar-name" id="avatar-name" data-avatar-name>Chưa chọn ảnh</span>
-          </div>
-          <p class="note" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
-          <div class="avatar-actions">
-            <button class="ds-btn ds-btn--primary ds-btn--sm" type="submit">Tải ảnh lên</button>
+            <button class="ds-btn ds-btn--primary ds-btn--sm" type="submit" data-avatar-submit>Tải lên</button>
             @if ($avatarUrl)
               <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" form="avatar-delete">Xóa ảnh</button>
             @endif
           </div>
+          <p class="note" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
         </form>
         @if ($avatarUrl)
           <form id="avatar-delete" method="POST" action="{{ route('profile.avatar.destroy') }}" onsubmit="return confirm('Xóa ảnh đại diện? Avatar sẽ quay về chữ cái.');">

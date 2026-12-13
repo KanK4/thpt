@@ -186,7 +186,7 @@ Giữ nguyên font, màu, bo góc, chế độ tối, giảm chuyển động, a
  Ý kiến người dùng (13/12/2026): muốn điểm và tên môn trong câu trả lời của AI nổi bật hơn, giao AI tự chọn.
 Đã làm: tên môn xanh chính đậm; điểm là chip nền xanh chính, chữ trắng. Không làm chip đỏ "Dưới 5,0" vì bộ định dạng không phân biệt được điểm với mức chênh.
 
---- Cá nhân --- Trạng thái: Chưa xem
+--- Cá nhân --- Trạng thái: Xong
 Ý kiến người dùng (13/12/2026): thẻ thông tin còn trống, muốn thêm khóa học và đổi ảnh đại diện cho đầy hơn.
 Đã làm (nhóm 1): dòng "Khóa học" (ví dụ 2024–2027) cho học sinh và phụ huynh, tính từ lớp và năm học gần nhất, không thêm cột CSDL. Lệch nếu học sinh học lại lớp hoặc chuyển trường.
 Đang làm: đổi ảnh đại diện, chia 2 nhóm (nhóm 2 phía sau: migration users.avatar_path, lưu ảnh, route; nhóm 3 giao diện).
