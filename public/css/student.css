@@ -569,3 +569,15 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .pw-form .field .note{margin:var(--s1) 0 0}
 .pw-form .ds-btn{justify-self:start}
 @media(max-width:699px){.pw-form .ds-btn{justify-self:stretch}}
+
+/* ---- Ảnh đại diện ---- */
+.av{overflow:hidden}
+.av.has-img{background:var(--chip)}
+.av img{display:block;width:100%;height:100%;object-fit:cover}
+.avatar-box{display:grid;gap:var(--s3);justify-items:start;margin-bottom:var(--s4);padding:var(--s4);border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--chip)}
+.avatar-box form{margin:0}
+.avatar-form{display:grid;gap:var(--s2);justify-items:start;width:100%}
+.avatar-form .ds-input{max-width:none}
+.avatar-form input[type="file"]{height:auto;padding:8px 12px;cursor:pointer}
+.avatar-form input[type="file"]::file-selector-button{margin-right:var(--s3);padding:6px 14px;border:0;border-radius:10px;background:var(--soft);color:var(--primary);font:inherit;font-weight:600;cursor:pointer}
+.avatar-form .note{margin:0}

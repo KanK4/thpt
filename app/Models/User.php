@@ -71,4 +71,14 @@ class User extends Authenticatable
     {
         return $this->locked_until !== null && $this->locked_until->isFuture();
     }
+
+    /** Địa chỉ ảnh đại diện của chính người dùng (kèm mã phiên bản để đổi ảnh là thấy ngay), null nếu chưa có. */
+    public function avatarUrl(): ?string
+    {
+        if ($this->avatar_path === null) {
+            return null;
+        }
+
+        return route('profile.avatar.show', ['v' => substr(pathinfo($this->avatar_path, PATHINFO_FILENAME), 0, 8)]);
+    }
 }

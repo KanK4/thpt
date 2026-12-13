@@ -187,6 +187,10 @@ Giữ nguyên font, màu, bo góc, chế độ tối, giảm chuyển động, a
 Đã làm: tên môn xanh chính đậm; điểm là chip nền xanh chính, chữ trắng. Không làm chip đỏ "Dưới 5,0" vì bộ định dạng không phân biệt được điểm với mức chênh.
 
 --- Cá nhân --- Trạng thái: Chưa xem
+Ý kiến người dùng (13/12/2026): thẻ thông tin còn trống, muốn thêm khóa học và đổi ảnh đại diện cho đầy hơn.
+Đã làm (nhóm 1): dòng "Khóa học" (ví dụ 2024–2027) cho học sinh và phụ huynh, tính từ lớp và năm học gần nhất, không thêm cột CSDL. Lệch nếu học sinh học lại lớp hoặc chuyển trường.
+Đang làm: đổi ảnh đại diện, chia 2 nhóm (nhóm 2 phía sau: migration users.avatar_path, lưu ảnh, route; nhóm 3 giao diện).
+
 --- Thông báo --- Trạng thái: Chưa xem
 
 ==================================================
@@ -211,9 +215,11 @@ CHUNG
 --- Điện thoại (375px) --- Trạng thái: Chưa xem
 
 ==================================================
+==================================================
 VIỆC TÁCH RIÊNG (không phải giao diện)
 ==================================================
 - Dữ liệu mẫu chỉ có 2 năm học; cần thêm năm 2024-2025 (khối 10) và điểm học kỳ 2 để đủ 3 năm cấp 3.
 - Chưa test: tắt JavaScript rồi lưu một ô điểm, form POST thường vẫn phải lưu được.
 - Người dùng nhận thấy còn thiếu vài chức năng (chưa nêu cụ thể), làm sau Thẻ 11.
 - Bộ lọc năm học của trang học sinh chỉ liệt kê năm có điểm đã công bố; nếu duyệt, đổi DashboardService để liệt kê mọi năm học sinh có học (năm chưa có điểm đánh dấu "chưa có điểm"). Liên quan việc thiếu năm 2024-2025 ở dữ liệu mẫu.
+- Ảnh đại diện (13/12/2026): lưu ở ổ private (storage/app/private/avatars), phục vụ qua route chỉ cho chính chủ xem. JPG, PNG, WebP tối đa 2 MB, xử lý lại bằng GD (vuông 256px, bỏ EXIF). db:backup không sao lưu ảnh. Cột students.avatar_path đã có nhưng không dùng; dùng users.avatar_path để cả bốn vai trò đều có.

@@ -19,13 +19,17 @@
         ? ''
         : mb_strtoupper(mb_substr($words[0], 0, 1).(count($words) > 1 ? mb_substr($words[array_key_last($words)], 0, 1) : ''));
     $inHead = ['Họ tên', 'Vai trò']; // đã hiện ở đầu thẻ, không lặp lại trong danh sách
+
+    $avatarUrl = $user->avatarUrl();
+    // Lỗi ảnh đại diện hiện riêng, không lẫn vào khung lỗi đổi mật khẩu.
+    $passwordErrors = collect($errors->getMessages())->except('avatar')->flatten()->values()->all();
 @endphp
 
 @if ($plain)
   <div class="head">
     <div>
       <h1>Cá nhân</h1>
-      <p class="muted">Thông tin tài khoản và đổi mật khẩu</p>
+      <p class="muted">Thông tin tài khoản, ảnh đại diện và đổi mật khẩu</p>
     </div>
   </div>
 
@@ -36,12 +40,24 @@
     </div>
   @endif
 
-  @if ($errors->any())
+  @if ($errors->has('avatar'))
+    <div class="ds-alert ds-alert--bad" role="alert">
+      <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
+      <div>
+        <b>Chưa đổi được ảnh đại diện</b>
+        @foreach ($errors->get('avatar') as $message)
+          <p>{{ $message }}</p>
+        @endforeach
+      </div>
+    </div>
+  @endif
+
+  @if ($passwordErrors !== [])
     <div class="ds-alert ds-alert--bad" role="alert">
       <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
       <div>
         <b>Chưa đổi được mật khẩu</b>
-        @foreach ($errors->all() as $message)
+        @foreach ($passwordErrors as $message)
           <p>{{ $message }}</p>
         @endforeach
       </div>
@@ -56,12 +72,30 @@
     @if ($plain)
       <h2 id="h-info" class="sr">Thông tin tài khoản</h2>
       <div class="profile-head">
-        <span class="av av--lg" aria-hidden="true">{{ $initials }}</span>
+        @include('partials.avatar', ['user' => $user, 'initials' => $initials, 'class' => 'av av--lg', 'px' => 72])
         <div class="profile-id">
           <p class="profile-name">{{ $user->full_name }}</p>
           <span class="ds-badge">{{ $user->role->label() }}</span>
         </div>
       </div>
+
+      <div class="avatar-box">
+        <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data">
+          @csrf
+          <label class="ds-label" for="avatar">Ảnh đại diện</label>
+          <input class="ds-input" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note" @if ($errors->has('avatar')) aria-invalid="true" @endif>
+          <p class="note" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
+          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Tải ảnh lên</button>
+        </form>
+        @if ($avatarUrl)
+          <form method="POST" action="{{ route('profile.avatar.destroy') }}" onsubmit="return confirm('Xóa ảnh đại diện? Avatar sẽ quay về chữ cái.');">
+            @csrf
+            @method('DELETE')
+            <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit">Xóa ảnh</button>
+          </form>
+        @endif
+      </div>
+
       <dl class="info-list">
         @foreach ($rows as $name => $value)
           @continue(in_array($name, $inHead, true))
@@ -73,6 +107,27 @@
       @foreach ($rows as $name => $value)
         <p><b>{{ $name }}:</b> {{ $value }}</p>
       @endforeach
+
+      <h3 class="h6 fw-bold mt-4">Ảnh đại diện</h3>
+      <div class="d-flex align-items-center gap-3 mb-2">
+        @if ($avatarUrl)
+          <img class="rounded-circle object-fit-cover" src="{{ $avatarUrl }}" alt="Ảnh đại diện hiện tại" width="72" height="72">
+        @endif
+        <form method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data">
+          @csrf
+          <label class="form-label fw-semibold" for="avatar">Chọn ảnh mới</label>
+          <input class="form-control mb-2 @error('avatar') is-invalid @enderror" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note">
+          <p class="small text-secondary mb-2" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
+          <button class="btn btn-primary btn-sm" type="submit">Tải ảnh lên</button>
+        </form>
+      </div>
+      @if ($avatarUrl)
+        <form method="POST" action="{{ route('profile.avatar.destroy') }}" onsubmit="return confirm('Xóa ảnh đại diện?');">
+          @csrf
+          @method('DELETE')
+          <button class="btn btn-outline-danger btn-sm" type="submit">Xóa ảnh</button>
+        </form>
+      @endif
     @endif
   </section>
 
