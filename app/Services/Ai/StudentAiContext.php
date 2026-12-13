@@ -19,10 +19,10 @@ use App\Services\Timetable\TimetableService;
 use Carbon\CarbonInterface;
 
 /**
- * Dựng ngữ cảnh học tập (văn bản) gửi cho Trợ lý AI, chỉ từ dữ liệu ĐÃ CÔNG BỐ của chính học sinh:
- * tổng quan (DashboardService), bảng điểm mọi học kỳ, mục tiêu mọi học kỳ, thời khóa biểu tuần này và tuần sau,
- * lịch bài tập và kiểm tra, thông báo gần đây. Cố ý KHÔNG đưa họ tên, mã học sinh, tên lớp, tên giáo viên
- * và ghi chú tự do của tiết học vào ngữ cảnh. Không kiểm quyền: quyền chat do StudentPolicy::chat.
+- Dựng ngữ cảnh học tập (văn bản) gửi cho Trợ lý AI, chỉ từ dữ liệu ĐÃ CÔNG BỐ của chính học sinh:
+- tổng quan (DashboardService), bảng điểm mọi học kỳ, mục tiêu mọi học kỳ, thời khóa biểu tuần này và tuần sau,
+- lịch bài tập và kiểm tra, thông báo gần đây. Cố ý KHÔNG đưa họ tên, mã học sinh, tên lớp, tên giáo viên
+- và ghi chú tự do của tiết học vào ngữ cảnh. Không kiểm quyền: quyền chat do StudentPolicy::chat.
  */
 final class StudentAiContext
 {
@@ -55,6 +55,7 @@ final class StudentAiContext
             ...$lines,
             ...$this->section('Bảng điểm chi tiết các học kỳ (điểm đã công bố):', $this->scoreTables($student, $reports)),
             ...$this->section('Mục tiêu của mọi học kỳ:', $this->allGoals($student, $reports)),
+            ...$this->section($this->tomorrowTitle($today), $this->tomorrow($student, $today)),
             ...$this->section('Thời khóa biểu tuần này và tuần sau:', $this->weeks($student, $today)),
             ...$this->section('Lịch bài tập và kiểm tra:', $this->homeworkLines($student, $today)),
             ...$this->section('Thông báo gần đây:', $this->announcementLines($student)),
@@ -64,7 +65,7 @@ final class StudentAiContext
     }
 
     /**
-     * @param array<string, mixed> $d kết quả DashboardService::build
+- @param array<string, mixed> $d kết quả DashboardService::build
      */
     public function fromDashboard(array $d): string
     {
@@ -91,8 +92,8 @@ final class StudentAiContext
     // ---------------------------------------------------------------- phần mở rộng (nhóm 2)
 
     /**
-     * @param list<SemesterReport> $reports
-     * @return list<string>
+- @param list<SemesterReport> $reports
+- @return list<string>
      */
     private function scoreTables(Student $student, array $reports): array
     {
@@ -138,8 +139,8 @@ final class StudentAiContext
     }
 
     /**
-     * @param list<SemesterReport> $reports
-     * @return list<string>
+- @param list<SemesterReport> $reports
+- @return list<string>
      */
     private function allGoals(Student $student, array $reports): array
     {
@@ -188,6 +189,25 @@ final class StudentAiContext
         $status = $goal->reached() ? 'đã đạt' : ($goal->remaining() === null ? 'chưa xác định' : "còn thiếu {$goal->remaining()} điểm");
 
         return "- {$goal->label}: mục tiêu {$this->vn($goal->target)}, hiện tại {$current}; {$status}.";
+    }
+
+    private function tomorrowTitle(CarbonInterface $today): string
+    {
+        $date = $today->copy()->addDay();
+
+        return 'Lịch học ngày mai ('.self::WEEKDAYS[$date->dayOfWeekIso].' '.$date->format('d/m/Y').'):';
+    }
+
+    /** @return list<string> */
+    private function tomorrow(Student $student, CarbonInterface $today): array
+    {
+        $lessons = ($this->timetable ?? new TimetableService())->forDay($student, $today->copy()->addDay());
+
+        if ($lessons === []) {
+            return ['- Không có tiết học.'];
+        }
+
+        return array_map(fn (TimetableLesson $lesson): string => $this->lessonLine($lesson), $lessons);
     }
 
     /** @return list<string> */
@@ -318,8 +338,8 @@ final class StudentAiContext
     // ---------------------------------------------------------------- phần có từ trước
 
     /**
-     * @param list<string> $items
-     * @return list<string>
+- @param list<string> $items
+- @return list<string>
      */
     private function section(string $title, array $items): array
     {

@@ -125,6 +125,13 @@ class StudentAiContextFullTest extends TestCase
         $this->assertStringContainsString('Nghi hoc thu Sau (chưa đọc): Truong cho nghi ngay 27.', $text);
     }
 
+        public function test_co_muc_lich_hoc_ngay_mai_kem_thu_va_ngay(): void
+    {
+        $text = $this->context->build($this->student, Carbon::parse('2026-11-24 10:00:00')); // thứ Ba
+
+        $this->assertStringContainsString('Lịch học ngày mai (Thứ Tư 25/11/2026):', $text);
+    }
+
     public function test_khong_lo_ten_ma_lop_va_ten_giao_vien(): void
     {
         $text = $this->context->build($this->student, Carbon::parse('2026-11-24 10:00:00'));

@@ -175,6 +175,16 @@ AI tắt: thẻ căn giữa có biểu tượng thay cho một dòng chữ.
 Giữ nguyên font, màu, bo góc, chế độ tối, giảm chuyển động, aria, bàn phím và dùng được khi tắt JS.
 Đã làm thêm (nhóm 1): mỗi cuộc trò chuyện có nút Xóa, có thêm nút Xóa tất cả (form DELETE, có hỏi xác nhận). Xóa vẫn không làm lách giới hạn 30 câu mỗi ngày.
 Đã làm thêm (nhóm 2): AI đọc được bảng điểm mọi học kỳ, mục tiêu mọi học kỳ, thời khóa biểu tuần này và tuần sau, lịch bài tập và kiểm tra, thông báo gần đây. Không có họ tên, mã học sinh, lớp, tên giáo viên.
+Ý kiến người dùng (13/12/2026): muốn điểm và tên môn trong câu trả lời của AI nổi bật hơn, đề xuất đổi màu.
+Đề xuất của AI (Chờ duyệt):
+ 1. Tên môn: giữ xanh chính, đậm.
+ 2. Điểm: chip nền xanh chính, chữ trắng, đậm, bỏ khoảng trắng thừa trong ngoặc.
+ 3. Điểm dưới 5,0: chip đỏ kèm chữ "Dưới 5,0", không chỉ dựa vào màu.
+ 4. Bỏ tô đậm các chỗ khác (tiêu đề ý, cụm "0,5 điểm") để mắt chỉ dừng ở tên môn và điểm.
+ Cần sửa: ChatFormatter.php, student.css, ChatFormatterTest.
+ Chờ người dùng xác nhận: phương án A hay B.
+ Ý kiến người dùng (13/12/2026): muốn điểm và tên môn trong câu trả lời của AI nổi bật hơn, giao AI tự chọn.
+Đã làm: tên môn xanh chính đậm; điểm là chip nền xanh chính, chữ trắng. Không làm chip đỏ "Dưới 5,0" vì bộ định dạng không phân biệt được điểm với mức chênh.
 
 --- Cá nhân --- Trạng thái: Chưa xem
 --- Thông báo --- Trạng thái: Chưa xem

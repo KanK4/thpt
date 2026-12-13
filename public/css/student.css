@@ -544,7 +544,7 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .ai-text ul,.ai-text ol{margin:0 0 var(--s2);padding-left:1.25rem;display:grid;gap:4px}
 .ai-text>:last-child{margin-bottom:0}
 .ai-text strong{color:var(--primary);font-weight:700}
-.ai-num{padding:0 5px;border-radius:6px;background:var(--soft);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ai-num{display:inline-block;padding:0 6px;border-radius:8px;background:var(--primary);color:var(--on-primary);font-weight:700;font-size:.9em;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Trợ lý AI: nút xóa cuộc trò chuyện */
 .ai-conv-item{position:relative}
 .ai-conv-item .ai-conv{padding-right:76px}

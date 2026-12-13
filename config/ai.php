@@ -16,10 +16,10 @@ return [
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY'),
         'model' => env('GEMINI_MODEL', 'gemini-3.8-flash'),
-        'thinking_level' => env('GEMINI_THINKING_LEVEL', 'low'), // để trống thì không gửi thinkingConfig
+        'thinking_level' => env('GEMINI_THINKING_LEVEL', 'medium'), // để trống thì không gửi thinkingConfig
         'base_url' => 'https://generativelanguage.googleapis.com/v1beta',
         'timeout' => 20,            // giây
-        'max_output_tokens' => 800,
+        'max_output_tokens' => 1200,
         'retries' => 2,             // số lần thử lại thêm khi Google trả 429 hoặc 5xx
         'retry_sleep_ms' => 1500,   // chờ giữa các lần thử (mili giây)
     ],
