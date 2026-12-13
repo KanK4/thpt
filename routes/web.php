@@ -18,6 +18,7 @@ use App\Http\Controllers\StudentGoalController;
 use App\Http\Controllers\StudentHomeworkController;
 use App\Http\Controllers\StudentScoreController;
 use App\Http\Controllers\StudentTimetableController;
+use App\Http\Controllers\TeacherHomeworkNoticeController;
 use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
@@ -164,6 +165,30 @@ Route::middleware('auth')->group(function () {
                     ->name('unpublish')
                     ->whereNumber(['assignment', 'score']);
             });
+        });
+
+    // Báo lịch bài tập và kiểm tra cho lớp: vai trò (EnsureRole); quyền tạo, sửa, xóa do
+    // HomeworkNoticeService kiểm bằng HomeworkPolicy (sửa và xóa chỉ chính giáo viên đã tạo).
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/bao-lich')
+        ->name('teacher.homework.')
+        ->controller(TeacherHomeworkNoticeController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')
+                ->middleware('throttle:30,1')
+                ->name('store');
+            Route::get('/{homework}/sua', 'edit')
+                ->name('edit')
+                ->whereNumber('homework');
+            Route::put('/{homework}', 'update')
+                ->middleware('throttle:30,1')
+                ->name('update')
+                ->whereNumber('homework');
+            Route::delete('/{homework}', 'destroy')
+                ->middleware('throttle:30,1')
+                ->name('destroy')
+                ->whereNumber('homework');
         });
 
     // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ

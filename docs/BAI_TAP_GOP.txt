@@ -1,0 +1,724 @@
+﻿=== FILE: app\Models\Homework.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Homework extends Model
+{
+    use HasFactory;
+
+    protected $table = 'homeworks';
+
+    protected $fillable = [
+        'school_id',
+        'class_id',
+        'subject_id',
+        'teacher_id',
+        'title',
+        'description',
+        'due_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'due_at' => 'datetime',
+        ];
+    }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class);
+    }
+
+    public function statuses(): HasMany
+    {
+        return $this->hasMany(HomeworkStatus::class, 'homework_id');
+    }
+
+    /** "Quá hạn" được tính ra từ hạn nộp, không lưu trong CSDL. */
+    public function isOverdue(): bool
+    {
+        return $this->due_at->isPast();
+    }
+}
+
+=== FILE: app\Services\Homework\HomeworkItem.php
+<?php
+
+namespace App\Services\Homework;
+
+use Carbon\CarbonInterface;
+
+/** Một bài tập của lớp, kèm trạng thái hoàn thành của một học sinh. */
+final readonly class HomeworkItem
+{
+    public function __construct(
+        public int $homeworkId,
+        public string $title,
+        public ?string $description,
+        public string $subjectName,
+        public string $teacherName,
+        public CarbonInterface $dueAt,
+        public bool $completed,
+    ) {}
+}
+=== FILE: app\Services\Homework\HomeworkService.php
+<?php
+
+namespace App\Services\Homework;
+
+use App\Models\ClassStudent;
+use App\Models\Homework;
+use App\Models\HomeworkStatus;
+use App\Models\Student;
+use Carbon\CarbonInterface;
+
+/**
+ * Bài tập của lớp học sinh (năm học chứa thời điểm $now), chia thành "sắp đến hạn" và "đã quá hạn".
+ * - Sắp đến hạn: hạn nộp từ $now trở đi, hạn gần nhất trước, kể cả bài đã hoàn thành (có cờ completed).
+ * - Đã quá hạn: hạn nộp trước $now và chưa hoàn thành, bài mới quá hạn trước. Bài quá hạn đã hoàn thành không hiện.
+ * Chỉ đọc. Không kiểm quyền: quyền xem do route (can:view,student).
+ */
+final class HomeworkService
+{
+    /** @return array{upcoming: list<HomeworkItem>, overdue: list<HomeworkItem>} */
+    public function forStudent(Student $student, ?CarbonInterface $now = null): array
+    {
+        $now ??= now();
+        $empty = ['upcoming' => [], 'overdue' => []];
+
+        $classId = ClassStudent::query()
+            ->where('student_id', $student->id)
+            ->whereHas('academicYear', fn ($year) => $year
+                ->whereDate('start_date', '<=', $now)
+                ->whereDate('end_date', '>=', $now))
+            ->value('class_id');
+
+        if ($classId === null) {
+            return $empty;
+        }
+
+        $homeworks = Homework::query()
+            ->where('class_id', $classId)
+            ->orderBy('due_at')
+            ->with(['subject:id,name', 'teacher:id,full_name'])
+            ->get();
+
+        if ($homeworks->isEmpty()) {
+            return $empty;
+        }
+
+        $done = HomeworkStatus::query()
+            ->where('student_id', $student->id)
+            ->whereIn('homework_id', $homeworks->modelKeys())
+            ->whereNotNull('completed_at')
+            ->pluck('homework_id')
+            ->flip();
+
+        $upcoming = [];
+        $overdue = [];
+
+        foreach ($homeworks as $homework) {
+            $completed = $done->has($homework->id);
+
+            if ($homework->due_at->gte($now)) {
+                $upcoming[] = $this->item($homework, $completed);
+            } elseif (! $completed) {
+                $overdue[] = $this->item($homework, false);
+            }
+        }
+
+        return ['upcoming' => $upcoming, 'overdue' => array_reverse($overdue)];
+    }
+
+    private function item(Homework $homework, bool $completed): HomeworkItem
+    {
+        return new HomeworkItem(
+            $homework->id,
+            $homework->title,
+            $homework->description,
+            $homework->subject->name,
+            $homework->teacher->full_name,
+            $homework->due_at,
+            $completed,
+        );
+    }
+}
+=== FILE: app\Services\Announcements\AnnouncementService.php
+<?php
+
+namespace App\Services\Announcements;
+
+use App\Enums\AnnouncementType;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * NƠI DUY NHẤT tạo thông báo và đọc hộp thư thông báo của một người dùng.
+ * Không kiểm quyền xem trang: route chỉ cần đăng nhập, mỗi người chỉ thấy dòng người nhận của chính mình.
+ * Người sinh thông báo (ví dụ ScorePublishService) tự kiểm quyền hành động của mình rồi gọi createForUsers.
+ */
+final class AnnouncementService
+{
+    private const INSERT_CHUNK = 500;
+
+    /**
+     * Tạo một thông báo và các dòng người nhận (bỏ trùng) trong một transaction.
+     *
+     * @param list<int> $userIds
+     * @return Announcement|null null nếu không có người nhận nào (không tạo gì)
+     */
+    public function createForUsers(
+        int $schoolId,
+        ?int $createdBy,
+        AnnouncementType $type,
+        string $title,
+        ?string $body,
+        ?int $classId,
+        array $userIds,
+    ): ?Announcement {
+        $userIds = array_values(array_unique($userIds));
+
+        if ($userIds === []) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($schoolId, $createdBy, $type, $title, $body, $classId, $userIds): Announcement {
+            $announcement = Announcement::create([
+                'school_id' => $schoolId,
+                'created_by' => $createdBy,
+                'type' => $type,
+                'title' => $title,
+                'body' => $body,
+                'class_id' => $classId,
+            ]);
+
+            $now = now();
+
+            foreach (array_chunk($userIds, self::INSERT_CHUNK) as $chunk) {
+                AnnouncementRecipient::query()->insert(array_map(
+                    fn (int $userId): array => [
+                        'announcement_id' => $announcement->id,
+                        'user_id' => $userId,
+                        'read_at' => null,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ],
+                    $chunk,
+                ));
+            }
+
+            return $announcement;
+        });
+    }
+
+    /** Số thông báo chưa đọc của người dùng (cho huy hiệu chuông). */
+    public function unreadCount(User $user): int
+    {
+        return AnnouncementRecipient::query()
+            ->where('user_id', $user->id)
+            ->whereNull('read_at')
+            ->count();
+    }
+
+    /** @return list<AnnouncementItem> mới nhất trước */
+    public function list(User $user, int $limit = 20): array
+    {
+        return AnnouncementRecipient::query()
+            ->where('user_id', $user->id)
+            ->with('announcement')
+            ->orderByDesc('announcement_id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (AnnouncementRecipient $recipient): AnnouncementItem => new AnnouncementItem(
+                (int) $recipient->announcement_id,
+                $recipient->announcement->type,
+                $recipient->announcement->title,
+                $recipient->announcement->body,
+                $recipient->announcement->created_at,
+                $recipient->read_at,
+            ))
+            ->all();
+    }
+
+    /**
+     * Đánh dấu đã đọc. Chỉ người nhận được làm; đọc lần hai giữ nguyên thời điểm đọc đầu tiên.
+     * Ném AuthorizationException nếu thông báo không dành cho người dùng này.
+     */
+    public function markRead(User $user, Announcement $announcement): void
+    {
+        $recipient = AnnouncementRecipient::query()
+            ->where('announcement_id', $announcement->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($recipient === null) {
+            throw new AuthorizationException('Thông báo này không dành cho bạn.');
+        }
+
+        if ($recipient->read_at === null) {
+            $recipient->update(['read_at' => now()]);
+        }
+    }
+}
+=== FILE: app\Enums\AnnouncementType.php
+<?php
+
+namespace App\Enums;
+
+enum AnnouncementType: string
+{
+    case GradesPublished = 'grades_published';
+    case Homework = 'homework';
+    case Timetable = 'timetable';
+    case General = 'general';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::GradesPublished => 'Điểm mới',
+            self::Homework => 'Bài tập',
+            self::Timetable => 'Thời khóa biểu',
+            self::General => 'Thông báo chung',
+        };
+    }
+}
+
+=== FILE: app\Policies\TeachingAssignmentPolicy.php
+<?php
+
+namespace App\Policies;
+
+use App\Enums\Role;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\User;
+
+/**
+ * Quyền mở trang nhập điểm của một phân công dạy (lớp + môn): chỉ chính giáo viên được phân công,
+ * cùng trường, và lớp thuộc năm học hiện tại. Quyền nhập từng ô điểm vẫn do ScorePolicy kiểm.
+ */
+class TeachingAssignmentPolicy
+{
+    public function view(User $user, TeachingAssignment $assignment): bool
+    {
+        return match ($user->role) {
+            Role::Teacher => $this->teacherOwns($user, $assignment),
+            Role::Admin, Role::Student, Role::Guardian => false,
+        };
+    }
+
+    private function teacherOwns(User $user, TeachingAssignment $assignment): bool
+    {
+        if ($user->school_id !== $assignment->school_id) {
+            return false;
+        }
+
+        $teacherId = Teacher::query()->where('user_id', $user->id)->value('id');
+
+        if ($teacherId === null || $teacherId !== $assignment->teacher_id) {
+            return false;
+        }
+
+        return $assignment->schoolClass()
+            ->whereHas('academicYear', fn ($query) => $query->where('is_current', true))
+            ->exists();
+    }
+}
+
+=== FILE: app\Http\Controllers\StudentHomeworkController.php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Student;
+use App\Services\Dashboard\DashboardService;
+use App\Services\Homework\HomeworkService;
+use Illuminate\View\View;
+
+/**
+ * Trang Bài tập của học sinh (chỉ đọc): sắp đến hạn và đã quá hạn.
+ * Quyền xem do route (EnsureRole + can:view,student). Không tính gì ở đây: dữ liệu do HomeworkService.
+ */
+final class StudentHomeworkController extends Controller
+{
+    public function __invoke(Student $student, DashboardService $dashboard, HomeworkService $homework): View
+    {
+        return view('student.homework', [
+            'd' => $dashboard->build($student),
+            'student' => $student,
+            'homework' => $homework->forStudent($student),
+        ]);
+    }
+}
+=== FILE: routes\web.php
+<?php
+
+use App\Enums\Role;
+use App\Http\Controllers\Admin\AiSettingsController;
+use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\StudentImportController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NotificationReadController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudentAiController;
+use App\Http\Controllers\StudentAnalysisController;
+use App\Http\Controllers\StudentCombinationController;
+use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\StudentGoalController;
+use App\Http\Controllers\StudentHomeworkController;
+use App\Http\Controllers\StudentScoreController;
+use App\Http\Controllers\StudentTimetableController;
+use App\Http\Controllers\TeacherScoreController;
+use App\Http\Middleware\EnsureRole;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+});
+
+Route::middleware('auth')->group(function () {
+    // Đổi mật khẩu tự nguyện: form nằm ở trang Cá nhân; GET /password/change chỉ chuyển hướng về đó.
+    Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
+    Route::put('/password/change', [PasswordChangeController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/', HomeController::class)->name('home');
+
+    // Trang Cá nhân của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/ca-nhan', ProfileController::class)->name('profile.show');
+
+    // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
+    Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
+        ->middleware('throttle:60,1')
+        ->name('notifications.read')
+        ->whereNumber('announcement');
+
+    // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
+    Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.dashboard');
+
+    Route::get('/hoc-sinh/{student}/phan-tich', StudentAnalysisController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.analysis');
+
+    Route::get('/hoc-sinh/{student}/thoi-khoa-bieu', StudentTimetableController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.timetable');
+
+    Route::get('/hoc-sinh/{student}/bai-tap', StudentHomeworkController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.homework');
+
+    Route::get('/hoc-sinh/{student}/diem', StudentScoreController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.scores');
+
+    // Trợ lý AI: chỉ chính học sinh (xem lịch sử và gửi tin).
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:chat,student'])
+        ->prefix('/hoc-sinh/{student}/tro-ly-ai')
+        ->group(function () {
+            Route::get('/', [StudentAiController::class, 'index'])->name('student.ai');
+            Route::post('/', [StudentAiController::class, 'send'])
+                ->middleware('throttle:'.config('ai.limits.throttle_per_minute').',1')
+                ->name('student.ai.send');
+        });
+
+    // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.goals');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/muc-tieu')
+        ->group(function () {
+            Route::post('/', [StudentGoalController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.store');
+            Route::delete('/{goal}', [StudentGoalController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.destroy')
+                ->whereNumber('goal');
+        });
+
+    // Tổ hợp xét tuyển: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/to-hop', [StudentCombinationController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.combinations');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/to-hop')
+        ->group(function () {
+            Route::post('/', [StudentCombinationController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.store');
+            Route::delete('/{choice}', [StudentCombinationController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.destroy')
+                ->whereNumber('choice');
+        });
+
+    // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
+    // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố
+    // do ScorePublishService kiểm bằng ScorePolicy.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/nhap-diem')
+        ->name('teacher.scores.')
+        ->controller(TeacherScoreController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::middleware('can:view,assignment')->group(function () {
+                Route::get('/{assignment}', 'show')->name('show')->whereNumber('assignment');
+                Route::post('/{assignment}/diem', 'store')
+                    ->middleware('throttle:120,1')
+                    ->name('store')
+                    ->whereNumber('assignment');
+                Route::delete('/{assignment}/diem/{score}', 'destroy')
+                    ->name('destroy')
+                    ->whereNumber(['assignment', 'score']);
+
+                Route::post('/{assignment}/cong-bo', 'publish')
+                    ->middleware('throttle:30,1')
+                    ->name('publish')
+                    ->whereNumber('assignment');
+                Route::get('/{assignment}/diem/{score}/thu-hoi', 'confirmUnpublish')
+                    ->name('unpublish.form')
+                    ->whereNumber(['assignment', 'score']);
+                Route::post('/{assignment}/diem/{score}/thu-hoi', 'unpublish')
+                    ->middleware('throttle:60,1')
+                    ->name('unpublish')
+                    ->whereNumber(['assignment', 'score']);
+            });
+        });
+
+    // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
+    // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-ky')
+        ->name('admin.semesters.')
+        ->controller(SemesterController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::post('/{semester}/khoa', 'lock')
+                ->middleware(['can:lock,semester', 'throttle:20,1'])
+                ->name('lock')
+                ->whereNumber('semester');
+            Route::post('/{semester}/mo-khoa', 'unlock')
+                ->middleware(['can:unlock,semester', 'throttle:20,1'])
+                ->name('unlock')
+                ->whereNumber('semester');
+        });
+
+    // Bật và tắt Trợ lý AI của quản trị trường: vai trò (EnsureRole); quyền theo trường và nhật ký do AiToggleService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/tro-ly-ai')
+        ->name('admin.ai.')
+        ->controller(AiSettingsController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'update')
+                ->middleware('throttle:20,1')
+                ->name('update');
+        });
+
+    // Nhập danh sách học sinh từ CSV (tải lên, xem trước, xác nhận và tải kết quả): vai trò (EnsureRole); quyền theo trường do controller.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-sinh/nhap-danh-sach')
+        ->name('admin.students.import.')
+        ->controller(StudentImportController::class)
+        ->group(function () {
+            Route::get('/', 'create')->name('create');
+            Route::post('/', 'store')
+                ->middleware('throttle:20,1')
+                ->name('store');
+            Route::get('/xem-truoc', 'preview')->name('preview');
+            Route::post('/xac-nhan', 'confirm')
+                ->middleware('throttle:5,1')
+                ->name('confirm');
+            Route::get('/ket-qua', 'result')->name('result');
+            Route::get('/ket-qua/tai-csv', 'download')->name('download');
+            Route::get('/mau', 'template')->name('template');
+        });
+});
+=== FILE: E:\Code\Code\hoc-tap-thpt\database\migrations\2026_10_09_000005_create_schedule_homework_notification_tables.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('periods', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->unsignedTinyInteger('number'); // tiết 1, 2, 3...
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->timestamps();
+
+            $table->unique(['school_id', 'number']);
+        });
+
+        Schema::create('rooms', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('name', 50);
+            $table->unsignedSmallInteger('capacity')->nullable();
+            $table->timestamps();
+
+            $table->unique(['school_id', 'name']);
+        });
+
+        // Lịch gốc lặp hàng tuần. Ba ràng buộc unique chặn trùng lịch lớp / giáo viên / phòng.
+        // Phòng có thể NULL (chưa xếp phòng) nên ràng buộc phòng chỉ có tác dụng khi đã chọn phòng.
+        Schema::create('timetable_entries', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('semester_id')->constrained()->restrictOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->restrictOnDelete();
+            $table->foreignId('room_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('period_id')->constrained()->restrictOnDelete();
+            $table->unsignedTinyInteger('day_of_week'); // 1 = thứ Hai ... 7 = Chủ nhật
+            $table->timestamps();
+
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'class_id'], 'tt_class_slot_unique');
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'teacher_id'], 'tt_teacher_slot_unique');
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'room_id'], 'tt_room_slot_unique');
+        });
+
+        // Thay đổi theo ngày cụ thể (nghỉ, dạy thay, đổi phòng)
+        Schema::create('timetable_changes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('timetable_entry_id')->constrained()->cascadeOnDelete();
+            $table->date('change_date');
+            $table->string('type', 20); // cancelled | substitute | room_changed
+            $table->foreignId('new_teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
+            $table->foreignId('new_room_id')->nullable()->constrained('rooms')->nullOnDelete();
+            $table->string('note', 255)->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['timetable_entry_id', 'change_date']);
+            $table->index('change_date');
+        });
+
+        // Bài tập giao cho cả lớp. "Quá hạn" được tính ra từ due_at, không lưu.
+        Schema::create('homeworks', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->restrictOnDelete();
+            $table->string('title', 200);
+            $table->text('description')->nullable();
+            $table->dateTime('due_at');
+            $table->timestamps();
+
+            $table->index(['class_id', 'due_at']);
+        });
+
+        // Trạng thái riêng từng học sinh; completed_at có giá trị = đã hoàn thành
+        Schema::create('homework_statuses', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('homework_id')->constrained('homeworks')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['homework_id', 'student_id']);
+        });
+
+        // Đặt tên announcements để không đụng bảng notifications có sẵn của Laravel
+        Schema::create('announcements', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('type', 30); // grades_published | homework | timetable | general
+            $table->string('title', 200);
+            $table->text('body')->nullable();
+            $table->foreignId('class_id')->nullable()->constrained('classes')->nullOnDelete();
+            $table->timestamps();
+
+            $table->index(['school_id', 'created_at']);
+        });
+
+        Schema::create('announcement_recipients', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('announcement_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['announcement_id', 'user_id']);
+            $table->index(['user_id', 'read_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('announcement_recipients');
+        Schema::dropIfExists('announcements');
+        Schema::dropIfExists('homework_statuses');
+        Schema::dropIfExists('homeworks');
+        Schema::dropIfExists('timetable_changes');
+        Schema::dropIfExists('timetable_entries');
+        Schema::dropIfExists('rooms');
+        Schema::dropIfExists('periods');
+    }
+};
+
