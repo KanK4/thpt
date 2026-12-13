@@ -545,3 +545,8 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .ai-text>:last-child{margin-bottom:0}
 .ai-text strong{color:var(--primary);font-weight:700}
 .ai-num{padding:0 5px;border-radius:6px;background:var(--soft);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Trợ lý AI: nút xóa cuộc trò chuyện */
+.ai-conv-item{position:relative}
+.ai-conv-item .ai-conv{padding-right:76px}
+.ai-conv-del{position:absolute;top:50%;right:10px;margin:0;transform:translateY(-50%)}
+.ai-clear{width:100%}

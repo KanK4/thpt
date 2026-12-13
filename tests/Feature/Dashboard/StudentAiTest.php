@@ -332,4 +332,170 @@ class StudentAiTest extends TestCase
         $this->assertStringContainsString('Trợ lý AI đang tắt.', $content);
         $this->assertStringNotContainsString('js/student-ai.js', $content);
     }
+
+    
+    // ---------------------------------------------------------------- xóa cuộc trò chuyện
+
+    private function destroyUrl(AiConversation $conversation): string
+    {
+        return route('student.ai.destroy', ['student' => $this->student, 'conversation' => $conversation->id]);
+    }
+
+    private function destroyAllUrl(): string
+    {
+        return route('student.ai.destroy-all', $this->student);
+    }
+
+    public function test_trang_co_nut_xoa_tung_cuoc_va_xoa_tat_ca(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('action="'.$this->destroyUrl($conversation).'"', false)
+            ->assertSee('action="'.$this->destroyAllUrl().'"', false)
+            ->assertSee('name="_method" value="DELETE"', false);
+    }
+
+    public function test_khach_khong_xoa_duoc(): void
+    {
+        $conversation = $this->conversationOf($this->student);
+
+        $this->delete($this->destroyUrl($conversation))->assertRedirect(route('login'));
+        $this->delete($this->destroyAllUrl())->assertRedirect(route('login'));
+
+        $this->assertSame(1, AiConversation::query()->count());
+    }
+
+    public function test_phu_huynh_admin_giao_vien_va_hoc_sinh_khac_khong_xoa_duoc(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+
+        $others = [
+            $this->guardianUser,
+            User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]),
+            User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]),
+            User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]),
+        ];
+
+        foreach ($others as $user) {
+            $this->actingAs($user)->delete($this->destroyUrl($conversation))->assertForbidden();
+            $this->actingAs($user)->delete($this->destroyAllUrl())->assertForbidden();
+        }
+
+        $this->assertSame(1, AiConversation::query()->count());
+    }
+
+    public function test_xoa_dung_mot_cuoc_va_giu_cac_cuoc_khac(): void
+    {
+        $this->enableAi();
+        $first = $this->conversationOf($this->student, 'Cuoc A');
+        $second = $this->conversationOf($this->student, 'Cuoc B');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($first))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSoftDeleted($first);
+        $this->assertNotSoftDeleted($second);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertDontSee('Cuoc A')
+            ->assertSee('Cuoc B');
+    }
+
+    public function test_xoa_cuoc_dang_xem_thi_ve_trang_cuoc_tro_chuyen_moi(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($conversation), ['current' => $conversation->id])
+            ->assertRedirect($this->url());
+    }
+
+    public function test_xoa_cuoc_khac_thi_o_lai_cuoc_dang_xem(): void
+    {
+        $this->enableAi();
+        $viewing = $this->conversationOf($this->student, 'Dang xem');
+        $other = $this->conversationOf($this->student, 'Cuoc khac');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($other), ['current' => $viewing->id])
+            ->assertRedirect($this->url(['conversation' => $viewing->id]));
+    }
+
+    public function test_xoa_cuoc_cua_hoc_sinh_khac_thi_404(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->otherStudent(), 'Rieng tu');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($conversation))
+            ->assertNotFound();
+
+        $this->assertNotSoftDeleted($conversation);
+    }
+
+    public function test_cuoc_da_xoa_khong_mo_lai_va_khong_gui_tiep_duoc(): void
+    {
+        $this->enableAi();
+        $fake = $this->fake();
+        $conversation = $this->conversationOf($this->student);
+
+        $this->actingAs($this->studentUser)->delete($this->destroyUrl($conversation));
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url(['conversation' => $conversation->id]))
+            ->assertNotFound();
+
+        $response = $this->actingAs($this->studentUser)
+            ->post($this->sendUrl(), ['message' => 'Xin chao', 'conversation_id' => $conversation->id]);
+
+        $this->assertContains($response->status(), [403, 404]);
+        $this->assertSame([], $fake->calls);
+    }
+
+    public function test_xoa_tat_ca_chi_xoa_cuoc_cua_minh(): void
+    {
+        $this->enableAi();
+        $first = $this->conversationOf($this->student, 'Cuoc A');
+        $second = $this->conversationOf($this->student, 'Cuoc B');
+        $others = $this->conversationOf($this->otherStudent(), 'Rieng tu');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyAllUrl())
+            ->assertRedirect($this->url());
+
+        $this->assertSoftDeleted($first);
+        $this->assertSoftDeleted($second);
+        $this->assertNotSoftDeleted($others);
+    }
+
+    public function test_xoa_cuoc_tro_chuyen_van_tinh_vao_gioi_han_ngay(): void
+    {
+        config(['ai.limits.daily_messages' => 2]);
+        $this->enableAi();
+        $fake = $this->fake();
+
+        foreach (['Cau 1', 'Cau 2'] as $message) {
+            $this->actingAs($this->studentUser)
+                ->post($this->sendUrl(), ['message' => $message])
+                ->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs($this->studentUser)->delete($this->destroyAllUrl());
+
+        $this->actingAs($this->studentUser)
+            ->post($this->sendUrl(), ['message' => 'Cau 3'])
+            ->assertSessionHasErrors('message');
+
+        $this->assertCount(2, $fake->calls);
+    }
 }

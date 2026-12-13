@@ -173,6 +173,8 @@ Khi bấm Gửi: nút bị khóa để không gửi đôi, hiện dòng "Trợ l
 Danh sách cuộc trò chuyện: mỗi mục là một thẻ bấm được (tiêu đề tối đa 2 dòng, ngày giờ bên dưới). Mục đang xem có viền xanh và chữ "Đang xem", không chỉ dựa vào màu. Nút "Cuộc trò chuyện mới" rộng hết thẻ, kèm huy hiệu đếm số cuộc.
 AI tắt: thẻ căn giữa có biểu tượng thay cho một dòng chữ.
 Giữ nguyên font, màu, bo góc, chế độ tối, giảm chuyển động, aria, bàn phím và dùng được khi tắt JS.
+Đã làm thêm (nhóm 1): mỗi cuộc trò chuyện có nút Xóa, có thêm nút Xóa tất cả (form DELETE, có hỏi xác nhận). Xóa vẫn không làm lách giới hạn 30 câu mỗi ngày.
+Đã làm thêm (nhóm 2): AI đọc được bảng điểm mọi học kỳ, mục tiêu mọi học kỳ, thời khóa biểu tuần này và tuần sau, lịch bài tập và kiểm tra, thông báo gần đây. Không có họ tên, mã học sinh, lớp, tên giáo viên.
 
 --- Cá nhân --- Trạng thái: Chưa xem
 --- Thông báo --- Trạng thái: Chưa xem

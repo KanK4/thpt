@@ -124,7 +124,7 @@ TEXT;
         $sent = AiMessage::query()
             ->where('role', MessageRole::User->value)
             ->where('created_at', '>=', today())
-            ->whereHas('conversation', fn ($query) => $query->where('student_id', $student->id))
+            ->whereHas('conversation', fn ($query) => $query->withTrashed()->where('student_id', $student->id))
             ->count();
 
         if ($sent >= $limit) {

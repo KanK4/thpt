@@ -691,6 +691,11 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .ai-text>:last-child{margin-bottom:0}
 .ai-text strong{color:var(--primary);font-weight:700}
 .ai-num{padding:0 5px;border-radius:6px;background:var(--soft);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* Trợ lý AI: nút xóa cuộc trò chuyện */
+.ai-conv-item{position:relative}
+.ai-conv-item .ai-conv{padding-right:76px}
+.ai-conv-del{position:absolute;top:50%;right:10px;margin:0;transform:translateY(-50%)}
+.ai-clear{width:100%}
 
 
 === FILE: public\css\teacher.css
@@ -3563,6 +3568,13 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
   </div>
 </div>
 
+@if (session('status'))
+  <div class="ds-alert ds-alert--ok" role="status">
+    <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+    <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
+  </div>
+@endif
+
 @if ($errors->any())
   <div class="ds-alert ds-alert--bad" role="alert">
     <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
@@ -3657,14 +3669,27 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
         <ul class="ai-convs">
           @foreach ($conversations as $item)
             @php($active = $conversation?->id === $item->id)
-            <li>
+            <li class="ai-conv-item">
               <a class="ai-conv{{ $active ? ' is-active' : '' }}" href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}" @if ($active) aria-current="true" @endif>
                 <span class="ai-conv-title">{{ $item->title ?: 'Cuộc trò chuyện' }}</span>
                 <small class="ai-conv-meta">{{ $item->created_at->format('d/m/Y H:i') }}@if ($active) · <b>Đang xem</b>@endif</small>
               </a>
+              <form class="ai-conv-del" method="POST" action="{{ route('student.ai.destroy', ['student' => $student, 'conversation' => $item->id]) }}" onsubmit="return confirm('Xóa cuộc trò chuyện này? Không khôi phục lại được.');">
+                @csrf
+                @method('DELETE')
+                @if ($conversation)
+                  <input type="hidden" name="current" value="{{ $conversation->id }}">
+                @endif
+                <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" aria-label="Xóa cuộc trò chuyện {{ $item->title ?: '' }}">Xóa</button>
+              </form>
             </li>
           @endforeach
         </ul>
+        <form method="POST" action="{{ route('student.ai.destroy-all', $student) }}" onsubmit="return confirm('Xóa TẤT CẢ cuộc trò chuyện? Không khôi phục lại được.');">
+          @csrf
+          @method('DELETE')
+          <button class="ds-btn ds-btn--danger ds-btn--sm ai-clear" type="submit">Xóa tất cả</button>
+        </form>
       @endif
     </section>
   </div>
@@ -6513,6 +6538,155 @@ class GeminiClientTest extends TestCase
     }
 }
 
+=== FILE: tests\Feature\Ai\StudentAiContextFullTest.php
+<?php
+
+namespace Tests\Feature\Ai;
+
+use App\Enums\AnnouncementType;
+use App\Enums\HomeworkKind;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\ClassStudent;
+use App\Models\Homework;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\User;
+use App\Services\Ai\StudentAiContext;
+use App\Services\Announcements\AnnouncementService;
+use App\Services\Dashboard\DashboardService;
+use App\Services\Dashboard\StudentReportService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Tests\TestCase;
+
+/**
+ * Phần mở rộng của ngữ cảnh AI (nhóm 2): bài tập, thông báo, các mục rỗng, không lộ tên giáo viên.
+ */
+class StudentAiContextFullTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private Student $student;
+
+    private StudentAiContext $context;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->context = new StudentAiContext(new DashboardService(new StudentReportService()));
+        $this->school = School::factory()->create();
+
+        $year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2026-2027',
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-05-31',
+            'is_current' => true,
+        ]);
+
+        $class = SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'name' => '12A9',
+            'grade_level' => 12,
+        ]);
+
+        $user = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+        $this->student = Student::create([
+            'school_id' => $this->school->id,
+            'user_id' => $user->id,
+            'student_code' => 'HS555',
+            'full_name' => 'Le Rieng Tu',
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::create(['class_id' => $class->id, 'student_id' => $this->student->id, 'academic_year_id' => $year->id]);
+
+        $math = Subject::forceCreate([
+            'school_id' => $this->school->id,
+            'code' => 'TOAN',
+            'name' => 'Mon TOAN',
+            'type' => SubjectType::Scored,
+        ]);
+
+        $teacherUser = User::factory()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $teacherUser->id,
+            'teacher_code' => 'GV777',
+            'full_name' => 'Giao vien Bi Mat',
+        ]);
+
+        Homework::forceCreate([
+            'school_id' => $this->school->id,
+            'class_id' => $class->id,
+            'subject_id' => $math->id,
+            'teacher_id' => $teacher->id,
+            'kind' => HomeworkKind::Test,
+            'period_id' => null,
+            'title' => 'Kiem tra 15 phut chuong 2',
+            'description' => 'Mang may tinh',
+            'due_at' => '2026-11-27 00:00:00',
+        ]);
+
+        (new AnnouncementService())->createForUsers(
+            $this->school->id,
+            null,
+            AnnouncementType::General,
+            'Nghi hoc thu Sau',
+            'Truong cho nghi ngay 27.',
+            null,
+            [$user->id],
+        );
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
+    public function test_co_lich_bai_tap_va_thong_bao(): void
+    {
+        $text = $this->context->build($this->student, Carbon::parse('2026-11-24 10:00:00'));
+
+        $this->assertStringContainsString('Lịch bài tập và kiểm tra:', $text);
+        $this->assertStringContainsString('27/11/2026', $text);
+        $this->assertStringContainsString('Kiem tra 15 phut chuong 2', $text);
+        $this->assertStringContainsString('Ghi chú: Mang may tinh', $text);
+        $this->assertStringContainsString('Thông báo gần đây:', $text);
+        $this->assertStringContainsString('Nghi hoc thu Sau (chưa đọc): Truong cho nghi ngay 27.', $text);
+    }
+
+    public function test_khong_lo_ten_ma_lop_va_ten_giao_vien(): void
+    {
+        $text = $this->context->build($this->student, Carbon::parse('2026-11-24 10:00:00'));
+
+        foreach (['Le Rieng Tu', 'HS555', '12A9', 'Giao vien Bi Mat', 'GV777'] as $secret) {
+            $this->assertStringNotContainsString($secret, $text);
+        }
+    }
+
+    public function test_chua_co_diem_va_muc_tieu_thi_co_cau_nhac_nhe_va_co_tuan_tkb(): void
+    {
+        $text = $this->context->build($this->student, Carbon::parse('2026-11-24 10:00:00'));
+
+        $this->assertStringContainsString('Bảng điểm chi tiết các học kỳ (điểm đã công bố):', $text);
+        $this->assertStringContainsString('- Chưa có điểm nào được công bố.', $text);
+        $this->assertStringContainsString('- Học sinh chưa đặt mục tiêu nào.', $text);
+        $this->assertStringContainsString('* Tuần này (23/11–28/11)', $text);
+        $this->assertStringContainsString('* Tuần sau (30/11–05/12)', $text);
+    }
+}
+
 === FILE: tests\Feature\Ai\StudentAiContextTest.php
 <?php
 
@@ -9134,6 +9308,172 @@ class StudentAiTest extends TestCase
 
         $this->assertStringContainsString('Trợ lý AI đang tắt.', $content);
         $this->assertStringNotContainsString('js/student-ai.js', $content);
+    }
+
+    
+    // ---------------------------------------------------------------- xóa cuộc trò chuyện
+
+    private function destroyUrl(AiConversation $conversation): string
+    {
+        return route('student.ai.destroy', ['student' => $this->student, 'conversation' => $conversation->id]);
+    }
+
+    private function destroyAllUrl(): string
+    {
+        return route('student.ai.destroy-all', $this->student);
+    }
+
+    public function test_trang_co_nut_xoa_tung_cuoc_va_xoa_tat_ca(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('action="'.$this->destroyUrl($conversation).'"', false)
+            ->assertSee('action="'.$this->destroyAllUrl().'"', false)
+            ->assertSee('name="_method" value="DELETE"', false);
+    }
+
+    public function test_khach_khong_xoa_duoc(): void
+    {
+        $conversation = $this->conversationOf($this->student);
+
+        $this->delete($this->destroyUrl($conversation))->assertRedirect(route('login'));
+        $this->delete($this->destroyAllUrl())->assertRedirect(route('login'));
+
+        $this->assertSame(1, AiConversation::query()->count());
+    }
+
+    public function test_phu_huynh_admin_giao_vien_va_hoc_sinh_khac_khong_xoa_duoc(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+
+        $others = [
+            $this->guardianUser,
+            User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]),
+            User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]),
+            User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]),
+        ];
+
+        foreach ($others as $user) {
+            $this->actingAs($user)->delete($this->destroyUrl($conversation))->assertForbidden();
+            $this->actingAs($user)->delete($this->destroyAllUrl())->assertForbidden();
+        }
+
+        $this->assertSame(1, AiConversation::query()->count());
+    }
+
+    public function test_xoa_dung_mot_cuoc_va_giu_cac_cuoc_khac(): void
+    {
+        $this->enableAi();
+        $first = $this->conversationOf($this->student, 'Cuoc A');
+        $second = $this->conversationOf($this->student, 'Cuoc B');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($first))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSoftDeleted($first);
+        $this->assertNotSoftDeleted($second);
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertDontSee('Cuoc A')
+            ->assertSee('Cuoc B');
+    }
+
+    public function test_xoa_cuoc_dang_xem_thi_ve_trang_cuoc_tro_chuyen_moi(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->student);
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($conversation), ['current' => $conversation->id])
+            ->assertRedirect($this->url());
+    }
+
+    public function test_xoa_cuoc_khac_thi_o_lai_cuoc_dang_xem(): void
+    {
+        $this->enableAi();
+        $viewing = $this->conversationOf($this->student, 'Dang xem');
+        $other = $this->conversationOf($this->student, 'Cuoc khac');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($other), ['current' => $viewing->id])
+            ->assertRedirect($this->url(['conversation' => $viewing->id]));
+    }
+
+    public function test_xoa_cuoc_cua_hoc_sinh_khac_thi_404(): void
+    {
+        $this->enableAi();
+        $conversation = $this->conversationOf($this->otherStudent(), 'Rieng tu');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyUrl($conversation))
+            ->assertNotFound();
+
+        $this->assertNotSoftDeleted($conversation);
+    }
+
+    public function test_cuoc_da_xoa_khong_mo_lai_va_khong_gui_tiep_duoc(): void
+    {
+        $this->enableAi();
+        $fake = $this->fake();
+        $conversation = $this->conversationOf($this->student);
+
+        $this->actingAs($this->studentUser)->delete($this->destroyUrl($conversation));
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url(['conversation' => $conversation->id]))
+            ->assertNotFound();
+
+        $response = $this->actingAs($this->studentUser)
+            ->post($this->sendUrl(), ['message' => 'Xin chao', 'conversation_id' => $conversation->id]);
+
+        $this->assertContains($response->status(), [403, 404]);
+        $this->assertSame([], $fake->calls);
+    }
+
+    public function test_xoa_tat_ca_chi_xoa_cuoc_cua_minh(): void
+    {
+        $this->enableAi();
+        $first = $this->conversationOf($this->student, 'Cuoc A');
+        $second = $this->conversationOf($this->student, 'Cuoc B');
+        $others = $this->conversationOf($this->otherStudent(), 'Rieng tu');
+
+        $this->actingAs($this->studentUser)
+            ->delete($this->destroyAllUrl())
+            ->assertRedirect($this->url());
+
+        $this->assertSoftDeleted($first);
+        $this->assertSoftDeleted($second);
+        $this->assertNotSoftDeleted($others);
+    }
+
+    public function test_xoa_cuoc_tro_chuyen_van_tinh_vao_gioi_han_ngay(): void
+    {
+        config(['ai.limits.daily_messages' => 2]);
+        $this->enableAi();
+        $fake = $this->fake();
+
+        foreach (['Cau 1', 'Cau 2'] as $message) {
+            $this->actingAs($this->studentUser)
+                ->post($this->sendUrl(), ['message' => $message])
+                ->assertSessionHasNoErrors();
+        }
+
+        $this->actingAs($this->studentUser)->delete($this->destroyAllUrl());
+
+        $this->actingAs($this->studentUser)
+            ->post($this->sendUrl(), ['message' => 'Cau 3'])
+            ->assertSessionHasErrors('message');
+
+        $this->assertCount(2, $fake->calls);
     }
 }
 

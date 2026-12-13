@@ -62,4 +62,37 @@ final class StudentAiController extends Controller
             'conversation' => $reply->ai_conversation_id,
         ]);
     }
+        /** Xóa mềm một cuộc trò chuyện của chính học sinh; cuộc của người khác hoặc đã xóa thì 404. */
+    public function destroy(Request $request, Student $student, int $conversation): RedirectResponse
+    {
+        $target = AiConversation::query()
+            ->where('student_id', $student->id)
+            ->whereKey($conversation)
+            ->firstOrFail();
+
+        $target->delete();
+
+        $current = $request->integer('current');
+
+        if ($current > 0 && $current !== $target->id) {
+            $stillThere = AiConversation::query()
+                ->where('student_id', $student->id)
+                ->whereKey($current)
+                ->exists();
+
+            if ($stillThere) {
+                return redirect()->route('student.ai', ['student' => $student, 'conversation' => $current]);
+            }
+        }
+
+        return redirect()->route('student.ai', ['student' => $student]);
+    }
+
+    /** Xóa mềm mọi cuộc trò chuyện của chính học sinh (tin nhắn giữ lại để vẫn tính giới hạn ngày). */
+    public function destroyAll(Student $student): RedirectResponse
+    {
+        AiConversation::query()->where('student_id', $student->id)->delete();
+
+        return redirect()->route('student.ai', ['student' => $student]);
+    }
 }

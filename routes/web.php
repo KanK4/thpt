@@ -91,6 +91,13 @@ Route::middleware('auth')->group(function () {
             Route::post('/', [StudentAiController::class, 'send'])
                 ->middleware('throttle:'.config('ai.limits.throttle_per_minute').',1')
                 ->name('student.ai.send');
+            Route::delete('/', [StudentAiController::class, 'destroyAll'])
+                ->middleware('throttle:20,1')
+                ->name('student.ai.destroy-all');
+            Route::delete('/{conversation}', [StudentAiController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.ai.destroy')
+                ->whereNumber('conversation');
         });
 
     // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).

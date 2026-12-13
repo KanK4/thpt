@@ -20,6 +20,13 @@
   </div>
 </div>
 
+@if (session('status'))
+  <div class="ds-alert ds-alert--ok" role="status">
+    <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+    <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
+  </div>
+@endif
+
 @if ($errors->any())
   <div class="ds-alert ds-alert--bad" role="alert">
     <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
@@ -114,14 +121,27 @@
         <ul class="ai-convs">
           @foreach ($conversations as $item)
             @php($active = $conversation?->id === $item->id)
-            <li>
+            <li class="ai-conv-item">
               <a class="ai-conv{{ $active ? ' is-active' : '' }}" href="{{ route('student.ai', ['student' => $student, 'conversation' => $item->id]) }}" @if ($active) aria-current="true" @endif>
                 <span class="ai-conv-title">{{ $item->title ?: 'Cuộc trò chuyện' }}</span>
                 <small class="ai-conv-meta">{{ $item->created_at->format('d/m/Y H:i') }}@if ($active) · <b>Đang xem</b>@endif</small>
               </a>
+              <form class="ai-conv-del" method="POST" action="{{ route('student.ai.destroy', ['student' => $student, 'conversation' => $item->id]) }}" onsubmit="return confirm('Xóa cuộc trò chuyện này? Không khôi phục lại được.');">
+                @csrf
+                @method('DELETE')
+                @if ($conversation)
+                  <input type="hidden" name="current" value="{{ $conversation->id }}">
+                @endif
+                <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" aria-label="Xóa cuộc trò chuyện {{ $item->title ?: '' }}">Xóa</button>
+              </form>
             </li>
           @endforeach
         </ul>
+        <form method="POST" action="{{ route('student.ai.destroy-all', $student) }}" onsubmit="return confirm('Xóa TẤT CẢ cuộc trò chuyện? Không khôi phục lại được.');">
+          @csrf
+          @method('DELETE')
+          <button class="ds-btn ds-btn--danger ds-btn--sm ai-clear" type="submit">Xóa tất cả</button>
+        </form>
       @endif
     </section>
   </div>

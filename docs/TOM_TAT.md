@@ -1,11 +1,12 @@
 ﻿# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
-Cập nhật: lần 3 ngày 13/12/2026, sau commit "Bao lich cho lop nhom 3" ở d2d0e6d. Nếu git log có commit mới hơn thì bản này đã cũ.
+Cập nhật: lần 4 ngày 13/12/2026, sau commit "Tro ly AI nhom 2" ở 917f316. Nếu git log có commit mới hơn thì bản này đã cũ.
 
 ## Dự án
 Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
 
 ## Trạng thái
 Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Thông báo, Trợ lý AI, nhập học sinh CSV, triển khai và sao lưu, Điểm học tập) và "Báo lịch cho lớp" (3 nhóm, thay chức năng Bài tập cũ) XONG, test qua hết. Thẻ 11 (làm lại giao diện, 6 nhóm) code xong, đang chờ người dùng nghiệm thu tay trên trình duyệt (score-sheet.js, chế độ tối, giao diện ba vai trò ở máy tính và điện thoại). Mọi thiết kế do AI tự quyết, chưa ai duyệt.
+- Trợ lý AI nhóm 1 (xóa cuộc trò chuyện) và nhóm 2 (StudentAiContext đọc bảng điểm mọi học kỳ, mục tiêu mọi học kỳ, TKB tuần này và tuần sau, bài tập, thông báo) XONG.
 
 ### Báo lịch cho lớp: XONG (nhóm 1: 9203b50, nhóm 2: d2d0e6d, nhóm 3: 46e671e)
 - Giáo viên báo lịch ở `teacher/homework/*` (route `teacher.homework.*`); học sinh và phụ huynh xem ở `student/homework.blade.php` (route `student.homework` giữ nguyên, menu đổi tên "Lịch bài tập & kiểm tra").
@@ -15,7 +16,7 @@ Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố đi
 - Giao diện hai trang này mới ở mức dùng được, chưa duyệt (xem docs\GIAO_DIEN.txt).
 
 ### Việc kế tiếp
-- Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Bài tập, Tổ hợp xét tuyển, Trợ lý AI, Cá nhân, Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
+- Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Bài tập, Tổ hợp xét tuyển, Cá nhân, Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
 - Nghiệm thu tay Thẻ 11 (score-sheet.js, chế độ tối, ba vai trò ở máy tính và điện thoại).
 - Việc tách riêng trong docs\GIAO_DIEN.txt (dữ liệu mẫu năm 2024-2025, test tắt JavaScript, bộ lọc năm học).
 - Tùy chọn: dọn `HomeworkStatus`, `homework_statuses`, `isOverdue()` nếu chắc không dùng nữa (cần migration xóa bảng).
