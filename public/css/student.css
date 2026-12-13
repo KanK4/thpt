@@ -454,3 +454,29 @@ main .password-field input[type="password"],main .password-field input[type="tex
 /* Mục tiêu: hai ô của form cùng chiều cao để nhãn và ô thẳng hàng */
 .goal-form select,.goal-form input[type="text"]{height:52px;min-height:52px}
 .goal-form .ds-btn{min-height:52px}
+
+/* ---- Tổ hợp xét tuyển: lưới đầy chiều ngang, thẻ bố cục cố định, form một hàng ---- */
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);margin-bottom:var(--s3)}
+.sec-head h2{margin:0;font-size:var(--fs-lg);font-weight:600}
+.sec>.sec-head+.ds-card,.sec>.sec-head+.combos{margin-top:0}
+.combos{grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.combos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.combos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.combo{gap:var(--s3)}
+.combo-top{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.combo-top h3{margin:0;font-size:1.5rem;line-height:1.2;color:var(--primary)}
+.combo-name{margin:0;min-height:3.1em;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.combo-body{flex:1;min-height:150px;display:grid;align-content:center;justify-items:center;gap:var(--s2);padding:var(--s4);border-radius:var(--r-ctl);background:var(--soft);text-align:center}
+.combo-body .note,.combo-body .badges{margin:0;justify-content:center;text-align:center}
+.combo-total{display:flex;align-items:baseline;justify-content:center;gap:var(--s2);margin:0;line-height:1.15}
+.combo-total-vis{display:flex;align-items:baseline;justify-content:center;gap:var(--s2)}
+.combo-total b{font-size:2.5rem;font-weight:700;color:var(--primary)}
+.combo-total small{font-size:1rem;font-weight:600;color:var(--muted)}
+.combo-total--none b{font-size:1.5rem;color:var(--text)}
+.combo form{margin:0;padding-top:0}
+.combo form .ds-btn{width:100%}
+.combo-form{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:end}
+.combo-form .field{margin-bottom:0}
+.combo-form select{max-width:none;height:52px;min-height:52px}
+.combo-form .ds-btn{min-height:52px}
+@media(max-width:699px){.combo-form{grid-template-columns:minmax(0,1fr)}.combo-total b{font-size:2.25rem}}

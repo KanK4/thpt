@@ -7,7 +7,7 @@ Hệ thống quản lý và phân tích học tập THPT, làm một mình. Lara
 ## Trạng thái
 Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Thông báo, Trợ lý AI, nhập học sinh CSV, triển khai và sao lưu, Điểm học tập) và "Báo lịch cho lớp" (3 nhóm, thay chức năng Bài tập cũ) XONG, test qua hết. Thẻ 11 (làm lại giao diện, 6 nhóm) code xong, đang chờ người dùng nghiệm thu tay trên trình duyệt (score-sheet.js, chế độ tối, giao diện ba vai trò ở máy tính và điện thoại). Mọi thiết kế do AI tự quyết, chưa ai duyệt.
 
-### Báo lịch cho lớp: XONG (nhóm 1: 9203b50, nhóm 2: 6508ac3, nhóm 3: d2d0e6d)
+### Báo lịch cho lớp: XONG (nhóm 1: 9203b50, nhóm 2: d2d0e6d, nhóm 3: 46e671e)
 - Giáo viên báo lịch ở `teacher/homework/*` (route `teacher.homework.*`); học sinh và phụ huynh xem ở `student/homework.blade.php` (route `student.homework` giữ nguyên, menu đổi tên "Lịch bài tập & kiểm tra").
 - Dùng lại bảng `homeworks` (thêm `kind`, `period_id`). `title` = nội dung, `description` = ghi chú, `due_at` = 00:00 của ngày. Bảng `homework_statuses`, model `HomeworkStatus` và `Homework::isOverdue()` không còn dùng ở giao diện (chưa xóa).
 - `HomeworkService::forStudent` trả `['upcoming' => list<HomeworkDay>, 'past' => list<HomeworkDay>]`: sắp tới từ hôm nay, ngày gần nhất trước; đã qua ngày mới nhất trước, thu gọn cuối trang. Trong ngày xếp theo số tiết, mục không có tiết xếp cuối. `HomeworkItem` có `kind`, `periodNumber`, `periodStart`, `periodEnd`; không còn `completed`.
@@ -31,6 +31,7 @@ Mã nguồn giao diện và test gộp trong docs\GIAO_DIEN_GOP.txt (đính kèm
 Get-ChildItem public\css,public\js,resources\views,tests\Feature -Recurse -File | Where-Object { $_.Name -ne 'welcome.blade.php' } | ForEach-Object { "=== FILE: " + (Resolve-Path -Relative $_.FullName).TrimStart('.\'); Get-Content $_.FullName -Raw -Encoding UTF8; "" } | Set-Content docs\GIAO_DIEN_GOP.txt -Encoding UTF8
 
 ## Quy tắc làm việc
+- Nếu thiếu code thì báo thiếu file gì để gửi trước khi làm code ( báo hết 1 lượt )
 - Mỗi lệnh terminal một khung code một dòng; commit viết không dấu; không git add . (có file lạ .lnk); khi git add nhiều file thì để tất cả đường dẫn trên một dòng.
 - Mỗi lượt tối đa 5 đến 6 file (7 nếu file ngắn). Xong nhóm hoặc đủ số file thì dừng và nhắc cập nhật TOM_TAT.md.
 - Chat không có công cụ ghi file: đưa nội dung file trong khung code kèm đường dẫn, file đã có thì đưa đoạn sửa. Cần xem file nào thì xin người dùng dán, ghi rõ đường dẫn, xin nhiều file một lần.

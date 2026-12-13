@@ -142,14 +142,27 @@ File liên quan: student/analysis.blade.php, css/student.css, student/partials/f
  Thứ tự làm: (a) hai nút lọc, (b) dải Tóm tắt, (c) lưới thẻ chi tiết, (d) màu và trạng thái rỗng, (e) sửa test, chạy php artisan test.
  Chờ người dùng xác nhận: (1) bố cục hai tầng; (2) nút "Xem bảng điểm"; (3) nền trung tính hay giữ vàng.
 
---- Bài tập --- Trạng thái: Chưa xem
+--- Bài tập --- Trạng thái: Xong
 
 --- Mục tiêu --- Trạng thái: Xong
 Ý kiến người dùng (12/12/2026): thấy xấu, giao AI tự đề xuất.
 Đã làm: học kỳ thành nút xổ xuống (kèm năm học ở dòng "Đang xem"), điểm trung bình chung thành khung nổi bật, môn thành lưới thẻ, form một hàng, trạng thái rỗng có biểu tượng.
 Còn lại: thanh tiến độ "hiện tại / mục tiêu" cho từng mục tiêu, cần sửa controller, ghi ở "Việc tách riêng".
 
---- Tổ hợp xét tuyển --- Trạng thái: Chưa xem
+--- Tổ hợp xét tuyển --- Trạng thái: Xong
+File liên quan: student/combinations.blade.php, css/student.css, StudentCombinationTest
+
+Ý kiến của người dùng (13/12/2026): giao AI tự đề xuất.
+
+Đề xuất của AI:
+ 1. Lưới thẻ 3 cột bằng nhau (máy tính), 2 cột (tablet), 1 cột (điện thoại); hiện 3 thẻ chỉ chiếm ¾ chiều ngang.
+ 2. Thẻ bố cục cố định: hàng 1 mã tổ hợp lớn + huy hiệu nguồn điểm; hàng 2 tên môn tối đa 2 dòng, chừa chỗ đủ 2 dòng; hàng 3 khối điểm; hàng 4 nút Bỏ tổ hợp rộng hết thẻ.
+ 3. Khối điểm giống Tổng quan: điểm to, xanh, căn giữa, nền nhạt, cao bằng nhau; "Chưa đủ điểm" và "Thiếu điểm" nằm trong khối.
+ 4. Huy hiệu đếm "N/3 tổ hợp" cạnh tiêu đề.
+ 5. Trạng thái rỗng có biểu tượng.
+ 6. Form một hàng: Tổ hợp, Nguồn điểm, nút Lưu; điện thoại xếp dọc.
+ 7. Giữ nguyên: font, màu, bo góc, chế độ tối, aria, dùng được khi tắt JS.
+
 --- Trợ lý AI --- Trạng thái: Chưa xem
 --- Cá nhân --- Trạng thái: Chưa xem
 --- Thông báo --- Trạng thái: Chưa xem

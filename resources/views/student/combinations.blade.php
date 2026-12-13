@@ -34,31 +34,45 @@
 @endif
 
 <section class="sec" aria-labelledby="h-choices">
-  <h2 id="h-choices">Tổ hợp đã chọn</h2>
+  <div class="sec-head">
+    <h2 id="h-choices">Tổ hợp đã chọn</h2>
+    <span class="ds-badge">{{ $choices->count() }}/{{ $max }} tổ hợp</span>
+  </div>
   @if ($choices->isEmpty())
-    <div class="ds-card"><p class="muted">Bạn chưa chọn tổ hợp nào.</p></div>
+    <div class="ds-card tt-empty">
+      <svg class="i" aria-hidden="true"><use href="#cap"/></svg>
+      <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
+    </div>
   @else
     <div class="combos">
       @foreach ($choices as $choice)
         @php($r = $results->get($choice->combination_id))
         <article class="ds-card combo">
-          <div class="row">
-            <h3>{{ $choice->combination->code }} · {{ $choice->combination->name }}</h3>
+          <div class="combo-top">
+            <h3>{{ $choice->combination->code }}</h3>
             <span class="ds-badge">{{ $choice->score_source->label() }}</span>
           </div>
-          @if ($r !== null)
-            @if ($r['total'] !== null)
-              <p class="combo-total">{{ $vn($r['total']) }} / {{ $vn($r['max']) }}</p>
-            @else
-              <p class="combo-total">Chưa đủ điểm</p>
-              @if ($r['missing'] !== [])
-                <p class="note">Thiếu điểm: {{ implode(', ', $r['missing']) }}.</p>
+          <p class="combo-name muted" title="{{ $choice->combination->name }}">{{ $choice->combination->name }}</p>
+
+          <div class="combo-body">
+            @if ($r !== null)
+              @if ($r['total'] !== null)
+                <p class="combo-total">
+                  <span class="sr">{{ $vn($r['total']) }} / {{ $vn($r['max']) }}</span>
+                  <span class="combo-total-vis" aria-hidden="true"><b>{{ $vn($r['total']) }}</b><small>/ {{ $vn($r['max']) }}</small></span>
+                </p>
+              @else
+                <p class="combo-total combo-total--none"><b>Chưa đủ điểm</b></p>
+                @if ($r['missing'] !== [])
+                  <p class="note">Thiếu điểm: {{ implode(', ', $r['missing']) }}.</p>
+                @endif
+              @endif
+              @if ($r['provisional'])
+                <div class="badges"><span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn dùng điểm tạm tính.</span></div>
               @endif
             @endif
-            @if ($r['provisional'])
-              <div class="badges"><span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn dùng điểm tạm tính.</span></div>
-            @endif
-          @endif
+          </div>
+
           @if ($canManage)
             <form method="POST" action="{{ route('student.combinations.destroy', [$student, $choice]) }}">
               @csrf
@@ -78,7 +92,7 @@
     <h2 id="h-form">Chọn tổ hợp hoặc đổi nguồn điểm</h2>
     <form method="POST" action="{{ route('student.combinations.store', $student) }}">
       @csrf
-      <div class="form-grid">
+      <div class="combo-form">
         <div class="field">
           <label for="combination_id">Tổ hợp</label>
           <select id="combination_id" name="combination_id" required>
@@ -95,8 +109,8 @@
             @endforeach
           </select>
         </div>
+        <button class="ds-btn ds-btn--primary" type="submit">Lưu tổ hợp</button>
       </div>
-      <button class="ds-btn ds-btn--primary" type="submit">Lưu tổ hợp</button>
     </form>
     <p class="note">Chọn lại tổ hợp đã có thì chỉ đổi nguồn điểm. Nguồn "Cả năm" cần đủ điểm cả hai học kỳ.</p>
   </section>

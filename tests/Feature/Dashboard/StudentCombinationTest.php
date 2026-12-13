@@ -14,7 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Trang Tổ hợp xét tuyển của học sinh qua HTTP thật: quyền xem, quyền ghi, chọn, đổi nguồn điểm, bỏ, giới hạn, menu.
+- Trang Tổ hợp xét tuyển của học sinh qua HTTP thật: quyền xem, quyền ghi, chọn, đổi nguồn điểm, bỏ, giới hạn, menu.
  */
 class StudentCombinationTest extends TestCase
 {
@@ -285,5 +285,28 @@ class StudentCombinationTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame(1, StudentCombination::query()->count());
+    }
+
+    // ---------------------------------------------------------------- giao diện
+
+    public function test_huy_hieu_dem_to_hop_va_the_dung_bo_cuc_moi(): void
+    {
+        $this->choice($this->student, $this->a00);
+        $this->choice($this->student, $this->combination('A01'));
+
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('2/3 tổ hợp', $content);
+        $this->assertSame(2, substr_count($content, 'class="combo-body"'));
+        $this->assertStringContainsString('class="combo-form"', $content);
+    }
+
+    public function test_chua_chon_to_hop_thi_hien_0_tren_3_va_khung_rong(): void
+    {
+        $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
+
+        $this->assertStringContainsString('0/3 tổ hợp', $content);
+        $this->assertStringContainsString('class="ds-card tt-empty"', $content);
+        $this->assertStringNotContainsString('class="combo-body"', $content);
     }
 }
