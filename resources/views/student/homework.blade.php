@@ -1,41 +1,53 @@
 @extends('layouts.student')
 
-@section('title', 'Bài tập')
+@section('title', 'Lịch bài tập & kiểm tra')
 
 @section('content')
 @php
-    $overdue = $homework['overdue'];
     $upcoming = $homework['upcoming'];
-    $items = array_merge(
-        array_map(fn ($item) => ['item' => $item, 'late' => true], $overdue),
-        array_map(fn ($item) => ['item' => $item, 'late' => false], $upcoming),
-    );
+    $past = $homework['past'];
+    $weekdays = [1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư', 4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ nhật'];
 @endphp
 
 <div class="head">
   <div>
-    <h1>Bài tập</h1>
-    <p class="muted">Bài tập của lớp {{ $d['student']['class'] ?: 'của bạn' }}</p>
+    <h1>Lịch bài tập &amp; kiểm tra</h1>
+    <p class="muted">Giáo viên báo cho lớp {{ $d['student']['class'] ?: 'của bạn' }}</p>
   </div>
 </div>
 
-<section class="ds-card" aria-labelledby="h-hw">
-  <h2 id="h-hw">Danh sách bài tập</h2>
+@foreach ([['Sắp tới', $upcoming, false], ['Đã qua', $past, true]] as [$heading, $days, $isPast])
+  @continue($isPast && $days === [])
 
-  @if ($items !== [])
+  @if ($isPast)
+    <details class="ds-card" aria-labelledby="h-past">
+      <summary><h2 id="h-past" style="display:inline">Đã qua ({{ count($days) }} ngày)</h2></summary>
+  @else
+    <section class="ds-card" aria-labelledby="h-upcoming">
+      <h2 id="h-upcoming">Sắp tới</h2>
+      @if ($days === [])
+        <p class="muted">Chưa có lịch bài tập hoặc kiểm tra sắp tới.</p>
+      @endif
+  @endif
+
+  @foreach ($days as $day)
+    <h3 class="h6 fw-bold mt-3 mb-2">
+      {{ $weekdays[$day->date->dayOfWeekIso] }}, {{ $day->date->format('d/m/Y') }}
+      @if ($isPast)
+        <span class="ds-badge">Đã qua</span>
+      @elseif ($day->date->isToday())
+        <span class="ds-badge ds-badge--warn">Hôm nay</span>
+      @endif
+    </h3>
     <ul class="list">
-      @foreach ($items as $entry)
-        @php($item = $entry['item'])
+      @foreach ($day->items as $item)
         <li>
           <div class="row">
             <b>{{ $item->title }}</b>
             <div class="badges">
-              @if ($entry['late'])
-                <span class="ds-badge ds-badge--bad"><svg class="i" aria-hidden="true"><use href="#warn"/></svg>Đã quá hạn</span>
-              @endif
-              <span class="ds-badge">Hạn {{ $item->dueAt->format('d/m/Y H:i') }}</span>
-              @if (! $entry['late'] && $item->completed)
-                <span class="ds-badge ds-badge--ok">Đã hoàn thành</span>
+              <span class="ds-badge">{{ $item->kind->label() }}</span>
+              @if ($item->periodNumber !== null)
+                <span class="ds-badge">Tiết {{ $item->periodNumber }} · {{ $item->periodStart }}–{{ $item->periodEnd }}</span>
               @endif
             </div>
           </div>
@@ -46,13 +58,12 @@
         </li>
       @endforeach
     </ul>
-  @endif
+  @endforeach
 
-  @if ($upcoming === [])
-    <p class="muted">Hiện không có bài tập nào sắp đến hạn.</p>
+  @if ($isPast)
+    </details>
+  @else
+    </section>
   @endif
-  @if ($overdue === [])
-    <p class="muted">Bạn không có bài tập nào quá hạn chưa hoàn thành.</p>
-  @endif
-</section>
+@endforeach
 @endsection

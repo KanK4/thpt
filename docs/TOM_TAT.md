@@ -1,38 +1,24 @@
 ﻿# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
-Cập nhật: lần 2 ngày 13/12/2026, sau commit "Bao lich cho lop nhom 2 luot 1" ở 6508ac3. Nếu git log có commit mới hơn thì bản này đã cũ.
+Cập nhật: lần 3 ngày 13/12/2026, sau commit "Bao lich cho lop nhom 3" ở d2d0e6d. Nếu git log có commit mới hơn thì bản này đã cũ.
 
 ## Dự án
 Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
 
 ## Trạng thái
-Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Bài tập, Thông báo, Trợ lý AI, nhập học sinh CSV, triển khai và sao lưu, Điểm học tập). Thẻ 11 (làm lại giao diện, 6 nhóm) code xong, đang chờ người dùng nghiệm thu tay trên trình duyệt (score-sheet.js, chế độ tối, giao diện ba vai trò ở máy tính và điện thoại). Mọi thiết kế do AI tự quyết, chưa ai duyệt.
+Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Thông báo, Trợ lý AI, nhập học sinh CSV, triển khai và sao lưu, Điểm học tập) và "Báo lịch cho lớp" (3 nhóm, thay chức năng Bài tập cũ) XONG, test qua hết. Thẻ 11 (làm lại giao diện, 6 nhóm) code xong, đang chờ người dùng nghiệm thu tay trên trình duyệt (score-sheet.js, chế độ tối, giao diện ba vai trò ở máy tính và điện thoại). Mọi thiết kế do AI tự quyết, chưa ai duyệt.
 
-### Việc đang làm: "Báo lịch cho lớp" (thay chức năng Bài tập cũ)
-Yêu cầu người dùng:
-- Giáo viên: trang "Báo lịch cho lớp". Chọn Lớp · Môn, Loại (Bài tập về nhà / Kiểm tra / Khác), nội dung, ngày, tiết (không bắt buộc), ghi chú. Bấm gửi thì học sinh và phụ huynh của lớp nhận thông báo. Giáo viên sửa hoặc xóa được mục mình đã gửi.
-- Học sinh và phụ huynh: trang "Lịch bài tập & kiểm tra". Gom theo ngày, ngày gần nhất ở trên. Mỗi mục có nhãn loại, môn, giáo viên, nội dung, ghi chú. Ngày đã qua thu gọn ở cuối trang, ghi "Đã qua". BỎ hai nhãn "Đã hoàn thành" và "Đã quá hạn" (web không theo dõi việc làm bài).
+### Báo lịch cho lớp: XONG (nhóm 1: 9203b50, nhóm 2: 6508ac3, nhóm 3: d2d0e6d)
+- Giáo viên báo lịch ở `teacher/homework/*` (route `teacher.homework.*`); học sinh và phụ huynh xem ở `student/homework.blade.php` (route `student.homework` giữ nguyên, menu đổi tên "Lịch bài tập & kiểm tra").
+- Dùng lại bảng `homeworks` (thêm `kind`, `period_id`). `title` = nội dung, `description` = ghi chú, `due_at` = 00:00 của ngày. Bảng `homework_statuses`, model `HomeworkStatus` và `Homework::isOverdue()` không còn dùng ở giao diện (chưa xóa).
+- `HomeworkService::forStudent` trả `['upcoming' => list<HomeworkDay>, 'past' => list<HomeworkDay>]`: sắp tới từ hôm nay, ngày gần nhất trước; đã qua ngày mới nhất trước, thu gọn cuối trang. Trong ngày xếp theo số tiết, mục không có tiết xếp cuối. `HomeworkItem` có `kind`, `periodNumber`, `periodStart`, `periodEnd`; không còn `completed`.
+- `HomeworkSeeder` đã viết lại: 8 mục mỗi lớp (4 sắp tới, 4 đã qua), có loại và tiết, không tạo `homework_statuses`.
+- Giao diện hai trang này mới ở mức dùng được, chưa duyệt (xem docs\GIAO_DIEN.txt).
 
-Thiết kế AI đã chọn (chưa ai duyệt):
-- Không tạo bảng mới. Dùng lại bảng `homeworks`, thêm 2 cột: `kind` (homework|test|other, mặc định homework) và `period_id` (nullable, khóa ngoại `periods`). Ánh xạ: "Nội dung" = `title`, "Ghi chú" = `description`, "Ngày" = `due_at` (00:00 của ngày đó). `homework_statuses` giữ nguyên bảng nhưng không còn dùng ở giao diện.
-- Thông báo qua `AnnouncementService::createForUsers`, kiểu `AnnouncementType::Homework`; chỉ gửi khi TẠO MỚI, sửa hoặc xóa không gửi lại. Người nhận: tài khoản học sinh và phụ huynh của học sinh đang học lớp (`class_students.left_at` null).
-- Quyền tạo: `HomeworkPolicy::create` dùng lại `TeachingAssignmentPolicy::view` (đúng giáo viên được phân công, cùng trường, lớp thuộc năm học hiện tại). Quyền sửa, xóa: chỉ chính giáo viên đã tạo (`teacher_id` khớp). Chặn tạo mới với ngày ở quá khứ (hôm nay vẫn được); sửa thì không chặn.
-- Giới hạn: nội dung 1 đến 200 ký tự, ghi chú tối đa 1000 ký tự.
-
-Nhóm 1 XONG (6 file, chưa có giao diện), commit <MA>:
-- `database/migrations/2026_12_12_000001_add_kind_and_period_to_homeworks_table.php`
-- `app/Enums/HomeworkKind.php` (Homework, Test, Other; `label()`: "Bài tập về nhà", "Kiểm tra", "Khác")
-- `app/Models/Homework.php` (thêm `kind` cast enum, `period_id` fillable, quan hệ `period()`)
-- `app/Policies/HomeworkPolicy.php` (`create(User, TeachingAssignment)`, `update`, `delete`)
-- `app/Services/Homework/HomeworkNoticeService.php` (`create(User, TeachingAssignment, HomeworkKind, string $content, CarbonInterface $date, ?int $periodNumber, ?string $note): Homework`, `update(User, Homework, ...cùng tham số trừ assignment)`, `delete(User, Homework)`; hằng `CONTENT_MAX` 200, `NOTE_MAX` 1000; lỗi dữ liệu ném `ValidationException` khóa `content`, `note`, `date`, `period`; `$periodNumber` là SỐ tiết, service tự đổi sang `period_id` theo trường)
-- `tests/Feature/Homework/HomeworkNoticeServiceTest.php` (10 test)
-- Đã sửa một lỗi: closure `DB::transaction` trong `create()` thiếu `$actor` trong `use`. Kết quả chạy test nhóm 1: 10 test qua (38 assertion). Commit nhóm 1: 9203b50.
-- Lưu ý: `HomeworkPolicy` có thể cần đăng ký nếu Laravel không tự dò (kiểm khi làm nhóm 2: Policy đặt đúng tên `Homework` + `Policy` trong `App\Policies` thì tự nhận). `HomeworkSeeder` cũ vẫn chạy được vì cột `kind` có mặc định.
-
-Nhóm 2 ĐANG LÀM (lượt 1 xong, commit 6508ac3; chưa chạy thử trên trình duyệt):
-- Đã có: `Requests\Homework\SaveHomeworkNoticeRequest` (một request cho cả tạo và sửa; `assignment_id` chỉ bắt buộc khi POST; độ dài nội dung, ghi chú, ngày quá khứ, số tiết do HomeworkNoticeService kiểm), `TeacherHomeworkNoticeController` (index, store, edit, update, destroy), route nhóm `giao-vien/bao-lich` tên `teacher.homework.*` (index, store, edit, update, destroy), mục "Báo lịch" trong `layouts/teacher`, view `teacher/homework/index` và partial `teacher/homework/partials/fields` (dùng chung tạo và sửa, nhận `$homework` và `$periods`).
-- Còn thiếu (lượt 2): `resources/views/teacher/homework/edit.blade.php` (nút "Sửa" ở index đang lỗi vì thiếu view này) và test HTTP `tests/Feature/Homework/TeacherHomeworkNoticeTest.php`: khách bị chuyển về đăng nhập; vai trò khác giáo viên 403; index chỉ hiện mục của chính mình; tạo thành công và có thông báo; gửi assignment_id của giáo viên khác thì 403; ngày quá khứ, nội dung rỗng, tiết không tồn tại thì báo lỗi; mở trang sửa, sửa, xóa; giáo viên khác sửa hoặc xóa thì 403; menu "Báo lịch" có và được đánh dấu aria-current.
-- Cuối nhóm: php artisan test, lệnh gộp, git add các file đã sửa kèm docs/GIAO_DIEN_GOP.txt và docs/TOM_TAT.md, commit, ghi mã vào dòng "Cập nhật".
-Nhóm 3: trang học sinh "Lịch bài tập & kiểm tra": viết lại `HomeworkService` (hoặc service mới) gom theo ngày tăng dần, ngày đã qua thu gọn cuối trang ghi "Đã qua"; sửa `student/homework.blade.php`, `StudentHomeworkController`, `HomeworkServiceTest`, `StudentHomeworkTest` cho khớp (bỏ nhãn "Đã hoàn thành", "Đã quá hạn"); đổi tên mục menu "Bài tập" thành "Lịch bài tập & kiểm tra" (route `student.homework` giữ nguyên để khỏi sửa nhiều); cân nhắc cập nhật `HomeworkSeeder` có kind và period. Hiện tiết/giờ từ `period`.
+### Việc kế tiếp
+- Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Bài tập, Tổ hợp xét tuyển, Trợ lý AI, Cá nhân, Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
+- Nghiệm thu tay Thẻ 11 (score-sheet.js, chế độ tối, ba vai trò ở máy tính và điện thoại).
+- Việc tách riêng trong docs\GIAO_DIEN.txt (dữ liệu mẫu năm 2024-2025, test tắt JavaScript, bộ lọc năm học).
+- Tùy chọn: dọn `HomeworkStatus`, `homework_statuses`, `isOverdue()` nếu chắc không dùng nữa (cần migration xóa bảng).
 
 ## Thẻ 11 (giao diện) - đã xong code, chờ nghiệm thu
 Bộ thiết kế chung `public/css/design.css` (token màu, nút, thẻ, huy hiệu, bảng, chế độ tối), `public/js/ui.js` (chế độ tối, menu tự đóng, sự kiện 'themechange'), `public/js/score-sheet.js` (lưu ô điểm bằng fetch, phím mũi tên), `partials/theme-toggle`. Học sinh dùng `student.css`; giáo viên và admin dùng Bootstrap + `teacher.css` (đều nạp `design.css` trước). Việc nghiệm thu:

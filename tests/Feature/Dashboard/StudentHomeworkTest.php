@@ -2,11 +2,12 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Enums\HomeworkKind;
 use App\Enums\SubjectType;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
 use App\Models\Homework;
-use App\Models\HomeworkStatus;
+use App\Models\Period;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Student;
@@ -18,7 +19,8 @@ use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * Trang Bài tập của học sinh qua HTTP thật: quyền xem, hai danh sách, cờ hoàn thành, đúng lớp, menu.
+ * Trang "Lịch bài tập & kiểm tra" của học sinh qua HTTP thật: quyền xem, sắp tới và đã qua,
+ * nhãn loại, tiết, đúng lớp, menu. Không còn nhãn "Đã hoàn thành" và "Đã quá hạn".
  * Dùng thời điểm cố định 2026-11-24 10:00 (không phụ thuộc ngày máy).
  */
 class StudentHomeworkTest extends TestCase
@@ -111,25 +113,23 @@ class StudentHomeworkTest extends TestCase
         ]);
     }
 
-    private function homework(string $title, string $dueAt, ?SchoolClass $class = null): Homework
-    {
+    private function homework(
+        string $title,
+        string $date,
+        ?SchoolClass $class = null,
+        HomeworkKind $kind = HomeworkKind::Homework,
+        ?Period $period = null,
+    ): Homework {
         return Homework::forceCreate([
             'school_id' => $this->school->id,
             'class_id' => ($class ?? $this->class)->id,
             'subject_id' => $this->math->id,
             'teacher_id' => $this->teacher->id,
+            'kind' => $kind,
+            'period_id' => $period?->id,
             'title' => $title,
             'description' => 'Mo ta '.$title,
-            'due_at' => $dueAt,
-        ]);
-    }
-
-    private function complete(Homework $homework): void
-    {
-        HomeworkStatus::forceCreate([
-            'homework_id' => $homework->id,
-            'student_id' => $this->student->id,
-            'completed_at' => '2026-11-20 08:00:00',
+            'due_at' => $date.' 00:00:00',
         ]);
     }
 
@@ -159,87 +159,97 @@ class StudentHomeworkTest extends TestCase
         $this->actingAs($otherUser)->get($this->url())->assertForbidden();
     }
 
-    public function test_hoc_sinh_thay_bai_sap_den_han_va_bai_qua_han(): void
+    public function test_hoc_sinh_thay_muc_sap_toi_va_muc_da_qua(): void
     {
-        $this->homework('Bai sap han', '2026-11-27 17:00:00');
-        $this->homework('Bai qua han', '2026-11-20 17:00:00');
+        $this->homework('Muc sap toi', '2026-11-27');
+        $this->homework('Muc da qua', '2026-11-20');
 
         $response = $this->actingAs($this->studentUser)->get($this->url());
 
         $response->assertOk()
             ->assertViewIs('student.homework')
-            ->assertSee('Bài tập của lớp 12A1')
-            ->assertSee('Bai sap han')
-            ->assertSee('Hạn 27/11/2026 17:00')
-            ->assertSee('Mo ta Bai sap han')
-            ->assertSee('Bai qua han')
-            ->assertSee('Hạn 20/11/2026 17:00');
+            ->assertSee('Giáo viên báo cho lớp 12A1')
+            ->assertSee('Muc sap toi')
+            ->assertSee('27/11/2026')
+            ->assertSee('Mo ta Muc sap toi')
+            ->assertSee('Muc da qua')
+            ->assertSee('20/11/2026')
+            ->assertSee('Đã qua (1 ngày)');
         $this->assertCount(1, $response->viewData('homework')['upcoming']);
-        $this->assertCount(1, $response->viewData('homework')['overdue']);
+        $this->assertCount(1, $response->viewData('homework')['past']);
     }
 
-    public function test_bai_sap_den_han_da_hoan_thanh_hien_nhan_chu(): void
+    public function test_hien_nhan_loai_va_tiet(): void
     {
-        $this->complete($this->homework('Bai da xong', '2026-11-27 17:00:00'));
+        $period = Period::forceCreate([
+            'school_id' => $this->school->id,
+            'number' => 2,
+            'start_time' => '07:50:00',
+            'end_time' => '08:35:00',
+        ]);
+        $this->homework('Kiem tra 15 phut', '2026-11-27', kind: HomeworkKind::Test, period: $period);
 
         $this->actingAs($this->studentUser)
             ->get($this->url())
             ->assertOk()
-            ->assertSee('Bai da xong')
-            ->assertSee('Đã hoàn thành');
+            ->assertSee('Kiem tra 15 phut')
+            ->assertSee('Kiểm tra')
+            ->assertSee('Tiết 2 · 07:50–08:35');
     }
 
-    public function test_bai_chua_hoan_thanh_thi_khong_co_nhan_da_hoan_thanh(): void
+    public function test_ngay_hom_nay_co_huy_hieu_hom_nay(): void
     {
-        $this->homework('Bai chua xong', '2026-11-27 17:00:00');
+        $this->homework('Muc hom nay', '2026-11-24');
 
         $this->actingAs($this->studentUser)
             ->get($this->url())
             ->assertOk()
-            ->assertDontSee('Đã hoàn thành');
+            ->assertSee('Muc hom nay')
+            ->assertSee('Hôm nay');
     }
 
-    public function test_bai_qua_han_da_hoan_thanh_khong_hien(): void
+    public function test_khong_con_nhan_da_hoan_thanh_va_da_qua_han(): void
     {
-        $this->complete($this->homework('Bai qua han da xong', '2026-11-20 17:00:00'));
-
-        $response = $this->actingAs($this->studentUser)->get($this->url());
-
-        $response->assertOk()
-            ->assertDontSee('Bai qua han da xong')
-            ->assertSee('Bạn không có bài tập nào quá hạn chưa hoàn thành.');
-    }
-
-    public function test_khong_co_bai_tap_thi_bao_nhe_nhang(): void
-    {
-        $this->actingAs($this->studentUser)
-            ->get($this->url())
-            ->assertOk()
-            ->assertSee('Hiện không có bài tập nào sắp đến hạn.')
-            ->assertSee('Bạn không có bài tập nào quá hạn chưa hoàn thành.');
-    }
-
-    public function test_khong_hien_bai_tap_cua_lop_khac(): void
-    {
-        $this->homework('Bai lop khac', '2026-11-27 17:00:00', $this->classNamed('12A2'));
+        $this->homework('Muc sap toi', '2026-11-27');
+        $this->homework('Muc da qua', '2026-11-20');
 
         $this->actingAs($this->studentUser)
             ->get($this->url())
             ->assertOk()
-            ->assertDontSee('Bai lop khac');
+            ->assertDontSee('Đã hoàn thành')
+            ->assertDontSee('Đã quá hạn');
     }
 
-    public function test_phu_huynh_thay_bai_tap_cua_con(): void
+    public function test_khong_co_muc_nao_thi_bao_nhe_nhang_va_khong_hien_phan_da_qua(): void
     {
-        $this->homework('Bai sap han', '2026-11-27 17:00:00');
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('Chưa có lịch bài tập hoặc kiểm tra sắp tới.')
+            ->assertDontSee('Đã qua (');
+    }
+
+    public function test_khong_hien_muc_cua_lop_khac(): void
+    {
+        $this->homework('Muc lop khac', '2026-11-27', $this->classNamed('12A2'));
+
+        $this->actingAs($this->studentUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertDontSee('Muc lop khac');
+    }
+
+    public function test_phu_huynh_thay_muc_cua_con(): void
+    {
+        $this->homework('Muc sap toi', '2026-11-27');
 
         $this->actingAs($this->guardianUser)
             ->get($this->url())
             ->assertOk()
-            ->assertSee('Bai sap han');
+            ->assertSee('Muc sap toi');
     }
 
-    public function test_menu_bai_tap_tro_toi_route_that_va_duoc_danh_dau_dang_xem(): void
+    public function test_menu_tro_toi_route_that_duoc_danh_dau_dang_xem_va_doi_ten(): void
     {
         $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
 
@@ -247,5 +257,6 @@ class StudentHomeworkTest extends TestCase
             '/href="'.preg_quote($this->url(), '/').'"\s+aria-current="page"/',
             $content,
         );
+        $this->assertStringContainsString('Lịch bài tập &amp; kiểm tra', $content);
     }
 }

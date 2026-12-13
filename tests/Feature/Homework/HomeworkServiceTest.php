@@ -2,24 +2,26 @@
 
 namespace Tests\Feature\Homework;
 
+use App\Enums\HomeworkKind;
 use App\Enums\SubjectType;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
 use App\Models\Homework;
-use App\Models\HomeworkStatus;
+use App\Models\Period;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Services\Homework\HomeworkDay;
 use App\Services\Homework\HomeworkService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /**
- * Bài tập của lớp: chia sắp đến hạn / đã quá hạn, cờ hoàn thành, đúng lớp, đúng năm học.
+ * Lịch bài tập và kiểm tra của lớp: gom theo ngày, sắp tới / đã qua, thứ tự trong ngày, đúng lớp, đúng năm học.
  * Dùng thời điểm cố định 2026-11-24 10:00, không phụ thuộc ngày máy.
  */
 class HomeworkServiceTest extends TestCase
@@ -108,125 +110,135 @@ class HomeworkServiceTest extends TestCase
         return $student;
     }
 
-    private function homework(string $title, string $dueAt, ?SchoolClass $class = null): Homework
+    private function period(int $number, string $start, string $end): Period
     {
+        return Period::forceCreate([
+            'school_id' => $this->school->id,
+            'number' => $number,
+            'start_time' => $start,
+            'end_time' => $end,
+        ]);
+    }
+
+    private function homework(
+        string $title,
+        string $date,
+        ?SchoolClass $class = null,
+        HomeworkKind $kind = HomeworkKind::Homework,
+        ?Period $period = null,
+    ): Homework {
         return Homework::forceCreate([
             'school_id' => $this->school->id,
             'class_id' => ($class ?? $this->class)->id,
             'subject_id' => $this->math->id,
             'teacher_id' => $this->teacher->id,
+            'kind' => $kind,
+            'period_id' => $period?->id,
             'title' => $title,
-            'description' => 'Lam bai tap',
-            'due_at' => $dueAt,
+            'description' => 'Ghi chu',
+            'due_at' => $date.' 00:00:00',
         ]);
     }
 
-    private function complete(Homework $homework, ?Student $student = null): void
+    /**
+     * @param list<HomeworkDay> $days
+     * @return list<string> "Y-m-d:tieu de,tieu de" cho từng ngày
+     */
+    private function summary(array $days): array
     {
-        HomeworkStatus::forceCreate([
-            'homework_id' => $homework->id,
-            'student_id' => ($student ?? $this->student)->id,
-            'completed_at' => '2026-11-20 08:00:00',
-        ]);
-    }
-
-    /** @param list<\App\Services\Homework\HomeworkItem> $items */
-    private function titles(array $items): array
-    {
-        return array_map(fn ($item): string => $item->title, $items);
+        return array_map(
+            fn (HomeworkDay $day): string => $day->date->format('Y-m-d').':'.implode(',', array_map(fn ($item): string => $item->title, $day->items)),
+            $days,
+        );
     }
 
     // ---------------------------------------------------------------- kiểm tra
 
-    public function test_chia_sap_den_han_va_qua_han_dung_thu_tu(): void
+    public function test_chia_sap_toi_va_da_qua_dung_thu_tu(): void
     {
-        $this->homework('A', '2026-11-27 17:00:00');
-        $this->homework('B', '2026-11-25 08:00:00');
-        $this->homework('C', '2026-11-20 08:00:00');
-        $this->homework('D', '2026-11-10 08:00:00');
+        $this->homework('A', '2026-11-27');
+        $this->homework('B', '2026-11-25');
+        $this->homework('C', '2026-11-20');
+        $this->homework('D', '2026-11-10');
 
         $result = $this->service->forStudent($this->student, $this->now);
 
-        $this->assertSame(['B', 'A'], $this->titles($result['upcoming']));
-        $this->assertSame(['C', 'D'], $this->titles($result['overdue']));
+        $this->assertSame(['2026-11-25:B', '2026-11-27:A'], $this->summary($result['upcoming']));
+        $this->assertSame(['2026-11-20:C', '2026-11-10:D'], $this->summary($result['past']));
     }
 
-    public function test_bai_het_han_dung_luc_hien_tai_van_la_sap_den_han(): void
+    public function test_ngay_hom_nay_van_la_sap_toi(): void
     {
-        $this->homework('A', '2026-11-24 10:00:00');
+        $this->homework('A', '2026-11-24');
+        $this->homework('B', '2026-11-23');
 
         $result = $this->service->forStudent($this->student, $this->now);
 
-        $this->assertSame(['A'], $this->titles($result['upcoming']));
-        $this->assertSame([], $result['overdue']);
+        $this->assertSame(['2026-11-24:A'], $this->summary($result['upcoming']));
+        $this->assertSame(['2026-11-23:B'], $this->summary($result['past']));
     }
 
-    public function test_bai_sap_den_han_da_hoan_thanh_van_hien_kem_co(): void
+    public function test_cac_muc_cung_ngay_gom_chung_va_xep_theo_tiet_roi_den_muc_khong_tiet(): void
     {
-        $done = $this->homework('A', '2026-11-27 17:00:00');
-        $this->homework('B', '2026-11-28 17:00:00');
-        $this->complete($done);
+        $p1 = $this->period(1, '07:00:00', '07:45:00');
+        $p3 = $this->period(3, '09:00:00', '09:45:00');
 
-        $upcoming = $this->service->forStudent($this->student, $this->now)['upcoming'];
-
-        $this->assertSame(['A', 'B'], $this->titles($upcoming));
-        $this->assertTrue($upcoming[0]->completed);
-        $this->assertFalse($upcoming[1]->completed);
-    }
-
-    public function test_bai_qua_han_da_hoan_thanh_khong_hien(): void
-    {
-        $done = $this->homework('A', '2026-11-20 08:00:00');
-        $this->homework('B', '2026-11-21 08:00:00');
-        $this->complete($done);
+        $this->homework('Khong tiet', '2026-11-27');
+        $this->homework('Tiet 3', '2026-11-27', period: $p3);
+        $this->homework('Tiet 1', '2026-11-27', period: $p1);
 
         $result = $this->service->forStudent($this->student, $this->now);
 
-        $this->assertSame(['B'], $this->titles($result['overdue']));
-        $this->assertSame([], $result['upcoming']);
+        $this->assertSame(['2026-11-27:Tiet 1,Tiet 3,Khong tiet'], $this->summary($result['upcoming']));
     }
 
-    public function test_hoan_thanh_cua_hoc_sinh_khac_khong_anh_huong(): void
+    public function test_khong_lay_muc_cua_lop_khac(): void
     {
-        $other = $this->studentIn($this->class, 'HS002');
-        $homework = $this->homework('A', '2026-11-20 08:00:00');
-        $this->complete($homework, $other);
-
-        $this->assertSame(['A'], $this->titles($this->service->forStudent($this->student, $this->now)['overdue']));
-    }
-
-    public function test_khong_lay_bai_tap_cua_lop_khac(): void
-    {
-        $this->homework('A', '2026-11-27 17:00:00', $this->classNamed('12A2'));
+        $this->homework('A', '2026-11-27', $this->classNamed('12A2'));
 
         $result = $this->service->forStudent($this->student, $this->now);
 
         $this->assertSame([], $result['upcoming']);
-        $this->assertSame([], $result['overdue']);
+        $this->assertSame([], $result['past']);
     }
 
     public function test_hoc_sinh_chua_co_lop_hoac_ngoai_nam_hoc_thi_rong(): void
     {
-        $this->homework('A', '2026-11-27 17:00:00');
+        $this->homework('A', '2026-11-27');
         $stray = $this->studentIn(null, 'HS003');
 
-        $expected = ['upcoming' => [], 'overdue' => []];
+        $expected = ['upcoming' => [], 'past' => []];
 
         $this->assertSame($expected, $this->service->forStudent($stray, $this->now));
         $this->assertSame($expected, $this->service->forStudent($this->student, Carbon::parse('2027-08-01')));
     }
 
-    public function test_bai_tap_co_du_thong_tin(): void
+    public function test_muc_co_du_thong_tin_loai_va_tiet(): void
     {
-        $this->homework('Bai 1', '2026-11-27 17:00:00');
+        $period = $this->period(2, '07:50:00', '08:35:00');
+        $this->homework('Kiem tra 15 phut', '2026-11-27', kind: HomeworkKind::Test, period: $period);
 
-        $item = $this->service->forStudent($this->student, $this->now)['upcoming'][0];
+        $item = $this->service->forStudent($this->student, $this->now)['upcoming'][0]->items[0];
 
-        $this->assertSame('Bai 1', $item->title);
-        $this->assertSame('Lam bai tap', $item->description);
+        $this->assertSame('Kiem tra 15 phut', $item->title);
+        $this->assertSame(HomeworkKind::Test, $item->kind);
+        $this->assertSame('Ghi chu', $item->description);
         $this->assertSame('Mon TOAN', $item->subjectName);
         $this->assertSame('Giao vien GV001', $item->teacherName);
-        $this->assertSame('2026-11-27 17:00:00', $item->dueAt->format('Y-m-d H:i:s'));
-        $this->assertFalse($item->completed);
+        $this->assertSame('2026-11-27', $item->dueAt->toDateString());
+        $this->assertSame(2, $item->periodNumber);
+        $this->assertSame('07:50', $item->periodStart);
+        $this->assertSame('08:35', $item->periodEnd);
+    }
+
+    public function test_muc_khong_co_tiet_thi_thong_tin_tiet_la_null(): void
+    {
+        $this->homework('A', '2026-11-27');
+
+        $item = $this->service->forStudent($this->student, $this->now)['upcoming'][0]->items[0];
+
+        $this->assertNull($item->periodNumber);
+        $this->assertNull($item->periodStart);
+        $this->assertNull($item->periodEnd);
     }
 }

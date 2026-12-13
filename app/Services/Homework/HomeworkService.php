@@ -4,23 +4,23 @@ namespace App\Services\Homework;
 
 use App\Models\ClassStudent;
 use App\Models\Homework;
-use App\Models\HomeworkStatus;
 use App\Models\Student;
 use Carbon\CarbonInterface;
 
 /**
- * Bài tập của lớp học sinh (năm học chứa thời điểm $now), chia thành "sắp đến hạn" và "đã quá hạn".
- * - Sắp đến hạn: hạn nộp từ $now trở đi, hạn gần nhất trước, kể cả bài đã hoàn thành (có cờ completed).
- * - Đã quá hạn: hạn nộp trước $now và chưa hoàn thành, bài mới quá hạn trước. Bài quá hạn đã hoàn thành không hiện.
+ * Lịch bài tập và kiểm tra của lớp học sinh (năm học chứa thời điểm $now), gom theo ngày.
+ * - upcoming: từ ngày hôm nay trở đi, ngày gần nhất trước.
+ * - past: trước ngày hôm nay, ngày mới nhất trước (trang hiển thị thu gọn ở cuối).
+ * Trong một ngày: mục có tiết xếp theo số tiết, mục không có tiết xếp cuối.
  * Chỉ đọc. Không kiểm quyền: quyền xem do route (can:view,student).
  */
 final class HomeworkService
 {
-    /** @return array{upcoming: list<HomeworkItem>, overdue: list<HomeworkItem>} */
+    /** @return array{upcoming: list<HomeworkDay>, past: list<HomeworkDay>} */
     public function forStudent(Student $student, ?CarbonInterface $now = null): array
     {
         $now ??= now();
-        $empty = ['upcoming' => [], 'overdue' => []];
+        $empty = ['upcoming' => [], 'past' => []];
 
         $classId = ClassStudent::query()
             ->where('student_id', $student->id)
@@ -35,47 +35,54 @@ final class HomeworkService
 
         $homeworks = Homework::query()
             ->where('class_id', $classId)
+            ->with([
+                'subject:id,name',
+                'teacher:id,full_name',
+                'period:id,number,start_time,end_time',
+            ])
             ->orderBy('due_at')
-            ->with(['subject:id,name', 'teacher:id,full_name'])
+            ->orderBy('id')
             ->get();
 
         if ($homeworks->isEmpty()) {
             return $empty;
         }
 
-        $done = HomeworkStatus::query()
-            ->where('student_id', $student->id)
-            ->whereIn('homework_id', $homeworks->modelKeys())
-            ->whereNotNull('completed_at')
-            ->pluck('homework_id')
-            ->flip();
-
+        $today = $now->copy()->startOfDay();
         $upcoming = [];
-        $overdue = [];
+        $past = [];
 
-        foreach ($homeworks as $homework) {
-            $completed = $done->has($homework->id);
+        foreach ($homeworks->groupBy(fn (Homework $homework): string => $homework->due_at->format('Y-m-d')) as $items) {
+            $sorted = $items
+                ->sortBy(fn (Homework $homework): int => $homework->period?->number ?? PHP_INT_MAX)
+                ->values();
 
-            if ($homework->due_at->gte($now)) {
-                $upcoming[] = $this->item($homework, $completed);
-            } elseif (! $completed) {
-                $overdue[] = $this->item($homework, false);
+            $date = $sorted->first()->due_at->copy()->startOfDay();
+            $day = new HomeworkDay($date, $sorted->map(fn (Homework $homework): HomeworkItem => $this->item($homework))->all());
+
+            if ($date->gte($today)) {
+                $upcoming[] = $day;
+            } else {
+                $past[] = $day;
             }
         }
 
-        return ['upcoming' => $upcoming, 'overdue' => array_reverse($overdue)];
+        return ['upcoming' => $upcoming, 'past' => array_reverse($past)];
     }
 
-    private function item(Homework $homework, bool $completed): HomeworkItem
+    private function item(Homework $homework): HomeworkItem
     {
         return new HomeworkItem(
             $homework->id,
+            $homework->kind,
             $homework->title,
             $homework->description,
             $homework->subject->name,
             $homework->teacher->full_name,
             $homework->due_at,
-            $completed,
+            $homework->period?->number,
+            $homework->period ? substr((string) $homework->period->start_time, 0, 5) : null,
+            $homework->period ? substr((string) $homework->period->end_time, 0, 5) : null,
         );
     }
 }

@@ -8,7 +8,7 @@ use App\Services\Homework\HomeworkService;
 use Illuminate\View\View;
 
 /**
- * Trang Bài tập của học sinh (chỉ đọc): sắp đến hạn và đã quá hạn.
+ * Trang "Lịch bài tập & kiểm tra" của học sinh (chỉ đọc): các mục sắp tới và đã qua, gom theo ngày.
  * Quyền xem do route (EnsureRole + can:view,student). Không tính gì ở đây: dữ liệu do HomeworkService.
  */
 final class StudentHomeworkController extends Controller

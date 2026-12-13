@@ -2,39 +2,39 @@
 
 namespace Database\Seeders;
 
+use App\Enums\HomeworkKind;
 use App\Models\AcademicYear;
-use App\Models\ClassStudent;
 use App\Models\Homework;
+use App\Models\Period;
 use App\Models\SchoolClass;
-use App\Models\Student;
 use App\Models\TeachingAssignment;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * DỮ LIỆU MẪU: bài tập của 12 lớp năm học đang chạy (mỗi lớp 8 bài: 4 còn hạn, 4 đã quá hạn)
- * kèm trạng thái hoàn thành của học sinh. HS001 (student_code 001) không hoàn thành bài quá hạn nào.
- * Hạn nộp tính theo ngày chạy seeder. Chạy lại được: xóa bài tập cũ của các lớp rồi nạp lại.
- * Chạy sau AcademicSeeder và PeopleSeeder.
+ * DỮ LIỆU MẪU: báo lịch của 12 lớp năm học đang chạy (mỗi lớp 8 mục: 4 sắp tới, 4 đã qua).
+ * Mỗi mục có loại (bài tập về nhà, kiểm tra, khác) và có thể có tiết; hạn là 00:00 của ngày.
+ * Ngày tính theo ngày chạy seeder. Chạy lại được: xóa báo lịch cũ của các lớp rồi nạp lại.
+ * Chạy sau AcademicSeeder, PeopleSeeder và bảng tiết (periods).
  */
 class HomeworkSeeder extends Seeder
 {
     private const SUBJECTS_PER_CLASS = 4;
 
-    /** Mỗi môn một bài còn hạn: [số ngày nữa đến hạn, tiêu đề, mô tả]. */
+    /** Mỗi môn một mục sắp tới: [số ngày nữa, loại, nội dung, ghi chú]. */
     private const UPCOMING = [
-        [7, 'ôn tập chương', 'Làm các bài ôn tập cuối chương trong sách giáo khoa, trình bày đầy đủ các bước.'],
-        [14, 'chuẩn bị bài mới', 'Đọc trước bài tiếp theo và ghi lại ít nhất 3 câu hỏi cần trao đổi trên lớp.'],
-        [21, 'bài tập nhóm', 'Làm theo nhóm 4 người, mỗi nhóm nộp một bản và ghi rõ phần việc của từng bạn.'],
-        [28, 'đề cương cuối kỳ', 'Soạn đề cương ôn tập cuối học kỳ, tóm tắt kiến thức chính và các dạng bài thường gặp.'],
+        [3, HomeworkKind::Test, 'kiểm tra 15 phút', 'Ôn các bài đã học trong tuần, mang giấy kiểm tra.'],
+        [7, HomeworkKind::Homework, 'ôn tập chương', 'Làm các bài ôn tập cuối chương trong sách giáo khoa.'],
+        [14, HomeworkKind::Other, 'chuẩn bị bài mới', 'Đọc trước bài tiếp theo và ghi lại 3 câu hỏi cần trao đổi.'],
+        [21, HomeworkKind::Homework, 'bài tập nhóm', 'Làm theo nhóm 4 người, mỗi nhóm nộp một bản.'],
     ];
 
-    /** Mỗi môn một bài đã quá hạn: [số ngày đã qua hạn, tiêu đề, mô tả]. */
-    private const OVERDUE = [
-        [3, 'làm lại bài kiểm tra', 'Sửa các câu làm sai trong bài kiểm tra gần nhất và giải thích vì sao sai.'],
-        [7, 'phiếu luyện tập', 'Hoàn thành phiếu luyện tập đã phát trên lớp.'],
-        [14, 'tóm tắt bài học', 'Tóm tắt bài học bằng sơ đồ tư duy, trình bày trong một trang giấy.'],
-        [21, 'câu hỏi củng cố', 'Trả lời các câu hỏi củng cố ở cuối bài, viết ngắn gọn bằng lời của mình.'],
+    /** Mỗi môn một mục đã qua: [số ngày đã qua, loại, nội dung, ghi chú]. */
+    private const PAST = [
+        [2, HomeworkKind::Homework, 'làm lại bài kiểm tra', 'Sửa các câu làm sai và giải thích vì sao sai.'],
+        [6, HomeworkKind::Test, 'kiểm tra 45 phút', 'Kiểm tra giữa kỳ, phạm vi các chương đã học.'],
+        [13, HomeworkKind::Other, 'nộp phiếu luyện tập', 'Nộp phiếu luyện tập đã phát trên lớp.'],
+        [20, HomeworkKind::Homework, 'tóm tắt bài học', 'Tóm tắt bài học bằng sơ đồ tư duy trong một trang giấy.'],
     ];
 
     public function run(): void
@@ -55,15 +55,12 @@ class HomeworkSeeder extends Seeder
 
         Homework::whereIn('class_id', $classes->modelKeys())->delete();
 
-        $firstStudentId = Student::orderBy('student_code')->value('id');
-        $now = now();
-        $statuses = [];
+        // Số tiết -> id tiết, theo từng trường.
+        $periodIds = Period::query()->get(['id', 'school_id', 'number'])
+            ->groupBy('school_id')
+            ->map(fn ($periods) => $periods->pluck('id', 'number')->all());
 
         foreach ($classes as $class) {
-            $studentIds = ClassStudent::where('class_id', $class->id)
-                ->where('academic_year_id', $year->id)
-                ->pluck('student_id');
-
             $assignments = TeachingAssignment::with('subject:id,name')
                 ->where('class_id', $class->id)
                 ->orderBy('subject_id')
@@ -73,46 +70,28 @@ class HomeworkSeeder extends Seeder
             foreach ($assignments->values() as $index => $assignment) {
                 $subject = $assignment->subject->name;
 
-                [$daysAhead, $upcomingTitle, $upcomingDescription] = self::UPCOMING[$index];
-                [$daysAgo, $overdueTitle, $overdueDescription] = self::OVERDUE[$index];
-
                 $plans = [
-                    [$upcomingTitle, $upcomingDescription, today()->addDays($daysAhead)->setTime(17, 0), false],
-                    [$overdueTitle, $overdueDescription, today()->subDays($daysAgo)->setTime(17, 0), true],
+                    [...self::UPCOMING[$index], today()->addDays(self::UPCOMING[$index][0])],
+                    [...self::PAST[$index], today()->subDays(self::PAST[$index][0])],
                 ];
 
-                foreach ($plans as [$title, $description, $dueAt, $overdue]) {
-                    $homework = Homework::create([
+                foreach ($plans as $planIndex => [, $kind, $title, $note, $date]) {
+                    // Mục thứ 1 và thứ 3 của mỗi môn gắn tiết (1 đến 5), các mục còn lại không có tiết.
+                    $number = ($planIndex + $index) % 2 === 0 ? (($index + $planIndex) % 5) + 1 : null;
+
+                    Homework::create([
                         'school_id' => $class->school_id,
                         'class_id' => $class->id,
                         'subject_id' => $assignment->subject_id,
                         'teacher_id' => $assignment->teacher_id,
-                        'title' => "Bài tập {$subject}: {$title}",
-                        'description' => $description,
-                        'due_at' => $dueAt,
+                        'kind' => $kind,
+                        'period_id' => $number === null ? null : ($periodIds[$class->school_id][$number] ?? null),
+                        'title' => ucfirst("{$title} môn {$subject}"),
+                        'description' => $note,
+                        'due_at' => $date->copy()->startOfDay(),
                     ]);
-
-                    foreach ($studentIds as $studentId) {
-                        if ($overdue && $studentId === $firstStudentId) {
-                            continue;
-                        }
-
-                        if (($studentId + $homework->id) % 3 === 0) {
-                            $statuses[] = [
-                                'homework_id' => $homework->id,
-                                'student_id' => $studentId,
-                                'completed_at' => $now->copy()->subDay()->toDateTimeString(),
-                                'created_at' => $now,
-                                'updated_at' => $now,
-                            ];
-                        }
-                    }
                 }
             }
-        }
-
-        foreach (array_chunk($statuses, 500) as $chunk) {
-            DB::table('homework_statuses')->insert($chunk);
         }
     }
 }
