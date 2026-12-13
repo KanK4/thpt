@@ -48,6 +48,7 @@ body{margin:0;padding:0;min-height:100dvh}
 .auth-card .note{margin-top:var(--s4);font-size:.8125rem;color:var(--muted)}
 @media(max-width:420px){.auth-card{padding:24px 20px}}
 
+
 === FILE: public\css\design.css
 /* Bộ thiết kế chung (Thẻ 11). Nạp TRƯỚC student.css / teacher.css / auth.css. */
 :root{--chip:#eceff5;--chip-h:#e1e5ee;--bar-warn:#d97706;--bg:#f3f6fd;--surface:#fff;--text:#18203a;--muted:#595959;--line:#e1e6f2;--primary:#2c4fd9;--primary-d:#1b359e;--on-primary:#fff;--soft:rgba(44,79,217,.1);--ok:#0f6b3d;--ok-bg:#e3f6ec;--red:#b42318;--red-bg:#fef3f2;--amber:#7a4f00;--amber-bg:#fff3d6;--blue:#1d4ed8;--blue-bg:#e8f0ff;--shadow:0 1px 2px rgba(20,30,70,.06),0 10px 28px rgba(20,30,70,.06);
@@ -2740,7 +2741,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 
       <form method="POST" action="{{ route('logout') }}">
         @csrf
-        <button class="btn-outline" type="submit">Đăng xuất</button>
+        <button class="btn-primary" type="submit">Đăng xuất</button>
       </form>
     </div>
   </div>
@@ -3107,7 +3108,7 @@ document.querySelectorAll('.toggle-password').forEach((button) => {
 
         <form method="POST" action="{{ route('logout') }}">
           @csrf
-          <button class="btn-outline" type="submit">Đăng xuất</button>
+          <button class="btn-primary" type="submit">Đăng xuất</button>
         </form>
       @else
         <a class="btn-primary btn-link" href="{{ route('login') }}">Đến trang đăng nhập</a>

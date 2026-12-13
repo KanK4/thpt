@@ -15,7 +15,7 @@
 
         <form method="POST" action="{{ route('logout') }}">
           @csrf
-          <button class="btn-outline" type="submit">Đăng xuất</button>
+          <button class="btn-primary" type="submit">Đăng xuất</button>
         </form>
       @else
         <a class="btn-primary btn-link" href="{{ route('login') }}">Đến trang đăng nhập</a>
