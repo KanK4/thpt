@@ -81,4 +81,16 @@ class User extends Authenticatable
 
         return route('profile.avatar.show', ['v' => substr(pathinfo($this->avatar_path, PATHINFO_FILENAME), 0, 8)]);
     }
+
+    /** Chữ cái đầu của họ và tên, dùng cho avatar khi chưa có ảnh. */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim($this->full_name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if ($words === []) {
+            return '';
+        }
+
+        return mb_strtoupper(mb_substr($words[0], 0, 1).(count($words) > 1 ? mb_substr($words[array_key_last($words)], 0, 1) : ''));
+    }
 }

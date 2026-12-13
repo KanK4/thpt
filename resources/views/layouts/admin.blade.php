@@ -44,6 +44,7 @@
       @include('partials.theme-toggle')
       <details class="tch-user-menu">
         <summary class="tch-user-chip">
+          @include('partials.avatar', ['user' => auth()->user(), 'initials' => auth()->user()->initials(), 'class' => 'tch-user-avatar', 'px' => 28])
           <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
           <span class="tch-user-role">{{ auth()->user()->role->label() }}</span>
         </summary>
