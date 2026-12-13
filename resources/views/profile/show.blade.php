@@ -82,16 +82,24 @@
       <div class="avatar-box">
         <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data">
           @csrf
-          <label class="ds-label" for="avatar">Ảnh đại diện</label>
-          <input class="ds-input" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note" @if ($errors->has('avatar')) aria-invalid="true" @endif>
+          <span class="ds-label">Ảnh đại diện</span>
+          <input class="avatar-file sr" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note avatar-name" @if ($errors->has('avatar')) aria-invalid="true" @endif>
+          <div class="avatar-pick">
+            <label class="ds-btn ds-btn--outline ds-btn--sm" for="avatar">Chọn ảnh</label>
+            <span class="avatar-name" id="avatar-name" data-avatar-name>Chưa chọn ảnh</span>
+          </div>
           <p class="note" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
-          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Tải ảnh lên</button>
+          <div class="avatar-actions">
+            <button class="ds-btn ds-btn--primary ds-btn--sm" type="submit">Tải ảnh lên</button>
+            @if ($avatarUrl)
+              <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" form="avatar-delete">Xóa ảnh</button>
+            @endif
+          </div>
         </form>
         @if ($avatarUrl)
-          <form method="POST" action="{{ route('profile.avatar.destroy') }}" onsubmit="return confirm('Xóa ảnh đại diện? Avatar sẽ quay về chữ cái.');">
+          <form id="avatar-delete" method="POST" action="{{ route('profile.avatar.destroy') }}" onsubmit="return confirm('Xóa ảnh đại diện? Avatar sẽ quay về chữ cái.');">
             @csrf
             @method('DELETE')
-            <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit">Xóa ảnh</button>
           </form>
         @endif
       </div>
@@ -172,6 +180,7 @@
 @if ($plain)
   @push('scripts')
     <script src="{{ asset('js/password-toggle.js') }}"></script>
+    <script src="{{ asset('js/avatar-picker.js') }}"></script>
   @endpush
 @endif
 @endsection

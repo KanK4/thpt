@@ -66,6 +66,8 @@ class AvatarViewTest extends TestCase
         $this->assertStringContainsString('action="'.route('profile.avatar.store').'"', $content);
         $this->assertStringContainsString('enctype="multipart/form-data"', $content);
         $this->assertStringContainsString('name="avatar"', $content);
+                $this->assertStringContainsString('>Chọn ảnh</label>', $content);
+        $this->assertStringContainsString('Chưa chọn ảnh', $content);
         $this->assertStringContainsString('aria-hidden="true">NA</span>', $content);
         $this->assertStringNotContainsString('class="av has-img"', $content);
         $this->assertStringNotContainsString('Xóa ảnh', $content);

@@ -577,7 +577,10 @@ main .password-field input[type="password"],main .password-field input[type="tex
 .avatar-box{display:grid;gap:var(--s3);justify-items:start;margin-bottom:var(--s4);padding:var(--s4);border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--chip)}
 .avatar-box form{margin:0}
 .avatar-form{display:grid;gap:var(--s2);justify-items:start;width:100%}
-.avatar-form .ds-input{max-width:none}
-.avatar-form input[type="file"]{height:auto;padding:8px 12px;cursor:pointer}
-.avatar-form input[type="file"]::file-selector-button{margin-right:var(--s3);padding:6px 14px;border:0;border-radius:10px;background:var(--soft);color:var(--primary);font:inherit;font-weight:600;cursor:pointer}
 .avatar-form .note{margin:0}
+.avatar-pick{display:flex;align-items:center;gap:var(--s3);min-width:0;max-width:100%}
+.avatar-pick label{cursor:pointer}
+.avatar-file:focus-visible+.avatar-pick label{outline:3px solid var(--primary);outline-offset:2px}
+.avatar-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);color:var(--muted)}
+.avatar-name[data-error="true"]{color:var(--red);font-weight:600;white-space:normal}
+.avatar-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}

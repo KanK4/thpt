@@ -16,7 +16,7 @@ Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố đi
 - Giao diện hai trang này mới ở mức dùng được, chưa duyệt (xem docs\GIAO_DIEN.txt).
 
 ### Việc kế tiếp
-- Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Bài tập, Tổ hợp xét tuyển, Cá nhân, Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
+- Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
 - Nghiệm thu tay Thẻ 11 (score-sheet.js, chế độ tối, ba vai trò ở máy tính và điện thoại).
 - Việc tách riêng trong docs\GIAO_DIEN.txt (dữ liệu mẫu năm 2024-2025, test tắt JavaScript, bộ lọc năm học).
 - Tùy chọn: dọn `HomeworkStatus`, `homework_statuses`, `isOverdue()` nếu chắc không dùng nữa (cần migration xóa bảng).
