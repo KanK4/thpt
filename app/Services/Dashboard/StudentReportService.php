@@ -13,8 +13,8 @@ use App\Services\Grading\GradeCalculator;
 use Illuminate\Support\Collection;
 
 /**
- * Tính ĐTB từng môn và ĐTB chung theo từng học kỳ của một học sinh, chỉ từ điểm ĐÃ CÔNG BỐ.
- * Mọi phép tính điểm đi qua GradeCalculator. Không kiểm quyền: quyền xem do route (can:view,student).
+ * Tính ĐTB từng môn và ĐTB chung theo từng học kỳ, chỉ từ điểm ĐÃ CÔNG BỐ.
+ * Mọi phép tính điểm đi qua GradeCalculator. Không kiểm quyền: người gọi tự kiểm.
  */
 final class StudentReportService
 {
@@ -23,57 +23,86 @@ final class StudentReportService
      */
     public function reports(Student $student): array
     {
+        return $this->reportsForMany([$student])[$student->id];
+    }
+
+    /**
+     * Như reports() nhưng cho nhiều học sinh, số câu truy vấn không tăng theo sĩ số.
+     *
+     * @param iterable<Student> $students
+     * @return array<int, list<SemesterReport>> theo id học sinh; em chưa có điểm thì mảng rỗng
+     */
+    public function reportsForMany(iterable $students): array
+    {
+        $result = [];
+
+        foreach ($students as $student) {
+            $result[$student->id] = [];
+        }
+
+        if ($result === []) {
+            return [];
+        }
+
         $scores = Score::query()
             ->published()
-            ->where('student_id', $student->id)
+            ->whereIn('student_id', array_keys($result))
             ->whereHas('subject', fn ($query) => $query->where('type', SubjectType::Scored->value))
             ->with(['subject:id,name', 'semester.academicYear'])
             ->get();
 
         if ($scores->isEmpty()) {
-            return [];
+            return $result;
         }
 
-        $semesters = $scores->pluck('semester')
-            ->unique('id')
-            ->sortBy(fn (Semester $semester): string => sprintf(
-                '%s-%02d',
-                $semester->academicYear->start_date->toDateString(),
-                $semester->number,
-            ))
-            ->values();
-
-        // Khối lớp của học sinh theo từng năm học.
-        $gradeByYear = ClassStudent::query()
-            ->where('student_id', $student->id)
-            ->whereIn('academic_year_id', $semesters->pluck('academic_year_id')->unique()->all())
+        // Khối lớp của từng học sinh theo từng năm học.
+        $classRows = ClassStudent::query()
+            ->whereIn('student_id', array_keys($result))
+            ->whereIn('academic_year_id', $scores->pluck('semester.academic_year_id')->unique()->values()->all())
             ->with('schoolClass:id,grade_level')
-            ->get()
-            ->mapWithKeys(fn (ClassStudent $row): array => [$row->academic_year_id => $row->schoolClass->grade_level]);
+            ->get();
 
         // Số tiết cả năm theo "môn-khối", để biết mỗi học kỳ cần bao nhiêu cột TX.
         $levels = SubjectLevel::query()
-            ->whereIn('subject_id', $scores->pluck('subject_id')->unique()->all())
-            ->whereIn('grade_level', $gradeByYear->unique()->values()->all())
+            ->whereIn('subject_id', $scores->pluck('subject_id')->unique()->values()->all())
+            ->whereIn('grade_level', $classRows->pluck('schoolClass.grade_level')->unique()->values()->all())
             ->get()
             ->mapWithKeys(fn (SubjectLevel $level): array => [$level->subject_id.'-'.$level->grade_level => $level->periods_per_year]);
 
-        $scoresBySemester = $scores->groupBy('semester_id');
+        $rowsByStudent = $classRows->groupBy('student_id');
         $calculator = GradeCalculator::fromConfig();
 
-        return $semesters
-            ->map(fn (Semester $semester): SemesterReport => $this->report(
-                $semester,
-                $gradeByYear[$semester->academic_year_id] ?? null,
-                $scoresBySemester[$semester->id],
-                $levels,
-                $calculator,
-            ))
-            ->all();
+        foreach ($scores->groupBy('student_id') as $studentId => $studentScores) {
+            $semesters = $studentScores->pluck('semester')
+                ->unique('id')
+                ->sortBy(fn (Semester $semester): string => sprintf(
+                    '%s-%02d',
+                    $semester->academicYear->start_date->toDateString(),
+                    $semester->number,
+                ))
+                ->values();
+
+            $gradeByYear = $rowsByStudent->get($studentId, collect())
+                ->mapWithKeys(fn (ClassStudent $row): array => [$row->academic_year_id => $row->schoolClass->grade_level]);
+
+            $scoresBySemester = $studentScores->groupBy('semester_id');
+
+            $result[$studentId] = $semesters
+                ->map(fn (Semester $semester): SemesterReport => $this->report(
+                    $semester,
+                    $gradeByYear[$semester->academic_year_id] ?? null,
+                    $scoresBySemester[$semester->id],
+                    $levels,
+                    $calculator,
+                ))
+                ->all();
+        }
+
+        return $result;
     }
 
     /**
-     * @param Collection<int, Score> $scores điểm đã công bố của học sinh trong học kỳ này
+     * @param Collection<int, Score> $scores điểm đã công bố của một học sinh trong học kỳ này
      * @param Collection<string, int> $levels số tiết theo "môn-khối"
      */
     private function report(

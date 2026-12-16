@@ -49,10 +49,20 @@ return [
         'pass_score' => '5.0',         // ngưỡng đạt của môn (cần xác nhận)
         'near_pass_margin' => '0.5',   // trong khoảng này so với ngưỡng đạt là "gần ngưỡng"
     ],
+
     // Giới hạn khi học sinh tự đặt mục tiêu và chọn tổ hợp (Thẻ 6). GIÁ TRỊ TẠM, chờ duyệt.
     'goals' => [
         'min' => '1.0',          // mục tiêu thấp nhất cho phép
         'max' => '10.0',         // mục tiêu cao nhất cho phép
         'max_combinations' => 3, // số tổ hợp tối đa mỗi học sinh
     ],
+
+    // Xếp loại kết quả học tập theo Thông tư 22/2021/TT-BGDĐT (theo GVCN.md mục 7). GIÁ TRỊ TẠM, chờ duyệt.
+    'academic_rating' => [
+        'min_scored_subjects' => 6, // cần ít nhất ngần này môn tính điểm đạt mức "strong"
+        'tot' => ['min' => '6.5', 'strong' => '8.0'],
+        'kha' => ['min' => '5.0', 'strong' => '6.5'],
+        'dat' => ['min' => '3.5', 'strong' => '5.0'],
+    ],
+
 ];
