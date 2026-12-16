@@ -212,6 +212,12 @@ GIÁO VIÊN
 --- Bảng điểm --- Trạng thái: Chưa xem
 --- Thu hồi công bố --- Trạng thái: Chưa xem
 
+--- Lớp chủ nhiệm (nhóm A) --- Trạng thái: Đã duyệt (người dùng bảo làm tiếp, 16/12/2026)
+Làm đúng 5 ý đề xuất ở GVCN.md mục 2, ba chỗ khác:
+ - Bộ lọc: chỉ có học kỳ (năm học luôn là năm hiện tại), dùng nav-pills giống trang Nhập điểm, vì partial filter-dropdown nằm trong student.css mà layout giáo viên không nạp.
+ - Biểu đồ: thanh ngang bằng Bootstrap progress, có nhãn chữ và số lượng, không dùng Chart.js. Dùng được khi tắt JS, theo chế độ tối tự động.
+ - Chưa có nút "Xem điểm" ở bảng cần quan tâm: route student.scores chặn giáo viên. Xem điểm từng em làm ở nhóm B (ma trận điểm).
+
 ==================================================
 QUẢN TRỊ
 ==================================================

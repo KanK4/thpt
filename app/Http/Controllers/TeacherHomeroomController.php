@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SchoolClass;
+use App\Services\Homeroom\ClassAlertService;
+use App\Services\Homeroom\ClassReportService;
+use App\Services\Homeroom\HomeroomClassService;
+use App\Services\Scores\SemesterResolver;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Dashboard "Lớp chủ nhiệm" của giáo viên. Vai trò do route (EnsureRole), quyền trên từng lớp
+ * do SchoolClassPolicy::manageHomeroom (can:manageHomeroom,schoolClass). Học kỳ chỉ nhận trong danh sách của SemesterResolver.
+ */
+final class TeacherHomeroomController extends Controller
+{
+    public function __construct(
+        private readonly HomeroomClassService $homeroom,
+        private readonly SemesterResolver $semesters,
+        private readonly ClassReportService $reports,
+        private readonly ClassAlertService $alerts,
+    ) {}
+
+    /** Chuyển tới lớp chủ nhiệm đầu tiên; không chủ nhiệm lớp nào thì 403. */
+    public function index(Request $request): RedirectResponse
+    {
+        $class = $this->homeroom->classesFor($request->user())->first();
+
+        abort_if($class === null, 403);
+
+        return redirect()->route('teacher.homeroom.show', $class);
+    }
+
+    public function show(Request $request, SchoolClass $schoolClass): View
+    {
+        $semesters = $this->semesters->forSchool($request->user()->school_id);
+        $semester = $this->semesters->pick($semesters, $request->integer('semester') ?: null);
+
+        abort_if($semester === null, 404);
+
+        $report = $this->reports->build($schoolClass, $semester);
+
+        // So sánh ĐTB lớp giữa các học kỳ của năm học (học kỳ đang xem dùng lại kết quả vừa tính).
+        $comparison = $semesters
+            ->map(fn ($item): array => [
+                'semester' => $item,
+                'average' => $item->id === $semester->id
+                    ? $report['summary']['class_average']
+                    : $this->reports->build($schoolClass, $item)['summary']['class_average'],
+            ])
+            ->all();
+
+        return view('teacher.homeroom.show', [
+            'class' => $schoolClass,
+            'classes' => $this->homeroom->classesFor($request->user()),
+            'semesters' => $semesters,
+            'semester' => $semester,
+            'rows' => $report['rows'],
+            'summary' => $report['summary'],
+            'alerts' => $this->alerts->forClass($schoolClass, $semester),
+            'comparison' => $comparison,
+        ]);
+    }
+}

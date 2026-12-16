@@ -102,7 +102,10 @@ $files = @(
   'app/Services/Homeroom/AcademicClassifier.php',
   'app/Services/Homeroom/ClassReportService.php',
   'tests/Feature/Homeroom/AcademicClassifierTest.php',
-  'tests/Feature/Homeroom/ClassReportServiceTest.php'
+  'tests/Feature/Homeroom/ClassReportServiceTest.php',
+  'app/Services/Homeroom/ClassAlertService.php',
+  'app/Http/Controllers/TeacherHomeroomController.php',
+  'tests/Feature/Homeroom/HomeroomDashboardTest.php'
 )
 
 # Thu muc gop ca thu muc (bo qua neu khong co)

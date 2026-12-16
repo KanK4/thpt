@@ -24,6 +24,7 @@ use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificationReadAllController;
+use App\Http\Controllers\TeacherHomeroomController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -210,6 +211,20 @@ Route::middleware('auth')->group(function () {
                 ->middleware('throttle:30,1')
                 ->name('destroy')
                 ->whereNumber('homework');
+        });
+
+    // Lớp chủ nhiệm: vai trò (EnsureRole) rồi quyền trên từng lớp (can:manageHomeroom,schoolClass).
+    // GVCN là quyền suy ra từ dữ liệu (classes.homeroom_teacher_id), không phải vai trò riêng.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{schoolClass}', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('show')
+                ->whereNumber('schoolClass');
         });
 
     // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ

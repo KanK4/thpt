@@ -11,6 +11,7 @@ Cập nhật: lần 1 ngày 16/12/2026 (bổ sung chuẩn Thông tư 22/2021/TT-
 
 ## 2. Các nhóm và thứ tự làm
 Thứ tự: A, B, C, D, E, F, G. Mỗi bước tối đa 5 đến 6 file rồi dừng, chạy test.
+A xong
 
 | Nhóm | Nội dung | Bảng mới |
 |---|---|---|

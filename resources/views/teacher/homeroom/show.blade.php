@@ -1,0 +1,168 @@
+@extends('layouts.teacher')
+
+@section('title', 'Lớp chủ nhiệm '.$class->name)
+
+@section('content')
+@php
+    $vn = static fn (?string $number): string => $number === null ? '—' : str_replace('.', ',', $number);
+    $rated = $summary['rated_count'];
+    $percent = static fn (int $count): int => $rated > 0 ? (int) round($count / $rated * 100) : 0;
+    $mark = $summary['provisional'] ? '*' : '';
+@endphp
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
+      <div>
+        <h1 class="h3 fw-bold mb-1">Lớp chủ nhiệm {{ $class->name }}</h1>
+        <div class="tch-meta-list">
+          <span class="tch-meta-pill">Học kỳ <strong>{{ $semester->number }}</strong></span>
+          <span class="tch-meta-pill">Sĩ số <strong>{{ $summary['student_count'] }}</strong> học sinh</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+      <ul class="nav nav-pills gap-1 mb-0">
+        @foreach ($semesters as $item)
+          <li class="nav-item">
+            <a class="nav-link @if ($item->id === $semester->id) active @endif"
+               href="{{ route('teacher.homeroom.show', ['schoolClass' => $class, 'semester' => $item->id]) }}"
+               @if ($item->id === $semester->id) aria-current="page" @endif>Học kỳ {{ $item->number }}</a>
+          </li>
+        @endforeach
+      </ul>
+    </nav>
+  </div>
+
+  @if ($classes->count() > 1)
+    <nav class="mt-3 d-flex flex-wrap gap-2" aria-label="Chọn lớp chủ nhiệm">
+      @foreach ($classes as $item)
+        <a class="tch-back-link" href="{{ route('teacher.homeroom.show', $item) }}" @if ($item->id === $class->id) aria-current="page" @endif>{{ $item->name }}</a>
+      @endforeach
+    </nav>
+  @endif
+</div>
+
+<p class="text-secondary small mb-3">Chỉ tính điểm đã công bố. Kết quả học tập xếp theo Thông tư 22/2021/TT-BGDĐT.@if ($summary['provisional']) Dấu * là có môn tạm tính (chưa đủ điểm).@endif</p>
+
+@if ($rated === 0)
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Chưa có đủ điểm đã công bố để tổng hợp cho học kỳ này.</p>
+  </div>
+@endif
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="tch-card h-100">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1">Điểm trung bình lớp</p>
+      <p class="h2 fw-bold mb-0">{{ $vn($summary['class_average']) }}{{ $summary['class_average'] !== null ? $mark : '' }}</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tch-card h-100">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1">Số học sinh</p>
+      <p class="h2 fw-bold mb-0">{{ $summary['student_count'] }}</p>
+      @if ($summary['without_scores'] > 0)
+        <p class="small text-secondary mb-0">{{ $summary['without_scores'] }} em chưa có điểm công bố</p>
+      @endif
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tch-card h-100">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1">Học sinh cần quan tâm</p>
+      <p class="h2 fw-bold mb-0">{{ count($alerts) }}</p>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="tch-card h-100">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1">Dưới 5,0 ít nhất một môn</p>
+      <p class="h2 fw-bold mb-0">{{ $summary['below_pass_students'] }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <section class="tch-card h-100" aria-labelledby="h-dist">
+      <h2 id="h-dist" class="h5 fw-bold mb-3">Phân bố kết quả học tập</h2>
+      @foreach (\App\Enums\AcademicRating::cases() as $rating)
+        @php
+            $count = $summary['distribution'][$rating->value];
+            $pct = $percent($count);
+        @endphp
+        <div class="mb-3">
+          <div class="d-flex justify-content-between fw-semibold small mb-1">
+            <span>{{ $rating->label() }}</span>
+            <span>{{ $count }} học sinh · {{ $pct }}%</span>
+          </div>
+          <div class="progress" role="progressbar" aria-label="{{ $rating->label() }}: {{ $count }} học sinh" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" style="height: .9rem;">
+            <div class="progress-bar" style="width: {{ $pct }}%"></div>
+          </div>
+        </div>
+      @endforeach
+      @if ($summary['without_scores'] > 0)
+        <p class="small text-secondary mb-0">Chưa xếp loại: {{ $summary['student_count'] - $rated }} em (chưa đủ 6 môn tính điểm có điểm đã công bố).</p>
+      @endif
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="tch-card h-100" aria-labelledby="h-cmp">
+      <h2 id="h-cmp" class="h5 fw-bold mb-3">Điểm trung bình lớp theo học kỳ</h2>
+      @foreach ($comparison as $item)
+        @php $avg = $item['average']; @endphp
+        <div class="mb-3">
+          <div class="d-flex justify-content-between fw-semibold small mb-1">
+            <span>Học kỳ {{ $item['semester']->number }}</span>
+            <span>{{ $avg === null ? 'Chưa có dữ liệu' : $vn($avg) }}</span>
+          </div>
+          <div class="progress" role="progressbar" aria-label="Học kỳ {{ $item['semester']->number }}: {{ $avg === null ? 'chưa có dữ liệu' : $vn($avg) }}" aria-valuenow="{{ $avg === null ? 0 : (float) $avg }}" aria-valuemin="0" aria-valuemax="10" style="height: .9rem;">
+            <div class="progress-bar" style="width: {{ $avg === null ? 0 : (float) $avg * 10 }}%"></div>
+          </div>
+        </div>
+      @endforeach
+    </section>
+  </div>
+</div>
+
+<section class="tch-card" aria-labelledby="h-alert">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 id="h-alert" class="h5 fw-bold mb-0">Học sinh cần quan tâm</h2>
+    <span class="tch-meta-pill">{{ count($alerts) }} em</span>
+  </div>
+
+  @if ($alerts === [])
+    <p class="text-secondary mb-0">Chưa có học sinh nào cần quan tâm trong học kỳ này.</p>
+  @else
+    <div role="region" aria-label="Danh sách học sinh cần quan tâm" tabindex="0" style="max-height: 24rem; overflow: auto;">
+      <table class="table align-middle mb-0">
+        <caption class="visually-hidden">Học sinh cần quan tâm, em nặng nhất xếp trước</caption>
+        <thead>
+          <tr>
+            <th scope="col">Học sinh</th>
+            <th scope="col">Lý do nặng nhất</th>
+            <th scope="col" class="text-end">Số cảnh báo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($alerts as $alert)
+            <tr>
+              <th scope="row">
+                <span class="score-code">{{ $alert['student']->student_code }}</span>
+                <span class="fw-semibold ms-1">{{ $alert['student']->full_name }}</span>
+              </th>
+              <td>
+                <span class="ds-badge">{{ $alert['top']->kind->label() }}</span>
+                {{ $alert['top']->subjectName }} ({{ $vn($alert['top']->average) }}){{ $alert['top']->provisional ? '*' : '' }}
+              </td>
+              <td class="text-end fw-semibold">{{ $alert['count'] }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>
+@endsection
