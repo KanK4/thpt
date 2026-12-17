@@ -131,4 +131,68 @@
     </div>
   @endif
 </section>
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <section class="tch-card h-100" aria-labelledby="h-honor">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 id="h-honor" class="h5 fw-bold mb-0">Danh sách khen thưởng</h2>
+        <span class="tch-meta-pill">{{ count($honors) }} em</span>
+      </div>
+      <p class="small text-secondary">Đủ điều kiện về học tập: kết quả học tập từ mức {{ $honorRating->label() }}, đủ điểm đã công bố. Điều kiện rèn luyện sẽ xét khi có đánh giá rèn luyện.</p>
+
+      @if ($honors === [])
+        <p class="text-secondary mb-0">Chưa có học sinh nào đủ điều kiện.</p>
+      @else
+        <div role="region" aria-label="Danh sách học sinh đủ điều kiện khen thưởng" tabindex="0" style="max-height: 20rem; overflow: auto;">
+          <ul class="list-unstyled mb-0">
+            @foreach ($honors as $item)
+              <li class="d-flex justify-content-between align-items-center gap-2 py-2 border-bottom">
+                <span>
+                  <span class="score-code">{{ $item['student']->student_code }}</span>
+                  <span class="fw-semibold ms-1">{{ $item['student']->full_name }}</span>
+                </span>
+                <span class="text-nowrap">
+                  <span class="ds-badge">{{ $item['rating']->label() }}</span>
+                  <span class="fw-semibold ms-1">ĐTB {{ $vn($item['overall']) }}</span>
+                </span>
+              </li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+    </section>
+  </div>
+
+  <div class="col-lg-6">
+    <section class="tch-card h-100" aria-labelledby="h-retake">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <h2 id="h-retake" class="h5 fw-bold mb-0">Diện thi lại hoặc rèn luyện hè</h2>
+        <span class="tch-meta-pill">{{ count($retake) }} em</span>
+      </div>
+      <p class="small text-secondary">Học sinh có kết quả học tập Chưa đạt. Danh sách chính thức xem ở tab "Cả năm"; theo từng học kỳ chỉ để cảnh báo sớm. Dấu * là có môn tạm tính.</p>
+
+      @if ($retake === [])
+        <p class="text-secondary mb-0">Chưa có học sinh nào thuộc diện này.</p>
+      @else
+        <div role="region" aria-label="Danh sách học sinh thi lại hoặc rèn luyện hè" tabindex="0" style="max-height: 20rem; overflow: auto;">
+          <ul class="list-unstyled mb-0">
+            @foreach ($retake as $item)
+              <li class="py-2 border-bottom">
+                <span class="score-code">{{ $item['student']->student_code }}</span>
+                <span class="fw-semibold ms-1">{{ $item['student']->full_name }}</span>{{ $item['provisional'] ? '*' : '' }}
+                <div class="small text-secondary">
+                  @if ($item['subjects'] === [])
+                    Không có môn dưới 5,0 (xếp Chưa đạt do thiếu số môn hoặc môn nhận xét).
+                  @else
+                    Môn cần xem lại: {{ implode(', ', $item['subjects']) }}
+                  @endif
+                </div>
+              </li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+    </section>
+  </div>
+</div>
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SchoolClass;
 use App\Services\Homeroom\ClassAlertService;
+use App\Services\Homeroom\ClassHonorService;
 use App\Services\Homeroom\ClassReportService;
 use App\Services\Homeroom\ClassScoreMatrixService;
 use App\Services\Homeroom\HomeroomClassService;
@@ -24,6 +25,7 @@ final class TeacherHomeroomController extends Controller
         private readonly ClassReportService $reports,
         private readonly ClassAlertService $alerts,
         private readonly ClassScoreMatrixService $matrix,
+        private readonly ClassHonorService $honors,
     ) {}
 
     /** Chuyển tới lớp chủ nhiệm đầu tiên; không chủ nhiệm lớp nào thì 403. */
@@ -84,6 +86,8 @@ final class TeacherHomeroomController extends Controller
             $subjectId = 0;
         }
 
+        $lists = $this->honors->build($matrix['rows'], $matrix['subjects'], $matrix['comment_subjects']);
+
         return view('teacher.homeroom.scores', [
             'class' => $schoolClass,
             'semesters' => $semesters,
@@ -93,6 +97,9 @@ final class TeacherHomeroomController extends Controller
             'subjects' => $matrix['subjects'],
             'commentSubjects' => $matrix['comment_subjects'],
             'rows' => $matrix['rows'],
+            'honors' => $lists['honors'],
+            'retake' => $lists['retake'],
+            'honorRating' => $lists['honor_rating'],
         ]);
     }
 

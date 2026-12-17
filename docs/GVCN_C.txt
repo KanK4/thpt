@@ -1,0 +1,1217 @@
+﻿=== FILE: app\Enums\AnnouncementType.php
+<?php
+
+namespace App\Enums;
+
+enum AnnouncementType: string
+{
+    case GradesPublished = 'grades_published';
+    case Homework = 'homework';
+    case Timetable = 'timetable';
+    case General = 'general';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::GradesPublished => 'Điểm mới',
+            self::Homework => 'Bài tập',
+            self::Timetable => 'Thời khóa biểu',
+            self::General => 'Thông báo chung',
+        };
+    }
+}
+
+
+=== FILE: app\Http\Controllers\NotificationController.php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Role;
+use App\Services\Announcements\AnnouncementService;
+use App\Services\Dashboard\DashboardService;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+- Trang Thông báo của mọi vai trò. Chỉ cần đăng nhập (không EnsureRole).
+- Học sinh và phụ huynh dùng layout học sinh nên cần hồ sơ học sinh (học sinh: $user->student,
+- phụ huynh: $user->child); thiếu hồ sơ thì 403.
+ */
+final class NotificationController extends Controller
+{
+    public function __invoke(Request $request, DashboardService $dashboard, AnnouncementService $announcements): View
+    {
+        $user = $request->user();
+
+        $student = match ($user->role) {
+            Role::Student => $user->student,
+            Role::Guardian => $user->child,
+            Role::Teacher, Role::Admin => null,
+        };
+
+        abort_if($user->hasRole(Role::Student, Role::Guardian) && $student === null, 403);
+
+        return view('notifications.index', [
+            'layout' => match ($user->role) {
+                Role::Student, Role::Guardian => 'layouts.student',
+                Role::Teacher => 'layouts.teacher',
+                Role::Admin => 'layouts.admin',
+            },
+            'student' => $student,
+            'items' => $announcements->list($user),
+            'd' => $student === null ? null : $dashboard->build($student),
+        ]);
+    }
+}
+
+=== FILE: app\Http\Controllers\NotificationReadAllController.php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\Announcements\AnnouncementService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+final class NotificationReadAllController
+{
+    public function __invoke(Request $request, AnnouncementService $announcements): RedirectResponse
+    {
+        $announcements->markAllRead($request->user());
+
+        return redirect()->route('notifications.index')->with('status', 'Đã đánh dấu tất cả là đã đọc.');
+    }
+}
+
+=== FILE: app\Http\Controllers\NotificationReadController.php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Announcement;
+use App\Services\Announcements\AnnouncementService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Đánh dấu một thông báo là đã đọc. Chỉ cần đăng nhập; AnnouncementService::markRead
+ * từ chối (403) nếu thông báo không dành cho người đang đăng nhập.
+ */
+final class NotificationReadController extends Controller
+{
+    public function __invoke(Request $request, Announcement $announcement, AnnouncementService $announcements): RedirectResponse
+    {
+        $announcements->markRead($request->user(), $announcement);
+
+        return redirect()->route('notifications.index')->with('status', 'Đã đánh dấu đã đọc.');
+    }
+}
+
+=== FILE: app\Models\Announcement.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\AnnouncementType;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Announcement extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'school_id',
+        'created_by',
+        'type',
+        'title',
+        'body',
+        'class_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => AnnouncementType::class,
+        ];
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function recipients(): HasMany
+    {
+        return $this->hasMany(AnnouncementRecipient::class, 'announcement_id');
+    }
+}
+
+
+=== FILE: app\Models\AnnouncementRecipient.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class AnnouncementRecipient extends Model
+{
+    use HasFactory;
+
+    protected $table = 'announcement_recipients';
+
+    protected $fillable = [
+        'announcement_id',
+        'user_id',
+        'read_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'read_at' => 'datetime',
+        ];
+    }
+
+    public function announcement(): BelongsTo
+    {
+        return $this->belongsTo(Announcement::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+
+
+=== FILE: app\Services\Announcements\AnnouncementItem.php
+<?php
+
+namespace App\Services\Announcements;
+
+use App\Enums\AnnouncementType;
+use Carbon\CarbonInterface;
+
+/** Một thông báo trong hộp thư của một người dùng, kèm trạng thái đã đọc của riêng người đó. */
+final readonly class AnnouncementItem
+{
+    public function __construct(
+        public int $announcementId,
+        public AnnouncementType $type,
+        public string $title,
+        public ?string $body,
+        public CarbonInterface $createdAt,
+        public ?CarbonInterface $readAt,
+    ) {}
+
+    public function isRead(): bool
+    {
+        return $this->readAt !== null;
+    }
+}
+
+=== FILE: app\Services\Announcements\AnnouncementService.php
+<?php
+
+namespace App\Services\Announcements;
+
+use App\Enums\AnnouncementType;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * NƠI DUY NHẤT tạo thông báo và đọc hộp thư thông báo của một người dùng.
+ * Không kiểm quyền xem trang: route chỉ cần đăng nhập, mỗi người chỉ thấy dòng người nhận của chính mình.
+ * Người sinh thông báo (ví dụ ScorePublishService) tự kiểm quyền hành động của mình rồi gọi createForUsers.
+ */
+final class AnnouncementService
+{
+    private const INSERT_CHUNK = 500;
+
+    /**
+     * Tạo một thông báo và các dòng người nhận (bỏ trùng) trong một transaction.
+     *
+     * @param list<int> $userIds
+     * @return Announcement|null null nếu không có người nhận nào (không tạo gì)
+     */
+    public function createForUsers(
+        int $schoolId,
+        ?int $createdBy,
+        AnnouncementType $type,
+        string $title,
+        ?string $body,
+        ?int $classId,
+        array $userIds,
+    ): ?Announcement {
+        $userIds = array_values(array_unique($userIds));
+
+        if ($userIds === []) {
+            return null;
+        }
+
+        return DB::transaction(function () use ($schoolId, $createdBy, $type, $title, $body, $classId, $userIds): Announcement {
+            $announcement = Announcement::create([
+                'school_id' => $schoolId,
+                'created_by' => $createdBy,
+                'type' => $type,
+                'title' => $title,
+                'body' => $body,
+                'class_id' => $classId,
+            ]);
+
+            $now = now();
+
+            foreach (array_chunk($userIds, self::INSERT_CHUNK) as $chunk) {
+                AnnouncementRecipient::query()->insert(array_map(
+                    fn (int $userId): array => [
+                        'announcement_id' => $announcement->id,
+                        'user_id' => $userId,
+                        'read_at' => null,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ],
+                    $chunk,
+                ));
+            }
+
+            return $announcement;
+        });
+    }
+
+    /** Số thông báo chưa đọc của người dùng (cho huy hiệu chuông). */
+    public function unreadCount(User $user): int
+    {
+        return AnnouncementRecipient::query()
+            ->where('user_id', $user->id)
+            ->whereNull('read_at')
+            ->count();
+    }
+
+    /** @return list<AnnouncementItem> mới nhất trước */
+    public function list(User $user, int $limit = 20): array
+    {
+        return AnnouncementRecipient::query()
+            ->where('user_id', $user->id)
+            ->with('announcement')
+            ->orderByDesc('announcement_id')
+            ->limit($limit)
+            ->get()
+            ->map(fn (AnnouncementRecipient $recipient): AnnouncementItem => new AnnouncementItem(
+                (int) $recipient->announcement_id,
+                $recipient->announcement->type,
+                $recipient->announcement->title,
+                $recipient->announcement->body,
+                $recipient->announcement->created_at,
+                $recipient->read_at,
+            ))
+            ->all();
+    }
+
+    /**
+     * Đánh dấu đã đọc. Chỉ người nhận được làm; đọc lần hai giữ nguyên thời điểm đọc đầu tiên.
+     * Ném AuthorizationException nếu thông báo không dành cho người dùng này.
+     */
+    public function markRead(User $user, Announcement $announcement): void
+    {
+        $recipient = AnnouncementRecipient::query()
+            ->where('announcement_id', $announcement->id)
+            ->where('user_id', $user->id)
+            ->first();
+
+        if ($recipient === null) {
+            throw new AuthorizationException('Thông báo này không dành cho bạn.');
+        }
+
+        if ($recipient->read_at === null) {
+            $recipient->update(['read_at' => now()]);
+        }
+    }
+
+        /** Đánh dấu đã đọc mọi thông báo chưa đọc của chính người dùng. Trả về số dòng đã đổi. */
+    public function markAllRead(User $user): int
+    {
+        return AnnouncementRecipient::query()
+            ->where('user_id', $user->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+    }
+}
+
+=== FILE: database\migrations\2026_10_09_000005_create_schedule_homework_notification_tables.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('periods', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->unsignedTinyInteger('number'); // tiết 1, 2, 3...
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->timestamps();
+
+            $table->unique(['school_id', 'number']);
+        });
+
+        Schema::create('rooms', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('name', 50);
+            $table->unsignedSmallInteger('capacity')->nullable();
+            $table->timestamps();
+
+            $table->unique(['school_id', 'name']);
+        });
+
+        // Lịch gốc lặp hàng tuần. Ba ràng buộc unique chặn trùng lịch lớp / giáo viên / phòng.
+        // Phòng có thể NULL (chưa xếp phòng) nên ràng buộc phòng chỉ có tác dụng khi đã chọn phòng.
+        Schema::create('timetable_entries', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('semester_id')->constrained()->restrictOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->restrictOnDelete();
+            $table->foreignId('room_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('period_id')->constrained()->restrictOnDelete();
+            $table->unsignedTinyInteger('day_of_week'); // 1 = thứ Hai ... 7 = Chủ nhật
+            $table->timestamps();
+
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'class_id'], 'tt_class_slot_unique');
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'teacher_id'], 'tt_teacher_slot_unique');
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'room_id'], 'tt_room_slot_unique');
+        });
+
+        // Thay đổi theo ngày cụ thể (nghỉ, dạy thay, đổi phòng)
+        Schema::create('timetable_changes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('timetable_entry_id')->constrained()->cascadeOnDelete();
+            $table->date('change_date');
+            $table->string('type', 20); // cancelled | substitute | room_changed
+            $table->foreignId('new_teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
+            $table->foreignId('new_room_id')->nullable()->constrained('rooms')->nullOnDelete();
+            $table->string('note', 255)->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['timetable_entry_id', 'change_date']);
+            $table->index('change_date');
+        });
+
+        // Bài tập giao cho cả lớp. "Quá hạn" được tính ra từ due_at, không lưu.
+        Schema::create('homeworks', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->restrictOnDelete();
+            $table->string('title', 200);
+            $table->text('description')->nullable();
+            $table->dateTime('due_at');
+            $table->timestamps();
+
+            $table->index(['class_id', 'due_at']);
+        });
+
+        // Trạng thái riêng từng học sinh; completed_at có giá trị = đã hoàn thành
+        Schema::create('homework_statuses', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('homework_id')->constrained('homeworks')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['homework_id', 'student_id']);
+        });
+
+        // Đặt tên announcements để không đụng bảng notifications có sẵn của Laravel
+        Schema::create('announcements', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('type', 30); // grades_published | homework | timetable | general
+            $table->string('title', 200);
+            $table->text('body')->nullable();
+            $table->foreignId('class_id')->nullable()->constrained('classes')->nullOnDelete();
+            $table->timestamps();
+
+            $table->index(['school_id', 'created_at']);
+        });
+
+        Schema::create('announcement_recipients', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('announcement_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['announcement_id', 'user_id']);
+            $table->index(['user_id', 'read_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('announcement_recipients');
+        Schema::dropIfExists('announcements');
+        Schema::dropIfExists('homework_statuses');
+        Schema::dropIfExists('homeworks');
+        Schema::dropIfExists('timetable_changes');
+        Schema::dropIfExists('timetable_entries');
+        Schema::dropIfExists('rooms');
+        Schema::dropIfExists('periods');
+    }
+};
+
+
+=== FILE: resources\views\layouts\teacher.blade.php
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>@yield('title', 'Giáo viên') · THPT ABC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/design.css') }}">
+<link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
+<script src="{{ asset('js/ui.js') }}"></script>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua, đến nội dung chính</a>
+
+<header class="tch-header">
+  <div class="container-xxl d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
+    <div class="d-flex align-items-center gap-3 gap-md-4">
+      <a class="tch-brand" href="{{ route('home') }}">
+        <span class="tch-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="currentColor"/>
+            <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor" opacity="0.85"/>
+          </svg>
+        </span>
+        <span class="tch-brand-text">
+          <span class="tch-brand-title">THPT ABC</span>
+          <span class="tch-brand-sub">Cổng giáo viên</span>
+        </span>
+      </a>
+
+      <nav class="d-flex align-items-center gap-2" aria-label="Menu giáo viên">
+        <a class="tch-link" href="{{ route('teacher.scores.index') }}" @if (request()->routeIs('teacher.scores.*')) aria-current="page" @endif>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M2 2.5A1.5 1.5 0 0 1 3.5 1h9A1.5 1.5 0 0 1 14 2.5v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 13.5v-11zm3 2a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 3a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1H5zm0 3a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1H5z"/>
+          </svg>
+          <span>Nhập điểm</span>
+        </a>
+        <a class="tch-link" href="{{ route('teacher.homework.index') }}" @if (request()->routeIs('teacher.homework.*')) aria-current="page" @endif>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5zM1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4H1z"/>
+          </svg>
+          <span>Báo lịch</span>
+        </a>
+        @php $homeroomClass = app(\App\Services\Homeroom\HomeroomClassService::class)->classesFor(auth()->user())->first(); @endphp
+        @if ($homeroomClass)
+          <a class="tch-link" href="{{ route('teacher.homeroom.index') }}" @if (request()->routeIs('teacher.homeroom.*')) aria-current="page" @endif>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+              <path fill="currentColor" d="M4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+            </svg>
+            <span>Lớp chủ nhiệm</span>
+          </a>
+        @endif
+      </nav>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      @include('partials.theme-toggle')
+      <details class="tch-user-menu">
+        <summary class="tch-user-chip">
+          @include('partials.avatar', ['user' => auth()->user(), 'initials' => auth()->user()->initials(), 'class' => 'tch-user-avatar', 'px' => 28])
+          <span class="tch-user-name">{{ auth()->user()->full_name }}</span>
+          <span class="tch-user-role">{{ auth()->user()->role->label() }}</span>
+        </summary>
+        <ul class="tch-user-list">
+          <li><a href="{{ route('profile.show') }}">Cá nhân</a></li>
+          <li><a href="{{ route('notifications.index') }}">Thông báo</a></li>
+          <li><a href="{{ route('profile.show') }}#doi-mat-khau">Đổi mật khẩu</a></li>
+          <li>
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button type="submit">Đăng xuất</button>
+            </form>
+          </li>
+        </ul>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="container-xxl py-4">
+  @if (session('status'))
+    <div class="alert alert-success tch-alert d-flex align-items-center gap-2 mb-3" role="status">
+      <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+      </svg>
+      <div class="fw-medium">{{ session('status') }}</div>
+    </div>
+  @endif
+
+  @if ($errors->any())
+    <div class="alert alert-danger tch-alert mb-3" role="alert">
+      <p class="fw-semibold mb-1 d-flex align-items-center gap-2">
+        <svg class="flex-shrink-0" width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+        </svg>
+        <span>Chưa lưu được:</span>
+      </p>
+      <ul class="mb-0 ps-4">
+        @foreach ($errors->all() as $message)
+          <li>{{ $message }}</li>
+        @endforeach
+      </ul>
+    </div>
+  @endif
+
+  @yield('content')
+</main>
+@stack('scripts')
+</body>
+</html>
+
+=== FILE: resources\views\notifications\index.blade.php
+@extends($layout)
+
+@section('title', 'Thông báo')
+
+@section('content')
+@php
+    $plain = $layout === 'layouts.student';
+@endphp
+
+@if ($plain)
+  @php
+      $unreadOnly = request()->query('loc') === 'chua-doc';
+      $unread = array_values(array_filter($items, fn ($item) => ! $item->isRead()));
+      $read = array_values(array_filter($items, fn ($item) => $item->isRead()));
+      $groups = $unreadOnly ? ['Chưa đọc' => $unread] : ['Chưa đọc' => $unread, 'Đã đọc' => $read];
+      $unreadTotal = $d['notifications'];
+  @endphp
+
+  <div class="nt">
+    <div class="head">
+      <div>
+        <h1>Thông báo</h1>
+        <p class="muted">{{ $unreadTotal }} chưa đọc · {{ count($items) }} thông báo gần đây</p>
+      </div>
+    </div>
+
+    @if (session('status'))
+      <p class="nt-flash" role="status"><svg class="i" aria-hidden="true"><use href="#info"/></svg>{{ session('status') }}</p>
+    @endif
+
+    <div class="nt-bar">
+      <div class="filters">
+        <nav aria-label="Lọc thông báo">
+          <a class="btn" href="{{ route('notifications.index') }}" @if (! $unreadOnly) aria-current="true" @endif>Tất cả</a>
+          <a class="btn" href="{{ route('notifications.index', ['loc' => 'chua-doc']) }}" @if ($unreadOnly) aria-current="true" @endif>Chưa đọc</a>
+        </nav>
+      </div>
+      @if ($unreadTotal > 0)
+        <form method="POST" action="{{ route('notifications.read-all') }}">
+          @csrf
+          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Đánh dấu tất cả đã đọc</button>
+        </form>
+      @endif
+    </div>
+
+    <div class="nt-scroll" role="region" aria-label="Danh sách thông báo" tabindex="0">
+    @if ($items === [])
+      <section class="ds-card tt-empty">
+        <svg class="i" aria-hidden="true"><use href="#bell"/></svg>
+        <p class="muted">Chưa có thông báo nào.</p>
+      </section>
+    @elseif ($unreadOnly && $unread === [])
+      <section class="ds-card tt-empty">
+        <svg class="i" aria-hidden="true"><use href="#bell"/></svg>
+        <p class="muted">Không có thông báo chưa đọc trong các tin gần đây.</p>
+      </section>
+    @else
+      @foreach ($groups as $heading => $list)
+        @continue($list === [])
+        <section aria-labelledby="h-notes-{{ $loop->index }}">
+          <h2 class="nt-group" id="h-notes-{{ $loop->index }}">{{ $heading }} ({{ count($list) }})</h2>
+          <ul class="inbox">
+            @foreach ($list as $item)
+              @php
+                  [$icon, $route, $action] = match ($item->type) {
+                      \App\Enums\AnnouncementType::GradesPublished => ['book', 'student.scores', 'Xem điểm'],
+                      \App\Enums\AnnouncementType::Homework => ['task', 'student.homework', 'Xem lịch bài tập'],
+                      \App\Enums\AnnouncementType::Timetable => ['cal', 'student.timetable', 'Xem thời khóa biểu'],
+                      \App\Enums\AnnouncementType::General => ['bell', null, null],
+                  };
+              @endphp
+              <li class="inbox-item @if (! $item->isRead()) is-unread @endif">
+                <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#{{ $icon }}"/></svg></span>
+                <div class="nt-main">
+                  <div class="nt-head">
+                    <h3>{{ $item->title }}</h3>
+                    <time datetime="{{ $item->createdAt->toIso8601String() }}">{{ $item->createdAt->format('d/m/Y H:i') }}</time>
+                  </div>
+                  <span class="sr">{{ $item->type->label() }}</span>
+                  @if ($item->body)
+                    <p>{{ $item->body }}</p>
+                  @endif
+                  @if ($route || ! $item->isRead())
+                    <div class="nt-actions">
+                      @if ($route)
+                        <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($route, $student) }}">{{ $action }}<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+                      @endif
+                      @if (! $item->isRead())
+                        <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
+                          @csrf
+                          <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit" aria-label="Đánh dấu đã đọc: {{ $item->title }}">Đánh dấu đã đọc</button>
+                        </form>
+                      @endif
+                    </div>
+                  @endif
+                </div>
+              </li>
+            @endforeach
+          </ul>
+        </section>
+      @endforeach
+    @endif
+    </div>
+  </div>
+@else
+  <h1 class="h4 fw-bold mb-3">Thông báo</h1>
+
+  <section class="tch-card mb-3" aria-labelledby="h-notes">
+    <h2 id="h-notes" class="h5 fw-bold">Thông báo gần đây</h2>
+    @if ($items === [])
+      <p class="muted">Chưa có thông báo nào.</p>
+    @else
+      <ul class="list-unstyled mb-0">
+        @foreach ($items as $item)
+          <li class="border-top py-3">
+            <div class="row">
+              <b>{{ $item->title }}</b>
+              <span class="chip">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
+            </div>
+            <small>{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
+            @if ($item->body)
+              <small>{{ $item->body }}</small>
+            @endif
+            @if (! $item->isRead())
+              <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
+                @csrf
+                <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu đã đọc</button>
+              </form>
+            @endif
+          </li>
+        @endforeach
+      </ul>
+    @endif
+  </section>
+@endif
+@endsection
+
+=== FILE: tests\Feature\Announcements\AnnouncementServiceTest.php
+<?php
+
+namespace Tests\Feature\Announcements;
+
+use App\Enums\AnnouncementType;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
+use App\Models\School;
+use App\Models\User;
+use App\Services\Announcements\AnnouncementService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Tests\TestCase;
+
+/**
+ * Hộp thư thông báo: tạo cho nhiều người nhận, đếm chưa đọc, danh sách, đánh dấu đã đọc.
+ */
+class AnnouncementServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private User $alice;
+
+    private User $bob;
+
+    private AnnouncementService $service;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->service = new AnnouncementService();
+        $this->school = School::factory()->create();
+        $this->alice = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+        $this->bob = User::factory()->passwordChanged()->guardian()->create(['school_id' => $this->school->id]);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
+    // ---------------------------------------------------------------- dựng dữ liệu
+
+    /** @param list<int> $userIds */
+    private function announce(string $title, array $userIds): Announcement
+    {
+        $announcement = $this->service->createForUsers(
+            $this->school->id,
+            null,
+            AnnouncementType::General,
+            $title,
+            'Noi dung '.$title,
+            null,
+            $userIds,
+        );
+
+        $this->assertNotNull($announcement);
+
+        return $announcement;
+    }
+
+    // ---------------------------------------------------------------- kiểm tra
+
+    public function test_tao_mot_thong_bao_cho_nhieu_nguoi_nhan_va_bo_trung(): void
+    {
+        $announcement = $this->announce('A', [$this->alice->id, $this->bob->id, $this->alice->id]);
+
+        $this->assertSame(1, Announcement::query()->count());
+        $this->assertSame(2, AnnouncementRecipient::query()->where('announcement_id', $announcement->id)->count());
+        $this->assertSame($this->school->id, $announcement->school_id);
+        $this->assertSame(AnnouncementType::General, $announcement->fresh()->type);
+    }
+
+    public function test_khong_co_nguoi_nhan_thi_khong_tao_gi(): void
+    {
+        $result = $this->service->createForUsers($this->school->id, null, AnnouncementType::General, 'A', null, null, []);
+
+        $this->assertNull($result);
+        $this->assertSame(0, Announcement::query()->count());
+        $this->assertSame(0, AnnouncementRecipient::query()->count());
+    }
+
+    public function test_dem_chua_doc_rieng_tung_nguoi(): void
+    {
+        $this->announce('A', [$this->alice->id, $this->bob->id]);
+        $this->announce('B', [$this->alice->id]);
+
+        $outsider = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+
+        $this->assertSame(2, $this->service->unreadCount($this->alice));
+        $this->assertSame(1, $this->service->unreadCount($this->bob));
+        $this->assertSame(0, $this->service->unreadCount($outsider));
+    }
+
+    public function test_danh_sach_moi_nhat_truoc_va_theo_gioi_han(): void
+    {
+        $this->announce('A', [$this->alice->id]);
+        $this->announce('B', [$this->alice->id]);
+        $this->announce('C', [$this->alice->id]);
+
+        $items = $this->service->list($this->alice, 2);
+
+        $this->assertSame(['C', 'B'], array_map(fn ($item): string => $item->title, $items));
+        $this->assertSame('Noi dung C', $items[0]->body);
+        $this->assertSame(AnnouncementType::General, $items[0]->type);
+        $this->assertFalse($items[0]->isRead());
+    }
+
+    public function test_danh_sach_khong_lay_thong_bao_cua_nguoi_khac(): void
+    {
+        $this->announce('A', [$this->bob->id]);
+
+        $this->assertSame([], $this->service->list($this->alice));
+    }
+
+    public function test_danh_dau_da_doc_chi_anh_huong_nguoi_do(): void
+    {
+        $announcement = $this->announce('A', [$this->alice->id, $this->bob->id]);
+
+        $this->service->markRead($this->alice, $announcement);
+
+        $this->assertSame(0, $this->service->unreadCount($this->alice));
+        $this->assertSame(1, $this->service->unreadCount($this->bob));
+        $this->assertTrue($this->service->list($this->alice)[0]->isRead());
+        $this->assertFalse($this->service->list($this->bob)[0]->isRead());
+    }
+
+    public function test_doc_lan_hai_giu_nguyen_thoi_diem_doc_dau_tien(): void
+    {
+        $announcement = $this->announce('A', [$this->alice->id]);
+
+        Carbon::setTestNow('2026-11-24 10:00:00');
+        $this->service->markRead($this->alice, $announcement);
+
+        Carbon::setTestNow('2026-11-24 11:00:00');
+        $this->service->markRead($this->alice, $announcement);
+
+        $readAt = AnnouncementRecipient::query()->sole()->read_at;
+
+        $this->assertSame('2026-11-24 10:00:00', $readAt->format('Y-m-d H:i:s'));
+    }
+
+    public function test_nguoi_khong_phai_nguoi_nhan_thi_khong_danh_dau_duoc(): void
+    {
+        $announcement = $this->announce('A', [$this->bob->id]);
+
+        $this->expectException(AuthorizationException::class);
+
+        $this->service->markRead($this->alice, $announcement);
+    }
+}
+
+=== FILE: tests\Feature\Notifications\NotificationPageTest.php
+<?php
+
+namespace Tests\Feature\Notifications;
+
+use App\Enums\AnnouncementType;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
+use App\Models\School;
+use App\Models\Student;
+use App\Models\User;
+use App\Services\Announcements\AnnouncementService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+- Trang Thông báo của bốn vai trò qua HTTP thật: layout đúng vai trò, câu "chưa có thông báo",
+- chuông ở layout học sinh, mục "Thông báo" trong menu thả xuống của giáo viên và admin.
+ */
+class NotificationPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->school = School::factory()->create();
+    }
+
+    private function user(string $state, string $name): User
+    {
+        return User::factory()->{$state}()->create([
+            'school_id' => $this->school->id,
+            'full_name' => $name,
+            'username' => 'tk_'.$state,
+        ]);
+    }
+
+    private function profileOf(User $studentUser, ?User $guardian = null): Student
+    {
+        return Student::create([
+            'school_id' => $this->school->id,
+            'user_id' => $studentUser->id,
+            'parent_user_id' => $guardian?->id,
+            'student_code' => 'HS001',
+            'full_name' => 'Hoc sinh Con',
+            'date_of_birth' => '2009-01-01',
+        ]);
+    }
+
+    public function test_khach_bi_chuyen_ve_trang_dang_nhap(): void
+    {
+        $this->get(route('notifications.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_hoc_sinh_thay_trang_thong_bao_tren_layout_hoc_sinh(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertViewIs('notifications.index')
+            ->assertSee('Menu chính')
+            ->assertSee('Chưa có thông báo nào.');
+    }
+
+    public function test_phu_huynh_thay_trang_thong_bao_tren_layout_hoc_sinh(): void
+    {
+        $guardian = $this->user('guardian', 'Tran Thi Mai');
+        $this->profileOf($this->user('student', 'Nguyen Van An'), $guardian);
+
+        $this->actingAs($guardian)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Menu chính')
+            ->assertSee('Chưa có thông báo nào.');
+    }
+
+    public function test_giao_vien_thay_trang_thong_bao_tren_layout_giao_vien(): void
+    {
+        $this->actingAs($this->user('teacher', 'Le Van Binh'))
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Menu giáo viên')
+            ->assertSee('Chưa có thông báo nào.');
+    }
+
+    public function test_admin_thay_trang_thong_bao_tren_layout_quan_tri(): void
+    {
+        $this->actingAs($this->user('admin', 'Quan Tri Vien'))
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Menu quản trị')
+            ->assertSee('Chưa có thông báo nào.');
+    }
+
+    public function test_tai_khoan_hoc_sinh_khong_co_ho_so_bi_403(): void
+    {
+        $this->actingAs($this->user('student', 'Khong Ho So'))
+            ->get(route('notifications.index'))
+            ->assertForbidden();
+    }
+
+    public function test_chuong_o_layout_hoc_sinh_la_lien_ket_toi_trang_thong_bao(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $student = $this->profileOf($user);
+
+        $content = $this->actingAs($user)
+            ->get(route('student.dashboard', $student))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<a class="bell" href="'.preg_quote(route('notifications.index'), '/').'"/',
+            $content,
+        );
+        $this->assertStringContainsString('Thông báo, 0 chưa đọc', $content);
+    }
+
+    public function test_chuong_duoc_danh_dau_khi_dang_o_trang_thong_bao(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+
+        $content = $this->actingAs($user)->get(route('notifications.index'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/<a class="bell" href="'.preg_quote(route('notifications.index'), '/').'"\s+aria-current="page"/',
+            $content,
+        );
+    }
+
+    public function test_menu_ten_cua_giao_vien_va_admin_co_muc_thong_bao(): void
+    {
+        foreach ([$this->user('teacher', 'Le Van Binh'), $this->user('admin', 'Quan Tri Vien')] as $user) {
+            $this->actingAs($user)
+                ->get(route('profile.show'))
+                ->assertOk()
+                ->assertSee('<a href="'.route('notifications.index').'">Thông báo</a>', false);
+        }
+    }
+
+    /** @param list<int> $userIds */
+    private function announce(string $title, array $userIds): Announcement
+    {
+        return (new AnnouncementService())->createForUsers(
+            $this->school->id,
+            null,
+            AnnouncementType::General,
+            $title,
+            'Noi dung '.$title,
+            null,
+            $userIds,
+        );
+    }
+
+    public function test_danh_sach_hien_thong_bao_chua_doc_kem_nut_danh_dau(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $announcement = $this->announce('Tin A', [$user->id]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Tin A')
+            ->assertSee('Noi dung Tin A')
+            ->assertSee('Chưa đọc')
+            ->assertSee('Đánh dấu đã đọc')
+            ->assertSee('action="'.route('notifications.read', $announcement).'"', false)
+            ->assertDontSee('Chưa có thông báo nào.');
+    }
+
+    public function test_chi_thay_thong_bao_cua_chinh_minh(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $other = $this->user('teacher', 'Le Van Binh');
+        $this->announce('Tin cua nguoi khac', [$other->id]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertDontSee('Tin cua nguoi khac')
+            ->assertSee('Chưa có thông báo nào.');
+    }
+
+    public function test_danh_dau_da_doc_luu_thoi_diem_va_quay_ve_trang_thong_bao(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $announcement = $this->announce('Tin A', [$user->id]);
+
+        $this->actingAs($user)
+            ->post(route('notifications.read', $announcement))
+            ->assertRedirect(route('notifications.index'))
+            ->assertSessionHas('status', 'Đã đánh dấu đã đọc.');
+
+        $this->assertNotNull(AnnouncementRecipient::query()->sole()->read_at);
+
+        $this->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Đã đọc')
+            ->assertSee('Đã đánh dấu đã đọc.')
+            ->assertDontSee('Đánh dấu đã đọc</button>', false);
+    }
+
+    public function test_khong_phai_nguoi_nhan_thi_khong_danh_dau_duoc(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $other = $this->user('teacher', 'Le Van Binh');
+        $announcement = $this->announce('Tin cua nguoi khac', [$other->id]);
+
+        $this->actingAs($user)->post(route('notifications.read', $announcement))->assertForbidden();
+
+        $this->assertNull(AnnouncementRecipient::query()->sole()->read_at);
+    }
+
+    public function test_khach_khong_danh_dau_duoc(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $announcement = $this->announce('Tin A', [$user->id]);
+
+        $this->post(route('notifications.read', $announcement))->assertRedirect(route('login'));
+    }
+
+    public function test_chuong_hien_so_chua_doc_that_va_giao_vien_cung_thay_danh_sach(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $student = $this->profileOf($user);
+        $this->announce('Tin A', [$user->id]);
+        $this->announce('Tin B', [$user->id]);
+
+        $this->actingAs($user)
+            ->get(route('student.dashboard', $student))
+            ->assertOk()
+            ->assertSee('Thông báo, 2 chưa đọc');
+
+        $teacher = $this->user('teacher', 'Le Van Binh');
+        $this->announce('Tin cho giao vien', [$teacher->id]);
+
+        $this->actingAs($teacher)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Tin cho giao vien')
+            ->assertSee('Đánh dấu đã đọc');
+    }
+
+        public function test_danh_dau_tat_ca_chi_anh_huong_thong_bao_cua_minh(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $other = $this->user('teacher', 'Le Van Binh');
+        $this->announce('Tin A', [$user->id, $other->id]);
+        $this->announce('Tin B', [$user->id]);
+
+        $this->actingAs($user)
+            ->post(route('notifications.read-all'))
+            ->assertRedirect(route('notifications.index'));
+
+        $this->assertSame(0, AnnouncementRecipient::query()->where('user_id', $user->id)->whereNull('read_at')->count());
+        $this->assertSame(1, AnnouncementRecipient::query()->where('user_id', $other->id)->whereNull('read_at')->count());
+    }
+
+    public function test_khach_khong_danh_dau_tat_ca_duoc(): void
+    {
+        $this->post(route('notifications.read-all'))->assertRedirect(route('login'));
+    }
+
+    public function test_loc_chua_doc_an_tin_da_doc(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $first = $this->announce('Tin A', [$user->id]);
+        $this->announce('Tin B', [$user->id]);
+        (new AnnouncementService())->markRead($user, $first);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index', ['loc' => 'chua-doc']))
+            ->assertOk()
+            ->assertSee('Tin B')
+            ->assertDontSee('Tin A');
+    }
+
+    public function test_thong_bao_bai_tap_co_nut_xem_lich(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        (new AnnouncementService())->createForUsers($this->school->id, null, AnnouncementType::Homework, 'Tin C', null, null, [$user->id]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Xem lịch bài tập');
+    }
+
+        public function test_danh_sach_thong_bao_hoc_sinh_nam_trong_khung_cuon_co_nhan(): void
+    {
+        $user = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($user);
+        $this->announce('Tin A', [$user->id]);
+
+        $content = $this->actingAs($user)->get(route('notifications.index'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('class="nt-scroll" role="region" aria-label="Danh sách thông báo" tabindex="0"', $content);
+        $this->assertStringContainsString('Tin A', $content);
+    }
+}
+
