@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\SchoolClass;
 use App\Services\Homeroom\ClassAlertService;
 use App\Services\Homeroom\ClassReportService;
+use App\Services\Homeroom\ClassScoreMatrixService;
 use App\Services\Homeroom\HomeroomClassService;
 use App\Services\Scores\SemesterResolver;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,7 @@ final class TeacherHomeroomController extends Controller
         private readonly SemesterResolver $semesters,
         private readonly ClassReportService $reports,
         private readonly ClassAlertService $alerts,
+        private readonly ClassScoreMatrixService $matrix,
     ) {}
 
     /** Chuyển tới lớp chủ nhiệm đầu tiên; không chủ nhiệm lớp nào thì 403. */
@@ -36,7 +38,7 @@ final class TeacherHomeroomController extends Controller
 
     public function show(Request $request, SchoolClass $schoolClass): View
     {
-        $semesters = $this->semesters->forSchool($request->user()->school_id);
+        $semesters = $this->semestersOf($request, $schoolClass);
         $semester = $this->semesters->pick($semesters, $request->integer('semester') ?: null);
 
         abort_if($semester === null, 404);
@@ -63,5 +65,43 @@ final class TeacherHomeroomController extends Controller
             'alerts' => $this->alerts->forClass($schoolClass, $semester),
             'comparison' => $comparison,
         ]);
+    }
+
+    /** Bảng điểm cả lớp theo học kỳ hoặc cả năm (?period=year), lọc một môn bằng ?subject=. */
+    public function scores(Request $request, SchoolClass $schoolClass): View
+    {
+        $semesters = $this->semestersOf($request, $schoolClass);
+        $isYear = $request->query('period') === 'year';
+        $semester = $this->semesters->pick($semesters, $request->integer('semester') ?: null);
+
+        abort_if($semester === null, 404);
+
+        $matrix = $this->matrix->build($schoolClass, $isYear ? $semesters->all() : [$semester], $isYear);
+
+        // Môn không có trong lớp thì coi như không lọc.
+        $subjectId = $request->integer('subject');
+        if (! isset($matrix['subjects'][$subjectId]) && ! isset($matrix['comment_subjects'][$subjectId])) {
+            $subjectId = 0;
+        }
+
+        return view('teacher.homeroom.scores', [
+            'class' => $schoolClass,
+            'semesters' => $semesters,
+            'semester' => $semester,
+            'isYear' => $isYear,
+            'subjectId' => $subjectId,
+            'subjects' => $matrix['subjects'],
+            'commentSubjects' => $matrix['comment_subjects'],
+            'rows' => $matrix['rows'],
+        ]);
+    }
+
+    /** Chỉ học kỳ thuộc năm học của lớp (ClassReportService từ chối học kỳ năm khác). */
+    private function semestersOf(Request $request, SchoolClass $class)
+    {
+        return $this->semesters->forSchool($request->user()->school_id)
+            ->where('academic_year_id', $class->academic_year_id)
+            ->sortBy('number')
+            ->values();
     }
 }

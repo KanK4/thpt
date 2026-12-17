@@ -1,0 +1,134 @@
+@extends('layouts.teacher')
+
+@section('title', 'Bảng điểm lớp '.$class->name)
+
+@section('content')
+@php
+    $vn = static fn (?string $number): string => $number === null ? '—' : str_replace('.', ',', $number);
+    $shownSubjects = $subjectId === 0 ? $subjects : array_intersect_key($subjects, [$subjectId => true]);
+    $shownComments = $subjectId === 0 ? $commentSubjects : array_intersect_key($commentSubjects, [$subjectId => true]);
+    $filter = $subjectId === 0 ? [] : ['subject' => $subjectId];
+@endphp
+
+<style>
+  .hr-matrix { max-height: 70vh; overflow: auto; }
+  .hr-matrix table { border-collapse: separate; border-spacing: 0; }
+  .hr-matrix th, .hr-matrix td { white-space: nowrap; text-align: center; }
+  .hr-matrix thead th { position: sticky; top: 0; z-index: 2; background: var(--bs-body-bg); }
+  .hr-matrix .hr-name { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--bs-body-bg); }
+  .hr-matrix thead .hr-name { z-index: 3; }
+  .hr-matrix td.hr-low { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); font-weight: 700; }
+  .hr-low small { display: block; font-size: .7rem; font-weight: 600; }
+</style>
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
+      <div>
+        <h1 class="h3 fw-bold mb-1">Bảng điểm lớp {{ $class->name }}</h1>
+        <a class="tch-back-link" href="{{ route('teacher.homeroom.show', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Về tổng quan lớp</a>
+      </div>
+    </div>
+
+    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+      <ul class="nav nav-pills gap-1 mb-0">
+        @foreach ($semesters as $item)
+          @php $active = ! $isYear && $item->id === $semester->id; @endphp
+          <li class="nav-item">
+            <a class="nav-link @if ($active) active @endif" @if ($active) aria-current="page" @endif
+               href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $item->id] + $filter) }}">Học kỳ {{ $item->number }}</a>
+          </li>
+        @endforeach
+        <li class="nav-item">
+          <a class="nav-link @if ($isYear) active @endif" @if ($isYear) aria-current="page" @endif
+             href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'period' => 'year'] + $filter) }}">Cả năm</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <form method="get" action="{{ route('teacher.homeroom.scores', $class) }}" class="d-flex flex-wrap align-items-end gap-2 mt-3">
+    @if ($isYear)
+      <input type="hidden" name="period" value="year">
+    @else
+      <input type="hidden" name="semester" value="{{ $semester->id }}">
+    @endif
+    <div>
+      <label for="subject" class="form-label small fw-semibold mb-1">Môn học</label>
+      <select id="subject" name="subject" class="form-select">
+        <option value="0">Tất cả môn</option>
+        @foreach ($subjects + $commentSubjects as $id => $name)
+          <option value="{{ $id }}" @selected($id === $subjectId)>{{ $name }}</option>
+        @endforeach
+      </select>
+    </div>
+    <button type="submit" class="btn btn-outline-primary">Lọc</button>
+  </form>
+</div>
+
+<p class="text-secondary small mb-3">
+  Chỉ tính điểm đã công bố. Dấu * là tạm tính (chưa đủ điểm).
+  @if ($isYear) Cả năm = (HK1 + 2 × HK2) / 3, môn chưa đủ hai học kỳ để trống. @endif
+</p>
+
+<section class="tch-card" aria-label="Ma trận điểm">
+  @if ($subjects === [] && $commentSubjects === [])
+    <p class="text-secondary mb-0">Chưa có điểm đã công bố cho giai đoạn này.</p>
+  @else
+    <div class="hr-matrix" role="region" aria-label="Bảng điểm, cuộn ngang để xem thêm môn" tabindex="0">
+      <table class="table align-middle mb-0">
+        <caption class="visually-hidden">Điểm trung bình từng môn của học sinh lớp {{ $class->name }}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="hr-name">Học sinh</th>
+            @foreach ($shownSubjects as $name)
+              <th scope="col">{{ $name }}</th>
+            @endforeach
+            @foreach ($shownComments as $name)
+              <th scope="col">{{ $name }}</th>
+            @endforeach
+            <th scope="col">ĐTB chung</th>
+            <th scope="col">Xếp loại</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($rows as $row)
+            <tr>
+              <th scope="row" class="hr-name">
+                <span class="score-code">{{ $row['student']->student_code }}</span>
+                <span class="fw-semibold ms-1">{{ $row['student']->full_name }}</span>
+              </th>
+              @foreach ($shownSubjects as $id => $name)
+                @php $cell = $row['cells'][$id] ?? null; @endphp
+                @if ($cell === null)
+                  <td class="text-secondary">—</td>
+                @else
+                  <td class="@if ($cell['below']) hr-low @endif">
+                    {{ $vn($cell['average']) }}{{ $cell['provisional'] ? '*' : '' }}
+                    @if ($cell['below'])
+                      <small>Dưới 5,0</small>
+                    @endif
+                  </td>
+                @endif
+              @endforeach
+              @foreach ($shownComments as $id => $name)
+                @php $passed = $row['comments'][$id] ?? null; @endphp
+                <td class="@if ($passed === false) hr-low @endif">{{ $passed === null ? 'Chưa có' : ($passed ? 'Đạt' : 'Chưa đạt') }}</td>
+              @endforeach
+              <td class="fw-bold">{{ $vn($row['overall']) }}{{ $row['overall'] !== null && $row['provisional'] ? '*' : '' }}</td>
+              <td>
+                @if ($row['rating'] === null)
+                  <span class="text-secondary">Chưa xếp loại</span>
+                @else
+                  <span class="ds-badge">{{ $row['rating']->label() }}</span>{{ $row['provisional'] ? '*' : '' }}
+                @endif
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>
+@endsection

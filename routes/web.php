@@ -225,6 +225,10 @@ Route::middleware('auth')->group(function () {
                 ->middleware('can:manageHomeroom,schoolClass')
                 ->name('show')
                 ->whereNumber('schoolClass');
+            Route::get('/{schoolClass}/bang-diem', 'scores')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('scores')
+                ->whereNumber('schoolClass');
         });
 
     // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ

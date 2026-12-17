@@ -23,6 +23,8 @@
       </div>
     </div>
 
+    <a class="btn btn-primary" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Bảng điểm lớp</a>
+
     <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
       <ul class="nav nav-pills gap-1 mb-0">
         @foreach ($semesters as $item)

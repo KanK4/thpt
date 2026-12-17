@@ -218,6 +218,14 @@ Làm đúng 5 ý đề xuất ở GVCN.md mục 2, ba chỗ khác:
  - Biểu đồ: thanh ngang bằng Bootstrap progress, có nhãn chữ và số lượng, không dùng Chart.js. Dùng được khi tắt JS, theo chế độ tối tự động.
  - Chưa có nút "Xem điểm" ở bảng cần quan tâm: route student.scores chặn giáo viên. Xem điểm từng em làm ở nhóm B (ma trận điểm).
 
+--- Lớp chủ nhiệm (nhóm B: bảng điểm lớp) --- Trạng thái: Chờ duyệt
+Đề xuất của AI (16/12/2026):
+ 1. Trang mới `teacher.homeroom.scores` (liên kết "Bảng điểm lớp" ở đầu trang dashboard, kèm tab học kỳ như trang dashboard). Bộ lọc: học kỳ (nav-pills) và "Cả năm".
+ 2. Ma trận điểm: hàng là học sinh (mã, tên dính bên trái), cột là môn tính điểm, cột cuối là ĐTB chung và xếp loại (chữ Tốt/Khá/Đạt/Chưa đạt). Môn nhận xét hiện thành hai cột chữ Đạt/Chưa đạt/Chưa có.
+ 3. Ô dưới 5,0 nền đỏ nhạt kèm chữ "Dưới 5,0" (ẩn cho người nhìn thấy màu, hiện bằng huy hiệu nhỏ), ô tạm tính có dấu *. Chỉ điểm đã công bố.
+ 4. Lọc môn: ô chọn môn (select) để chỉ hiện một cột; form GET, dùng được khi tắt JS. Bảng cuộn ngang trong khung, cột tên dính trái.
+ 5. Dưới bảng: hai thẻ "Danh sách khen thưởng" và "Diện rèn luyện hè hoặc thi lại" (tên, lý do bằng chữ). Chú thích rõ phần khen thưởng chờ có đánh giá rèn luyện (nhóm E).
+ 6. Giữ nguyên: xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
 ==================================================
 QUẢN TRỊ
 ==================================================
