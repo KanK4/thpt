@@ -25,6 +25,7 @@ use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificationReadAllController;
 use App\Http\Controllers\TeacherHomeroomAnnouncementController;
+use App\Http\Controllers\TeacherHomeroomAttendanceController;
 use App\Http\Controllers\TeacherHomeroomController;
 
 Route::middleware('guest')->group(function () {
@@ -248,6 +249,22 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('schoolClass');
         });
 
+    // GVCN điểm danh theo ngày: cùng hai lớp quyền; AttendanceService kiểm lại quyền, ngày có tiết và thời hạn khi lưu.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/diem-danh')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomAttendanceController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('attendance')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('attendance.store')
+                ->whereNumber('schoolClass');
+        });
+
     // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
     // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
     Route::middleware(EnsureRole::allow(Role::Admin))
@@ -298,3 +315,5 @@ Route::middleware('auth')->group(function () {
             Route::get('/mau', 'template')->name('template');
         });
 });
+
+

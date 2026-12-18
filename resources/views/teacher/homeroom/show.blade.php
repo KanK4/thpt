@@ -25,6 +25,7 @@
 
     <div class="d-flex flex-wrap gap-2">
       <a class="btn btn-primary" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Bảng điểm lớp</a>
+      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.attendance', $class) }}">Điểm danh</a>
       <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.announce', $class) }}">Gửi thông báo</a>
     </div>
 
@@ -87,6 +88,39 @@
     </div>
   </div>
 </div>
+
+<section class="tch-card mb-3" aria-labelledby="h-att">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 id="h-att" class="h5 fw-bold mb-0">Chuyên cần hôm nay</h2>
+    <a class="btn btn-sm btn-outline-primary" href="{{ route('teacher.homeroom.attendance', $class) }}">{{ $attendance['recorded'] ? 'Xem hoặc sửa điểm danh' : 'Điểm danh' }}</a>
+  </div>
+
+  @if (! $attendance['lesson_day'])
+    <p class="text-secondary mb-0">Hôm nay lớp không có tiết học.</p>
+  @elseif (! $attendance['recorded'])
+    <p class="text-secondary mb-0">Chưa điểm danh hôm nay.</p>
+  @else
+    <div class="tch-meta-list mb-3">
+      <span class="tch-meta-pill">Đi học <strong>{{ $attendance['present'] }}/{{ $attendance['total'] }}</strong> ({{ $attendance['rate'] }}%)</span>
+      <span class="tch-meta-pill">Vắng <strong>{{ $attendance['absent'] }}</strong></span>
+      <span class="tch-meta-pill">Đi muộn <strong>{{ $attendance['late'] }}</strong></span>
+    </div>
+    @if ($attendance['list'] === [])
+      <p class="text-secondary mb-0">Cả lớp có mặt đầy đủ.</p>
+    @else
+      <ul class="list-unstyled mb-0">
+        @foreach ($attendance['list'] as $mark)
+          <li class="border-top py-2 d-flex flex-wrap align-items-center gap-2">
+            <span class="score-code">{{ $mark['student']->student_code }}</span>
+            <span class="fw-semibold">{{ $mark['student']->full_name }}</span>
+            <span class="ds-badge">{{ $mark['status']->label() }}</span>
+            @if ($mark['note']) <span class="small text-secondary">{{ $mark['note'] }}</span> @endif
+          </li>
+        @endforeach
+      </ul>
+    @endif
+  @endif
+</section>
 
 <div class="row g-3 mb-3">
   <div class="col-lg-6">
@@ -171,3 +205,5 @@
   @endif
 </section>
 @endsection
+
+

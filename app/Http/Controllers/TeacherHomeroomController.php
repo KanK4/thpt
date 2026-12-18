@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SchoolClass;
+use App\Services\Homeroom\AttendanceService;
 use App\Services\Homeroom\ClassAlertService;
 use App\Services\Homeroom\ClassHonorService;
 use App\Services\Homeroom\ClassReportService;
@@ -26,6 +27,7 @@ final class TeacherHomeroomController extends Controller
         private readonly ClassAlertService $alerts,
         private readonly ClassScoreMatrixService $matrix,
         private readonly ClassHonorService $honors,
+        private readonly AttendanceService $attendance,
     ) {}
 
     /** Chuyển tới lớp chủ nhiệm đầu tiên; không chủ nhiệm lớp nào thì 403. */
@@ -66,6 +68,7 @@ final class TeacherHomeroomController extends Controller
             'summary' => $report['summary'],
             'alerts' => $this->alerts->forClass($schoolClass, $semester),
             'comparison' => $comparison,
+            'attendance' => $this->attendance->summary($schoolClass, today()),
         ]);
     }
 
@@ -112,3 +115,5 @@ final class TeacherHomeroomController extends Controller
             ->values();
     }
 }
+
+
