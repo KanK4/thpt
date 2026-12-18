@@ -226,6 +226,11 @@ Làm đúng 5 ý đề xuất ở GVCN.md mục 2, ba chỗ khác:
  4. Lọc môn: ô chọn môn (select) để chỉ hiện một cột; form GET, dùng được khi tắt JS. Bảng cuộn ngang trong khung, cột tên dính trái.
  5. Dưới bảng: hai thẻ "Danh sách khen thưởng" và "Diện rèn luyện hè hoặc thi lại" (tên, lý do bằng chữ). Chú thích rõ phần khen thưởng chờ có đánh giá rèn luyện (nhóm E).
  6. Giữ nguyên: xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+--- Lớp chủ nhiệm (nhóm E: đánh giá rèn luyện) --- Trạng thái: Đã duyệt (người dùng giao AI tự quyết, 18/12/2026)
+Trang teacher.homeroom.conduct: nav-pills học kỳ, bảng cả lớp (ô chọn mức Tốt/Khá/Đạt/Chưa đạt + ghi chú), nút Lưu, cột Cả năm khi đủ 2 học kỳ,
+mục Chốt/Bỏ chốt (đang chốt hoặc học kỳ khóa điểm thì chỉ xem). Học sinh, phụ huynh chỉ thấy khi đã chốt (làm ở E3).
+
 ==================================================
 QUẢN TRỊ
 ==================================================

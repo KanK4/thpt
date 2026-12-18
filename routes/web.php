@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificationReadAllController;
 use App\Http\Controllers\TeacherHomeroomAnnouncementController;
 use App\Http\Controllers\TeacherHomeroomAttendanceController;
+use App\Http\Controllers\TeacherHomeroomConductController;
 use App\Http\Controllers\TeacherHomeroomController;
 
 Route::middleware('guest')->group(function () {
@@ -262,6 +263,30 @@ Route::middleware('auth')->group(function () {
             Route::post('/', 'store')
                 ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
                 ->name('attendance.store')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN đánh giá rèn luyện cuối học kỳ: cùng hai lớp quyền; ConductRatingService kiểm lại quyền, khóa điểm và cờ chốt khi ghi.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/ren-luyen')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomConductController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('conduct')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('conduct.store')
+                ->whereNumber('schoolClass');
+            Route::post('/chot', 'publish')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('conduct.publish')
+                ->whereNumber('schoolClass');
+            Route::post('/bo-chot', 'unpublish')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('conduct.unpublish')
                 ->whereNumber('schoolClass');
         });
 
