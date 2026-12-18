@@ -64,6 +64,7 @@
       </select>
     </div>
     <button type="submit" class="btn btn-outline-primary">Lọc</button>
+    <a class="btn btn-outline-secondary" href="{{ route('teacher.homeroom.scores.export', ['schoolClass' => $class] + ($isYear ? ['period' => 'year'] : ['semester' => $semester->id]) + $filter) }}">Xuất CSV</a>
   </form>
 </div>
 
@@ -98,6 +99,7 @@
               <th scope="row" class="hr-name">
                 <span class="score-code">{{ $row['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $row['student']->full_name }}</span>
+                <a class="small ms-2" href="{{ route('teacher.homeroom.report-card', ['schoolClass' => $class, 'studentId' => $row['student']->id] + ($isYear ? ['period' => 'year'] : ['semester' => $semester->id])) }}" aria-label="Phiếu điểm của {{ $row['student']->full_name }}">Phiếu điểm</a>
               </th>
               @foreach ($shownSubjects as $id => $name)
                 @php $cell = $row['cells'][$id] ?? null; @endphp

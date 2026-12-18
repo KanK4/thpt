@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NotificationReadAllController;
 use App\Http\Controllers\NotificationReadController;
 use App\Http\Controllers\ProfileAvatarController;
 use App\Http\Controllers\ProfileController;
@@ -19,15 +20,15 @@ use App\Http\Controllers\StudentGoalController;
 use App\Http\Controllers\StudentHomeworkController;
 use App\Http\Controllers\StudentScoreController;
 use App\Http\Controllers\StudentTimetableController;
-use App\Http\Controllers\TeacherHomeworkNoticeController;
-use App\Http\Controllers\TeacherScoreController;
-use App\Http\Middleware\EnsureRole;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\NotificationReadAllController;
 use App\Http\Controllers\TeacherHomeroomAnnouncementController;
 use App\Http\Controllers\TeacherHomeroomAttendanceController;
 use App\Http\Controllers\TeacherHomeroomConductController;
 use App\Http\Controllers\TeacherHomeroomController;
+use App\Http\Controllers\TeacherHomeroomExportController;
+use App\Http\Controllers\TeacherHomeworkNoticeController;
+use App\Http\Controllers\TeacherScoreController;
+use App\Http\Middleware\EnsureRole;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -57,7 +58,7 @@ Route::middleware('auth')->group(function () {
 
     // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
     Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
-        Route::post('/thong-bao/da-doc-tat-ca', NotificationReadAllController::class)
+    Route::post('/thong-bao/da-doc-tat-ca', NotificationReadAllController::class)
         ->middleware('throttle:20,1')
         ->name('notifications.read-all');
     Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
@@ -234,6 +235,22 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('schoolClass');
         });
 
+    // GVCN xuất CSV bảng điểm lớp và in phiếu điểm cá nhân: cùng hai lớp quyền.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomExportController::class)
+        ->group(function () {
+            Route::get('/bang-diem/xuat-csv', 'scoresCsv')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('scores.export')
+                ->whereNumber('schoolClass');
+            Route::get('/phieu-diem/{studentId}', 'reportCard')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('report-card')
+                ->whereNumber(['schoolClass', 'studentId']);
+        });
+
     // GVCN gửi thông báo cho lớp chủ nhiệm: cùng hai lớp quyền; HomeroomAnnouncementService kiểm lại khi gửi.
     Route::middleware(EnsureRole::allow(Role::Teacher))
         ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/thong-bao')
@@ -340,5 +357,3 @@ Route::middleware('auth')->group(function () {
             Route::get('/mau', 'template')->name('template');
         });
 });
-
-
