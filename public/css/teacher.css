@@ -1004,3 +1004,10 @@ a:not([class]) { color: var(--primary); text-decoration: underline; }
 .tch-save-status[data-state="error"]{color:var(--red)}
 .score-capsule.is-saving{opacity:.6}
 .score-input[aria-invalid="true"]{border-color:var(--red)}
+
+/* ==================== CHUÔNG THÔNG BÁO ==================== */
+.tch-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;flex:none;border:1px solid var(--tch-border);border-radius:14px;background:var(--tch-surface-subtle);color:var(--text)}
+a.tch-bell{text-decoration:none;color:var(--text)}
+a.tch-bell:hover{color:var(--primary)}
+a.tch-bell[aria-current="page"]{color:var(--primary);background:var(--tch-primary-soft);border-color:var(--primary)}
+.tch-bell-count{position:absolute;top:-.35rem;right:-.35rem;min-width:1.2rem;height:1.2rem;padding:0 .3rem;border-radius:999px;background:var(--red);color:var(--surface);font-size:.68rem;font-weight:700;line-height:1.2rem;text-align:center}

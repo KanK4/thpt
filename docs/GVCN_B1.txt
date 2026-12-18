@@ -511,4 +511,10 @@ return [
         'dat' => ['min' => '3.5', 'strong' => '5.0'],
     ],
 
+    // Khen thưởng (nhóm B). GIÁ TRỊ TẠM, chờ đối chiếu Thông tư 22/2021/TT-BGDĐT.
+    'honors' => [
+        'min_academic_rating' => 'tot', // chỉ xét từ mức học tập này trở lên: tot, kha, dat
+    ],
+
 ];
+

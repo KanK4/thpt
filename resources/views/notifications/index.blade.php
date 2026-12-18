@@ -103,23 +103,36 @@
     </div>
   </div>
 @else
-  <h1 class="h4 fw-bold mb-3">Thông báo</h1>
+  @php $unreadTotal = app(\App\Services\Announcements\AnnouncementService::class)->unreadCount(auth()->user()); @endphp
+
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Thông báo</h1>
+      <p class="text-secondary small mb-0">{{ $unreadTotal }} chưa đọc · {{ count($items) }} thông báo gần đây</p>
+    </div>
+    @if ($unreadTotal > 0)
+      <form method="POST" action="{{ route('notifications.read-all') }}">
+        @csrf
+        <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu tất cả đã đọc</button>
+      </form>
+    @endif
+  </div>
 
   <section class="tch-card mb-3" aria-labelledby="h-notes">
     <h2 id="h-notes" class="h5 fw-bold">Thông báo gần đây</h2>
     @if ($items === [])
-      <p class="muted">Chưa có thông báo nào.</p>
+      <p class="text-secondary mb-0">Chưa có thông báo nào.</p>
     @else
       <ul class="list-unstyled mb-0">
         @foreach ($items as $item)
           <li class="border-top py-3">
-            <div class="row">
-              <b>{{ $item->title }}</b>
-              <span class="chip">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <span class="@if (! $item->isRead()) fw-bold @else fw-medium @endif">{{ $item->title }}</span>
+              <span class="tch-meta-pill">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
             </div>
-            <small>{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</small>
+            <p class="text-secondary small mb-1">{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</p>
             @if ($item->body)
-              <small>{{ $item->body }}</small>
+              <p class="mb-2" style="white-space: pre-line;">{{ $item->body }}</p>
             @endif
             @if (! $item->isRead())
               <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">

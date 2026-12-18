@@ -58,6 +58,15 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
+      @php $bellCount = app(\App\Services\Announcements\AnnouncementService::class)->unreadCount(auth()->user()); @endphp
+      <a class="tch-bell" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.index')) aria-current="page" @endif aria-label="Thông báo, {{ $bellCount }} chưa đọc">
+        <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901z"/>
+        </svg>
+        @if ($bellCount > 0)
+          <span class="tch-bell-count" aria-hidden="true">{{ $bellCount > 99 ? '99+' : $bellCount }}</span>
+        @endif
+      </a>
       @include('partials.theme-toggle')
       <details class="tch-user-menu">
         <summary class="tch-user-chip">

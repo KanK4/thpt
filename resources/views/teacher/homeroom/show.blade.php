@@ -23,7 +23,10 @@
       </div>
     </div>
 
-    <a class="btn btn-primary" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Bảng điểm lớp</a>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Bảng điểm lớp</a>
+      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.announce', $class) }}">Gửi thông báo</a>
+    </div>
 
     <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
       <ul class="nav nav-pills gap-1 mb-0">

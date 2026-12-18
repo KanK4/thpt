@@ -24,6 +24,7 @@ use App\Http\Controllers\TeacherScoreController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificationReadAllController;
+use App\Http\Controllers\TeacherHomeroomAnnouncementController;
 use App\Http\Controllers\TeacherHomeroomController;
 
 Route::middleware('guest')->group(function () {
@@ -228,6 +229,22 @@ Route::middleware('auth')->group(function () {
             Route::get('/{schoolClass}/bang-diem', 'scores')
                 ->middleware('can:manageHomeroom,schoolClass')
                 ->name('scores')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN gửi thông báo cho lớp chủ nhiệm: cùng hai lớp quyền; HomeroomAnnouncementService kiểm lại khi gửi.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/thong-bao')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomAnnouncementController::class)
+        ->group(function () {
+            Route::get('/', 'create')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('announce')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:10,1'])
+                ->name('announce.store')
                 ->whereNumber('schoolClass');
         });
 

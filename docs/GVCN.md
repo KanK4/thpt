@@ -127,7 +127,6 @@ Không có nhật ký vi phạm, khen thưởng nên không có gợi ý tự đ
 - Gửi Gemini số liệu ẩn danh: không họ tên, không mã học sinh; ghép tên ở phía máy chủ sau khi nhận câu trả lời. Dùng lại AiClient và AiSettings (công tắc bật/tắt hiện có).
 - Nhận xét chỉ là GỢI Ý, giáo viên duyệt hoặc sửa mới lưu (nhận xét học bạ: GVCN; nhận xét môn: giáo viên dạy môn).
 - Tra cứu ngôn ngữ tự nhiên: ưu tiên bộ lọc có cấu trúc (ví dụ Toán dưới X và Văn trên Y) trước khi cho AI sinh truy vấn; KHÔNG để AI sinh SQL chạy trực tiếp.
-- Chưa xác nhận điều khoản dữ liệu của gói Gemini và căn cứ pháp lý (Nghị định 13/2023/NĐ-CP): xem BOI_CANH.md mục 7.
 
 
 8. XẾP LOẠI KẾT QUẢ HỌC TẬP VÀ GIÁ TRỊ CẤU HÌNH
@@ -139,7 +138,8 @@ Không có nhật ký vi phạm, khen thưởng nên không có gợi ý tự đ
 - Chưa đạt: các trường hợp còn lại.
 
 Quy tắc điều chỉnh khi chỉ 01 môn làm tụt mức:
-[CẦN ĐỐI CHIẾU VĂN BẢN TRƯỚC KHI CODE. Theo Thông tư 22/2021/TT-BGDĐT: nếu mức đạt được thấp hơn từ 02 mức trở lên so với mức Tốt hoặc Khá, mà chỉ do duy nhất 01 môn, thì được điều chỉnh lên mức liền kề.]
+
+- nếu mức đạt được thấp hơn từ 02 mức trở lên so với mức Tốt hoặc Khá, mà chỉ do duy nhất 01 môn, thì được điều chỉnh lên mức liền kề.
 - Đủ tiêu chí Tốt, trừ duy nhất 01 môn khiến chỉ còn mức Đạt hoặc Chưa đạt: nâng lên một mức (Đạt thành Khá, Chưa đạt thành Đạt).
 - Đủ tiêu chí Khá, trừ duy nhất 01 môn khiến chỉ còn mức Chưa đạt: nâng lên Đạt.
 
@@ -153,8 +153,9 @@ Thời hạn sửa điểm danh 7 ngày và cờ chốt đánh giá rèn luyện
 
 
 9. CẦN XEM TRƯỚC KHI LÀM (xin người dùng một lượt)
-
+ nhóm A, B xong, C đang làm
 - Chạy powershell -ExecutionPolicy Bypass -File docs\tao-code-gvcn.ps1, gửi docs\GVCN_CODE.txt.
 - Hai thứ script không gộp được: danh sách migration (đã nằm trong file gộp nếu có) và việc GV001 có chủ nhiệm lớp nào không. Cột GVCN trong bảng classes phải xem tên thật (suy từ StudentPolicy thì đã có khái niệm chủ nhiệm). Nếu GV001 chưa chủ nhiệm lớp nào thì thêm vào seeder.
 - Cuối mỗi nhóm: php artisan test, chạy lệnh gộp, git add đúng file, commit không dấu, cập nhật dòng "Cập nhật" và mục "Trạng thái" ở TOM_TAT.md (và mục này).
 - Có quá nhiều file code trong tao-code-gvcn.ps1 thành ra nếu tôi gửi là bạn bị lỗi và hết token luôn, làm sao lọc ra những file cần thiết nhất để gộp không thì nếu cần ít thì tôi đành dùng cách gửi từng file lên ngữ cảnh cho bạn xem vậy. Đến Phần B thì gộp code cho gvcn_B, Phần C thì gvcn_C
+file zip xong ( tầm khoảng 5-6 file code ) phải cho lệnh gộp luôn cho phần tiếp theo

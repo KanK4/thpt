@@ -1,0 +1,912 @@
+﻿=== FILE: app\Enums\InsightKind.php
+<?php
+
+namespace App\Enums;
+
+/**
+ * Loại điều cần quan tâm của một môn trong một học kỳ (Thẻ 5).
+ * priority: số nhỏ hơn thì quan trọng hơn; mỗi môn chỉ hiện loại ưu tiên cao nhất.
+ * level: mức cảnh báo (đỏ, vàng, xanh dương) để giao diện chọn màu.
+ */
+enum InsightKind: string
+{
+    case BelowPass = 'below_pass';
+    case Declined = 'declined';
+    case NearPass = 'near_pass';
+
+    public function priority(): int
+    {
+        return match ($this) {
+            self::BelowPass => 1,
+            self::Declined => 2,
+            self::NearPass => 3,
+        };
+    }
+
+    /** @return 'red'|'amber'|'blue' */
+    public function level(): string
+    {
+        return match ($this) {
+            self::BelowPass => 'red',
+            self::Declined => 'amber',
+            self::NearPass => 'blue',
+        };
+    }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::BelowPass => 'Dưới mức đạt',
+            self::Declined => 'Điểm giảm',
+            self::NearPass => 'Gần mức đạt',
+        };
+    }
+}
+
+=== FILE: app\Models\ActivityLog.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ActivityLog extends Model
+{
+    use HasFactory;
+
+    protected $table = 'activity_logs';
+
+    public const UPDATED_AT = null;
+
+    protected $fillable = [
+        'school_id',
+        'user_id',
+        'action',
+        'subject_type',
+        'subject_id',
+        'ip_address',
+        'details',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'details' => 'array',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+
+
+=== FILE: app\Models\ClassStudent.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ClassStudent extends Model
+{
+    use HasFactory;
+
+    protected $table = 'class_students';
+
+    protected $fillable = [
+        'class_id',
+        'student_id',
+        'academic_year_id',
+        'joined_at',
+        'left_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'joined_at' => 'date',
+            'left_at' => 'date',
+        ];
+    }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+}
+
+
+=== FILE: app\Models\Period.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Period extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'school_id',
+        'number',
+        'start_time',
+        'end_time',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'number' => 'integer',
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+}
+
+
+=== FILE: app\Models\SchoolClass.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class SchoolClass extends Model
+{
+    use HasFactory;
+
+    protected $table = 'classes';
+
+    protected $fillable = [
+        'school_id',
+        'academic_year_id',
+        'name',
+        'grade_level',
+        'homeroom_teacher_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'grade_level' => 'integer',
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function homeroomTeacher(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'homeroom_teacher_id');
+    }
+
+    public function classStudents(): HasMany
+    {
+        return $this->hasMany(ClassStudent::class, 'class_id');
+    }
+
+    public function teachingAssignments(): HasMany
+    {
+        return $this->hasMany(TeachingAssignment::class, 'class_id');
+    }
+
+    public function students(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class, 'class_students', 'class_id', 'student_id')->withPivot('academic_year_id', 'joined_at', 'left_at')->withTimestamps();
+    }
+}
+
+
+=== FILE: app\Models\Semester.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Semester extends Model
+{
+    use HasFactory;
+
+    // grades_locked_at không cho gán hàng loạt: chỉ thao tác khóa/mở khóa điểm của admin được đặt.
+    protected $fillable = [
+        'school_id',
+        'academic_year_id',
+        'number',
+        'start_date',
+        'end_date',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'number' => 'integer',
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'grades_locked_at' => 'datetime',
+        ];
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class, 'semester_id');
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->grades_locked_at !== null;
+    }
+}
+
+
+=== FILE: app\Models\Student.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\StudentStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Student extends Model
+{
+    use HasFactory;
+
+    // Học sinh chỉ được tự sửa SĐT và ảnh: giới hạn này đặt ở FormRequest/Policy, không ở Model.
+    protected $fillable = [
+        'school_id',
+        'user_id',
+        'parent_user_id',
+        'student_code',
+        'full_name',
+        'date_of_birth',
+        'gender',
+        'phone',
+        'avatar_path',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth' => 'date',
+            'status' => StudentStatus::class,
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function parentUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'parent_user_id');
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class, 'student_id');
+    }
+
+    public function classStudents(): HasMany
+    {
+        return $this->hasMany(ClassStudent::class, 'student_id');
+    }
+}
+
+
+=== FILE: app\Models\TimetableChange.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\TimetableChangeType;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class TimetableChange extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'school_id',
+        'timetable_entry_id',
+        'change_date',
+        'type',
+        'new_teacher_id',
+        'new_room_id',
+        'note',
+        'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'change_date' => 'date',
+            'type' => TimetableChangeType::class,
+        ];
+    }
+
+    public function entry(): BelongsTo
+    {
+        return $this->belongsTo(TimetableEntry::class, 'timetable_entry_id');
+    }
+
+    public function newTeacher(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'new_teacher_id');
+    }
+
+    public function newRoom(): BelongsTo
+    {
+        return $this->belongsTo(Room::class, 'new_room_id');
+    }
+}
+
+
+=== FILE: app\Models\TimetableEntry.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class TimetableEntry extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'school_id',
+        'semester_id',
+        'class_id',
+        'subject_id',
+        'teacher_id',
+        'room_id',
+        'period_id',
+        'day_of_week',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'day_of_week' => 'integer',
+        ];
+    }
+
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class);
+    }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class);
+    }
+
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(Period::class);
+    }
+
+    public function changes(): HasMany
+    {
+        return $this->hasMany(TimetableChange::class, 'timetable_entry_id');
+    }
+}
+
+
+=== FILE: app\Services\Analysis\InsightDetector.php
+<?php
+
+namespace App\Services\Analysis;
+
+use App\Enums\InsightKind;
+use App\Services\Dashboard\SemesterReport;
+use App\Services\Dashboard\SubjectAverage;
+use LogicException;
+
+/**
+ * Tìm những môn cần quan tâm trong một học kỳ, từ kết quả của StudentReportService
+ * (chỉ điểm đã công bố). Lớp thuần: không đụng CSDL, không kiểm quyền.
+ * Ngưỡng đọc từ config('grading.analysis'); so sánh bằng số nguyên theo phần mười.
+ * Mỗi môn tối đa một điều cần quan tâm, theo thứ tự ưu tiên: dưới mức đạt, giảm điểm, gần mức đạt.
+ */
+final class InsightDetector
+{
+    private readonly int $declineTenths;
+
+    private readonly int $passTenths;
+
+    private readonly int $marginTenths;
+
+    /** @param array<string, mixed> $config nội dung config('grading.analysis') */
+    public function __construct(array $config)
+    {
+        $this->declineTenths = self::tenths($config['decline_threshold'] ?? null, 'decline_threshold');
+        $this->passTenths = self::tenths($config['pass_score'] ?? null, 'pass_score');
+        $this->marginTenths = self::tenths($config['near_pass_margin'] ?? null, 'near_pass_margin');
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(config('grading.analysis'));
+    }
+
+    /**
+     * @param SemesterReport|null $previous kỳ liền trước có điểm (null nếu không có)
+     * @return list<Insight> môn nặng nhất trước, cùng mức thì theo tên môn
+     */
+    public function detect(SemesterReport $current, ?SemesterReport $previous = null): array
+    {
+        $before = [];
+        foreach ($previous?->subjects ?? [] as $subject) {
+            $before[$subject->subjectId] = $subject;
+        }
+
+        $insights = [];
+
+        foreach ($current->subjects as $subject) {
+            $old = $before[$subject->subjectId] ?? null;
+            $kind = $this->classify($subject, $old);
+
+            if ($kind === null) {
+                continue;
+            }
+
+            $insights[] = new Insight(
+                $kind,
+                $subject->subjectId,
+                $subject->subjectName,
+                $subject->average,
+                $old?->average,
+                $subject->provisional || ($kind === InsightKind::Declined && ($old?->provisional ?? false)),
+            );
+        }
+
+        usort(
+            $insights,
+            fn (Insight $a, Insight $b): int => [$a->kind->priority(), $a->subjectName] <=> [$b->kind->priority(), $b->subjectName],
+        );
+
+        return $insights;
+    }
+
+    private function classify(SubjectAverage $subject, ?SubjectAverage $old): ?InsightKind
+    {
+        $now = self::tenths($subject->average, 'average');
+
+        if ($now < $this->passTenths) {
+            return InsightKind::BelowPass;
+        }
+
+        if ($old !== null && self::tenths($old->average, 'average') - $now >= $this->declineTenths) {
+            return InsightKind::Declined;
+        }
+
+        if ($now < $this->passTenths + $this->marginTenths) {
+            return InsightKind::NearPass;
+        }
+
+        return null;
+    }
+
+    /** Đổi chuỗi một chữ số thập phân ("0.5", "5.0", "8.3") sang số phần mười (5, 50, 83). */
+    private static function tenths(mixed $value, string $name): int
+    {
+        if (! is_string($value) || ! preg_match('/^\d+\.\d$/', $value)) {
+            throw new LogicException("Giá trị \"{$name}\" phải là chuỗi có đúng 1 chữ số thập phân (config/grading.php, mục analysis).");
+        }
+
+        return (int) str_replace('.', '', $value);
+    }
+}
+
+=== FILE: app\Services\Homeroom\ClassAlertService.php
+<?php
+
+namespace App\Services\Homeroom;
+
+use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Services\Analysis\Insight;
+use App\Services\Analysis\InsightDetector;
+use App\Services\Dashboard\StudentReportService;
+use InvalidArgumentException;
+
+/**
+ * Cảnh báo sớm cho cả lớp trong một học kỳ: dùng lại InsightDetector (chỉ điểm đã công bố),
+ * so với học kỳ liền trước của từng em. Nạp điểm theo lô, số câu truy vấn không tăng theo sĩ số.
+ * Không kiểm quyền: quyền do route (SchoolClassPolicy::manageHomeroom).
+ */
+final class ClassAlertService
+{
+    public function __construct(
+        private readonly ?HomeroomClassService $homeroom = null,
+        private readonly ?StudentReportService $reports = null,
+        private readonly ?InsightDetector $detector = null,
+    ) {}
+
+    /**
+     * @return list<array{student: Student, count: int, top: Insight, insights: list<Insight>}>
+     *         chỉ gồm em có ít nhất một cảnh báo; em nặng nhất trước, cùng mức thì nhiều cảnh báo hơn, rồi theo mã
+     */
+    public function forClass(SchoolClass $class, Semester $semester): array
+    {
+        if ((int) $semester->academic_year_id !== (int) $class->academic_year_id) {
+            throw new InvalidArgumentException('Học kỳ không thuộc năm học của lớp.');
+        }
+
+        $students = ($this->homeroom ?? new HomeroomClassService())->studentsOf($class);
+        $reports = ($this->reports ?? new StudentReportService())->reportsForMany($students);
+        $detector = $this->detector ?? InsightDetector::fromConfig();
+
+        $rows = [];
+
+        foreach ($students as $student) {
+            $list = $reports[$student->id] ?? [];
+            $index = null;
+
+            foreach ($list as $i => $report) {
+                if ($report->semester->id === $semester->id) {
+                    $index = $i;
+
+                    break;
+                }
+            }
+
+            if ($index === null) {
+                continue;
+            }
+
+            $insights = $detector->detect($list[$index], $index > 0 ? $list[$index - 1] : null);
+
+            if ($insights === []) {
+                continue;
+            }
+
+            $rows[] = [
+                'student' => $student,
+                'count' => count($insights),
+                'top' => $insights[0],
+                'insights' => $insights,
+            ];
+        }
+
+        usort(
+            $rows,
+            fn (array $a, array $b): int => [$a['top']->kind->priority(), -$a['count'], $a['student']->student_code]
+                <=> [$b['top']->kind->priority(), -$b['count'], $b['student']->student_code],
+        );
+
+        return $rows;
+    }
+}
+
+=== FILE: app\Services\Scores\SemesterLockService.php
+<?php
+
+namespace App\Services\Scores;
+
+use App\Enums\ActivityAction;
+use App\Enums\ScoreStatus;
+use App\Models\ActivityLog;
+use App\Models\Score;
+use App\Models\Semester;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * NƠI DUY NHẤT khóa và mở khóa điểm của một học kỳ (semesters.grades_locked_at).
+ * Kiểm quyền bằng SemesterPolicy (chỉ quản trị trường), ghi activity_logs trong cùng một transaction:
+ * ai khóa, ai mở, mở khóa vì lý do gì (lịch sử giữ đủ qua nhiều lần khóa và mở).
+ *
+ * Học kỳ đã khóa thì không ai nhập, sửa, xóa, công bố hay thu hồi điểm (kể cả admin);
+ * muốn sửa phải mở khóa trước, và mở khóa bắt buộc có lý do.
+ * Khóa dòng học kỳ trước khi đổi để không đua với ScorePublishService (thứ tự khóa: học kỳ rồi điểm).
+ */
+final class SemesterLockService
+{
+    private const SUBJECT_TYPE = 'semester';
+
+    /**
+     * Khóa điểm học kỳ. Không tự công bố điểm nháp còn lại.
+     * Ném AuthorizationException nếu không có quyền, ValidationException nếu học kỳ đã khóa.
+     *
+     * @return int số ô điểm còn là nháp tại thời điểm khóa (để quản trị biết còn điểm chưa công bố)
+     */
+    public function lock(User $actor, Semester $semester): int
+    {
+        return DB::transaction(function () use ($actor, $semester): int {
+            $semester = Semester::query()->lockForUpdate()->findOrFail($semester->id);
+
+            Gate::forUser($actor)->authorize('lock', $semester);
+
+            if ($semester->isLocked()) {
+                throw ValidationException::withMessages(['semester' => 'Học kỳ này đã khóa điểm.']);
+            }
+
+            $semester->forceFill(['grades_locked_at' => now()])->save();
+
+            $drafts = Score::query()
+                ->where('semester_id', $semester->id)
+                ->where('status', ScoreStatus::Draft->value)
+                ->count();
+
+            $this->log($actor, $semester, ActivityAction::SemesterLocked, ['drafts_remaining' => $drafts]);
+
+            return $drafts;
+        });
+    }
+
+    /**
+     * Mở khóa điểm học kỳ, bắt buộc có lý do (5 đến 255 ký tự).
+     * Ném AuthorizationException nếu không có quyền, ValidationException nếu học kỳ chưa khóa hoặc lý do sai.
+     */
+    public function unlock(User $actor, Semester $semester, string $reason): Semester
+    {
+        return DB::transaction(function () use ($actor, $semester, $reason): Semester {
+            $semester = Semester::query()->lockForUpdate()->findOrFail($semester->id);
+
+            Gate::forUser($actor)->authorize('unlock', $semester);
+
+            if (! $semester->isLocked()) {
+                throw ValidationException::withMessages(['semester' => 'Học kỳ này chưa khóa điểm.']);
+            }
+
+            $reason = ScorePublishService::cleanReason($reason);
+            $lockedAt = $semester->grades_locked_at;
+
+            $semester->forceFill(['grades_locked_at' => null])->save();
+
+            $this->log($actor, $semester, ActivityAction::SemesterUnlocked, [
+                'reason' => $reason,
+                'was_locked_at' => $lockedAt->toIso8601String(),
+            ]);
+
+            return $semester;
+        });
+    }
+
+    /** @param array<string, mixed> $details */
+    private function log(User $actor, Semester $semester, ActivityAction $action, array $details): void
+    {
+        ActivityLog::query()->create([
+            'school_id' => $semester->school_id,
+            'user_id' => $actor->id,
+            'action' => $action->value,
+            'subject_type' => self::SUBJECT_TYPE,
+            'subject_id' => $semester->id,
+            'details' => ['number' => $semester->number] + $details,
+        ]);
+    }
+}
+
+
+=== FILE: app\Services\Scores\SemesterResolver.php
+<?php
+
+namespace App\Services\Scores;
+
+use App\Models\Semester;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Chọn học kỳ cho trang nhập điểm của giáo viên.
+ * Danh sách: các học kỳ của năm học hiện tại của trường. Mặc định: học kỳ đang diễn ra theo ngày;
+ * nếu hôm nay nằm ngoài mọi học kỳ (nghỉ giữa hai kỳ) thì lấy học kỳ chưa khóa có số lớn nhất,
+ * và nếu đã khóa hết thì lấy học kỳ có số lớn nhất (chỉ để xem).
+ */
+final class SemesterResolver
+{
+    /** @return Collection<int, Semester> theo số học kỳ tăng dần */
+    public function forSchool(int $schoolId): Collection
+    {
+        return Semester::query()
+            ->where('school_id', $schoolId)
+            ->whereHas('academicYear', fn ($query) => $query->where('is_current', true))
+            ->orderBy('number')
+            ->get();
+    }
+
+    /**
+     * @param Collection<int, Semester> $semesters
+     * @param int|null $requestedId học kỳ giáo viên chọn; không thuộc danh sách thì bỏ qua
+     */
+    public function pick(Collection $semesters, ?int $requestedId = null, ?CarbonInterface $today = null): ?Semester
+    {
+        if ($semesters->isEmpty()) {
+            return null;
+        }
+
+        if ($requestedId !== null && ($requested = $semesters->firstWhere('id', $requestedId)) !== null) {
+            return $requested;
+        }
+
+        $today ??= today();
+
+        return $semesters->first(
+            fn (Semester $semester): bool => $semester->start_date->lte($today) && $semester->end_date->gte($today),
+        )
+            ?? $semesters->filter(fn (Semester $semester): bool => ! $semester->isLocked())->sortByDesc('number')->first()
+            ?? $semesters->sortByDesc('number')->first();
+    }
+}
+
+
+=== FILE: app\Services\Timetable\TimetableService.php
+<?php
+
+namespace App\Services\Timetable;
+
+use App\Models\ClassStudent;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\TimetableChange;
+use App\Models\TimetableEntry;
+use Carbon\CarbonInterface;
+
+/**
+ * Lịch học một ngày của học sinh: lớp của học sinh trong năm học chứa ngày đó, học kỳ chứa ngày đó,
+ * các tiết lặp hàng tuần (timetable_entries) rồi áp thay đổi riêng ngày đó (timetable_changes).
+ * Không kiểm quyền: quyền xem do route (can:view,student).
+ */
+final class TimetableService
+{
+    /** @return list<TimetableLesson> theo số tiết tăng dần; rỗng nếu không có lớp, học kỳ hoặc tiết nào */
+    public function forDay(Student $student, CarbonInterface $date): array
+    {
+        $classId = ClassStudent::query()
+            ->where('student_id', $student->id)
+            ->whereHas('academicYear', fn ($year) => $year
+                ->whereDate('start_date', '<=', $date)
+                ->whereDate('end_date', '>=', $date))
+            ->value('class_id');
+
+        if ($classId === null) {
+            return [];
+        }
+
+        $semesterId = Semester::query()
+            ->where('school_id', $student->school_id)
+            ->whereDate('start_date', '<=', $date)
+            ->whereDate('end_date', '>=', $date)
+            ->value('id');
+
+        if ($semesterId === null) {
+            return [];
+        }
+
+        $entries = TimetableEntry::query()
+            ->where('semester_id', $semesterId)
+            ->where('class_id', $classId)
+            ->where('day_of_week', $date->dayOfWeekIso)
+            ->with([
+                'period:id,number,start_time,end_time',
+                'subject:id,name',
+                'teacher:id,full_name',
+                'room:id,name',
+                'changes' => fn ($query) => $query
+                    ->whereDate('change_date', $date)
+                    ->with(['newTeacher:id,full_name', 'newRoom:id,name']),
+            ])
+            ->get()
+            ->sortBy(fn (TimetableEntry $entry): int => $entry->period->number)
+            ->values();
+
+        return $entries->map(fn (TimetableEntry $entry): TimetableLesson => $this->lesson($entry))->all();
+    }
+
+    private function lesson(TimetableEntry $entry): TimetableLesson
+    {
+        /** @var TimetableChange|null $change */
+        $change = $entry->getRelation('changes')->first();
+
+        $status = TimetableLesson::NORMAL;
+        $teacher = $entry->teacher->full_name;
+        $room = $entry->room?->name;
+
+        if ($change !== null) {
+            switch ($change->type->value) {
+                case TimetableLesson::CANCELLED:
+                    $status = TimetableLesson::CANCELLED;
+
+                    break;
+                case TimetableLesson::SUBSTITUTE:
+                    $status = TimetableLesson::SUBSTITUTE;
+                    $teacher = $change->newTeacher?->full_name ?? $teacher;
+
+                    break;
+                case TimetableLesson::ROOM_CHANGED:
+                    $status = TimetableLesson::ROOM_CHANGED;
+                    $room = $change->newRoom?->name ?? $room;
+
+                    break;
+            }
+        }
+
+        return new TimetableLesson(
+            $entry->id,
+            $entry->period->number,
+            substr((string) $entry->period->start_time, 0, 5),
+            substr((string) $entry->period->end_time, 0, 5),
+            $entry->subject->name,
+            $teacher,
+            $room,
+            $status,
+            $change?->note,
+        );
+    }
+}
+
