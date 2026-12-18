@@ -219,6 +219,40 @@
       </div>
     @endif
   </section>
+
+  <section class="ds-card full" aria-labelledby="h-conduct">
+    <div class="row">
+      <div>
+        <h2 id="h-conduct">Kết quả rèn luyện</h2>
+        <p class="muted">Do giáo viên chủ nhiệm đánh giá, chỉ hiện khi đã chốt @if ($d['conduct']['semester_label']) · {{ $d['conduct']['semester_label'] }}@endif</p>
+      </div>
+    </div>
+    @php
+        $conductBadge = ['tot' => 'ds-badge--ok', 'kha' => 'ds-badge--ok', 'dat' => '', 'chua_dat' => 'ds-badge--bad'];
+        $conduct = $d['conduct'];
+    @endphp
+    @if ($conduct['rating'] === null && $conduct['year'] === null)
+      <p class="muted">Giáo viên chủ nhiệm chưa công bố kết quả rèn luyện.</p>
+    @else
+      <ul class="list">
+        @if ($conduct['rating'] !== null)
+          <li>
+            <div class="row"><b>{{ $conduct['semester_label'] }}</b><span class="ds-badge {{ $conductBadge[$conduct['rating']['level']] }}">{{ $conduct['rating']['label'] }}</span></div>
+            @if ($conduct['rating']['note'])
+              <small>Nhận xét: {{ $conduct['rating']['note'] }}</small>
+            @endif
+          </li>
+        @else
+          <li><small>Học kỳ này chưa có kết quả rèn luyện được công bố.</small></li>
+        @endif
+        @if ($conduct['year'] !== null)
+          <li>
+            <div class="row"><b>Cả năm {{ $conduct['year']['year_name'] }}</b><span class="ds-badge {{ $conductBadge[$conduct['year']['level']] }}">{{ $conduct['year']['label'] }}</span></div>
+          </li>
+        @endif
+      </ul>
+    @endif
+  </section>
 </div>
 @endsection
 

@@ -1,5 +1,5 @@
 GIÁO VIÊN CHỦ NHIỆM (GVCN) - TÀI LIỆU RIÊNG
-Cập nhật: lần 2 ngày 17/12/2026. Trạng thái: nhóm A phần GVCN xong, các phần còn lại chưa làm.
+Cập nhật: lần 3 ngày 18/12/2026. Trạng thái: nhóm A, B, C, D, E xong (E3: học sinh, phụ huynh xem rèn luyện đã chốt ở Tổng quan). Còn F, G và phần chung cho giáo viên.
 Đọc cùng docs\TOM_TAT.md (quy tắc làm việc) và docs\GIAO_DIEN.txt (quy trình giao diện). Nếu có commit mới hơn thì bản này đã cũ.
 
 
