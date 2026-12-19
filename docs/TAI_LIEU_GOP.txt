@@ -1,0 +1,545 @@
+﻿=== DOC: TOM_TAT.md
+# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
+Cập nhật: lần 5 ngày 19/12/2026, sau nhóm G2 của GVCN (ghi mã git log -1 --format=%h vào đây sau khi commit). Nếu git log có commit mới hơn thì bản này đã cũ.
+
+## Dự án
+Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
+
+## Trạng thái
+Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố điểm, khóa học kỳ, Tổng quan, Phân tích, Mục tiêu, Tổ hợp, Thời khóa biểu, Thông báo, Trợ lý AI, nhập học sinh CSV, triển khai và sao lưu, Điểm học tập) và "Báo lịch cho lớp" (3 nhóm, thay chức năng Bài tập cũ) XONG, test qua hết. Thẻ 11 (làm lại giao diện, 6 nhóm) code xong, đang chờ người dùng nghiệm thu tay trên trình duyệt (score-sheet.js, chế độ tối, giao diện ba vai trò ở máy tính và điện thoại). Mọi thiết kế do AI tự quyết, chưa ai duyệt.
+- Trợ lý AI nhóm 1 (xóa cuộc trò chuyện) và nhóm 2 (StudentAiContext đọc bảng điểm mọi học kỳ, mục tiêu mọi học kỳ, TKB tuần này và tuần sau, bài tập, thông báo) XONG.
+
+### Báo lịch cho lớp: XONG (nhóm 1: 9203b50, nhóm 2: d2d0e6d, nhóm 3: 46e671e)
+- Giáo viên báo lịch ở `teacher/homework/*` (route `teacher.homework.*`); học sinh và phụ huynh xem ở `student/homework.blade.php` (route `student.homework` giữ nguyên, menu đổi tên "Lịch bài tập & kiểm tra").
+- Dùng lại bảng `homeworks` (thêm `kind`, `period_id`). `title` = nội dung, `description` = ghi chú, `due_at` = 00:00 của ngày. Bảng `homework_statuses`, model `HomeworkStatus` và `Homework::isOverdue()` không còn dùng ở giao diện (chưa xóa).
+- `HomeworkService::forStudent` trả `['upcoming' => list<HomeworkDay>, 'past' => list<HomeworkDay>]`: sắp tới từ hôm nay, ngày gần nhất trước; đã qua ngày mới nhất trước, thu gọn cuối trang. Trong ngày xếp theo số tiết, mục không có tiết xếp cuối. `HomeworkItem` có `kind`, `periodNumber`, `periodStart`, `periodEnd`; không còn `completed`.
+- `HomeworkSeeder` đã viết lại: 8 mục mỗi lớp (4 sắp tới, 4 đã qua), có loại và tiết, không tạo `homework_statuses`.
+- Giao diện hai trang này mới ở mức dùng được, chưa duyệt (xem docs\GIAO_DIEN.txt).
+
+### GVCN: XONG toàn bộ phần riêng (A đến G, test ok). Chi tiết ở docs\GVCN.md.
+
+### Việc kế tiếp
+- Phần CHUNG cho giáo viên (thống kê môn + lọc dưới 5,0, thông báo, xuất CSV, AI nhận xét môn): thiết kế đã chốt ở docs\GIAO_VIEN_CHUNG.md, bắt đầu từ bước H1. Chạy docs\tao-code-gv-chung.ps1 rồi gửi docs\GV_CHUNG_CODE.txt.
+- Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
+- Nghiệm thu tay Thẻ 11 (score-sheet.js, chế độ tối, ba vai trò ở máy tính và điện thoại).
+- Việc tách riêng trong docs\GIAO_DIEN.txt (dữ liệu mẫu năm 2024-2025, test tắt JavaScript, bộ lọc năm học).
+- Tùy chọn: dọn `HomeworkStatus`, `homework_statuses`, `isOverdue()` nếu chắc không dùng nữa (cần migration xóa bảng).
+
+## Thẻ 11 (giao diện) - đã xong code, chờ nghiệm thu
+Bộ thiết kế chung `public/css/design.css` (token màu, nút, thẻ, huy hiệu, bảng, chế độ tối), `public/js/ui.js` (chế độ tối, menu tự đóng, sự kiện 'themechange'), `public/js/score-sheet.js` (lưu ô điểm bằng fetch, phím mũi tên), `partials/theme-toggle`. Học sinh dùng `student.css`; giáo viên và admin dùng Bootstrap + `teacher.css` (đều nạp `design.css` trước). Việc nghiệm thu:
+- score-sheet.js: bấm "Lưu" không tải lại trang; nhập 11 hoặc chữ thì hiện "Lỗi: ..." và viền đỏ; "Xóa" thì ô về trống và số "N ô trống" tăng; mũi tên đổi ô; tắt JS vẫn lưu được.
+- Chế độ tối: nút ở 3 layout, nhớ sau khi tải lại, biểu đồ đổi màu ngay.
+- Giao diện các trang ở máy tính và điện thoại.
+Tiêu chuẩn: xanh #2c4fd9 (tối #8fa5ff), nền #f3f6fd, chữ #18203a, chữ phụ tối thiểu #595959, font Be Vietnam Pro, thẻ bo 22px, nút và ô nhập bo 14px, số thập phân dùng dấu phẩy, không truyền ý nghĩa chỉ bằng màu.
+CẢNH BÁO: nhiều test HTTP kiểm HTML bằng chuỗi hoặc regex (aria-current sau href, class="bell", name="target_value"...). Đổi HTML thì phải sửa test khớp rồi chạy php artisan test.
+Mã nguồn giao diện và test gộp trong docs\GIAO_DIEN_GOP.txt (đính kèm khi bắt đầu chat). Lệnh gộp (thư mục gốc dự án, PowerShell):
+Get-ChildItem public\css,public\js,resources\views,tests\Feature -Recurse -File | Where-Object { $_.Name -ne 'welcome.blade.php' } | ForEach-Object { "=== FILE: " + (Resolve-Path -Relative $_.FullName).TrimStart('.\'); Get-Content $_.FullName -Raw -Encoding UTF8; "" } | Set-Content docs\GIAO_DIEN_GOP.txt -Encoding UTF8
+
+## Quy tắc làm việc
+- Nếu thiếu code thì báo thiếu file gì để gửi trước khi làm code ( báo hết 1 lượt )
+- Mỗi lệnh terminal một khung code một dòng; commit viết không dấu; không git add . (có file lạ .lnk); khi git add nhiều file thì để tất cả đường dẫn trên một dòng.
+- Mỗi lượt tối đa 5 đến 6 file (7 nếu file ngắn). Xong nhóm hoặc đủ số file thì dừng và nhắc cập nhật TOM_TAT.md.
+- Chat không có công cụ ghi file: đưa nội dung file trong khung code kèm đường dẫn, file đã có thì đưa đoạn sửa. Cần xem file nào thì xin người dùng dán, ghi rõ đường dẫn, xin nhiều file một lần.
+- Không nói "chạy đúng" khi người dùng chưa chạy thật; AI không chạy được PHP. Số test AI đếm tay có thể sai. Closure PHP phải khai báo đủ biến trong `use` (nhóm 1 từng sót `$actor`).
+- Trong Blade không viết @if hoặc @foreach dính liền chữ (lớp@if): luôn có dấu cách. Mỗi view mới cần test HTTP mở trang.
+- Đọc bản trên ổ cứng trước khi sửa file đã có. Không chạy migrate:fresh trên dữ liệu thật.
+- Khóa Gemini KHÔNG dán vào chat; không thêm .env vào bất kỳ file tham khảo nào.
+- Người dùng đã giao quyền thiết kế cho AI và chỉ nghiệm thu: tự quyết, nói ngắn lý do, không hỏi lại.
+- Mỗi lần cập nhật TOM_TAT.md chỉ sửa dòng "Cập nhật", mục "Trạng thái" và "Việc kế tiếp", không viết nhật ký dài.
+- Cuối mỗi nhóm: chạy php artisan test, chạy lệnh gộp, git add đúng file đã sửa kèm docs/GIAO_DIEN_GOP.txt và docs/TOM_TAT.md, commit, rồi ghi mã git log -1 --format=%h vào dòng "Cập nhật".
+- Giao diện từng trang: trước khi sửa phải ghi đề xuất vào docs\GIAO_DIEN.txt, được duyệt mới viết code (tình trạng cũ: Tổng quan, Điểm học tập, Mục tiêu đã Xong; Thời khóa biểu chờ duyệt; còn Phân tích, Tổ hợp xét tuyển).
+
+=== DOC: GVCN.md
+GIÁO VIÊN CHỦ NHIỆM (GVCN) - TÀI LIỆU RIÊNG
+Cập nhật: lần 4 ngày 19/12/2026. Trạng thái: PHẦN RIÊNG GVCN XONG (A đến G; G1 nhận xét học bạ, G2 tra cứu lớp). Còn phần chung cho giáo viên: xem docs\GIAO_VIEN_CHUNG.md.
+Đọc cùng docs\TOM_TAT.md (quy tắc làm việc) và docs\GIAO_DIEN.txt (quy trình giao diện). Nếu có commit mới hơn thì bản này đã cũ.
+
+
+1. QUYẾT ĐỊNH ĐÃ CHỐT
+
+1.1. Vai trò và quyền
+- GVCN KHÔNG phải vai trò mới. Không thêm Role, không tách tài khoản.
+- GVCN là QUYỀN SUY RA TỪ DỮ LIỆU: giáo viên được gán chủ nhiệm một lớp trong năm học hiện tại thì menu giáo viên hiện thêm mục "Lớp chủ nhiệm" (cạnh "Nhập điểm", "Báo lịch"). Không chủ nhiệm thì không thấy mục, gõ địa chỉ thẳng bị 403.
+- Quyền kiểm bằng Policy (gợi ý SchoolClassPolicy::manageHomeroom), hai lớp như hiện có: EnsureRole::allow(Role::Teacher) + can:.... Policy dùng match, không default.
+- GVCN KHÔNG nhập hay sửa điểm môn người khác. Môn mình dạy thì dùng trang "Nhập điểm" như cũ. GVCN chỉ XEM điểm ĐÃ CÔNG BỐ của môn khác (->published()), không thấy điểm nháp.
+
+1.2. Phạm vi (chốt ngày 16/12/2026)
+- KHÔNG làm: ban cán sự / lớp trưởng điểm danh, bảng tin lớp, đơn xin nghỉ phép, nhật ký nề nếp.
+- Điểm danh: GVCN điểm danh miệng rồi tích theo ngày.
+- Rèn luyện: chỉ đánh giá rèn luyện.
+- Cần thêm chức năng thông báo.
+
+1.3. Quy trình
+Mọi thiết kế do AI tự quyết, người dùng nghiệm thu. Vẫn theo quy trình giao diện: ghi đề xuất vào docs\GIAO_DIEN.txt (mục GIÁO VIÊN), được duyệt mới viết code.
+
+
+2. CÁC NHÓM VÀ THỨ TỰ LÀM
+
+Thứ tự phần GVCN: A, B, C, D, E, F, G. Mỗi bước tối đa 5 đến 6 file rồi dừng, chạy test.
+Phần chung cho giáo viên: đề xuất làm sau nhóm G (riêng chuông thông báo làm cùng nhóm C).
+
+2.1. Riêng GVCN
+
+A (XONG). Dashboard lớp chủ nhiệm: phân bố kết quả học tập Tốt/Khá/Đạt/Chưa đạt, ĐTB lớp, so sánh HK1 với HK2, cảnh báo sớm theo học sinh trên mọi môn (dùng lại InsightDetector). Thẻ chuyên cần hôm nay thêm sau nhóm D. Bảng mới: không.
+
+B. Ma trận điểm toàn lớp (mọi môn, lọc môn và học kỳ, tô đỏ dưới 5,0, nhãn chữ "Dưới 5,0"), xếp loại kết quả học tập tổng hợp (mục 8), danh sách khen thưởng, danh sách diện rèn luyện hè hoặc thi lại. Bảng mới: không.
+
+C. GVCN soạn và gửi thông báo cho cả lớp chủ nhiệm (học sinh và phụ huynh). Bảng mới: không (dùng AnnouncementService::createForUsers).
+
+D. Điểm danh theo ngày và thống kê chuyên cần (mục 4). Bảng mới: attendances.
+
+E. Đánh giá kết quả rèn luyện cuối học kỳ theo 4 mức (mục 5). Bảng mới: conduct_ratings.
+
+F. Xuất bảng điểm tổng hợp cả lớp và phiếu điểm cá nhân (mục 6). Bảng mới: không.
+
+G (XONG). AI gợi ý nhận xét học bạ chung (G1, bảng homeroom_comments) và tra cứu lớp bằng ngôn ngữ tự nhiên (G2: AI chỉ dịch câu hỏi thành bộ lọc có cấu trúc, không sinh SQL). Trang: teacher.homeroom.comments, teacher.homeroom.lookup.
+
+2.2. Chung cho giáo viên (GVCN và GV bộ môn) - xem mục 3 và docs\GIAO_VIEN_CHUNG.md (đã chốt thiết kế 19/12/2026)
+
+A. Thống kê môn mình dạy (đề xuất, chờ duyệt).
+B. Lọc học sinh dưới 5,0 ở môn mình dạy (đề xuất, chờ duyệt).
+C. Chuông thông báo cho giáo viên (đã có trong phạm vi; hiện chỉ học sinh có chuông). Gửi thông báo cho lớp mình dạy (đề xuất, chờ duyệt).
+F. Xuất bảng điểm môn mình dạy (đề xuất, chờ duyệt).
+G. AI gợi ý nhận xét môn học, tra cứu trên điểm môn mình dạy (đề xuất, chờ duyệt).
+
+Nhóm D và E chỉ thuộc GVCN.
+
+2.3. Nhóm A phần GVCN: các bước (lưu để tham chiếu)
+- HomeroomClassService (lớp chủ nhiệm của giáo viên trong năm học hiện tại) + SchoolClassPolicy::manageHomeroom + test.
+- ClassReportService (gom StudentReportService::reports cho cả lớp, tính phân bố kết quả học tập và ĐTB lớp, chỉ điểm đã công bố) + test.
+- Cảnh báo sớm theo học sinh (dùng InsightDetector, mỗi học sinh nhiều cảnh báo thì hiện số lượng và môn nặng nhất).
+- Controller, route teacher.homeroom.*, view, mục menu "Lớp chủ nhiệm" ở layouts/teacher, test HTTP.
+- Lưu ý hiệu năng: lớp 40 đến 45 học sinh, phải nạp điểm theo lô, không gọi reports() từng em trong vòng lặp nếu tránh được.
+
+2.4. Đề xuất giao diện nhóm A (dán vào GIAO_DIEN.txt mục GIÁO VIÊN)
+- Đầu trang: tiêu đề "Lớp chủ nhiệm 12A1", bộ lọc năm học và học kỳ là hai nút xổ xuống (dùng lại kiểu partial filter-dropdown của trang học sinh).
+- Hàng chỉ số: ĐTB lớp, số học sinh, số học sinh cần quan tâm, số học sinh dưới 5,0 ít nhất một môn (3 đến 4 thẻ cao bằng nhau).
+- Hàng 2: bên trái là biểu đồ cột phân bố kết quả học tập Tốt/Khá/Đạt/Chưa đạt (nhãn chữ cả số lượng, không chỉ màu); bên phải là biểu đồ so sánh ĐTB HK1 với HK2.
+- Hàng 3: bảng "Học sinh cần quan tâm" (tên, lý do bằng huy hiệu chữ, nút "Xem điểm"), cuộn bên trong khi dài.
+- Giữ nguyên: xanh #2c4fd9, font Be Vietnam Pro, thẻ bo 22px, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+
+3. PHẦN CHUNG CHO GIÁO VIÊN
+
+- Mỗi giáo viên chỉ thao tác trên lớp và môn mình được phân công dạy.
+- Không dùng manageHomeroom. Cần Policy riêng kiểm theo phân công giảng dạy (giáo viên, lớp, môn).
+- Menu không đặt trong "Lớp chủ nhiệm", vì giáo viên không chủ nhiệm sẽ không thấy.
+- Thống kê môn: phân bố điểm, ĐTB môn, so sánh HK1 với HK2, cảnh báo sớm của môn đó.
+- Thông báo: gửi cho học sinh lớp mình dạy. Có gửi cho phụ huynh không: chốt khi duyệt.
+- Xuất file và AI: theo cùng quy tắc ở mục 6 và 7.
+
+
+4. ĐIỂM DANH (nhóm D, riêng GVCN, thiết kế đề xuất, chờ duyệt)
+
+- GVCN chọn ngày (mặc định hôm nay), chỉ cho chọn ngày LỚP CÓ TIẾT trong thời khóa biểu (thứ Hai đến thứ Bảy, trong học kỳ). Ngày không có tiết thì báo "Không có tiết học".
+- Mỗi ngày MỘT lần điểm danh cho cả lớp (không theo từng tiết). Danh sách học sinh mặc định "Có mặt"; GVCN chỉ tích những em nghỉ, chọn trạng thái: Vắng có phép, Vắng không phép, Đi muộn. Form HTML thường, một nút "Lưu điểm danh", dùng được khi tắt JS.
+- Bảng mới attendances: id, school_id, class_id, student_id, attendance_date, status (enum AttendanceStatus), note null, recorded_by, timestamps; duy nhất (student_id, attendance_date).
+- Cần một cách biết "ngày này đã điểm danh chưa": hoặc chỉ lưu dòng khác "Có mặt" kèm bảng nhỏ attendance_days (class_id, attendance_date, recorded_by), hoặc lưu đủ mọi học sinh. Chốt khi viết migration.
+- Sửa điểm danh ngày cũ: cho trong 7 ngày gần nhất (giá trị tạm, đưa vào config), ghi nhật ký.
+- Thống kê: tỷ lệ đi học hôm nay, danh sách vắng/muộn trong ngày (thẻ ở Dashboard), số buổi vắng theo học kỳ của từng học sinh (dùng cho cảnh báo sớm "nghỉ nhiều buổi").
+- Không có đơn xin nghỉ, không có lớp trưởng điểm danh.
+
+Cần quyết:
+- Học sinh và phụ huynh có xem chuyên cần không (đề xuất: có, thẻ nhỏ chỉ đọc ở trang học sinh, làm sau).
+- Có thông báo cho phụ huynh khi vắng không phép không (đề xuất: để sau).
+
+
+5. ĐÁNH GIÁ RÈN LUYỆN (nhóm E, riêng GVCN)
+
+Kết quả rèn luyện (thay cho hạnh kiểm) đánh giá theo 4 mức Tốt, Khá, Đạt, Chưa đạt, dựa trên 5 phẩm chất chủ yếu (Yêu nước, Nhân ái, Chăm chỉ, Trung thực, Trách nhiệm) và 3 năng lực chung (Tự chủ và tự học, Giao tiếp và hợp tác, Giải quyết vấn đề và sáng tạo), có tham khảo ý kiến GV bộ môn, cán bộ lớp, Đoàn/Đội và tự đánh giá của học sinh.
+
+Xếp loại theo học kỳ:
+- Tốt: đáp ứng tốt yêu cầu cần đạt về phẩm chất theo CTGDPT; có nhiều biểu hiện nổi bật, làm gương tốt.
+- Khá: đáp ứng yêu cầu; có biểu hiện tích cực nhưng chưa đạt mức Tốt.
+- Đạt: đáp ứng yêu cầu cần đạt về phẩm chất theo CTGDPT.
+- Chưa đạt: chưa đáp ứng yêu cầu (thường xuyên vi phạm nội quy, thiếu ý thức khắc phục dù đã nhắc nhở, giáo dục).
+
+Tổng hợp cả năm (HKII quyết định):
+- Tốt: HKII Tốt VÀ HKI từ Khá trở lên.
+- Khá: HKII Khá và HKI từ Đạt trở lên; HOẶC HKII Đạt và HKI Tốt; HOẶC HKII Tốt và HKI Đạt hoặc Chưa đạt.
+- Đạt: HKII Đạt và HKI Khá, Đạt hoặc Chưa đạt; HOẶC HKII Khá và HKI Chưa đạt.
+- Chưa đạt: các trường hợp còn lại (khi HKII Chưa đạt). Nếu Chưa đạt cả năm, nhà trường giao nhiệm vụ rèn luyện trong hè; tiến bộ và được công nhận thì nâng lên Đạt để xét lên lớp.
+
+Bảng mới conduct_ratings: id, school_id, student_id, semester_id, level (enum: tot, kha, dat, chua_dat), note null, rated_by, timestamps; duy nhất (student_id, semester_id).
+
+Giao diện: một bảng cả lớp, mỗi hàng một ô chọn mức kèm ghi chú ngắn tùy chọn mang tính động viên, xây dựng, lưu theo lô bằng một nút. Học kỳ đã khóa (SemesterLockService) thì không sửa. Học sinh, phụ huynh chỉ thấy khi GVCN đã "chốt" (đề xuất: có cờ chốt, giống công bố điểm); chốt xong muốn sửa phải bỏ chốt.
+
+Không có nhật ký vi phạm, khen thưởng nên không có gợi ý tự động; GVCN tự chọn.
+
+
+6. XUẤT FILE (nhóm F)
+
+- Làm CSV trước (UTF-8 có BOM, chống CSV injection bằng safeCell như bản nhập học sinh), không cần thư viện.
+- PDF: dùng trang in của trình duyệt (CSS @media print) cho phiếu điểm cá nhân, không cài thư viện PDF.
+- .xlsx thật cần composer require phpoffice/phpspreadsheet và extension zip, gd (XAMPP hay thiếu, cùng lý do đã bỏ đọc xlsx ở Thẻ 9): chỉ làm khi người dùng yêu cầu và kiểm extension trước.
+
+
+7. AI (nhóm G)
+
+- Gửi Gemini số liệu ẩn danh: không họ tên, không mã học sinh; ghép tên ở phía máy chủ sau khi nhận câu trả lời. Dùng lại AiClient và AiSettings (công tắc bật/tắt hiện có).
+- Nhận xét chỉ là GỢI Ý, giáo viên duyệt hoặc sửa mới lưu (nhận xét học bạ: GVCN; nhận xét môn: giáo viên dạy môn).
+- Tra cứu ngôn ngữ tự nhiên: ưu tiên bộ lọc có cấu trúc (ví dụ Toán dưới X và Văn trên Y) trước khi cho AI sinh truy vấn; KHÔNG để AI sinh SQL chạy trực tiếp.
+
+
+8. XẾP LOẠI KẾT QUẢ HỌC TẬP VÀ GIÁ TRỊ CẤU HÌNH
+
+4 mức (thay cho học lực, Điều 9 thông tư đánh giá học sinh):
+- Tốt: tất cả môn nhận xét đạt mức Đạt; tất cả môn tính điểm có ĐTB từ 6,5 trở lên, trong đó ít nhất 06 môn từ 8,0 trở lên.
+- Khá: tất cả môn nhận xét đạt mức Đạt; tất cả môn tính điểm có ĐTB từ 5,0 trở lên, trong đó ít nhất 06 môn từ 6,5 trở lên.
+- Đạt: nhiều nhất 01 môn nhận xét Chưa đạt; ít nhất 06 môn tính điểm có ĐTB từ 5,0 trở lên; không môn nào dưới 3,5.
+- Chưa đạt: các trường hợp còn lại.
+
+Quy tắc điều chỉnh khi chỉ 01 môn làm tụt mức:
+
+- nếu mức đạt được thấp hơn từ 02 mức trở lên so với mức Tốt hoặc Khá, mà chỉ do duy nhất 01 môn, thì được điều chỉnh lên mức liền kề.
+- Đủ tiêu chí Tốt, trừ duy nhất 01 môn khiến chỉ còn mức Đạt hoặc Chưa đạt: nâng lên một mức (Đạt thành Khá, Chưa đạt thành Đạt).
+- Đủ tiêu chí Khá, trừ duy nhất 01 môn khiến chỉ còn mức Chưa đạt: nâng lên Đạt.
+
+Cả năm: ĐTB_mcn = (ĐTB_mhkI + 2 * ĐTB_mhkII) / 3 (làm tròn 1 chữ số thập phân); môn nhận xét cả năm lấy kết quả HKII; môn được miễn không tính vào số môn xét ngưỡng (vẫn giữ mốc ít nhất 06 môn tính điểm).
+
+Cấu hình: đưa ngưỡng và quy tắc vào config/grading.php (đối chiếu quy chế áp dụng tại trường). Quy tắc khen thưởng, lên lớp cần xác nhận khi làm nhóm B.
+
+Cảnh báo "điểm giảm đột ngột so với tháng trước" trong đề xuất gốc: hệ thống chỉ có điểm theo học kỳ, nên dùng "so với học kỳ trước" như InsightDetector.
+
+Thời hạn sửa điểm danh 7 ngày và cờ chốt đánh giá rèn luyện là lựa chọn thiết kế của AI, chờ duyệt khi làm nhóm D, E.
+
+
+9. (ĐÃ XONG, giữ để tham chiếu) CẦN XEM TRƯỚC KHI LÀM
+- Chạy powershell -ExecutionPolicy Bypass -File docs\tao-code-gvcn.ps1, gửi docs\GVCN_CODE.txt.
+- Hai thứ script không gộp được: danh sách migration (đã nằm trong file gộp nếu có) và việc GV001 có chủ nhiệm lớp nào không. Cột GVCN trong bảng classes phải xem tên thật (suy từ StudentPolicy thì đã có khái niệm chủ nhiệm). Nếu GV001 chưa chủ nhiệm lớp nào thì thêm vào seeder.
+- Cuối mỗi nhóm: php artisan test, chạy lệnh gộp, git add đúng file, commit không dấu, cập nhật dòng "Cập nhật" và mục "Trạng thái" ở TOM_TAT.md (và mục này).
+- Có quá nhiều file code trong tao-code-gvcn.ps1 thành ra nếu tôi gửi là bạn bị lỗi và hết token luôn, làm sao lọc ra những file cần thiết nhất để gộp không thì nếu cần ít thì tôi đành dùng cách gửi từng file lên ngữ cảnh cho bạn xem vậy. Đến Phần B thì gộp code cho gvcn_B, Phần C thì gvcn_C
+file zip xong ( tầm khoảng 5-6 file code ) phải cho lệnh gộp luôn cho phần tiếp theo
+
+=== DOC: GIAO_DIEN.txt
+SỔ GIAO DIỆN (không chứa code; code nằm trong docs\GIAO_DIEN_GOP.txt)
+Cập nhật: 05/12/2026
+
+Sửa / Tạo 5-7 file là bắt buộc phải dừng lại 
+
+QUY TRÌNH CHO TỪNG TRANG
+1. AI KHÔNG sửa code khi chưa hỏi. Trước mỗi trang, AI hỏi người dùng thấy xấu ở đâu và muốn sửa gì.
+2. Người dùng gửi ảnh và ý kiến. AI tổng hợp thành các ý, kèm đề xuất cách xử lý, ghi vào đúng mục của trang trong file này.
+3. Người dùng duyệt (hoặc sửa) đề xuất, trạng thái chuyển sang "Đã duyệt". Chỉ khi đó AI mới viết code.
+4. Sửa xong, người dùng nghiệm thu bằng mắt, trạng thái chuyển sang "Xong".
+5. Việc thuộc về dữ liệu hoặc chức năng (không phải giao diện) ghi ở mục "Việc tách riêng", không làm lẫn.
+Trạng thái: Chưa xem / Chờ duyệt / Đã duyệt / Xong
+
+GIỮ NGUYÊN KHI SỬA
+Xanh #2c4fd9 (tối #8fa5ff), font Be Vietnam Pro, thẻ bo 22px, nút và ô nhập bo 14px, số thập phân dùng dấu phẩy,
+không truyền ý nghĩa chỉ bằng màu, có chế độ tối, tắt hiệu ứng khi "giảm chuyển động",
+trang vẫn dùng được khi JavaScript lỗi, aria-label và bàn phím.
+Test HTTP kiểm HTML bằng chuỗi: đổi HTML thì sửa test khớp rồi chạy php artisan test.
+
+==================================================
+HỌC SINH / PHỤ HUYNH
+==================================================
+
+--- Tổng quan --- Trạng thái: Xong
+File liên quan: student/dashboard.blade.php, css/student.css, js/student-dashboard.js, DashboardService (chỉ mục 3)
+
+Ý kiến lần 1 (đã làm, giữ lại để tham chiếu): màu cam chỉ ở biểu tượng và huy hiệu; chia trang trong 3 thẻ dưới; hàng 2 cao bằng nhau; ô lịch bố cục cố định.
+
+Ý kiến lần 2 của người dùng:
+ 1. Ba thẻ KPI (Điểm trung bình, Môn cao nhất, Môn thấp nhất) bị lệch, nhìn xấu. Muốn: hàng 1 là biểu tượng, tên chỉ số và số; hàng dưới là dòng "Giảm 0,2 so với học kỳ trước · tạm tính".
+ 2. Biểu đồ Xu hướng học tập vẫn bé. Muốn: mở web ra là thấy biểu đồ đầu tiên.
+ 3. Hai ô năm học (2026-2027, 2025-2026) đổi thành một nút bấm để chọn năm học; ô Học kỳ 1, Học kỳ 2 đổi thành một nút bấm để chọn học kỳ. Giao diện đang thiếu một năm học. Trên điện thoại ba ô đang vướng.
+ 4. Thẻ Cần quan tâm muốn hiện 3 ô như thẻ Mục tiêu học kỳ, độ dài ngang nhau (hiện một ô dài hơn do chữ "tạm tính", sau này sẽ xóa). Ở trang cuối của Cần quan tâm và Mục tiêu chỉ có 1 ô thì không được phóng to chiếm cả thẻ, phải ngang bằng 1 ô ở trang đầu.
+ 5. Điểm trong thẻ Điểm tổ hợp tham khảo phải phóng to và căn giữa thẻ (hiện lệch trái).
+
+Đề xuất của AI:
+ 1. KPI: mỗi thẻ có hai hàng cố định.
+    - Hàng 1: ô biểu tượng bên trái, bên phải là tên chỉ số (chữ nhỏ, in hoa) và số lớn nằm cùng khối, căn giữa theo chiều dọc với biểu tượng.
+    - Hàng 2: một huy hiệu trải hết chiều ngang thẻ, luôn 1 dòng, chỉ chứa mức tăng/giảm ("Giảm 0,2 so với học kỳ trước"). Tên môn (Ngữ văn, Sinh học) chuyển lên cạnh tên chỉ số ("Môn cao nhất · Ngữ văn"). Chữ "tạm tính" đổi thành dấu * sau số, chú thích chung "* Có môn tạm tính" nằm ở đầu trang (đã có huy hiệu "Có môn tạm tính").
+    - Ba thẻ cao bằng nhau. Chữ quá dài thì cắt gọn có "…" và có title.
+ 2. Biểu đồ lên đầu: đổi thứ tự trang thành Tiêu đề, lọc, rồi hàng Xu hướng học tập (2/3) + Lịch học hôm nay (1/3), rồi ba thẻ KPI, rồi ba thẻ Cần quan tâm, Mục tiêu, Điểm tổ hợp.
+    - Chiều cao biểu đồ clamp(420px, 55vh, 560px), thẻ Lịch học cao bằng thẻ biểu đồ và cuộn bên trong khi dài.
+    - Trên điện thoại biểu đồ vẫn đứng đầu, cao khoảng 300px, chữ số điểm trên đường giữ 13px.
+    - Ý kiến AI: ba KPI chuyển xuống dưới biểu đồ là hợp lý vì đó là phần tóm tắt của biểu đồ. Nếu muốn KPI vẫn ở trên cùng thì biểu đồ chỉ là thứ hai, nên tôi chọn cách trên theo đúng yêu cầu "đập vào mắt đầu tiên".
+ 3. Bộ lọc: thay hai cụm ô bằng hai nút xổ xuống, "Năm học: 2026-2027 ▾" và "Học kỳ: Học kỳ 1 ▾".
+    - Dùng thẻ details/summary giống menu tên người dùng. Mỗi mục là liên kết ?semester=, bấm là chuyển trang, không cần JavaScript. Tự đóng khi bấm ra ngoài hoặc Esc (ui.js đã lo). Dùng được bàn phím, có aria-label.
+    - Điện thoại: hai nút nằm cùng một hàng, mỗi nút rộng một nửa. Danh sách xổ xuống rộng bằng nút.
+    - Năm học hiện đang chỉ liệt kê năm có điểm đã công bố. Đề xuất liệt kê mọi năm học học sinh có học, năm chưa có điểm hiện chữ "chưa có điểm" và không bấm được. Phần này đụng dữ liệu nên ghi ở "Việc tách riêng".
+ 4. Chia trang trong thẻ:
+    - Số mục mỗi trang đổi thành Cần quan tâm 3, Mục tiêu 3, Điểm tổ hợp 1 (thay cho 2/3/1 ở lần 1).
+    - Mỗi mục của hai thẻ Cần quan tâm và Mục tiêu có cùng chiều cao tối thiểu, nên 3 mục của hai thẻ thẳng hàng nhau.
+    - Nguyên nhân mục bị phóng to ở trang cuối là danh sách tự kéo giãn dòng cho đầy thẻ. Sửa: danh sách xếp từ trên xuống, mục không giãn ra, nút Trước/Sau vẫn dính đáy thẻ. Trang cuối có 1 mục thì mục đó cao bằng 1 mục ở trang đầu, phần dưới để trống.
+    - Chữ "(tạm tính)" trong câu cảnh báo: để nguyên, chờ bạn xóa như đã nói. Không làm gì thêm.
+ 5. Điểm tổ hợp:
+    - Khối giữa thẻ gồm dòng mã tổ hợp (A00 · Toán, Vật lí, Hóa học · Học kỳ 1) căn giữa và điểm tổng thật lớn, khoảng 2,75rem, màu xanh chính, đậm. Phần "/ 30,0" nhỏ hơn và màu chữ phụ. Trường hợp "Chưa đủ điểm" cũng căn giữa, cùng cỡ.
+    - Danh sách điểm từng môn đặt dưới, trải hết chiều ngang thẻ. Huy hiệu "Dưới 8,0" chuyển lên cùng dòng với tên môn (hiện nằm dòng dưới làm mỗi hàng cao), nên ba môn gọn hơn.
+    - Ghi chú cuối thẻ căn giữa. Nút Trước/Sau giữ ở đáy.
+ Thứ tự làm: (a) KPI, (b) sắp lại trang và phóng to biểu đồ, (c) hai nút lọc, (d) sửa chia trang và mục không giãn, (e) thẻ điểm tổ hợp. Mỗi bước sửa test HTTP liên quan nếu đổi HTML (aria-current của bộ lọc, chuỗi huy hiệu KPI).
+ Chờ người dùng xác nhận: (1) KPI nằm dưới biểu đồ có ổn không; (2) có làm thêm mục "liệt kê đủ năm học, năm chưa có điểm thì xám" không.
+     JavaScript lỗi hoặc tắt thì hiện tất cả mục. Nút có aria-label và dùng được bằng bàn phím.
+ Thứ tự làm: bố cục và chiều cao bằng nhau, rồi chia trang, rồi màu.
+ Chờ người dùng xác nhận: (1) số mục mỗi trang 2/3/1 có ổn không; (2) chỉnh màu riêng Tổng quan trước hay sửa design.css luôn.
+
+ "Còn lại: bộ lọc năm học, chờ dữ liệu mẫu năm 2024-2025 ở mục Việc tách riêng".
+
+--- Thời khóa biểu --- Trạng thái: Xong
+File liên quan: student/timetable.blade.php, css/student.css, TimetableService (chỉ thêm lấy danh sách tiết), StudentTimetableTest
+
+Ý kiến của người dùng (ngày 06/12/2026):
+ 1. Các thẻ ngày xếp xấu: 6 thẻ chia 3 cột, cao thấp khác nhau. Giờ học lệch (huy hiệu "Tiết · giờ" xuống dòng khi tên môn dài), các ô tiết không đều nhau.
+ 2. Muốn bảng chia thành các ô bằng nhau, mỗi ô một tiết: ngày 5 tiết chiếm 5 ô, ngày 4 tiết chiếm 4 ô.
+ 3. Phần Tuần trước / Tuần này / Tuần sau còn thiếu: cần chọn được ngày tháng năm để xem lại hoặc xem trước thời khóa biểu.
+
+Đề xuất của AI:
+ 1. Bố cục: một bảng lưới, 6 cột (Thứ Hai đến Thứ Bảy) và 5 hàng (tiết 1 đến 5), mọi ô cao bằng nhau (khoảng 88px).
+    - Cột trái ghi "Tiết N" và giờ học (07:00–07:45) một lần cho mỗi hàng. Trong ô chỉ còn tên môn, giáo viên, phòng, nên không còn huy hiệu giờ bị xuống dòng, giờ luôn thẳng hàng.
+    - Ngày chỉ có 4 tiết thì 4 ô đầu có môn, ô thứ 5 để trống nhạt (dấu "—", có chữ ẩn cho trình đọc màn hình). Số hàng lấy từ bảng tiết của trường, không gán cứng 5.
+    - Tiêu đề cột: "Thứ Hai, 30/11". Cột hôm nay có huy hiệu chữ "Hôm nay", nền nhạt và viền xanh (không chỉ dùng màu).
+    - Tên môn dài ("Giáo dục kinh tế và pháp luật") tối đa 2 dòng, quá thì cắt "…" và có title. Giáo viên và phòng nằm dòng nhỏ bên dưới.
+    - Tiết nghỉ, dạy thay, đổi phòng: huy hiệu chữ ("Nghỉ", "Dạy thay", "Đổi phòng") ngay trong ô, kèm ghi chú nếu có.
+ 2. Chọn thời gian:
+    - Giữ ba nút Tuần trước / Tuần này / Tuần sau.
+    - Thêm ô chọn ngày (input type="date") và nút "Xem". Chọn ngày bất kỳ thì hiện tuần chứa ngày đó. Là form GET với ?date=, nên không cần JavaScript (JS chỉ có thể thêm việc tự gửi khi đổi ngày).
+    - Ô chọn ngày hiện đúng ngày đang xem. Tuần ngoài học kỳ giữ câu "Không có tiết học." như hiện nay.
+    - Ngày sai định dạng vẫn quay về tuần hiện tại như hiện nay.
+ 3. Điện thoại (dưới 700px): 6 cột sẽ quá chật, nên chuyển thành danh sách theo ngày. Mỗi ngày là một thẻ, mỗi tiết là một hàng cao bằng nhau với cột trái "Tiết N + giờ" rộng cố định, bên phải là môn, giáo viên, phòng. Thanh chọn tuần và ô chọn ngày xếp dọc, rộng hết chiều ngang.
+    Máy tính bảng (700 đến 1099px): vẫn là bảng lưới, cuộn ngang trong khung nếu chật, cột Tiết dính bên trái.
+ 4. Giữ nguyên: font, màu, bo góc, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS. Bảng có caption ẩn và th scope cho trình đọc màn hình.
+
+ Thứ tự làm: (a) lấy danh sách tiết và dựng ma trận ngày x tiết trong view, (b) CSS bảng lưới và ô bằng nhau, (c) ô chọn ngày, (d) bản điện thoại, (e) sửa test.
+ Test phải sửa: StudentTimetableTest đang tìm chuỗi 'Tiết 1 · 07:00–07:45'. Giờ sẽ nằm ở cột trái nên đổi sang kiểm 'Tiết 1' và '07:00–07:45' riêng; thêm test cho ô chọn ngày và ô trống. Sau đó chạy php artisan test.
+ Chờ người dùng xác nhận: (1) bảng lưới 6 cột x 5 tiết, giờ ở cột trái có ổn không; (2) điện thoại chuyển sang danh sách theo ngày có ổn không; (3) chọn ngày bằng ô lịch của trình duyệt kèm nút "Xem" có ổn không.
+
+
+--- Điểm học tập --- Trạng thái: Xong
+File liên quan: student/scores.blade.php, css/student.css, student/partials/filter-dropdown.blade.php (dùng lại), StudentScoresTest
+
+Ý kiến của người dùng (ngày 12/12/2026):
+ 1. Bốn nút chọn kỳ (2025-2026 · HK1 ... 2026-2027 · HK2) đổi thành nút bấm để chọn, cho thẩm mỹ.
+ 2. Cho AI đề xuất thêm các chỗ nên sửa.
+
+Đề xuất của AI:
+ 1. Bộ lọc: thay 4 nút bằng hai nút xổ xuống giống trang Tổng quan, "Năm học: 2026-2027 ▾" và "Học kỳ: Học kỳ 1 ▾".
+    - Dùng lại partial filter-dropdown (details/summary, liên kết ?semester=, không cần JavaScript, đóng bằng Esc hoặc bấm ra ngoài).
+    - Nhóm các học kỳ theo năm học ngay trong view, không đổi controller hay service.
+    - Chọn năm học khác thì mở học kỳ cùng số (HK1 sang HK1) của năm đó, không có thì lấy học kỳ đầu của năm.
+    - Điện thoại: hai nút nằm cùng một hàng, mỗi nút rộng một nửa.
+ 2. Dòng "Đang xem: Học kỳ 1 · 2026-2027" giữ lại nhưng bỏ trùng lặp: chỉ còn một dòng phụ, thêm huy hiệu "Có môn tạm tính" như trang Tổng quan.
+ 3. Chữ "(tạm tính)" lặp ở 10 hàng làm cột ĐTB rối. Đổi thành dấu * sau số (có chữ ẩn "(tạm tính)" cho trình đọc màn hình), chú thích chung "* Có môn tạm tính (chưa đủ điểm)" ở dưới bảng. Làm giống Tổng quan.
+ 4. Định dạng điểm: hiện có ô "7" lẫn với "7,6". Đổi tất cả thành 1 chữ số thập phân ("7,0") cho thẳng hàng và đồng đều. Số TX/GK/CK nhập có 2 chữ số thập phân (như 7,25) thì giữ nguyên, chỉ thêm ",0" cho số nguyên.
+ 5. Khung "Điểm trung bình chung": số 7,2 đang nằm lơ lửng giữa, "(tạm tính)" trôi sang phải. Sửa: nhãn bên trái; số lớn và dấu * gộp thành một khối bên phải. Điện thoại thì xếp dọc.
+ 6. Bảng:
+    - Các cột TX, GK, CK, ĐTB rộng bằng nhau, chữ số căn giữa.
+    - Cột "Môn" dính bên trái, bảng cuộn ngang trong khung khi màn hẹp (hiện 8 cột sẽ chật ở 375px).
+    - Cột ĐTB giữ nền xanh nhạt. Môn có ĐTB dưới mức đạt (5,0) thêm huy hiệu chữ "Dưới 5,0" cạnh số, không chỉ dựa vào màu.
+ 7. Môn nhận xét: hai môn xếp 2 cột trên máy tính. Huy hiệu "Chưa có" màu trung tính, "Đạt" màu xanh lá (kèm chữ).
+ 8. Giữ nguyên: font, màu, bo góc, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+ Thứ tự làm: (a) hai nút lọc, (b) định dạng điểm và dấu *, (c) khung điểm trung bình chung, (d) cuộn ngang và cột dính, (e) môn nhận xét, rồi sửa test.
+ Test phải xem: StudentScoresTest đang tìm '(tạm tính)'. Chữ ẩn cho trình đọc màn hình vẫn giữ chuỗi này nên test hiện tại vẫn qua; thêm test cho hai nút lọc và cho "7,0". Sau đó chạy php artisan test.
+ Chờ người dùng xác nhận: (1) hai nút Năm học và Học kỳ có đúng ý bạn không, hay muốn một nút duy nhất liệt kê 4 kỳ; (2) dấu * thay cho "(tạm tính)" có ổn không; (3) có thêm huy hiệu "Dưới 5,0" ở cột ĐTB không.
+
+--- Phân tích --- Trạng thái: Xong
+ Người dùng đã duyệt cả 3 (ngày 12/12/2026): bố cục hai tầng, có nút "Xem bảng điểm", nền trung tính.
+File liên quan: student/analysis.blade.php, css/student.css, student/partials/filter-dropdown.blade.php (dùng lại), StudentAnalysisTest
+
+Ý kiến của người dùng (ngày 12/12/2026):
+ 1. Bộ lọc năm học, học kỳ đổi thành nút bấm để chọn, cho thẩm mỹ.
+ 2. Hai thẻ Tóm tắt và Chi tiết lệch nhau (một ngắn, một dài), xấu. Cần xếp lại cho đẹp.
+ 3. Cho AI đề xuất thêm.
+
+Đề xuất của AI:
+ 1. Bộ lọc: hai nút xổ xuống "Năm học: ... ▾" và "Học kỳ: ... ▾", dùng lại partial filter-dropdown, không đổi controller. Điện thoại: hai nút cùng một hàng, mỗi nút một nửa.
+ 2. Bố cục hai tầng: (a) dải Tóm tắt rộng hết ngang: ô biểu tượng, số lớn "N môn cần quan tâm", huy hiệu đếm theo loại; (b) lưới thẻ từng môn, cao bằng nhau, 3 cột máy tính, 2 cột máy tính bảng, 1 cột điện thoại. Câu "Chỉ dựa trên điểm đã công bố..." chuyển xuống ghi chú cuối trang.
+ 3. Màu: nền trung tính, màu chỉ ở biểu tượng và huy hiệu (giống Tổng quan).
+ 4. Huy hiệu đếm viết "3 môn · điểm giảm" (không viết hoa giữa câu). Phải sửa assert '1 môn Dưới mức đạt' trong StudentAnalysisTest.
+ 5. (Tùy chọn) Mỗi thẻ có nút "Xem bảng điểm" dẫn tới trang Điểm học tập đúng học kỳ.
+ 6. Trạng thái rỗng: thẻ có biểu tượng, căn giữa.
+ 7. Chữ "(tạm tính)" trong câu cảnh báo: để nguyên, chờ người dùng xóa.
+ 8. Giữ nguyên: font, màu, bo góc, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+ Thứ tự làm: (a) hai nút lọc, (b) dải Tóm tắt, (c) lưới thẻ chi tiết, (d) màu và trạng thái rỗng, (e) sửa test, chạy php artisan test.
+ Chờ người dùng xác nhận: (1) bố cục hai tầng; (2) nút "Xem bảng điểm"; (3) nền trung tính hay giữ vàng.
+
+--- Bài tập --- Trạng thái: Xong
+
+--- Mục tiêu --- Trạng thái: Xong
+Ý kiến người dùng (12/12/2026): thấy xấu, giao AI tự đề xuất.
+Đã làm: học kỳ thành nút xổ xuống (kèm năm học ở dòng "Đang xem"), điểm trung bình chung thành khung nổi bật, môn thành lưới thẻ, form một hàng, trạng thái rỗng có biểu tượng.
+Còn lại: thanh tiến độ "hiện tại / mục tiêu" cho từng mục tiêu, cần sửa controller, ghi ở "Việc tách riêng".
+
+--- Tổ hợp xét tuyển --- Trạng thái: Xong
+File liên quan: student/combinations.blade.php, css/student.css, StudentCombinationTest
+
+Ý kiến của người dùng (13/12/2026): giao AI tự đề xuất.
+
+Đề xuất của AI:
+ 1. Lưới thẻ 3 cột bằng nhau (máy tính), 2 cột (tablet), 1 cột (điện thoại); hiện 3 thẻ chỉ chiếm ¾ chiều ngang.
+ 2. Thẻ bố cục cố định: hàng 1 mã tổ hợp lớn + huy hiệu nguồn điểm; hàng 2 tên môn tối đa 2 dòng, chừa chỗ đủ 2 dòng; hàng 3 khối điểm; hàng 4 nút Bỏ tổ hợp rộng hết thẻ.
+ 3. Khối điểm giống Tổng quan: điểm to, xanh, căn giữa, nền nhạt, cao bằng nhau; "Chưa đủ điểm" và "Thiếu điểm" nằm trong khối.
+ 4. Huy hiệu đếm "N/3 tổ hợp" cạnh tiêu đề.
+ 5. Trạng thái rỗng có biểu tượng.
+ 6. Form một hàng: Tổ hợp, Nguồn điểm, nút Lưu; điện thoại xếp dọc.
+ 7. Giữ nguyên: font, màu, bo góc, chế độ tối, aria, dùng được khi tắt JS.
+
+--- Trợ lý AI --- Trạng thái: Chưa xem
+Hai thẻ cao bằng nhau. Khung chat cao cố định theo màn hình, tin nhắn dài thì cuộn bên trong. Danh sách bên phải cuộn khi dài.
+Đầu thẻ chat có ô biểu tượng AI, tên cuộc trò chuyện (cắt gọn một dòng) và dòng phụ "Chỉ dựa trên điểm đã công bố".
+Trạng thái trống căn giữa, có biểu tượng, câu hướng dẫn và 4 nút câu hỏi gợi ý. Bấm nút thì điền vào ô nhập, chưa gửi ngay. Nếu JavaScript tắt thì nút gợi ý ẩn đi.
+Tin nhắn: bong bóng của học sinh nằm phải (xanh), của trợ lý nằm trái kèm avatar AI nhỏ. Mở trang là tự cuộn xuống tin mới nhất.
+Ô nhập và nút Gửi nằm cùng một hàng. Ô nhập tự cao thêm theo nội dung, có bộ đếm ký tự. Máy tính: Enter gửi, Shift+Enter xuống dòng (có xử lý gõ tiếng Việt Telex). Điện thoại: Enter vẫn xuống dòng.
+Khi bấm Gửi: nút bị khóa để không gửi đôi, hiện dòng "Trợ lý đang soạn câu trả lời…" cho trình đọc màn hình.
+Danh sách cuộc trò chuyện: mỗi mục là một thẻ bấm được (tiêu đề tối đa 2 dòng, ngày giờ bên dưới). Mục đang xem có viền xanh và chữ "Đang xem", không chỉ dựa vào màu. Nút "Cuộc trò chuyện mới" rộng hết thẻ, kèm huy hiệu đếm số cuộc.
+AI tắt: thẻ căn giữa có biểu tượng thay cho một dòng chữ.
+Giữ nguyên font, màu, bo góc, chế độ tối, giảm chuyển động, aria, bàn phím và dùng được khi tắt JS.
+Đã làm thêm (nhóm 1): mỗi cuộc trò chuyện có nút Xóa, có thêm nút Xóa tất cả (form DELETE, có hỏi xác nhận). Xóa vẫn không làm lách giới hạn 30 câu mỗi ngày.
+Đã làm thêm (nhóm 2): AI đọc được bảng điểm mọi học kỳ, mục tiêu mọi học kỳ, thời khóa biểu tuần này và tuần sau, lịch bài tập và kiểm tra, thông báo gần đây. Không có họ tên, mã học sinh, lớp, tên giáo viên.
+Ý kiến người dùng (13/12/2026): muốn điểm và tên môn trong câu trả lời của AI nổi bật hơn, đề xuất đổi màu.
+Đề xuất của AI (Chờ duyệt):
+ 1. Tên môn: giữ xanh chính, đậm.
+ 2. Điểm: chip nền xanh chính, chữ trắng, đậm, bỏ khoảng trắng thừa trong ngoặc.
+ 3. Điểm dưới 5,0: chip đỏ kèm chữ "Dưới 5,0", không chỉ dựa vào màu.
+ 4. Bỏ tô đậm các chỗ khác (tiêu đề ý, cụm "0,5 điểm") để mắt chỉ dừng ở tên môn và điểm.
+ Cần sửa: ChatFormatter.php, student.css, ChatFormatterTest.
+ Chờ người dùng xác nhận: phương án A hay B.
+ Ý kiến người dùng (13/12/2026): muốn điểm và tên môn trong câu trả lời của AI nổi bật hơn, giao AI tự chọn.
+Đã làm: tên môn xanh chính đậm; điểm là chip nền xanh chính, chữ trắng. Không làm chip đỏ "Dưới 5,0" vì bộ định dạng không phân biệt được điểm với mức chênh.
+
+--- Cá nhân --- Trạng thái: Xong
+Ý kiến người dùng (13/12/2026): thẻ thông tin còn trống, muốn thêm khóa học và đổi ảnh đại diện cho đầy hơn.
+Đã làm (nhóm 1): dòng "Khóa học" (ví dụ 2024–2027) cho học sinh và phụ huynh, tính từ lớp và năm học gần nhất, không thêm cột CSDL. Lệch nếu học sinh học lại lớp hoặc chuyển trường.
+Đang làm: đổi ảnh đại diện, chia 2 nhóm (nhóm 2 phía sau: migration users.avatar_path, lưu ảnh, route; nhóm 3 giao diện).
+
+--- Thông báo --- Trạng thái: Chờ duyệt
+File liên quan: notifications/index.blade.php (chỉ phần học sinh/phụ huynh), css/student.css, NotificationPageTest
+Đề xuất của AI (13/12/2026):
+ 1. Bỏ thẻ lớn bọc ngoài, chia 2 nhóm "Chưa đọc" và "Đã đọc"; danh sách rộng tối đa khoảng 880px.
+ 2. Mỗi tin có ô biểu tượng theo loại (điểm, bài tập, thời khóa biểu, chung), giờ nằm bên phải.
+ 3. Tin chưa đọc: vạch xanh bên trái, tiêu đề đậm, nằm trong nhóm "Chưa đọc". Bỏ chấm và huy hiệu từng tin.
+ 4. Nút "Xem điểm / Xem lịch bài tập / Xem thời khóa biểu" dẫn sang đúng trang.
+ 5. Lọc Tất cả / Chưa đọc bằng liên kết, không cần JavaScript (lọc trong số tin gần đây).
+ 6. Thông báo "Đã đánh dấu đã đọc" thu gọn thành một dòng.
+ 7. Điện thoại: biểu tượng nhỏ hơn, nút xuống hàng và đủ lớn để chạm.
+
+ Ý kiến người dùng (13/12/2026): bỏ thanh cuộn của cả trang cho vừa màn hình máy tính, danh sách thông báo có thanh cuộn riêng; hỏi vì sao còn khoảng trắng thừa bên phải.
+Đã làm: bỏ giới hạn rộng 880px (nguyên nhân khoảng trắng), vùng nội dung rộng hết, thẳng mép với thanh trên. Máy tính (từ 700px rộng, 560px cao): trang cố định, chỉ vùng danh sách cuộn, có role region và tabindex. Điện thoại giữ cuộn cả trang.
+
+==================================================
+GIÁO VIÊN
+==================================================
+--- Danh sách lớp --- Trạng thái: Chưa xem
+--- Bảng điểm --- Trạng thái: Chưa xem
+--- Thu hồi công bố --- Trạng thái: Chưa xem
+
+--- Lớp chủ nhiệm (nhóm A) --- Trạng thái: Đã duyệt (người dùng bảo làm tiếp, 16/12/2026)
+Làm đúng 5 ý đề xuất ở GVCN.md mục 2, ba chỗ khác:
+ - Bộ lọc: chỉ có học kỳ (năm học luôn là năm hiện tại), dùng nav-pills giống trang Nhập điểm, vì partial filter-dropdown nằm trong student.css mà layout giáo viên không nạp.
+ - Biểu đồ: thanh ngang bằng Bootstrap progress, có nhãn chữ và số lượng, không dùng Chart.js. Dùng được khi tắt JS, theo chế độ tối tự động.
+ - Chưa có nút "Xem điểm" ở bảng cần quan tâm: route student.scores chặn giáo viên. Xem điểm từng em làm ở nhóm B (ma trận điểm).
+
+--- Lớp chủ nhiệm (nhóm B: bảng điểm lớp) --- Trạng thái: Chờ duyệt
+Đề xuất của AI (16/12/2026):
+ 1. Trang mới `teacher.homeroom.scores` (liên kết "Bảng điểm lớp" ở đầu trang dashboard, kèm tab học kỳ như trang dashboard). Bộ lọc: học kỳ (nav-pills) và "Cả năm".
+ 2. Ma trận điểm: hàng là học sinh (mã, tên dính bên trái), cột là môn tính điểm, cột cuối là ĐTB chung và xếp loại (chữ Tốt/Khá/Đạt/Chưa đạt). Môn nhận xét hiện thành hai cột chữ Đạt/Chưa đạt/Chưa có.
+ 3. Ô dưới 5,0 nền đỏ nhạt kèm chữ "Dưới 5,0" (ẩn cho người nhìn thấy màu, hiện bằng huy hiệu nhỏ), ô tạm tính có dấu *. Chỉ điểm đã công bố.
+ 4. Lọc môn: ô chọn môn (select) để chỉ hiện một cột; form GET, dùng được khi tắt JS. Bảng cuộn ngang trong khung, cột tên dính trái.
+ 5. Dưới bảng: hai thẻ "Danh sách khen thưởng" và "Diện rèn luyện hè hoặc thi lại" (tên, lý do bằng chữ). Chú thích rõ phần khen thưởng chờ có đánh giá rèn luyện (nhóm E).
+ 6. Giữ nguyên: xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+--- Lớp chủ nhiệm (nhóm E: đánh giá rèn luyện) --- Trạng thái: Đã duyệt (người dùng giao AI tự quyết, 18/12/2026)
+Trang teacher.homeroom.conduct: nav-pills học kỳ, bảng cả lớp (ô chọn mức Tốt/Khá/Đạt/Chưa đạt + ghi chú), nút Lưu, cột Cả năm khi đủ 2 học kỳ,
+mục Chốt/Bỏ chốt (đang chốt hoặc học kỳ khóa điểm thì chỉ xem). Học sinh, phụ huynh chỉ thấy khi đã chốt (làm ở E3).
+
+--- Lớp chủ nhiệm (nhóm G2: tra cứu lớp) --- Trạng thái: Xong (19/12/2026)
+Trang teacher.homeroom.lookup: ô "Hỏi bằng câu thường" (AI dịch thành bộ lọc), bộ lọc tay (môn + dưới/từ + điểm, kết quả học tập, rèn luyện, môn dưới mức đạt, giảm điểm), bảng kết quả. Dùng được khi tắt JS.
+
+--- Giáo viên bộ môn (phần chung) --- Trạng thái: Đã duyệt (người dùng giao AI tự quyết, 19/12/2026)
+Chi tiết ở docs\GIAO_VIEN_CHUNG.md. Tóm tắt giao diện:
+ - Không thêm mục menu mới. Ở trang Nhập điểm, mỗi phân công (lớp, môn) có thêm các nút "Thống kê", "Gửi thông báo", "Xuất CSV", "Nhận xét môn".
+ - Thống kê môn (một trang): nav-pills học kỳ; 3 thẻ (ĐTB môn, số học sinh có điểm, số học sinh dưới 5,0); phân bố điểm 5 khoảng bằng thanh Bootstrap progress có nhãn chữ và số lượng; so sánh ĐTB HK1 với HK2; bảng "Học sinh dưới 5,0" (tên, ĐTB, huy hiệu chữ "Dưới 5,0"); bảng cảnh báo sớm của môn.
+ - Gửi thông báo: form tiêu đề + nội dung, gửi học sinh VÀ phụ huynh của lớp mình dạy, hiện rõ số người nhận trước khi gửi.
+ - Nhận xét môn: bảng cả lớp, ô nhập, nút "Gợi ý" (AI) giống trang Nhận xét học bạ.
+ - Giữ nguyên: xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
+==================================================
+QUẢN TRỊ
+==================================================
+--- Khóa điểm học kỳ --- Trạng thái: Chưa xem
+--- Trợ lý AI (bật/tắt) --- Trạng thái: Chưa xem
+--- Nhập học sinh (3 bước) --- Trạng thái: Chưa xem
+
+==================================================
+CHUNG
+==================================================
+--- Đăng nhập, 403, trang chủ --- Trạng thái: Chưa xem
+--- Chế độ tối (kiểm cả các trang trên) --- Trạng thái: Chưa xem
+--- Điện thoại (375px) --- Trạng thái: Chưa xem
+
+==================================================
+==================================================
+VIỆC TÁCH RIÊNG (không phải giao diện)
+==================================================
+- Dữ liệu mẫu chỉ có 2 năm học; cần thêm năm 2024-2025 (khối 10) và điểm học kỳ 2 để đủ 3 năm cấp 3.
+- Chưa test: tắt JavaScript rồi lưu một ô điểm, form POST thường vẫn phải lưu được.
+- Người dùng nhận thấy còn thiếu vài chức năng (chưa nêu cụ thể), làm sau Thẻ 11.
+- Bộ lọc năm học của trang học sinh chỉ liệt kê năm có điểm đã công bố; nếu duyệt, đổi DashboardService để liệt kê mọi năm học sinh có học (năm chưa có điểm đánh dấu "chưa có điểm"). Liên quan việc thiếu năm 2024-2025 ở dữ liệu mẫu.
+- Ảnh đại diện (13/12/2026): lưu ở ổ private (storage/app/private/avatars), phục vụ qua route chỉ cho chính chủ xem. JPG, PNG, WebP tối đa 2 MB, xử lý lại bằng GD (vuông 256px, bỏ EXIF). db:backup không sao lưu ảnh. Cột students.avatar_path đã có nhưng không dùng; dùng users.avatar_path để cả bốn vai trò đều có.
+
+
+=== DOC: GIAO_VIEN_CHUNG.md
+GIÁO VIÊN BỘ MÔN (PHẦN CHUNG CHO GIÁO VIÊN) - TÀI LIỆU CHUYỂN CUỘC TRÒ CHUYỆN
+Cập nhật: 19/12/2026. Phần riêng GVCN (A đến G) đã XONG, test ok. File này là điểm bắt đầu cho cuộc trò chuyện mới.
+Đọc cùng docs\TOM_TAT.md (quy tắc làm việc), docs\GVCN.md, docs\GIAO_DIEN.txt (mục "Giáo viên bộ môn").
+
+
+1. CÁCH BẮT ĐẦU CUỘC TRÒ CHUYỆN MỚI
+- Đính kèm: docs\TOM_TAT.md, docs\GVCN.md, docs\GIAO_DIEN.txt, docs\GIAO_VIEN_CHUNG.md, docs\GV_CHUNG_CODE.txt.
+- Tạo GV_CHUNG_CODE.txt bằng: powershell -ExecutionPolicy Bypass -File docs\tao-code-gv-chung.ps1
+  (file có dòng "=== MISSING: ..." nghĩa là tên file đoán sai: AI sẽ xin đúng đường dẫn một lượt).
+- Câu mở đầu gợi ý: "Làm tiếp phần chung cho giáo viên từ bước H1 theo docs\GIAO_VIEN_CHUNG.md. Cứ tự quyết, mỗi lượt đóng 1 file zip 5 đến 6 file kèm test, kèm lệnh gộp cho bước sau."
+- Quy trình mỗi bước: AI viết code, đóng zip, người dùng giải nén đè và chạy php artisan test, báo kết quả, AI làm bước kế.
+
+
+2. QUYẾT ĐỊNH ĐÃ CHỐT (AI tự quyết, người dùng giao, 19/12/2026)
+
+2.1. Quyền
+- KHÔNG dùng manageHomeroom. Khóa theo PHÂN CÔNG GIẢNG DẠY (giáo viên, lớp, môn): dùng lại route model binding {assignment} và middleware can:view,assignment đã có ở trang Nhập điểm (xem TeacherScoreController và Policy tương ứng; AI phải đọc code thật để xác nhận tên Policy và cột của phân công).
+- Hai lớp quyền như cũ: EnsureRole::allow(Role::Teacher) rồi can:view,assignment. Service ghi (thông báo, nhận xét) kiểm lại bằng Gate::forUser($actor)->authorize(...).
+- Chỉ dùng điểm ĐÃ CÔNG BỐ (->published()). Giáo viên không thấy điểm nháp của môn khác (vốn cũng không có quyền xem môn khác).
+- Menu: KHÔNG thêm mục mới. Thêm các nút vào trang Nhập điểm theo từng phân công.
+- Route: tiền tố giao-vien/mon-day/{assignment}, tên route teacher.subject.* (stats, announce, announce.store, export, comments, comments.store, comments.suggest). Dùng whereNumber('assignment').
+
+2.2. Các nhóm (thứ tự làm)
+H1. THỐNG KÊ MÔN + LỌC DƯỚI 5,0 (gộp A và B của mục 2.2 GVCN.md thành một trang teacher.subject.stats). Bảng mới: không.
+   - Nav-pills học kỳ (năm học của lớp).
+   - 3 thẻ: ĐTB môn của lớp, số học sinh có điểm, số học sinh dưới 5,0.
+   - Phân bố điểm ĐTB môn theo 5 khoảng: dưới 3,5; 3,5 đến dưới 5,0; 5,0 đến dưới 6,5; 6,5 đến dưới 8,0; từ 8,0 (thanh Bootstrap progress, nhãn chữ cả số lượng, không dùng Chart.js, dùng được khi tắt JS).
+   - So sánh ĐTB môn HK1 với HK2.
+   - Bảng "Học sinh dưới 5,0": mã, tên, ĐTB môn, huy hiệu chữ "Dưới 5,0", dấu * nếu tạm tính.
+   - Bảng cảnh báo sớm của môn: dùng InsightDetector, lọc theo môn đang dạy (mẫu: ClassAlertService).
+   - Môn nhận xét (đạt/chưa đạt): thay phân bố điểm bằng đếm Đạt, Chưa đạt, Chưa có.
+H2. THÔNG BÁO CHO LỚP MÌNH DẠY (C). Bảng mới: không.
+   - Gửi cho HỌC SINH VÀ PHỤ HUYNH của lớp mình dạy (giống thông báo của GVCN). Dùng AnnouncementService::createForUsers, mẫu: HomeroomAnnouncementService, TeacherHomeroomAnnouncementController và view announce của GVCN (AI đọc để làm đúng kiểu và đúng loại thông báo).
+   - Hiện số người nhận trước khi gửi; giới hạn throttle; tiêu đề, nội dung có giới hạn độ dài; ghi activity_logs.
+H3. XUẤT CSV BẢNG ĐIỂM MÔN (F). Bảng mới: không.
+   - UTF-8 có BOM, chống CSV injection bằng safeCell (mẫu: TeacherHomeroomExportController của GVCN). Chỉ điểm đã công bố. Không làm xlsx.
+H4. AI GỢI Ý NHẬN XÉT MÔN (G). Bảng mới: subject_comments.
+   - Bảng subject_comments: id, school_id, student_id, subject_id, semester_id, content (text), written_by, timestamps; duy nhất (student_id, subject_id, semester_id). Mẫu: homeroom_comments, HomeroomCommentService, CommentSuggestionService, CommentFacts, TeacherHomeroomCommentController và view comments (làm bản "môn" của chúng).
+   - Chỉ giáo viên dạy môn đó cho lớp đó được viết. AI chỉ GỢI Ý, giáo viên sửa rồi bấm Lưu mới ghi. Gửi AI số liệu ẩn danh (HS1, HS2, không tên, không mã), tối đa 5 em mỗi lần, khóa lỗi "comment".
+   - Học kỳ đã khóa điểm (SemesterLockService) thì chỉ xem.
+   - Chia 2 lượt: H4a (migration, model, service lưu, CommentFacts bản môn, service gợi ý, test), H4b (controller, view, route, nút, test trang).
+
+2.3. Giữ nguyên
+Mọi service chỉ đọc không kiểm quyền (quyền do route); service ghi tự kiểm lại. Mỗi tính năng một khóa lỗi ValidationException riêng (stats không cần, announce, comment). Test không gọi mạng (FakeAiClient). Xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, aria-label, dùng được khi tắt JS.
+
+
+3. QUY ƯỚC CODE ĐÃ DÙNG Ở PHẦN GVCN (làm theo cho đồng nhất)
+- Controller final, hàm semestersOf() lấy học kỳ của năm học theo lớp, semesterFromInput() trả 404 nếu học kỳ lạ; SemesterResolver::pick để chọn học kỳ.
+- Service: ClassScoreMatrixService::build($class, [$semester], false) trả ['subjects' => id=>tên, 'comment_subjects' => id=>tên, 'rows' => [student, cells[subjectId] = {average "7.5", provisional, below}, comments[subjectId] = bool đạt, overall, provisional, rating]]. ClassAlertService::forClass trả list {student, count, top, insights}. HomeroomClassService::studentsOf lấy học sinh đang học của lớp.
+- Điểm chuỗi 1 chữ số thập phân ("7.5"), hiển thị đổi thành dấu phẩy; so sánh bằng số nguyên phần mười.
+- View: @extends('layouts.teacher'), thẻ tch-sheet-header-card, tch-card, tch-meta-pill, nav-pills học kỳ, bảng cuộn trong khung role="region" tabindex="0".
+- Test: Tests\TestCase + RefreshDatabase; dựng School, AcademicYear (is_current), Semester, Teacher (User::factory()->passwordChanged()->teacher()), SchoolClass có homeroom_teacher_id; kiểm 403 cho giáo viên khác và vai trò khác, khách bị chuyển về login.
+- Lệnh sau mỗi lượt: giải nén zip đè vào dự án, php artisan test. Cuối mỗi nhóm: lệnh gộp, git add đúng file, commit không dấu, cập nhật TOM_TAT.md.
+
+
+4. CẦN XÁC NHẬN TỪ CODE THẬT KHI BẮT ĐẦU H1
+- Tên model và cột của phân công giảng dạy (teacher_id, class_id, subject_id, academic_year_id?) và Policy đang kiểm can:view,assignment.
+- Điểm môn của một lớp lấy từ đâu cho đúng một môn (ClassScoreMatrixService có đủ, hay cần StudentReportService).
+- Môn nhận xét (đạt/chưa đạt) nằm ở CommentResult: kiểm cách phân biệt môn tính điểm và môn nhận xét của phân công.
+
+
