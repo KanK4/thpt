@@ -10,6 +10,7 @@ use App\Models\Semester;
 use App\Models\Student;
 use App\Models\TimetableEntry;
 use App\Models\User;
+use App\Services\Attendance\AbsenceNotifier;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -260,6 +261,14 @@ final class AttendanceService
             ];
         }
 
+        $previous = Attendance::query()
+            ->where('class_id', $class->id)
+            ->whereDate('attendance_date', $day)
+            ->where('status', AttendanceStatus::Unexcused->value)
+            ->pluck('student_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
         DB::transaction(function () use ($actor, $class, $day, $rows, $now): void {
             Attendance::query()
                 ->where('class_id', $class->id)
@@ -304,6 +313,12 @@ final class AttendanceService
                 ],
             ]);
         });
+
+        $newlyUnexcused = array_values(array_diff(
+            array_keys(array_filter($rows, fn (array $r): bool => $r['status'] === AttendanceStatus::Unexcused->value)),
+            $previous,
+        ));
+        (new AbsenceNotifier())->notify($class, $actor, $date, $newlyUnexcused, 'cả ngày');
 
         return count($rows);
     }

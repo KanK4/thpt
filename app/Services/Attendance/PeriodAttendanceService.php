@@ -261,6 +261,15 @@ final class PeriodAttendanceService
 
         $subjectName = $assignment->loadMissing('subject')->subject->name;
 
+        $previous = PeriodAttendance::query()
+            ->where('class_id', $class->id)
+            ->where('period_id', $period->id)
+            ->whereDate('attendance_date', $day)
+            ->where('status', AttendanceStatus::Unexcused->value)
+            ->pluck('student_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
         DB::transaction(function () use ($actor, $assignment, $class, $period, $day, $rows, $now, $subjectName): void {
             PeriodAttendance::query()
                 ->where('class_id', $class->id)
@@ -312,6 +321,12 @@ final class PeriodAttendanceService
             ]);
         });
 
+        $newlyUnexcused = array_values(array_diff(
+            array_keys(array_filter($rows, fn (array $r): bool => $r['status'] === AttendanceStatus::Unexcused->value)),
+            $previous,
+        ));
+        (new AbsenceNotifier())->notify($class, $actor, $date, $newlyUnexcused, "tiết {$period->number} môn {$subjectName}");
+
         return count($rows);
     }
 
@@ -329,7 +344,7 @@ final class PeriodAttendanceService
 
     private function statusOf(TimetableEntry $entry, TeachingAssignment $assignment): string
     {
-        $change = $entry->changes->first();
+            $change = $entry->getRelation('changes')->first();
 
         if ($change === null) {
             return self::NORMAL;

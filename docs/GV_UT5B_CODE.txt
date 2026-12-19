@@ -1,0 +1,1107 @@
+﻿=== FILE: database\migrations\2026_10_09_000001_create_core_tables.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('schools', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 150);
+            $table->string('code', 30)->unique();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
+        // Tài khoản đăng nhập bằng username: HS<mã học sinh>, PH<mã học sinh>...
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('username', 50)->unique();
+            $table->string('password');
+            $table->string('role', 20); // admin | teacher | student | parent
+            $table->string('full_name', 150);
+            $table->boolean('must_change_password')->default(true);
+            $table->boolean('is_active')->default(true);
+            $table->unsignedSmallInteger('failed_login_attempts')->default(0);
+            $table->timestamp('locked_until')->nullable(); // khóa tạm khi đăng nhập sai nhiều lần
+            $table->timestamp('last_login_at')->nullable();
+            $table->rememberToken();
+            $table->timestamps();
+
+            $table->index(['school_id', 'role']);
+        });
+
+        // Bảng phiên đăng nhập (SESSION_DRIVER=database)
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+
+        // Thu thập dữ liệu tối thiểu: không CCCD, không địa chỉ chi tiết, không dân tộc.
+        Schema::create('students', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
+            // Mỗi học sinh chỉ có 1 tài khoản phụ huynh
+            $table->foreignId('parent_user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
+            $table->string('student_code', 30);
+            $table->string('full_name', 150);
+            $table->date('date_of_birth');
+            $table->string('gender', 10)->nullable();
+            $table->string('phone', 20)->nullable();
+            $table->string('avatar_path')->nullable();
+            $table->string('status', 20)->default('active'); // active | transferred | graduated | dropped
+            $table->timestamps();
+
+            $table->unique(['school_id', 'student_code']);
+        });
+
+        Schema::create('teachers', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('user_id')->nullable()->unique()->constrained('users')->nullOnDelete();
+            $table->string('teacher_code', 30);
+            $table->string('full_name', 150);
+            $table->string('phone', 20)->nullable();
+            $table->timestamps();
+
+            $table->unique(['school_id', 'teacher_code']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('teachers');
+        Schema::dropIfExists('students');
+        Schema::dropIfExists('sessions');
+        Schema::dropIfExists('users');
+        Schema::dropIfExists('schools');
+    }
+};
+
+
+=== FILE: database\migrations\2026_10_09_000002_create_academic_structure_tables.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('academic_years', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('name', 20); // ví dụ 2025-2026
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->boolean('is_current')->default(false);
+            $table->timestamps();
+
+            $table->unique(['school_id', 'name']);
+        });
+
+        Schema::create('semesters', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('number'); // 1 hoặc 2
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->timestamp('grades_locked_at')->nullable(); // có giá trị = đã khóa điểm, admin mở khóa
+            $table->timestamps();
+
+            $table->unique(['academic_year_id', 'number']);
+        });
+
+        // Model của bảng này đặt tên SchoolClass
+        Schema::create('classes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
+            $table->string('name', 20); // 10A1
+            $table->unsignedTinyInteger('grade_level'); // 10, 11, 12
+            $table->foreignId('homeroom_teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['academic_year_id', 'name']);
+            $table->index(['school_id', 'grade_level']);
+        });
+
+        // Lịch sử xếp lớp. Lưu ý: academic_year_id phải khớp năm học của lớp,
+        // việc này kiểm tra bằng code và test, không ràng buộc ở CSDL.
+        Schema::create('class_students', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
+            $table->date('joined_at')->nullable();
+            $table->date('left_at')->nullable();
+            $table->timestamps();
+
+            // Mỗi học sinh chỉ thuộc 1 lớp trong 1 năm học
+            $table->unique(['student_id', 'academic_year_id']);
+            $table->index('class_id');
+        });
+
+        Schema::create('subjects', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('code', 20);
+            $table->string('name', 100);
+            $table->string('type', 20)->default('score'); // score = tính điểm | comment = nhận xét Đạt/Chưa đạt
+            $table->boolean('is_elective')->default(false);
+            $table->timestamps();
+
+            $table->unique(['school_id', 'code']);
+        });
+
+        // Môn học ở khối nào, bao nhiêu tiết cả năm (dùng để tính số cột điểm TX)
+        Schema::create('subject_levels', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('subject_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('grade_level');
+            $table->unsignedSmallInteger('periods_per_year');
+            $table->timestamps();
+
+            $table->unique(['subject_id', 'grade_level']);
+        });
+
+        // Môn lựa chọn theo từng học sinh
+        Schema::create('student_subjects', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['student_id', 'subject_id', 'academic_year_id'], 'student_subjects_unique');
+        });
+
+        // Giáo viên nào dạy môn nào ở lớp nào (quyền nhập điểm dựa vào bảng này, kiểm tra ở Policy)
+        Schema::create('teaching_assignments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['class_id', 'subject_id'], 'teaching_assignments_class_subject_unique');
+            $table->index('teacher_id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('teaching_assignments');
+        Schema::dropIfExists('student_subjects');
+        Schema::dropIfExists('subject_levels');
+        Schema::dropIfExists('subjects');
+        Schema::dropIfExists('class_students');
+        Schema::dropIfExists('classes');
+        Schema::dropIfExists('semesters');
+        Schema::dropIfExists('academic_years');
+    }
+};
+
+
+=== FILE: database\migrations\2026_10_09_000005_create_schedule_homework_notification_tables.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('periods', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->unsignedTinyInteger('number'); // tiết 1, 2, 3...
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->timestamps();
+
+            $table->unique(['school_id', 'number']);
+        });
+
+        Schema::create('rooms', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('name', 50);
+            $table->unsignedSmallInteger('capacity')->nullable();
+            $table->timestamps();
+
+            $table->unique(['school_id', 'name']);
+        });
+
+        // Lịch gốc lặp hàng tuần. Ba ràng buộc unique chặn trùng lịch lớp / giáo viên / phòng.
+        // Phòng có thể NULL (chưa xếp phòng) nên ràng buộc phòng chỉ có tác dụng khi đã chọn phòng.
+        Schema::create('timetable_entries', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('semester_id')->constrained()->restrictOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->restrictOnDelete();
+            $table->foreignId('room_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('period_id')->constrained()->restrictOnDelete();
+            $table->unsignedTinyInteger('day_of_week'); // 1 = thứ Hai ... 7 = Chủ nhật
+            $table->timestamps();
+
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'class_id'], 'tt_class_slot_unique');
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'teacher_id'], 'tt_teacher_slot_unique');
+            $table->unique(['semester_id', 'day_of_week', 'period_id', 'room_id'], 'tt_room_slot_unique');
+        });
+
+        // Thay đổi theo ngày cụ thể (nghỉ, dạy thay, đổi phòng)
+        Schema::create('timetable_changes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('timetable_entry_id')->constrained()->cascadeOnDelete();
+            $table->date('change_date');
+            $table->string('type', 20); // cancelled | substitute | room_changed
+            $table->foreignId('new_teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
+            $table->foreignId('new_room_id')->nullable()->constrained('rooms')->nullOnDelete();
+            $table->string('note', 255)->nullable();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['timetable_entry_id', 'change_date']);
+            $table->index('change_date');
+        });
+
+        // Bài tập giao cho cả lớp. "Quá hạn" được tính ra từ due_at, không lưu.
+        Schema::create('homeworks', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->restrictOnDelete();
+            $table->string('title', 200);
+            $table->text('description')->nullable();
+            $table->dateTime('due_at');
+            $table->timestamps();
+
+            $table->index(['class_id', 'due_at']);
+        });
+
+        // Trạng thái riêng từng học sinh; completed_at có giá trị = đã hoàn thành
+        Schema::create('homework_statuses', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('homework_id')->constrained('homeworks')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('completed_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['homework_id', 'student_id']);
+        });
+
+        // Đặt tên announcements để không đụng bảng notifications có sẵn của Laravel
+        Schema::create('announcements', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('type', 30); // grades_published | homework | timetable | general
+            $table->string('title', 200);
+            $table->text('body')->nullable();
+            $table->foreignId('class_id')->nullable()->constrained('classes')->nullOnDelete();
+            $table->timestamps();
+
+            $table->index(['school_id', 'created_at']);
+        });
+
+        Schema::create('announcement_recipients', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('announcement_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('read_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['announcement_id', 'user_id']);
+            $table->index(['user_id', 'read_at']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('announcement_recipients');
+        Schema::dropIfExists('announcements');
+        Schema::dropIfExists('homework_statuses');
+        Schema::dropIfExists('homeworks');
+        Schema::dropIfExists('timetable_changes');
+        Schema::dropIfExists('timetable_entries');
+        Schema::dropIfExists('rooms');
+        Schema::dropIfExists('periods');
+    }
+};
+
+
+=== FILE: tests\Feature\Homeroom\HomeroomAttendanceTest.php
+<?php
+
+namespace Tests\Feature\Homeroom;
+
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\Attendance;
+use App\Models\ClassStudent;
+use App\Models\Period;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TimetableEntry;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Trang điểm danh và thẻ chuyên cần qua HTTP. Hôm nay là thứ Sáu 18/12/2026; lớp có tiết thứ Hai, thứ Tư, thứ Sáu.
+ */
+class HomeroomAttendanceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private SchoolClass $class;
+
+    private User $teacherUser;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow('2026-12-18 08:00:00');
+
+        $this->school = School::factory()->create();
+        $year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id, 'name' => '2026-2027',
+            'start_date' => '2026-09-05', 'end_date' => '2027-05-31', 'is_current' => true,
+        ]);
+        $semester = Semester::forceCreate([
+            'school_id' => $this->school->id, 'academic_year_id' => $year->id, 'number' => 1,
+            'start_date' => '2026-09-05', 'end_date' => '2027-01-15',
+        ]);
+
+        [$this->teacherUser, $teacher] = $this->teacher('GV001');
+        $this->class = SchoolClass::forceCreate([
+            'school_id' => $this->school->id, 'academic_year_id' => $year->id,
+            'name' => '12A1', 'grade_level' => 12, 'homeroom_teacher_id' => $teacher->id,
+        ]);
+
+        $period = Period::create(['school_id' => $this->school->id, 'number' => 1, 'start_time' => '07:00', 'end_time' => '07:45']);
+        $subject = Subject::forceCreate([
+            'school_id' => $this->school->id, 'code' => 'M1', 'name' => 'Mon M1', 'type' => SubjectType::Scored,
+        ]);
+
+        foreach ([1, 3, 5] as $dayOfWeek) {
+            TimetableEntry::create([
+                'school_id' => $this->school->id, 'semester_id' => $semester->id, 'class_id' => $this->class->id,
+                'subject_id' => $subject->id, 'teacher_id' => $teacher->id, 'period_id' => $period->id, 'day_of_week' => $dayOfWeek,
+            ]);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
+    /** @return array{0: User, 1: Teacher} */
+    private function teacher(string $code): array
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id, 'user_id' => $user->id,
+            'teacher_code' => $code, 'full_name' => "Giao vien {$code}",
+        ]);
+
+        return [$user, $teacher];
+    }
+
+    private function student(string $code): Student
+    {
+        $student = Student::create([
+            'school_id' => $this->school->id, 'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}", 'date_of_birth' => '2009-01-01',
+        ]);
+        ClassStudent::create([
+            'class_id' => $this->class->id, 'student_id' => $student->id, 'academic_year_id' => $this->class->academic_year_id,
+        ]);
+
+        return $student;
+    }
+
+    private function url(?string $date = null): string
+    {
+        return route('teacher.homeroom.attendance', array_filter(['schoolClass' => $this->class, 'date' => $date]));
+    }
+
+    private function storeUrl(): string
+    {
+        return route('teacher.homeroom.attendance.store', $this->class);
+    }
+
+    public function test_giao_vien_chu_nhiem_mo_trang_diem_danh_hom_nay(): void
+    {
+        $this->student('HS001');
+        $this->student('HS002');
+
+        $this->actingAs($this->teacherUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertViewIs('teacher.homeroom.attendance')
+            ->assertSee('Điểm danh lớp 12A1')
+            ->assertSee('Hoc sinh HS001')
+            ->assertSee('Hoc sinh HS002')
+            ->assertSee('Chưa điểm danh')
+            ->assertSee('Lưu điểm danh')
+            ->assertSee('value="2026-12-18"', false);
+    }
+
+    public function test_luu_diem_danh_chi_ghi_em_vang_hoac_muon_va_quay_lai_trang(): void
+    {
+        $a = $this->student('HS001');
+        $b = $this->student('HS002');
+        $this->student('HS003');
+
+        $this->actingAs($this->teacherUser)
+            ->post($this->storeUrl(), [
+                'date' => '2026-12-18',
+                'entries' => [
+                    $a->id => ['status' => 'unexcused', 'note' => 'Om'],
+                    $b->id => ['status' => 'late', 'note' => ''],
+                ],
+            ])
+            ->assertRedirect(route('teacher.homeroom.attendance', ['schoolClass' => $this->class, 'date' => '2026-12-18']))
+            ->assertSessionHas('status', 'Đã lưu điểm danh ngày 18/12/2026: 2 em vắng hoặc đi muộn.');
+
+        $this->assertSame(2, Attendance::query()->count());
+        $this->assertSame(1, DB::table('attendance_days')->where('class_id', $this->class->id)->count());
+
+        $this->get($this->url('2026-12-18'))
+            ->assertOk()
+            ->assertSee('Đã điểm danh')
+            ->assertSee('Vắng không phép');
+    }
+
+    public function test_ngay_khong_co_tiet_thi_bao_va_khong_co_nut_luu(): void
+    {
+        $this->student('HS001');
+
+        $this->actingAs($this->teacherUser)
+            ->get($this->url('2026-12-15'))
+            ->assertOk()
+            ->assertSee('Không có tiết học')
+            ->assertDontSee('Lưu điểm danh');
+
+        $this->post($this->storeUrl(), ['date' => '2026-12-15', 'entries' => []])->assertSessionHasErrors('date');
+        $this->assertSame(0, DB::table('attendance_days')->count());
+    }
+
+    public function test_ngay_qua_han_chi_xem_va_khong_luu_duoc(): void
+    {
+        $a = $this->student('HS001');
+
+        $this->actingAs($this->teacherUser)
+            ->get($this->url('2026-12-04'))
+            ->assertOk()
+            ->assertSee('Ngày này chưa được điểm danh')
+            ->assertDontSee('Lưu điểm danh');
+
+        $this->post($this->storeUrl(), ['date' => '2026-12-04', 'entries' => [$a->id => ['status' => 'late']]])
+            ->assertSessionHasErrors('date');
+        $this->assertSame(0, Attendance::query()->count());
+    }
+
+    public function test_ngay_tuong_lai_khong_diem_danh_truoc_duoc(): void
+    {
+        $this->student('HS001');
+
+        $this->actingAs($this->teacherUser)
+            ->get($this->url('2026-12-21'))
+            ->assertOk()
+            ->assertSee('Chưa tới ngày này')
+            ->assertDontSee('Lưu điểm danh');
+
+        $this->post($this->storeUrl(), ['date' => '2026-12-21', 'entries' => []])->assertSessionHasErrors('date');
+    }
+
+    public function test_ngay_sai_dinh_dang_quay_ve_hom_nay_va_thieu_ngay_bi_tu_choi(): void
+    {
+        $this->student('HS001');
+
+        $this->actingAs($this->teacherUser)
+            ->get($this->url('2026-02-31'))
+            ->assertOk()
+            ->assertSee('value="2026-12-18"', false);
+
+        $this->post($this->storeUrl(), ['entries' => []])->assertSessionHasErrors('date');
+        $this->post($this->storeUrl(), ['date' => 'abc', 'entries' => []])->assertSessionHasErrors('date');
+    }
+
+    public function test_trang_dashboard_hien_the_chuyen_can_hom_nay(): void
+    {
+        $a = $this->student('HS001');
+        $this->student('HS002');
+        $showUrl = route('teacher.homeroom.show', $this->class);
+
+        $this->actingAs($this->teacherUser)
+            ->get($showUrl)
+            ->assertOk()
+            ->assertSee('Chuyên cần hôm nay')
+            ->assertSee('Chưa điểm danh hôm nay.')
+            ->assertSee('href="'.route('teacher.homeroom.attendance', $this->class).'"', false);
+
+        $this->post($this->storeUrl(), ['date' => '2026-12-18', 'entries' => [$a->id => ['status' => 'excused', 'note' => 'Di kham']]]);
+
+        $this->get($showUrl)
+            ->assertOk()
+            ->assertSee('Đi học')
+            ->assertSee('1/2')
+            ->assertSee('(50%)')
+            ->assertSee('Hoc sinh HS001')
+            ->assertSee('Vắng có phép')
+            ->assertSee('Di kham');
+    }
+
+    public function test_giao_vien_khac_va_vai_tro_khac_bi_403_khach_ve_dang_nhap(): void
+    {
+        $a = $this->student('HS001');
+        [$other] = $this->teacher('GV002');
+        $payload = ['date' => '2026-12-18', 'entries' => [$a->id => ['status' => 'late']]];
+
+        $this->actingAs($other)->get($this->url())->assertForbidden();
+        $this->actingAs($other)->post($this->storeUrl(), $payload)->assertForbidden();
+
+        foreach (['student', 'guardian', 'admin'] as $state) {
+            $user = User::factory()->passwordChanged()->{$state}()->create(['school_id' => $this->school->id]);
+            $this->actingAs($user)->get($this->url())->assertForbidden();
+            $this->actingAs($user)->post($this->storeUrl(), $payload)->assertForbidden();
+        }
+
+        $this->assertSame(0, Attendance::query()->count());
+
+        $this->app['auth']->forgetGuards();
+        $this->get($this->url())->assertRedirect(route('login'));
+        $this->post($this->storeUrl(), $payload)->assertRedirect(route('login'));
+    }
+}
+
+
+=== FILE: tests\Feature\Subject\SubjectStatsTest.php
+<?php
+
+namespace Tests\Feature\Subject;
+
+use App\Enums\CommentOutcome;
+use App\Enums\ScoreStatus;
+use App\Enums\ScoreType;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\ClassStudent;
+use App\Models\CommentResult;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Score;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\SubjectLevel;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SubjectStatsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private Semester $hk1;
+
+    private Semester $hk2;
+
+    private User $teacherUser;
+
+    private Teacher $teacher;
+
+    private SchoolClass $class;
+
+    private Subject $math;
+
+    private TeachingAssignment $assignment;
+
+    private Student $a;
+
+    private Student $b;
+
+    private Student $c;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->school = School::factory()->create();
+
+        $year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => '2026-2027',
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-05-31',
+            'is_current' => true,
+        ]);
+
+        $this->hk1 = Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'number' => 1,
+            'start_date' => '2026-09-05',
+            'end_date' => '2027-01-15',
+        ]);
+        $this->hk2 = Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'number' => 2,
+            'start_date' => '2027-01-16',
+            'end_date' => '2027-05-31',
+        ]);
+
+        [$this->teacherUser, $this->teacher] = $this->teacher('GV001');
+
+        $this->class = SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'name' => '12A1',
+            'grade_level' => 12,
+            'homeroom_teacher_id' => null,
+        ]);
+
+        $this->math = $this->subject('TOAN', 'Mon Toan Thu', SubjectType::Scored);
+        SubjectLevel::forceCreate(['subject_id' => $this->math->id, 'grade_level' => 12, 'periods_per_year' => 35]);
+
+        $this->assignment = TeachingAssignment::create([
+            'school_id' => $this->school->id,
+            'teacher_id' => $this->teacher->id,
+            'class_id' => $this->class->id,
+            'subject_id' => $this->math->id,
+        ]);
+
+        $this->a = $this->studentIn('HS001');
+        $this->b = $this->studentIn('HS002');
+        $this->c = $this->studentIn('HS003');
+    }
+
+    /** @return array{0: User, 1: Teacher} */
+    private function teacher(string $code): array
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $user->id,
+            'teacher_code' => $code,
+            'full_name' => "Giao vien {$code}",
+        ]);
+
+        return [$user, $teacher];
+    }
+
+    private function subject(string $code, string $name, SubjectType $type): Subject
+    {
+        return Subject::create([
+            'school_id' => $this->school->id,
+            'code' => $code,
+            'name' => $name,
+            'type' => $type,
+            'is_elective' => false,
+        ]);
+    }
+
+    private function studentIn(string $code): Student
+    {
+        $student = Student::create([
+            'school_id' => $this->school->id,
+            'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}",
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::create([
+            'class_id' => $this->class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $this->class->academic_year_id,
+        ]);
+
+        return $student;
+    }
+
+    /** Đủ 2 TX, GK, CK cùng một giá trị nên ĐTB môn đúng bằng giá trị đó. */
+    private function give(Student $student, Semester $semester, string $value, ScoreStatus $status = ScoreStatus::Published): void
+    {
+        foreach ([[ScoreType::Regular, 1], [ScoreType::Regular, 2], [ScoreType::Midterm, 1], [ScoreType::Final, 1]] as [$type, $seq]) {
+            $this->score($student, $semester, $type, $seq, $value, $status);
+        }
+    }
+
+    private function score(Student $student, Semester $semester, ScoreType $type, int $seq, string $value, ScoreStatus $status): void
+    {
+        Score::create([
+            'school_id' => $this->school->id,
+            'student_id' => $student->id,
+            'subject_id' => $this->math->id,
+            'semester_id' => $semester->id,
+            'type' => $type,
+            'seq' => $seq,
+            'value' => $value,
+            'score_date' => '2026-10-01',
+            'status' => $status,
+            'published_at' => $status === ScoreStatus::Published ? now() : null,
+        ]);
+    }
+
+    private function url(TeachingAssignment $assignment, Semester $semester): string
+    {
+        return route('teacher.subject.stats', ['assignment' => $assignment->id, 'semester' => $semester->id]);
+    }
+
+    public function test_thong_ke_mon_tinh_diem_chi_dung_diem_da_cong_bo(): void
+    {
+        $this->give($this->a, $this->hk1, '8.00');
+        $this->give($this->b, $this->hk1, '4.00');
+        $this->give($this->c, $this->hk1, '6.00');
+        // Điểm nháp rất thấp của em A phải bị bỏ qua.
+        $this->score($this->a, $this->hk1, ScoreType::Regular, 3, '0.00', ScoreStatus::Draft);
+
+        $response = $this->actingAs($this->teacherUser)->get($this->url($this->assignment, $this->hk1));
+
+        $response->assertOk()
+            ->assertSee('Mon Toan Thu')
+            ->assertSee('6,0')
+            ->assertSee('Dưới 5,0')
+            ->assertSee('Hoc sinh HS002')
+            ->assertDontSee('Hoc sinh HS001')
+            ->assertSee('Từ 8,0 trở lên');
+    }
+
+    public function test_canh_bao_diem_giam_so_voi_hoc_ky_truoc(): void
+    {
+        $this->give($this->a, $this->hk1, '8.00');
+        $this->give($this->a, $this->hk2, '6.50');
+        $this->give($this->b, $this->hk1, '4.00');
+        $this->give($this->b, $this->hk2, '4.00');
+
+        $this->actingAs($this->teacherUser)
+            ->get($this->url($this->assignment, $this->hk2))
+            ->assertOk()
+            ->assertSee('Điểm giảm')
+            ->assertSee('Dưới mức đạt')
+            ->assertSee('Hoc sinh HS001')
+            ->assertSee('Học kỳ 1');
+    }
+
+    public function test_mon_nhan_xet_dem_dat_chua_dat_va_chua_co(): void
+    {
+        $subject = $this->subject('GDTC', 'Mon The Duc', SubjectType::Commented);
+        $assignment = TeachingAssignment::create([
+            'school_id' => $this->school->id,
+            'teacher_id' => $this->teacher->id,
+            'class_id' => $this->class->id,
+            'subject_id' => $subject->id,
+        ]);
+
+        $this->comment($subject, $this->a, CommentOutcome::Pass, ScoreStatus::Published);
+        $this->comment($subject, $this->b, CommentOutcome::Fail, ScoreStatus::Published);
+        $this->comment($subject, $this->c, CommentOutcome::Pass, ScoreStatus::Draft);
+
+        $this->actingAs($this->teacherUser)
+            ->get($this->url($assignment, $this->hk1))
+            ->assertOk()
+            ->assertSee('Chưa có kết quả')
+            ->assertSee('Hoc sinh HS002')
+            ->assertDontSee('Hoc sinh HS003');
+    }
+
+    private function comment(Subject $subject, Student $student, CommentOutcome $result, ScoreStatus $status): void
+    {
+        CommentResult::create([
+            'school_id' => $this->school->id,
+            'student_id' => $student->id,
+            'subject_id' => $subject->id,
+            'semester_id' => $this->hk1->id,
+            'result' => $result,
+            'status' => $status,
+        ]);
+    }
+
+    public function test_giao_vien_khac_vai_tro_khac_va_khach_bi_chan(): void
+    {
+        [$other] = $this->teacher('GV002');
+        $url = $this->url($this->assignment, $this->hk1);
+
+        $this->actingAs($other)->get($url)->assertForbidden();
+
+        foreach (['admin', 'student', 'guardian'] as $state) {
+            $user = User::factory()->passwordChanged()->{$state}()->create(['school_id' => $this->school->id]);
+            $this->actingAs($user)->get($url)->assertForbidden();
+        }
+
+        auth()->logout();
+        $this->get($url)->assertRedirect(route('login'));
+    }
+
+    public function test_trang_nhap_diem_co_nut_thong_ke(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->get(route('teacher.scores.index'))
+            ->assertOk()
+            ->assertSee(route('teacher.subject.stats', $this->assignment->id), false);
+    }
+}
+
+
+=== FILE: tests\Feature\Teaching\TeacherOverviewTest.php
+<?php
+
+namespace Tests\Feature\Teaching;
+
+use App\Enums\ScoreType;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\ClassStudent;
+use App\Models\Period;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Score;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\TimetableChange;
+use App\Models\TimetableEntry;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Tests\TestCase;
+
+/**
+ * Trang đầu của giáo viên (route home). Hôm nay là thứ Sáu 18/12/2026.
+ * GV001 dạy Toán lớp 12A1: thứ Sáu tiết 1 và 2.
+ */
+class TeacherOverviewTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private AcademicYear $year;
+
+    private Semester $semester;
+
+    private User $teacherUser;
+
+    private SchoolClass $class;
+
+    private Subject $math;
+
+    private TeachingAssignment $assignment;
+
+    private TimetableEntry $friday1;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow('2026-12-18 08:00:00');
+
+        $this->school = School::factory()->create();
+        $this->year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id, 'name' => '2026-2027',
+            'start_date' => '2026-09-05', 'end_date' => '2027-05-31', 'is_current' => true,
+        ]);
+        $this->semester = Semester::forceCreate([
+            'school_id' => $this->school->id, 'academic_year_id' => $this->year->id, 'number' => 1,
+            'start_date' => '2026-09-05', 'end_date' => '2027-01-15',
+        ]);
+
+        $this->teacherUser = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id, 'user_id' => $this->teacherUser->id,
+            'teacher_code' => 'GV001', 'full_name' => 'Giao vien GV001',
+        ]);
+
+        $this->class = SchoolClass::forceCreate([
+            'school_id' => $this->school->id, 'academic_year_id' => $this->year->id,
+            'name' => '12A1', 'grade_level' => 12,
+        ]);
+        $this->math = Subject::forceCreate([
+            'school_id' => $this->school->id, 'code' => 'TOAN', 'name' => 'Mon TOAN', 'type' => SubjectType::Scored,
+        ]);
+        $this->assignment = TeachingAssignment::create([
+            'school_id' => $this->school->id, 'teacher_id' => $teacher->id,
+            'class_id' => $this->class->id, 'subject_id' => $this->math->id,
+        ]);
+
+        foreach ([1, 2] as $number) {
+            $period = Period::create([
+                'school_id' => $this->school->id, 'number' => $number,
+                'start_time' => sprintf('%02d:00', 6 + $number), 'end_time' => sprintf('%02d:45', 6 + $number),
+            ]);
+
+            $entry = TimetableEntry::create([
+                'school_id' => $this->school->id, 'semester_id' => $this->semester->id, 'class_id' => $this->class->id,
+                'subject_id' => $this->math->id, 'teacher_id' => $teacher->id, 'period_id' => $period->id, 'day_of_week' => 5,
+            ]);
+
+            if ($number === 1) {
+                $this->friday1 = $entry;
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
+    private function student(string $code, bool $inClass = true): Student
+    {
+        $student = Student::create([
+            'school_id' => $this->school->id, 'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}", 'date_of_birth' => '2009-01-01',
+        ]);
+
+        if ($inClass) {
+            ClassStudent::create([
+                'class_id' => $this->class->id, 'student_id' => $student->id, 'academic_year_id' => $this->year->id,
+            ]);
+        }
+
+        return $student;
+    }
+
+    private function score(Student $student, int $seq, string $status): void
+    {
+        Score::forceCreate([
+            'school_id' => $this->school->id, 'student_id' => $student->id, 'subject_id' => $this->math->id,
+            'semester_id' => $this->semester->id, 'type' => ScoreType::cases()[0], 'seq' => $seq,
+            'value' => '7.50', 'score_date' => '2026-12-10', 'status' => $status,
+            'published_at' => $status === 'published' ? now() : null, 'entered_by' => $this->teacherUser->id,
+        ]);
+    }
+
+    public function test_khach_bi_chuyen_ve_dang_nhap(): void
+    {
+        $this->get(route('home'))->assertRedirect(route('login'));
+    }
+
+    public function test_giao_vien_thay_trang_tom_tat_va_tiet_hom_nay(): void
+    {
+        $response = $this->actingAs($this->teacherUser)->get(route('home'));
+
+        $response->assertOk()
+            ->assertViewIs('teacher.home')
+            ->assertSee('Tiết dạy hôm nay')
+            ->assertSee('Mon TOAN')
+            ->assertSee('Tiết 1')
+            ->assertSee('Tiết 2')
+            ->assertSee('Chưa điểm danh')
+            ->assertSee('Nhập điểm');
+
+        $this->assertSame([1, 2], array_column($response->viewData('overview')['lessons'], 'number'));
+    }
+
+    public function test_tiet_nghi_hien_chu_tiet_nghi_va_khong_co_nut_diem_danh(): void
+    {
+        TimetableChange::forceCreate([
+            'school_id' => $this->school->id, 'timetable_entry_id' => $this->friday1->id,
+            'change_date' => '2026-12-18', 'type' => 'cancelled',
+        ]);
+
+        $link = e(route('teacher.subject.attendance', ['assignment' => $this->assignment, 'date' => '2026-12-18', 'period' => 1]));
+
+        $this->actingAs($this->teacherUser)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('Tiết nghỉ')
+            ->assertDontSee($link, false);
+    }
+
+    public function test_dem_dung_o_diem_nhap_chua_cong_bo_chi_cua_hoc_sinh_trong_lop(): void
+    {
+        $a = $this->student('HS001');
+        $b = $this->student('HS002');
+        $outside = $this->student('HS003', false);
+
+        $this->score($a, 1, 'draft');
+        $this->score($b, 1, 'draft');
+        $this->score($a, 2, 'published');
+        $this->score($outside, 1, 'draft');
+
+        $response = $this->actingAs($this->teacherUser)->get(route('home'))->assertOk();
+
+        $overview = $response->viewData('overview');
+
+        $this->assertSame(2, $overview['draft_total']);
+        $this->assertSame(2, $overview['rows'][0]['draft_count']);
+    }
+
+    public function test_lop_chua_co_diem_cong_bo_thi_khong_co_hoc_sinh_duoi_nam(): void
+    {
+        $this->student('HS001');
+
+        $overview = $this->actingAs($this->teacherUser)->get(route('home'))->assertOk()->viewData('overview');
+
+        $this->assertSame(0, $overview['rows'][0]['below_count']);
+        $this->assertSame(0, $overview['below_classes']);
+    }
+
+    public function test_lien_ket_nhap_diem_va_thong_ke_dung_hoc_ky(): void
+    {
+        $this->actingAs($this->teacherUser)
+            ->get(route('home'))
+            ->assertSee(e(route('teacher.scores.show', ['assignment' => $this->assignment, 'semester' => $this->semester->id])), false)
+            ->assertSee(e(route('teacher.subject.stats', ['assignment' => $this->assignment, 'semester' => $this->semester->id])), false);
+    }
+
+    public function test_quan_tri_van_thay_trang_chu_cu(): void
+    {
+        $admin = User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]);
+
+        $this->actingAs($admin)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertViewIs('home')
+            ->assertSee('Khóa điểm học kỳ')
+            ->assertDontSee('Tiết dạy hôm nay');
+    }
+}
+
+

@@ -1,0 +1,304 @@
+﻿=== FILE: app\Models\AcademicYear.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class AcademicYear extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'school_id',
+        'name',
+        'start_date',
+        'end_date',
+        'is_current',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'is_current' => 'boolean',
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function semesters(): HasMany
+    {
+        return $this->hasMany(Semester::class, 'academic_year_id');
+    }
+
+    public function classes(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class, 'academic_year_id');
+    }
+}
+
+
+=== FILE: app\Models\SubjectLevel.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class SubjectLevel extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'subject_id',
+        'grade_level',
+        'periods_per_year',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'grade_level' => 'integer',
+            'periods_per_year' => 'integer',
+        ];
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+}
+
+
+=== FILE: app\Models\CommentResult.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\CommentOutcome;
+use App\Enums\ScoreStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class CommentResult extends Model
+{
+    use HasFactory;
+
+    protected $table = 'comment_results';
+
+    protected $fillable = [
+        'school_id',
+        'student_id',
+        'subject_id',
+        'semester_id',
+        'result',
+        'status',
+        'entered_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'result' => CommentOutcome::class,
+            'status' => ScoreStatus::class,
+        ];
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', ScoreStatus::Published->value);
+    }
+}
+
+
+=== FILE: app\Models\SubjectComment.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Nhận xét môn học của giáo viên bộ môn cho một học sinh trong một học kỳ
+ * (duy nhất theo student_id + subject_id + semester_id). Chỉ giáo viên dạy môn đó cho lớp đó viết và sửa.
+ */
+class SubjectComment extends Model
+{
+    protected $fillable = [
+        'school_id',
+        'student_id',
+        'subject_id',
+        'semester_id',
+        'content',
+        'written_by',
+    ];
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class);
+    }
+
+    public function writer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'written_by');
+    }
+}
+
+
+=== FILE: app\Models\ActivityLog.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ActivityLog extends Model
+{
+    use HasFactory;
+
+    protected $table = 'activity_logs';
+
+    public const UPDATED_AT = null;
+
+    protected $fillable = [
+        'school_id',
+        'user_id',
+        'action',
+        'subject_type',
+        'subject_id',
+        'ip_address',
+        'details',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'details' => 'array',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
+
+
+=== FILE: database\factories\SchoolFactory.php
+<?php
+
+namespace Database\Factories;
+
+use App\Models\School;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/** @extends Factory<School> */
+class SchoolFactory extends Factory
+{
+    public function definition(): array
+    {
+        return [
+            'name' => 'Trường THPT ' . fake()->lastName(),
+            'code' => fake()->unique()->bothify('THPT###'),
+            'is_active' => true,
+        ];
+    }
+}
+
+
+=== FILE: database\factories\UserFactory.php
+<?php
+
+namespace Database\Factories;
+
+use App\Enums\Role;
+use App\Models\School;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
+
+/** @extends Factory<User> */
+class UserFactory extends Factory
+{
+    /** Băm một lần dùng chung để nạp hàng nghìn tài khoản mẫu không bị chậm. Chỉ dùng cho dữ liệu mẫu. */
+    protected static ?string $password = null;
+
+    public function definition(): array
+    {
+        return [
+            'school_id' => School::factory(),
+            'username' => 'U' . fake()->unique()->numerify('######'),
+            'password' => static::$password ??= Hash::make('password'),
+            'role' => Role::Student,
+            'full_name' => fake()->name(),
+            'must_change_password' => false,
+            'is_active' => true,
+        ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(['role' => Role::Admin]);
+    }
+
+    public function teacher(): static
+    {
+        return $this->state(['role' => Role::Teacher]);
+    }
+
+    public function student(): static
+    {
+        return $this->state(['role' => Role::Student]);
+    }
+
+    public function guardian(): static
+    {
+        return $this->state(['role' => Role::Guardian]);
+    }
+        public function passwordChanged(): static
+    {
+        return $this->state(['must_change_password' => false]);
+    }
+}
+
+

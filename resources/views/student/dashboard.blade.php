@@ -253,6 +253,8 @@
       </ul>
     @endif
   </section>
+  @include('student.partials.attendance-card')
+  @include('student.partials.homeroom-comment-card')
 </div>
 @endsection
 

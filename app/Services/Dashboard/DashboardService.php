@@ -9,11 +9,13 @@ use App\Models\Student;
 use App\Services\Analysis\Insight;
 use App\Services\Analysis\InsightDetector;
 use App\Services\Announcements\AnnouncementService;
+use App\Services\Attendance\StudentAttendanceService;
 use App\Services\Goals\CombinationResult;
 use App\Services\Goals\CombinationScoreService;
 use App\Services\Goals\GoalProgress;
 use App\Services\Goals\GoalProgressService;
 use App\Services\Homeroom\StudentConductService;
+use App\Services\Homeroom\StudentHomeroomCommentService;
 use App\Services\Timetable\TimetableLesson;
 use App\Services\Timetable\TimetableService;
 use Carbon\CarbonInterface;
@@ -27,7 +29,8 @@ use Illuminate\Support\Facades\Auth;
  *
  * Mảng trả về có các khóa: has_data, student, date, notifications, semester, years, terms,
  * kpis (mỗi mục có thêm subject, change, provisional bên cạnh note), trend, alerts, goals,
- * combinations, today, conduct (kết quả rèn luyện GVCN đã chốt, xem StudentConductService).
+ * combinations, today, conduct (kết quả rèn luyện GVCN đã chốt, xem StudentConductService),
+ * attendance, homeroom_comment.
  * Khối chưa có dữ liệu thật do view tự hiện "Chưa có dữ liệu".
  */
 final class DashboardService
@@ -42,6 +45,8 @@ final class DashboardService
         private readonly ?TimetableService $timetable = null,
         private readonly ?AnnouncementService $announcements = null,
         private readonly ?StudentConductService $conduct = null,
+        private readonly ?StudentAttendanceService $attendance = null,
+        private readonly ?StudentHomeroomCommentService $homeroomComment = null,
     ) {}
 
     /**
@@ -78,6 +83,8 @@ final class DashboardService
             'combinations' => $this->combinations($student, $reports),
             'today' => $this->today($student, $today),
             'conduct' => ($this->conduct ?? new StudentConductService())->forStudent($student, $current?->semester->id),
+            'attendance' => ($this->attendance ?? new StudentAttendanceService())->forStudent($student, $current?->semester->id),
+            'homeroom_comment' => ($this->homeroomComment ?? new StudentHomeroomCommentService())->forStudent($student, $current?->semester->id),
         ];
     }
 
