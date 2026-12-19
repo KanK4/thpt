@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Services\Attendance\PeriodAttendanceService;
 use App\Services\Homeroom\AttendanceService;
 use App\Services\Homeroom\ClassAlertService;
 use App\Services\Homeroom\ClassHonorService;
@@ -28,6 +30,7 @@ final class TeacherHomeroomController extends Controller
         private readonly ClassScoreMatrixService $matrix,
         private readonly ClassHonorService $honors,
         private readonly AttendanceService $attendance,
+        private readonly PeriodAttendanceService $periodAttendance,
     ) {}
 
     /** Chuyển tới lớp chủ nhiệm đầu tiên; không chủ nhiệm lớp nào thì 403. */
@@ -69,6 +72,9 @@ final class TeacherHomeroomController extends Controller
             'alerts' => $this->alerts->forClass($schoolClass, $semester),
             'comparison' => $comparison,
             'attendance' => $this->attendance->summary($schoolClass, today()),
+            'absences' => $this->frequentAbsences($schoolClass, $semester),
+            'absenceMinDays' => $this->minDays(),
+            'absenceMinPeriods' => $this->minPeriods(),
         ]);
     }
 
@@ -106,6 +112,60 @@ final class TeacherHomeroomController extends Controller
         ]);
     }
 
+    /**
+     * Học sinh nghỉ nhiều trong học kỳ: số BUỔI vắng (điểm danh ngày của GVCN) hoặc số TIẾT vắng (điểm danh của giáo viên bộ môn,
+     * mọi môn) chạm ngưỡng trong config('attendance'). Chỉ tính vắng có phép và không phép; đi muộn chỉ hiện kèm.
+     *
+     * @return list<array{student: \App\Models\Student, day_absent: int, day_excused: int, day_unexcused: int, period_absent: int, period_excused: int, period_unexcused: int, late: int}>
+     */
+    private function frequentAbsences(SchoolClass $class, Semester $semester): array
+    {
+        $days = $this->attendance->absenceCounts($class, $semester);
+        $periods = $this->periodAttendance->absenceCounts($class, $semester);
+        $zero = ['excused' => 0, 'unexcused' => 0, 'late' => 0];
+        $rows = [];
+
+        foreach ($this->homeroom->studentsOf($class) as $student) {
+            $d = $days[$student->id] ?? $zero;
+            $p = $periods[$student->id] ?? $zero;
+            $dayAbsent = $d['excused'] + $d['unexcused'];
+            $periodAbsent = $p['excused'] + $p['unexcused'];
+
+            if ($dayAbsent < $this->minDays() && $periodAbsent < $this->minPeriods()) {
+                continue;
+            }
+
+            $rows[] = [
+                'student' => $student,
+                'day_absent' => $dayAbsent,
+                'day_excused' => $d['excused'],
+                'day_unexcused' => $d['unexcused'],
+                'period_absent' => $periodAbsent,
+                'period_excused' => $p['excused'],
+                'period_unexcused' => $p['unexcused'],
+                'late' => $d['late'] + $p['late'],
+            ];
+        }
+
+        usort(
+            $rows,
+            fn (array $a, array $b): int => [-$a['period_absent'], -$a['day_absent'], $a['student']->student_code]
+                <=> [-$b['period_absent'], -$b['day_absent'], $b['student']->student_code],
+        );
+
+        return $rows;
+    }
+
+    private function minDays(): int
+    {
+        return max(1, (int) config('attendance.frequent_absence_days', 5));
+    }
+
+    private function minPeriods(): int
+    {
+        return max(1, (int) config('attendance.frequent_absence_periods', 10));
+    }
+
     /** Chỉ học kỳ thuộc năm học của lớp (ClassReportService từ chối học kỳ năm khác). */
     private function semestersOf(Request $request, SchoolClass $class)
     {
@@ -115,5 +175,3 @@ final class TeacherHomeroomController extends Controller
             ->values();
     }
 }
-
-

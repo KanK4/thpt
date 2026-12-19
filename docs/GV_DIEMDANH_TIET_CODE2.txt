@@ -1,0 +1,2666 @@
+﻿=== FILE: routes\web.php
+<?php
+
+use App\Enums\Role;
+use App\Http\Controllers\Admin\AiSettingsController;
+use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\StudentImportController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NotificationReadController;
+use App\Http\Controllers\ProfileAvatarController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudentAiController;
+use App\Http\Controllers\StudentAnalysisController;
+use App\Http\Controllers\StudentCombinationController;
+use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\StudentGoalController;
+use App\Http\Controllers\StudentHomeworkController;
+use App\Http\Controllers\StudentScoreController;
+use App\Http\Controllers\StudentTimetableController;
+use App\Http\Controllers\TeacherHomeworkNoticeController;
+use App\Http\Controllers\TeacherScoreController;
+use App\Http\Controllers\TeacherSubjectAnnouncementController;
+use App\Http\Controllers\TeacherSubjectCommentController;
+use App\Http\Controllers\TeacherSubjectExportController;
+use App\Http\Controllers\TeacherSubjectStatsController;
+use App\Http\Middleware\EnsureRole;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotificationReadAllController;
+use App\Http\Controllers\TeacherHomeroomAnnouncementController;
+use App\Http\Controllers\TeacherHomeroomAttendanceController;
+use App\Http\Controllers\TeacherHomeroomConductController;
+use App\Http\Controllers\TeacherHomeroomCommentController;
+use App\Http\Controllers\TeacherHomeroomController;
+use App\Http\Controllers\TeacherHomeroomExportController;
+use App\Http\Controllers\TeacherHomeroomLookupController;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+});
+
+Route::middleware('auth')->group(function () {
+    // Đổi mật khẩu tự nguyện: form nằm ở trang Cá nhân; GET /password/change chỉ chuyển hướng về đó.
+    Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
+    Route::put('/password/change', [PasswordChangeController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/', HomeController::class)->name('home');
+
+    // Trang Cá nhân của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/ca-nhan', ProfileController::class)->name('profile.show');
+
+    // Ảnh đại diện của mọi vai trò: chỉ xem, đổi, xóa ảnh của chính mình (không có id trên URL).
+    Route::get('/ca-nhan/anh-dai-dien', [ProfileAvatarController::class, 'show'])->name('profile.avatar.show');
+    Route::post('/ca-nhan/anh-dai-dien', [ProfileAvatarController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('profile.avatar.store');
+    Route::delete('/ca-nhan/anh-dai-dien', [ProfileAvatarController::class, 'destroy'])
+        ->middleware('throttle:20,1')
+        ->name('profile.avatar.destroy');
+
+    // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
+        Route::post('/thong-bao/da-doc-tat-ca', NotificationReadAllController::class)
+        ->middleware('throttle:20,1')
+        ->name('notifications.read-all');
+    Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
+        ->middleware('throttle:60,1')
+        ->name('notifications.read')
+        ->whereNumber('announcement');
+
+    // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
+    Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.dashboard');
+
+    Route::get('/hoc-sinh/{student}/phan-tich', StudentAnalysisController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.analysis');
+
+    Route::get('/hoc-sinh/{student}/thoi-khoa-bieu', StudentTimetableController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.timetable');
+
+    Route::get('/hoc-sinh/{student}/bai-tap', StudentHomeworkController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.homework');
+
+    Route::get('/hoc-sinh/{student}/diem', StudentScoreController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.scores');
+
+    // Trợ lý AI: chỉ chính học sinh (xem lịch sử và gửi tin).
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:chat,student'])
+        ->prefix('/hoc-sinh/{student}/tro-ly-ai')
+        ->group(function () {
+            Route::get('/', [StudentAiController::class, 'index'])->name('student.ai');
+            Route::post('/', [StudentAiController::class, 'send'])
+                ->middleware('throttle:'.config('ai.limits.throttle_per_minute').',1')
+                ->name('student.ai.send');
+            Route::delete('/', [StudentAiController::class, 'destroyAll'])
+                ->middleware('throttle:20,1')
+                ->name('student.ai.destroy-all');
+            Route::delete('/{conversation}', [StudentAiController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.ai.destroy')
+                ->whereNumber('conversation');
+        });
+
+    // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.goals');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/muc-tieu')
+        ->group(function () {
+            Route::post('/', [StudentGoalController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.store');
+            Route::delete('/{goal}', [StudentGoalController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.destroy')
+                ->whereNumber('goal');
+        });
+
+    // Tổ hợp xét tuyển: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/to-hop', [StudentCombinationController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.combinations');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/to-hop')
+        ->group(function () {
+            Route::post('/', [StudentCombinationController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.store');
+            Route::delete('/{choice}', [StudentCombinationController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.destroy')
+                ->whereNumber('choice');
+        });
+
+    // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
+    // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố
+    // do ScorePublishService kiểm bằng ScorePolicy.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/nhap-diem')
+        ->name('teacher.scores.')
+        ->controller(TeacherScoreController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::middleware('can:view,assignment')->group(function () {
+                Route::get('/{assignment}', 'show')->name('show')->whereNumber('assignment');
+                Route::post('/{assignment}/diem', 'store')
+                    ->middleware('throttle:120,1')
+                    ->name('store')
+                    ->whereNumber('assignment');
+                Route::delete('/{assignment}/diem/{score}', 'destroy')
+                    ->name('destroy')
+                    ->whereNumber(['assignment', 'score']);
+
+                Route::post('/{assignment}/cong-bo', 'publish')
+                    ->middleware('throttle:30,1')
+                    ->name('publish')
+                    ->whereNumber('assignment');
+                Route::get('/{assignment}/diem/{score}/thu-hoi', 'confirmUnpublish')
+                    ->name('unpublish.form')
+                    ->whereNumber(['assignment', 'score']);
+                Route::post('/{assignment}/diem/{score}/thu-hoi', 'unpublish')
+                    ->middleware('throttle:60,1')
+                    ->name('unpublish')
+                    ->whereNumber(['assignment', 'score']);
+            });
+        });
+
+    // Phần chung cho giáo viên bộ môn: vai trò (EnsureRole) rồi quyền trên từng phân công giảng dạy
+    // (can:view,assignment). Chỉ đọc, chỉ điểm đã công bố.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/mon-day/{assignment}')
+        ->name('teacher.subject.')
+        ->group(function () {
+            Route::get('/thong-ke', [TeacherSubjectStatsController::class, 'show'])
+                ->middleware('can:view,assignment')
+                ->name('stats')
+                ->whereNumber('assignment');
+
+            Route::get('/thong-bao', [TeacherSubjectAnnouncementController::class, 'create'])
+                ->middleware('can:view,assignment')
+                ->name('announce')
+                ->whereNumber('assignment');
+            Route::post('/thong-bao', [TeacherSubjectAnnouncementController::class, 'store'])
+                ->middleware(['can:view,assignment', 'throttle:10,1'])
+                ->name('announce.store')
+                ->whereNumber('assignment');
+
+            Route::get('/tai-csv', [TeacherSubjectExportController::class, 'csv'])
+                ->middleware(['can:view,assignment', 'throttle:20,1'])
+                ->name('export')
+                ->whereNumber('assignment');
+
+            // Nhận xét môn (AI chỉ gợi ý, không tự lưu); SubjectCommentService kiểm lại quyền khi lưu.
+            Route::get('/nhan-xet', [TeacherSubjectCommentController::class, 'show'])
+                ->middleware('can:view,assignment')
+                ->name('comments')
+                ->whereNumber('assignment');
+            Route::post('/nhan-xet', [TeacherSubjectCommentController::class, 'store'])
+                ->middleware(['can:view,assignment', 'throttle:30,1'])
+                ->name('comments.store')
+                ->whereNumber('assignment');
+            Route::post('/nhan-xet/goi-y', [TeacherSubjectCommentController::class, 'suggest'])
+                ->middleware(['can:view,assignment', 'throttle:6,1'])
+                ->name('comments.suggest')
+                ->whereNumber('assignment');
+        });
+
+    // Báo lịch bài tập và kiểm tra cho lớp: vai trò (EnsureRole); quyền tạo, sửa, xóa do
+    // HomeworkNoticeService kiểm bằng HomeworkPolicy (sửa và xóa chỉ chính giáo viên đã tạo).
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/bao-lich')
+        ->name('teacher.homework.')
+        ->controller(TeacherHomeworkNoticeController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')
+                ->middleware('throttle:30,1')
+                ->name('store');
+            Route::get('/{homework}/sua', 'edit')
+                ->name('edit')
+                ->whereNumber('homework');
+            Route::put('/{homework}', 'update')
+                ->middleware('throttle:30,1')
+                ->name('update')
+                ->whereNumber('homework');
+            Route::delete('/{homework}', 'destroy')
+                ->middleware('throttle:30,1')
+                ->name('destroy')
+                ->whereNumber('homework');
+        });
+
+    // Lớp chủ nhiệm: vai trò (EnsureRole) rồi quyền trên từng lớp (can:manageHomeroom,schoolClass).
+    // GVCN là quyền suy ra từ dữ liệu (classes.homeroom_teacher_id), không phải vai trò riêng.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{schoolClass}', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('show')
+                ->whereNumber('schoolClass');
+            Route::get('/{schoolClass}/bang-diem', 'scores')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('scores')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN viết nhận xét học bạ chung (AI chỉ gợi ý, không tự lưu): cùng hai lớp quyền; HomeroomCommentService kiểm lại khi lưu.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/nhan-xet')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomCommentController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('comments')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('comments.store')
+                ->whereNumber('schoolClass');
+            Route::post('/goi-y', 'suggest')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:6,1'])
+                ->name('comments.suggest')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN xuất bảng điểm lớp (CSV) và in phiếu điểm cá nhân: cùng hai lớp quyền; chỉ đọc, chỉ điểm đã công bố.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomExportController::class)
+        ->group(function () {
+            Route::get('/bang-diem/tai-csv', 'scoresCsv')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('scores.export')
+                ->whereNumber('schoolClass');
+            Route::get('/bang-diem/tai-xlsx', 'scoresXlsx')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('scores.export-xlsx')
+                ->whereNumber('schoolClass');
+            Route::get('/phieu-diem/{studentId}', 'reportCard')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('report-card')
+                ->whereNumber(['schoolClass', 'studentId']);
+        });
+
+    // GVCN gửi thông báo cho lớp chủ nhiệm: cùng hai lớp quyền; HomeroomAnnouncementService kiểm lại khi gửi.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/thong-bao')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomAnnouncementController::class)
+        ->group(function () {
+            Route::get('/', 'create')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('announce')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:10,1'])
+                ->name('announce.store')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN điểm danh theo ngày: cùng hai lớp quyền; AttendanceService kiểm lại quyền, ngày có tiết và thời hạn khi lưu.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/diem-danh')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomAttendanceController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('attendance')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('attendance.store')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN đánh giá rèn luyện cuối học kỳ: cùng hai lớp quyền; ConductRatingService kiểm lại quyền, khóa điểm và cờ chốt khi ghi.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/ren-luyen')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomConductController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('conduct')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('conduct.store')
+                ->whereNumber('schoolClass');
+            Route::post('/chot', 'publish')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('conduct.publish')
+                ->whereNumber('schoolClass');
+            Route::post('/bo-chot', 'unpublish')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('conduct.unpublish')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN tra cứu học sinh lớp chủ nhiệm (bộ lọc có cấu trúc; AI chỉ dịch câu hỏi thành bộ lọc): cùng hai lớp quyền; chỉ đọc.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/tra-cuu')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomLookupController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('lookup')
+                ->whereNumber('schoolClass');
+            Route::post('/hoi', 'ask')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:10,1'])
+                ->name('lookup.ask')
+                ->whereNumber('schoolClass');
+        });
+
+    // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
+    // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-ky')
+        ->name('admin.semesters.')
+        ->controller(SemesterController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::post('/{semester}/khoa', 'lock')
+                ->middleware(['can:lock,semester', 'throttle:20,1'])
+                ->name('lock')
+                ->whereNumber('semester');
+            Route::post('/{semester}/mo-khoa', 'unlock')
+                ->middleware(['can:unlock,semester', 'throttle:20,1'])
+                ->name('unlock')
+                ->whereNumber('semester');
+        });
+
+    // Bật và tắt Trợ lý AI của quản trị trường: vai trò (EnsureRole); quyền theo trường và nhật ký do AiToggleService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/tro-ly-ai')
+        ->name('admin.ai.')
+        ->controller(AiSettingsController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'update')
+                ->middleware('throttle:20,1')
+                ->name('update');
+        });
+
+    // Nhập danh sách học sinh từ CSV (tải lên, xem trước, xác nhận và tải kết quả): vai trò (EnsureRole); quyền theo trường do controller.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-sinh/nhap-danh-sach')
+        ->name('admin.students.import.')
+        ->controller(StudentImportController::class)
+        ->group(function () {
+            Route::get('/', 'create')->name('create');
+            Route::post('/', 'store')
+                ->middleware('throttle:20,1')
+                ->name('store');
+            Route::get('/xem-truoc', 'preview')->name('preview');
+            Route::post('/xac-nhan', 'confirm')
+                ->middleware('throttle:5,1')
+                ->name('confirm');
+            Route::get('/ket-qua', 'result')->name('result');
+            Route::get('/ket-qua/tai-csv', 'download')->name('download');
+            Route::get('/mau', 'template')->name('template');
+        });
+});
+
+
+=== FILE: config\attendance.php
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Cấu hình điểm danh của giáo viên chủ nhiệm
+|--------------------------------------------------------------------------
+| GIÁ TRỊ TẠM, do AI đề xuất, chờ người dùng nghiệm thu.
+*/
+
+return [
+
+    // Được điểm danh hoặc sửa điểm danh của những ngày trong khoảng này tính lùi từ hôm nay (0 = chỉ hôm nay).
+    'edit_window_days' => 7,
+
+    // Độ dài tối đa ghi chú của một học sinh.
+    'note_max_length' => 255,
+
+];
+
+
+=== FILE: app\Models\PeriodAttendance.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\AttendanceStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** Một dòng chỉ học sinh vắng hoặc đi muộn ở một tiết học. Ghi qua PeriodAttendanceService. */
+class PeriodAttendance extends Model
+{
+    protected $table = 'period_attendances';
+
+    protected $fillable = [
+        'school_id',
+        'class_id',
+        'subject_id',
+        'period_id',
+        'student_id',
+        'attendance_date',
+        'status',
+        'note',
+        'recorded_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'attendance_date' => 'date',
+            'status' => AttendanceStatus::class,
+        ];
+    }
+
+    public function schoolClass(): BelongsTo
+    {
+        return $this->belongsTo(SchoolClass::class, 'class_id');
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(Period::class);
+    }
+}
+
+
+=== FILE: app\Services\Attendance\PeriodAttendanceService.php
+<?php
+
+namespace App\Services\Attendance;
+
+use App\Enums\AttendanceStatus;
+use App\Enums\TimetableChangeType;
+use App\Models\ActivityLog;
+use App\Models\Period;
+use App\Models\PeriodAttendance;
+use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\TeachingAssignment;
+use App\Models\TimetableEntry;
+use App\Models\User;
+use App\Services\Homeroom\AttendanceService;
+use App\Services\Homeroom\HomeroomClassService;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * NƠI DUY NHẤT ghi và đọc điểm danh THEO TIẾT của giáo viên bộ môn (bổ sung cho điểm danh theo ngày của GVCN).
+ * Mỗi tiết của lớp trong một ngày một lần; chỉ lưu em vắng hoặc đi muộn (không có dòng = có mặt);
+ * period_attendance_sessions cho biết tiết đó đã điểm danh chưa.
+ * Chỉ điểm danh được tiết nằm trong thời khóa biểu CỦA CHÍNH giáo viên (đúng lớp, môn, thứ), chưa bị hủy
+ * và chưa giao người khác dạy thay, từ hôm nay lùi tối đa config('attendance.edit_window_days') ngày (dùng chung với GVCN).
+ * Quyền theo phân công do TeachingAssignmentPolicy::view; save() kiểm lại. Đọc không kiểm quyền (quyền do route).
+ * Ghi nhật ký trong cùng transaction. Lỗi nghiệp vụ là ValidationException (khóa date, period, attendance).
+ */
+final class PeriodAttendanceService
+{
+    public const ACTION = 'period_attendance_saved';
+
+    public const NORMAL = 'normal';
+
+    public const CANCELLED = 'cancelled';
+
+    public const SUBSTITUTED = 'substituted';
+
+    private const SUBJECT_TYPE = 'period_attendance';
+
+    private const INSERT_CHUNK = 200;
+
+    public function __construct(
+        private readonly ?AttendanceService $daily = null,
+        private readonly ?HomeroomClassService $homeroom = null,
+    ) {}
+
+    /**
+     * Các tiết của phân công trong ngày này (theo số tiết), kèm trạng thái và đã điểm danh chưa.
+     * status: normal (điểm danh được), cancelled (tiết nghỉ), substituted (giáo viên khác dạy thay).
+     *
+     * @return list<array{period: Period, status: string, recorded: bool}>
+     */
+    public function lessons(TeachingAssignment $assignment, CarbonInterface $date): array
+    {
+        if ($date->dayOfWeekIso > 6) {
+            return [];
+        }
+
+        $class = $this->classOf($assignment);
+        $semester = $this->daily()->semesterOn($class, $date);
+
+        if ($semester === null) {
+            return [];
+        }
+
+        $day = $date->toDateString();
+
+        $entries = TimetableEntry::query()
+            ->where('semester_id', $semester->id)
+            ->where('class_id', $assignment->class_id)
+            ->where('subject_id', $assignment->subject_id)
+            ->where('teacher_id', $assignment->teacher_id)
+            ->where('day_of_week', $date->dayOfWeekIso)
+            ->with([
+                'period:id,number,start_time,end_time',
+                'changes' => fn ($query) => $query->whereDate('change_date', $day),
+            ])
+            ->get()
+            ->sortBy(fn (TimetableEntry $entry): int => (int) $entry->period->number)
+            ->values();
+
+        if ($entries->isEmpty()) {
+            return [];
+        }
+
+        $recorded = DB::table('period_attendance_sessions')
+            ->where('class_id', $assignment->class_id)
+            ->whereDate('attendance_date', $day)
+            ->pluck('period_id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
+        $lessons = [];
+
+        foreach ($entries as $entry) {
+            $lessons[] = [
+                'period' => $entry->period,
+                'status' => $this->statusOf($entry, $assignment),
+                'recorded' => in_array((int) $entry->period_id, $recorded, true),
+            ];
+        }
+
+        return $lessons;
+    }
+
+    /**
+     * Bảng điểm danh một tiết: mọi học sinh đang học lớp, kèm trạng thái đã lưu (null = có mặt).
+     * Tiết không có trong lịch của giáo viên thì rows rỗng.
+     *
+     * @return array{recorded: bool, rows: list<array{student: Student, status: ?AttendanceStatus, note: ?string}>}
+     */
+    public function sheet(TeachingAssignment $assignment, CarbonInterface $date, int $periodNumber): array
+    {
+        $lesson = $this->lesson($assignment, $date, $periodNumber);
+
+        if ($lesson === null) {
+            return ['recorded' => false, 'rows' => []];
+        }
+
+        $marks = PeriodAttendance::query()
+            ->where('class_id', $assignment->class_id)
+            ->where('period_id', $lesson['period']->id)
+            ->whereDate('attendance_date', $date->toDateString())
+            ->get()
+            ->keyBy('student_id');
+
+        $rows = [];
+
+        foreach ($this->students($this->classOf($assignment)) as $student) {
+            $mark = $marks->get($student->id);
+
+            $rows[] = ['student' => $student, 'status' => $mark?->status, 'note' => $mark?->note];
+        }
+
+        return ['recorded' => $lesson['recorded'], 'rows' => $rows];
+    }
+
+    /**
+     * Số TIẾT vắng có phép, vắng không phép và đi muộn của từng học sinh trong học kỳ, mọi môn
+     * (em không có dòng nào thì toàn 0). Dùng cho thẻ chuyên cần và cảnh báo "nghỉ nhiều" của GVCN.
+     *
+     * @return array<int, array{excused: int, unexcused: int, late: int}> theo id học sinh
+     */
+    public function absenceCounts(SchoolClass $class, Semester $semester): array
+    {
+        $counts = [];
+
+        foreach ($this->students($class) as $student) {
+            $counts[$student->id] = ['excused' => 0, 'unexcused' => 0, 'late' => 0];
+        }
+
+        $rows = PeriodAttendance::query()
+            ->where('class_id', $class->id)
+            ->whereDate('attendance_date', '>=', $semester->start_date->toDateString())
+            ->whereDate('attendance_date', '<=', $semester->end_date->toDateString())
+            ->selectRaw('student_id, status, count(*) as total')
+            ->groupBy('student_id', 'status')
+            ->get();
+
+        foreach ($rows as $row) {
+            $studentId = (int) $row->student_id;
+
+            if (isset($counts[$studentId])) {
+                $counts[$studentId][$row->status->value] = (int) $row->total;
+            }
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Lưu điểm danh một tiết, thay hoàn toàn kết quả lưu trước đó của tiết này.
+     * $entries chỉ gồm em KHÔNG có mặt: [id học sinh => ['status' => 'excused|unexcused|late', 'note' => ?string]];
+     * em không có trong mảng (hoặc status rỗng) là có mặt.
+     *
+     * Ném AuthorizationException nếu $actor không được phân công; ValidationException nếu ngày chưa tới hoặc quá hạn,
+     * không có tiết đó trong lịch của giáo viên, tiết nghỉ hoặc có người dạy thay, học sinh không thuộc lớp, trạng thái hoặc ghi chú sai.
+     *
+     * @param array<int|string, array{status?: mixed, note?: mixed}> $entries
+     * @return int số học sinh vắng hoặc đi muộn đã lưu
+     */
+    public function save(User $actor, TeachingAssignment $assignment, CarbonInterface $date, int $periodNumber, array $entries): int
+    {
+        Gate::forUser($actor)->authorize('view', $assignment);
+
+        $class = $this->classOf($assignment);
+        $day = $date->toDateString();
+
+        if ($day > today()->toDateString()) {
+            throw ValidationException::withMessages(['date' => 'Không điểm danh trước cho ngày chưa tới.']);
+        }
+
+        if (! $this->daily()->isEditable($date)) {
+            throw ValidationException::withMessages([
+                'date' => 'Chỉ điểm danh hoặc sửa được trong '.max(0, (int) config('attendance.edit_window_days', 7)).' ngày gần nhất.',
+            ]);
+        }
+
+        $lesson = $this->lesson($assignment, $date, $periodNumber);
+
+        if ($lesson === null) {
+            throw ValidationException::withMessages(['period' => 'Ngày này bạn không có tiết đó của lớp trong thời khóa biểu.']);
+        }
+
+        if ($lesson['status'] === self::CANCELLED) {
+            throw ValidationException::withMessages(['period' => 'Tiết này đã nghỉ nên không điểm danh.']);
+        }
+
+        if ($lesson['status'] === self::SUBSTITUTED) {
+            throw ValidationException::withMessages(['period' => 'Tiết này có giáo viên khác dạy thay nên bạn không điểm danh.']);
+        }
+
+        /** @var Period $period */
+        $period = $lesson['period'];
+        $studentIds = array_map('intval', $this->students($class)->modelKeys());
+        $maxNote = (int) config('attendance.note_max_length', 255);
+        $now = now();
+        $rows = [];
+
+        foreach ($entries as $studentId => $entry) {
+            $rawStatus = (string) ($entry['status'] ?? '');
+
+            if ($rawStatus === '') {
+                continue; // có mặt
+            }
+
+            if (! in_array((int) $studentId, $studentIds, true)) {
+                throw ValidationException::withMessages(['attendance' => 'Có học sinh không thuộc lớp này.']);
+            }
+
+            $status = AttendanceStatus::tryFrom($rawStatus);
+
+            if ($status === null) {
+                throw ValidationException::withMessages(['attendance' => 'Trạng thái điểm danh không hợp lệ.']);
+            }
+
+            $note = trim((string) ($entry['note'] ?? ''));
+
+            if (mb_strlen($note) > $maxNote) {
+                throw ValidationException::withMessages(['attendance' => "Ghi chú tối đa {$maxNote} ký tự."]);
+            }
+
+            $rows[(int) $studentId] = [
+                'school_id' => $class->school_id,
+                'class_id' => $class->id,
+                'subject_id' => $assignment->subject_id,
+                'period_id' => $period->id,
+                'student_id' => (int) $studentId,
+                'attendance_date' => $day,
+                'status' => $status->value,
+                'note' => $note === '' ? null : $note,
+                'recorded_by' => $actor->id,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        $subjectName = $assignment->loadMissing('subject')->subject->name;
+
+        DB::transaction(function () use ($actor, $assignment, $class, $period, $day, $rows, $now, $subjectName): void {
+            PeriodAttendance::query()
+                ->where('class_id', $class->id)
+                ->where('period_id', $period->id)
+                ->whereDate('attendance_date', $day)
+                ->delete();
+
+            foreach (array_chunk(array_values($rows), self::INSERT_CHUNK) as $chunk) {
+                PeriodAttendance::query()->insert($chunk);
+            }
+
+            $session = DB::table('period_attendance_sessions')
+                ->where('class_id', $class->id)
+                ->where('period_id', $period->id)
+                ->whereDate('attendance_date', $day);
+
+            if ($session->exists()) {
+                $session->update(['subject_id' => $assignment->subject_id, 'recorded_by' => $actor->id, 'updated_at' => $now]);
+            } else {
+                DB::table('period_attendance_sessions')->insert([
+                    'school_id' => $class->school_id,
+                    'class_id' => $class->id,
+                    'subject_id' => $assignment->subject_id,
+                    'period_id' => $period->id,
+                    'attendance_date' => $day,
+                    'recorded_by' => $actor->id,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+
+            $byStatus = array_count_values(array_column($rows, 'status'));
+
+            ActivityLog::query()->create([
+                'school_id' => $class->school_id,
+                'user_id' => $actor->id,
+                'action' => self::ACTION,
+                'subject_type' => self::SUBJECT_TYPE,
+                'subject_id' => $assignment->id,
+                'details' => [
+                    'class' => $class->name,
+                    'subject' => $subjectName,
+                    'date' => $day,
+                    'period' => (int) $period->number,
+                    'excused' => $byStatus[AttendanceStatus::Excused->value] ?? 0,
+                    'unexcused' => $byStatus[AttendanceStatus::Unexcused->value] ?? 0,
+                    'late' => $byStatus[AttendanceStatus::Late->value] ?? 0,
+                ],
+            ]);
+        });
+
+        return count($rows);
+    }
+
+    /** @return array{period: Period, status: string, recorded: bool}|null */
+    private function lesson(TeachingAssignment $assignment, CarbonInterface $date, int $periodNumber): ?array
+    {
+        foreach ($this->lessons($assignment, $date) as $lesson) {
+            if ((int) $lesson['period']->number === $periodNumber) {
+                return $lesson;
+            }
+        }
+
+        return null;
+    }
+
+    private function statusOf(TimetableEntry $entry, TeachingAssignment $assignment): string
+    {
+        $change = $entry->changes->first();
+
+        if ($change === null) {
+            return self::NORMAL;
+        }
+
+        if ($change->type === TimetableChangeType::Cancelled) {
+            return self::CANCELLED;
+        }
+
+        if ($change->type === TimetableChangeType::Substitute
+            && $change->new_teacher_id !== null
+            && (int) $change->new_teacher_id !== (int) $assignment->teacher_id) {
+            return self::SUBSTITUTED;
+        }
+
+        return self::NORMAL;
+    }
+
+    private function classOf(TeachingAssignment $assignment): SchoolClass
+    {
+        return $assignment->loadMissing('schoolClass')->schoolClass;
+    }
+
+    private function daily(): AttendanceService
+    {
+        return $this->daily ?? new AttendanceService();
+    }
+
+    /** @return \Illuminate\Database\Eloquent\Collection<int, Student> */
+    private function students(SchoolClass $class)
+    {
+        return ($this->homeroom ?? new HomeroomClassService())->studentsOf($class);
+    }
+}
+
+
+=== FILE: tests\Feature\Attendance\PeriodAttendanceServiceTest.php
+<?php
+
+namespace Tests\Feature\Attendance;
+
+use App\Enums\AttendanceStatus;
+use App\Enums\SubjectType;
+use App\Models\AcademicYear;
+use App\Models\ActivityLog;
+use App\Models\ClassStudent;
+use App\Models\Period;
+use App\Models\PeriodAttendance;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\TimetableChange;
+use App\Models\TimetableEntry;
+use App\Models\User;
+use App\Services\Attendance\PeriodAttendanceService;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+/**
+ * Điểm danh theo tiết của giáo viên bộ môn. Hôm nay là thứ Sáu 18/12/2026.
+ * GV001 dạy Toán lớp 12A1: thứ Hai, thứ Tư tiết 1; thứ Sáu tiết 1 và 2. GV002 dạy Văn thứ Sáu tiết 3.
+ */
+class PeriodAttendanceServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private Semester $semester;
+
+    private SchoolClass $class;
+
+    private Subject $math;
+
+    private User $teacherUser;
+
+    private Teacher $teacher;
+
+    private TeachingAssignment $assignment;
+
+    private TimetableEntry $friday1;
+
+    private PeriodAttendanceService $service;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow('2026-12-18 08:00:00');
+
+        $this->service = new PeriodAttendanceService();
+        $this->school = School::factory()->create();
+        $year = AcademicYear::forceCreate([
+            'school_id' => $this->school->id, 'name' => '2026-2027',
+            'start_date' => '2026-09-05', 'end_date' => '2027-05-31', 'is_current' => true,
+        ]);
+        $this->semester = Semester::forceCreate([
+            'school_id' => $this->school->id, 'academic_year_id' => $year->id, 'number' => 1,
+            'start_date' => '2026-09-05', 'end_date' => '2027-01-15',
+        ]);
+
+        [$this->teacherUser, $this->teacher] = $this->teacher('GV001');
+        [, $teacher2] = $this->teacher('GV002');
+
+        $this->class = SchoolClass::forceCreate([
+            'school_id' => $this->school->id, 'academic_year_id' => $year->id,
+            'name' => '12A1', 'grade_level' => 12,
+        ]);
+
+        $this->math = $this->subject('TOAN');
+        $literature = $this->subject('VAN');
+
+        $this->assignment = TeachingAssignment::create([
+            'school_id' => $this->school->id, 'teacher_id' => $this->teacher->id,
+            'class_id' => $this->class->id, 'subject_id' => $this->math->id,
+        ]);
+
+        $periods = [];
+        foreach ([1, 2, 3] as $number) {
+            $periods[$number] = Period::create([
+                'school_id' => $this->school->id, 'number' => $number,
+                'start_time' => sprintf('%02d:00', 6 + $number), 'end_time' => sprintf('%02d:45', 6 + $number),
+            ]);
+        }
+
+        $this->entry($this->math, $this->teacher, $periods[1], 1);
+        $this->entry($this->math, $this->teacher, $periods[1], 3);
+        $this->friday1 = $this->entry($this->math, $this->teacher, $periods[1], 5);
+        $this->entry($this->math, $this->teacher, $periods[2], 5);
+        $this->entry($literature, $teacher2, $periods[3], 5);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
+
+    /** @return array{0: User, 1: Teacher} */
+    private function teacher(string $code): array
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id, 'user_id' => $user->id,
+            'teacher_code' => $code, 'full_name' => "Giao vien {$code}",
+        ]);
+
+        return [$user, $teacher];
+    }
+
+    private function subject(string $code): Subject
+    {
+        return Subject::forceCreate([
+            'school_id' => $this->school->id, 'code' => $code, 'name' => "Mon {$code}", 'type' => SubjectType::Scored,
+        ]);
+    }
+
+    private function entry(Subject $subject, Teacher $teacher, Period $period, int $dayOfWeek): TimetableEntry
+    {
+        return TimetableEntry::create([
+            'school_id' => $this->school->id, 'semester_id' => $this->semester->id, 'class_id' => $this->class->id,
+            'subject_id' => $subject->id, 'teacher_id' => $teacher->id, 'period_id' => $period->id, 'day_of_week' => $dayOfWeek,
+        ]);
+    }
+
+    private function student(string $code): Student
+    {
+        $student = Student::create([
+            'school_id' => $this->school->id, 'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}", 'date_of_birth' => '2009-01-01',
+        ]);
+        ClassStudent::create([
+            'class_id' => $this->class->id, 'student_id' => $student->id, 'academic_year_id' => $this->class->academic_year_id,
+        ]);
+
+        return $student;
+    }
+
+    private function day(string $date): Carbon
+    {
+        return Carbon::parse($date);
+    }
+
+    private function save(array $entries, string $date = '2026-12-18', int $period = 1): int
+    {
+        return $this->service->save($this->teacherUser, $this->assignment, $this->day($date), $period, $entries);
+    }
+
+    /** @param callable(): mixed $call */
+    private function assertRejected(callable $call, string $key): void
+    {
+        try {
+            $call();
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey($key, $e->errors());
+
+            return;
+        }
+
+        $this->fail('Phải bị từ chối.');
+    }
+
+    public function test_liet_ke_dung_cac_tiet_cua_minh_trong_ngay(): void
+    {
+        $friday = $this->service->lessons($this->assignment, $this->day('2026-12-18'));
+
+        $this->assertSame([1, 2], array_map(fn (array $l): int => (int) $l['period']->number, $friday));
+        $this->assertSame(PeriodAttendanceService::NORMAL, $friday[0]['status']);
+        $this->assertFalse($friday[0]['recorded']);
+
+        $this->assertCount(1, $this->service->lessons($this->assignment, $this->day('2026-12-16')));
+        $this->assertSame([], $this->service->lessons($this->assignment, $this->day('2026-12-17')));
+        $this->assertSame([], $this->service->lessons($this->assignment, $this->day('2026-12-20')));
+    }
+
+    public function test_chi_luu_em_vang_hoac_muon_va_danh_dau_tiet_da_diem_danh(): void
+    {
+        $a = $this->student('HS001');
+        $b = $this->student('HS002');
+        $this->student('HS003');
+
+        $saved = $this->save([
+            $a->id => ['status' => 'excused', 'note' => ' Om '],
+            $b->id => ['status' => 'late'],
+        ]);
+
+        $this->assertSame(2, $saved);
+        $this->assertSame(2, PeriodAttendance::query()->count());
+
+        $lessons = $this->service->lessons($this->assignment, $this->day('2026-12-18'));
+        $this->assertTrue($lessons[0]['recorded']);
+        $this->assertFalse($lessons[1]['recorded']);
+
+        $sheet = $this->service->sheet($this->assignment, $this->day('2026-12-18'), 1);
+
+        $this->assertTrue($sheet['recorded']);
+        $this->assertCount(3, $sheet['rows']);
+        $this->assertSame(AttendanceStatus::Excused, $sheet['rows'][0]['status']);
+        $this->assertSame('Om', $sheet['rows'][0]['note']);
+        $this->assertSame(AttendanceStatus::Late, $sheet['rows'][1]['status']);
+        $this->assertNull($sheet['rows'][2]['status']);
+
+        $other = $this->service->sheet($this->assignment, $this->day('2026-12-18'), 2);
+        $this->assertFalse($other['recorded']);
+        $this->assertNull($other['rows'][0]['status']);
+    }
+
+    public function test_ca_lop_co_mat_van_tinh_la_da_diem_danh(): void
+    {
+        $this->student('HS001');
+
+        $this->assertSame(0, $this->save([]));
+        $this->assertTrue($this->service->lessons($this->assignment, $this->day('2026-12-18'))[0]['recorded']);
+    }
+
+    public function test_luu_lai_thay_the_ket_qua_cu_va_khong_nhan_doi_dong(): void
+    {
+        $a = $this->student('HS001');
+        $b = $this->student('HS002');
+
+        $this->save([$a->id => ['status' => 'unexcused']]);
+        $this->save([$b->id => ['status' => 'late']]);
+
+        $this->assertSame([$b->id], PeriodAttendance::query()->pluck('student_id')->map(fn ($id): int => (int) $id)->all());
+        $this->assertSame(1, DB::table('period_attendance_sessions')->count());
+    }
+
+    public function test_tiet_khong_co_trong_lich_cua_minh_bi_tu_choi(): void
+    {
+        $this->student('HS001');
+
+        // Thứ Sáu không có tiết 3 của Toán (tiết 3 là của GV002), thứ Năm và Chủ nhật không có tiết nào.
+        $this->assertRejected(fn () => $this->save([], '2026-12-18', 3), 'period');
+        $this->assertRejected(fn () => $this->save([], '2026-12-17', 1), 'period');
+        $this->assertRejected(fn () => $this->save([], '2026-12-13', 1), 'period');
+
+        $this->assertSame(0, DB::table('period_attendance_sessions')->count());
+    }
+
+    public function test_ngay_tuong_lai_va_ngay_qua_han_bi_tu_choi_con_trong_han_thi_duoc(): void
+    {
+        $a = $this->student('HS001');
+
+        $this->assertRejected(fn () => $this->save([], '2026-12-21'), 'date');
+        $this->assertRejected(fn () => $this->save([], '2026-12-09'), 'date');
+
+        $this->assertSame(1, $this->save([$a->id => ['status' => 'late']], '2026-12-16'));
+        $this->assertSame(0, $this->save([], '2026-12-11'));
+    }
+
+    public function test_tiet_bi_huy_hoac_co_nguoi_day_thay_thi_khong_diem_danh_duoc(): void
+    {
+        $this->student('HS001');
+        [, $other] = $this->teacher('GV009');
+
+        TimetableChange::forceCreate([
+            'school_id' => $this->school->id, 'timetable_entry_id' => $this->friday1->id,
+            'change_date' => '2026-12-18', 'type' => 'cancelled',
+        ]);
+
+        $this->assertSame(PeriodAttendanceService::CANCELLED, $this->service->lessons($this->assignment, $this->day('2026-12-18'))[0]['status']);
+        $this->assertRejected(fn () => $this->save([]), 'period');
+
+        TimetableChange::query()->delete();
+        TimetableChange::forceCreate([
+            'school_id' => $this->school->id, 'timetable_entry_id' => $this->friday1->id,
+            'change_date' => '2026-12-18', 'type' => 'substitute', 'new_teacher_id' => $other->id,
+        ]);
+
+        $this->assertSame(PeriodAttendanceService::SUBSTITUTED, $this->service->lessons($this->assignment, $this->day('2026-12-18'))[0]['status']);
+        $this->assertRejected(fn () => $this->save([]), 'period');
+
+        // Đổi phòng thì vẫn điểm danh được; thay đổi của ngày khác không ảnh hưởng.
+        TimetableChange::query()->delete();
+        TimetableChange::forceCreate([
+            'school_id' => $this->school->id, 'timetable_entry_id' => $this->friday1->id,
+            'change_date' => '2026-12-18', 'type' => 'room_changed',
+        ]);
+        TimetableChange::forceCreate([
+            'school_id' => $this->school->id, 'timetable_entry_id' => $this->friday1->id,
+            'change_date' => '2026-12-11', 'type' => 'cancelled',
+        ]);
+
+        $this->assertSame(0, $this->save([]));
+    }
+
+    public function test_hoc_sinh_ngoai_lop_trang_thai_la_va_ghi_chu_qua_dai_bi_tu_choi(): void
+    {
+        $a = $this->student('HS001');
+
+        $this->assertRejected(fn () => $this->save([999999 => ['status' => 'late']]), 'attendance');
+        $this->assertRejected(fn () => $this->save([$a->id => ['status' => 'present']]), 'attendance');
+        $this->assertRejected(fn () => $this->save([$a->id => ['status' => 'late', 'note' => str_repeat('a', 256)]]), 'attendance');
+
+        $this->assertSame(0, PeriodAttendance::query()->count());
+        $this->assertSame(0, DB::table('period_attendance_sessions')->count());
+    }
+
+    public function test_hoc_sinh_da_roi_lop_khong_duoc_diem_danh(): void
+    {
+        $a = $this->student('HS001');
+        ClassStudent::query()->where('student_id', $a->id)->update(['left_at' => '2026-10-01']);
+
+        $this->assertRejected(fn () => $this->save([$a->id => ['status' => 'late']]), 'attendance');
+    }
+
+    public function test_giao_vien_khong_duoc_phan_cong_khong_duoc_luu(): void
+    {
+        $this->student('HS001');
+        [$other] = $this->teacher('GV003');
+
+        $this->expectException(AuthorizationException::class);
+
+        $this->service->save($other, $this->assignment, $this->day('2026-12-18'), 1, []);
+    }
+
+    public function test_dem_so_tiet_vang_theo_hoc_ky_gom_moi_mon_va_moi_tiet(): void
+    {
+        $a = $this->student('HS001');
+        $b = $this->student('HS002');
+        $this->student('HS003');
+
+        $this->save([$a->id => ['status' => 'excused'], $b->id => ['status' => 'late']], '2026-12-16');
+        $this->save([$a->id => ['status' => 'unexcused']], '2026-12-18', 1);
+        $this->save([$a->id => ['status' => 'unexcused']], '2026-12-18', 2);
+
+        $counts = $this->service->absenceCounts($this->class, $this->semester);
+
+        $this->assertSame(['excused' => 1, 'unexcused' => 2, 'late' => 0], $counts[$a->id]);
+        $this->assertSame(['excused' => 0, 'unexcused' => 0, 'late' => 1], $counts[$b->id]);
+        $this->assertCount(3, $counts);
+    }
+
+    public function test_ghi_nhat_ky_hoat_dong(): void
+    {
+        $a = $this->student('HS001');
+
+        $this->save([$a->id => ['status' => 'unexcused']], '2026-12-18', 2);
+
+        $log = ActivityLog::query()->where('action', PeriodAttendanceService::ACTION)->sole();
+
+        $this->assertSame($this->teacherUser->id, $log->user_id);
+        $this->assertSame('2026-12-18', $log->details['date']);
+        $this->assertSame(2, $log->details['period']);
+        $this->assertSame('Mon TOAN', $log->details['subject']);
+        $this->assertSame(1, $log->details['unexcused']);
+        $this->assertSame(0, $log->details['late']);
+    }
+}
+
+
+=== FILE: resources\views\teacher\scores\index.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Nhập điểm')
+
+@section('content')
+<div class="tch-hero-banner">
+  <div>
+    <span class="tch-hero-kicker">
+      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+        <path fill="currentColor" d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/>
+      </svg>
+      Phân công chuyên môn
+    </span>
+    <h1 class="tch-hero-title">Nhập điểm học tập</h1>
+    <p class="tch-hero-desc">
+      Xin chào <strong>{{ $teacher->full_name }}</strong>. Danh sách lớp và môn bạn được phân công trong năm học hiện tại.
+    </p>
+  </div>
+
+  <div class="tch-hero-stat" aria-label="Tổng số lớp được phân công">
+    <span class="tch-hero-stat-num">{{ $assignments->count() }}</span>
+    <span class="tch-hero-stat-label">Lớp phụ trách</span>
+  </div>
+</div>
+
+@if ($assignments->isEmpty())
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
+  </div>
+@else
+  <div class="tch-card tch-card-flush">
+    <div class="tch-card-header">
+      <h2 class="tch-card-header-title">
+        <svg width="18" height="18" viewBox="0 0 16 16" class="text-primary" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+        </svg>
+        <span>Danh sách lớp giảng dạy</span>
+      </h2>
+      <span class="tch-meta-pill">Chọn một lớp để mở sổ điểm điện tử</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 tch-assignment-table">
+        <caption class="visually-hidden">Danh sách lớp và môn được phân công</caption>
+        <thead>
+          <tr>
+            <th scope="col">Lớp</th>
+            <th scope="col">Khối</th>
+            <th scope="col">Môn</th>
+            <th scope="col">Loại môn</th>
+            <th scope="col" class="text-end"><span class="visually-hidden">Thao tác</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($assignments as $assignment)
+            <tr>
+              <th scope="row">
+                <div class="tch-class-tile">
+                  <span class="tch-class-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" focusable="false">
+                      <path fill="currentColor" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                      <path fill="currentColor" fill-rule="evenodd" d="M5.216 14A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216z"/>
+                      <path fill="currentColor" d="M4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+                    </svg>
+                  </span>
+                  <span class="tch-class-name">{{ $assignment->schoolClass->name }}</span>
+                </div>
+              </th>
+              <td>
+                <span class="tch-grade-badge">Khối {{ $assignment->schoolClass->grade_level }}</span>
+              </td>
+              <td>
+                <span class="tch-subject-cell">
+                  <span class="tch-subject-dot" aria-hidden="true"></span>
+                  <span>{{ $assignment->subject->name }}</span>
+                </span>
+              </td>
+              <td>
+                <span class="tch-type-badge">
+                  <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+                  </svg>
+                  {{ $assignment->subject->type->label() }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.stats', $assignment) }}">
+                  <span>Thống kê</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.announce', $assignment) }}">
+                  <span>Gửi thông báo</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.export', $assignment) }}">
+                  <span>Xuất CSV</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.comments', $assignment) }}">
+                  <span>Nhận xét môn</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-primary px-3 py-2 d-inline-flex align-items-center gap-2" href="{{ route('teacher.scores.show', $assignment) }}">
+                  <span>Mở bảng điểm</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+                  </svg>
+                </a>
+                </div>
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+@endif
+@endsection
+
+
+=== FILE: resources\views\teacher\homeroom\attendance.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Điểm danh lớp '.$class->name)
+
+@section('content')
+@php
+    $dateStr = $date->toDateString();
+    $weekdays = [1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư', 4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ nhật'];
+    $weekday = $weekdays[$date->dayOfWeekIso];
+    $statuses = \App\Enums\AttendanceStatus::cases();
+    $showTable = $rows !== [] && ($editable || $recorded);
+@endphp
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
+      <div>
+        <h1 class="h3 fw-bold mb-1">Điểm danh lớp {{ $class->name }}</h1>
+        <div class="tch-meta-list">
+          <span class="tch-meta-pill">{{ $weekday }}, <strong>{{ $date->format('d/m/Y') }}</strong></span>
+          @if ($lessonDay && ! $future)
+            <span class="tch-meta-pill">{{ $recorded ? 'Đã điểm danh' : 'Chưa điểm danh' }}</span>
+          @endif
+        </div>
+      </div>
+    </div>
+    <a class="tch-back-link" href="{{ route('teacher.homeroom.show', $class) }}">Về lớp chủ nhiệm</a>
+  </div>
+
+  <form class="d-flex flex-wrap align-items-end gap-2 mt-3" method="GET" action="{{ route('teacher.homeroom.attendance', $class) }}">
+    <div>
+      <label class="form-label fw-semibold small mb-1" for="att-date">Chọn ngày</label>
+      <input class="form-control" id="att-date" name="date" type="date" value="{{ $dateStr }}" max="{{ $today->toDateString() }}">
+    </div>
+    <button class="btn btn-outline-primary" type="submit">Xem</button>
+  </form>
+
+  @if ($days !== [])
+    <nav class="mt-3 d-flex flex-wrap gap-2" aria-label="Các ngày có tiết gần đây">
+      @foreach ($days as $day)
+        <a class="tch-back-link" href="{{ route('teacher.homeroom.attendance', ['schoolClass' => $class, 'date' => $day['date']->toDateString()]) }}"
+           @if ($day['date']->toDateString() === $dateStr) aria-current="page" @endif>
+          {{ $weekdays[$day['date']->dayOfWeekIso] }} {{ $day['date']->format('d/m') }} · {{ $day['recorded'] ? 'đã điểm danh' : 'chưa điểm danh' }}
+        </a>
+      @endforeach
+    </nav>
+  @endif
+</div>
+
+@if (! $lessonDay)
+  <div class="tch-card text-center py-5">
+    <p class="mb-1 fw-semibold">Không có tiết học</p>
+    <p class="mb-0 text-secondary">Ngày {{ $date->format('d/m/Y') }} lớp không có tiết trong thời khóa biểu nên không điểm danh.</p>
+  </div>
+@elseif ($future)
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Chưa tới ngày này, chưa điểm danh được.</p>
+  </div>
+@elseif (! $editable && ! $recorded)
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Ngày này chưa được điểm danh và đã quá thời hạn bổ sung (chỉ điểm danh trong {{ $windowDays }} ngày gần nhất).</p>
+  </div>
+@elseif ($showTable)
+  @if (! $editable)
+    <p class="text-secondary small mb-3">Chỉ xem: đã quá thời hạn sửa (chỉ sửa được trong {{ $windowDays }} ngày gần nhất).</p>
+  @else
+    <p class="text-secondary small mb-3">Mặc định cả lớp có mặt. Chỉ chọn trạng thái cho em nghỉ hoặc đi muộn rồi bấm "Lưu điểm danh".</p>
+  @endif
+
+  <section class="tch-card tch-card-flush" aria-labelledby="h-att-sheet">
+    <div class="tch-card-header">
+      <h2 id="h-att-sheet" class="tch-card-header-title">Danh sách lớp</h2>
+      <span class="tch-meta-pill">{{ count($rows) }} học sinh</span>
+    </div>
+
+    @if ($editable)
+      <form method="POST" action="{{ route('teacher.homeroom.attendance.store', $class) }}">
+        @csrf
+        <input type="hidden" name="date" value="{{ $dateStr }}">
+    @endif
+
+    <div role="region" aria-label="Bảng điểm danh" tabindex="0" style="max-height: 36rem; overflow: auto;">
+      <table class="table align-middle mb-0">
+        <caption class="visually-hidden">Điểm danh ngày {{ $date->format('d/m/Y') }}, lớp {{ $class->name }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Học sinh</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col">Ghi chú</th>
+            <th scope="col">Cả học kỳ</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($rows as $row)
+            @php
+                $student = $row['student'];
+                $current = old('entries.'.$student->id.'.status', $row['status']?->value ?? '');
+                $note = old('entries.'.$student->id.'.note', $row['note'] ?? '');
+                $c = $counts[$student->id] ?? ['excused' => 0, 'unexcused' => 0, 'late' => 0];
+                $absent = $c['excused'] + $c['unexcused'];
+            @endphp
+            <tr>
+              <th scope="row">
+                <span class="score-code">{{ $student->student_code }}</span>
+                <span class="fw-semibold ms-1">{{ $student->full_name }}</span>
+              </th>
+              <td>
+                @if ($editable)
+                  <select class="form-select form-select-sm" name="entries[{{ $student->id }}][status]" aria-label="Trạng thái của {{ $student->full_name }}">
+                    <option value="" @selected($current === '')>Có mặt</option>
+                    @foreach ($statuses as $status)
+                      <option value="{{ $status->value }}" @selected($current === $status->value)>{{ $status->label() }}</option>
+                    @endforeach
+                  </select>
+                @else
+                  {{ $row['status']?->label() ?? 'Có mặt' }}
+                @endif
+              </td>
+              <td>
+                @if ($editable)
+                  <input class="form-control form-control-sm" type="text" name="entries[{{ $student->id }}][note]" maxlength="{{ config('attendance.note_max_length', 255) }}"
+                         value="{{ $note }}" aria-label="Ghi chú của {{ $student->full_name }}">
+                @else
+                  {{ $row['note'] ?? '' }}
+                @endif
+              </td>
+              <td class="small text-secondary">
+                @if ($absent === 0 && $c['late'] === 0)
+                  —
+                @else
+                  Vắng {{ $absent }} buổi (có phép {{ $c['excused'] }}, không phép {{ $c['unexcused'] }}) · muộn {{ $c['late'] }} lần
+                @endif
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+
+    @if ($editable)
+        <div class="p-3 border-top">
+          <button class="btn btn-primary" type="submit">Lưu điểm danh</button>
+        </div>
+      </form>
+    @endif
+  </section>
+@else
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Lớp chưa có học sinh nào để điểm danh.</p>
+  </div>
+@endif
+@endsection
+
+
+=== FILE: app\Http\Controllers\TeacherHomeroomAttendanceController.php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SchoolClass;
+use App\Services\Homeroom\AttendanceService;
+use Carbon\CarbonInterface;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\View\View;
+
+/**
+ * GVCN điểm danh theo ngày cho lớp chủ nhiệm. Vai trò do route (EnsureRole), quyền trên từng lớp do
+ * can:manageHomeroom,schoolClass; AttendanceService kiểm lại quyền, ngày có tiết và thời hạn khi lưu.
+ */
+final class TeacherHomeroomAttendanceController extends Controller
+{
+    public function __construct(private readonly AttendanceService $service) {}
+
+    public function show(Request $request, SchoolClass $schoolClass): View
+    {
+        $date = $this->parse($request->query('date')) ?? today();
+        $today = today();
+
+        $lessonDay = $this->service->isLessonDay($schoolClass, $date);
+        $future = $date->toDateString() > $today->toDateString();
+        $editable = $lessonDay && $this->service->isEditable($date);
+        $recorded = $lessonDay && $this->service->isRecorded($schoolClass, $date);
+        $semester = $this->service->semesterOn($schoolClass, $date);
+
+        $sheet = $lessonDay && ! $future && ($editable || $recorded)
+            ? $this->service->sheet($schoolClass, $date)
+            : null;
+
+        return view('teacher.homeroom.attendance', [
+            'class' => $schoolClass,
+            'date' => $date,
+            'today' => $today,
+            'lessonDay' => $lessonDay,
+            'future' => $future,
+            'editable' => $editable,
+            'recorded' => $recorded,
+            'rows' => $sheet['rows'] ?? [],
+            'counts' => $sheet !== null && $semester !== null ? $this->service->absenceCounts($schoolClass, $semester) : [],
+            'days' => $this->recentDays($schoolClass),
+            'windowDays' => (int) config('attendance.edit_window_days', 7),
+        ]);
+    }
+
+    public function store(Request $request, SchoolClass $schoolClass): RedirectResponse
+    {
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'entries' => ['nullable', 'array'],
+            'entries.*.status' => ['nullable', 'string', 'max:20'],
+            'entries.*.note' => ['nullable', 'string', 'max:1000'],
+        ], [], [
+            'date' => 'Ngày điểm danh',
+            'entries' => 'Danh sách điểm danh',
+        ]);
+
+        $date = $this->parse($data['date']);
+
+        if ($date === null) {
+            return back()->withInput()->withErrors(['date' => 'Ngày điểm danh không hợp lệ.']);
+        }
+
+        $count = $this->service->save($request->user(), $schoolClass, $date, $data['entries'] ?? []);
+
+        return redirect()
+            ->route('teacher.homeroom.attendance', ['schoolClass' => $schoolClass, 'date' => $date->toDateString()])
+            ->with('status', 'Đã lưu điểm danh ngày '.$date->format('d/m/Y').': '.$count.' em vắng hoặc đi muộn.');
+    }
+
+    /** Ngày YYYY-MM-DD hợp lệ thật (không nhận 2026-02-31); sai thì null. */
+    private function parse(mixed $raw): ?CarbonInterface
+    {
+        if (! is_string($raw) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw)) {
+            return null;
+        }
+
+        $date = Carbon::createFromFormat('!Y-m-d', $raw);
+
+        return $date !== false && $date->toDateString() === $raw ? $date : null;
+    }
+
+    /**
+     * Các ngày có tiết trong thời hạn được điểm danh (mới nhất trước), kèm đã điểm danh chưa.
+     *
+     * @return list<array{date: CarbonInterface, recorded: bool}>
+     */
+    private function recentDays(SchoolClass $class): array
+    {
+        $days = [];
+        $cursor = today();
+        $earliest = $this->service->earliestEditable();
+
+        while ($cursor->toDateString() >= $earliest->toDateString()) {
+            if ($this->service->isLessonDay($class, $cursor)) {
+                $days[] = ['date' => $cursor->copy(), 'recorded' => $this->service->isRecorded($class, $cursor)];
+            }
+
+            $cursor = $cursor->copy()->subDay();
+        }
+
+        return $days;
+    }
+}
+
+
+=== FILE: public\css\teacher.css
+/* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
+:root {
+  --bs-body-font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: var(--text);
+  --bs-heading-color: var(--text);
+  --bs-secondary-color: var(--muted); /* chữ phụ tối thiểu #595959 */
+  --bs-border-color: var(--line);
+  --bs-primary: var(--primary);
+  --bs-link-color: var(--primary);
+  --bs-link-hover-color: var(--primary-d);
+  --bs-border-radius: 14px;
+  --bs-border-radius-lg: 22px;
+
+  --tch-bg: var(--bg);
+  --tch-surface: var(--surface);
+  --tch-surface-subtle: var(--chip);
+  --tch-border: var(--line);
+  --tch-border-strong: var(--field-border);
+  --tch-primary: var(--primary);
+  --tch-primary-dark: var(--primary-d);
+  --tch-primary-soft: var(--soft);
+  --tch-danger: var(--red);
+  --tch-danger-soft: var(--red-bg);
+  --tch-locked-bg: var(--chip);
+  --tch-locked-border: var(--field-border);
+}
+
+/* Ghi đè Bootstrap bằng token của design.css để chế độ tối chạy không cần JavaScript */
+a:not([class]) { color: var(--primary); text-decoration: underline; }
+.text-primary { color: var(--primary) !important; }
+.text-secondary { color: var(--muted) !important; }
+.table {
+  --bs-table-color: var(--text);
+  --bs-table-bg: var(--surface);
+  --bs-table-border-color: var(--line);
+  --bs-table-hover-color: var(--text);
+  --bs-table-hover-bg: var(--chip);
+}
+.table-light { --bs-table-color: var(--text); --bs-table-bg: var(--chip); --bs-table-border-color: var(--line); }
+.form-control, .form-select { background-color: var(--chip); color: var(--text); border-color: var(--field-border); }
+.form-control:focus, .form-select:focus { background-color: var(--surface); color: var(--text); border-color: var(--primary); }
+.form-control::placeholder { color: var(--muted); }
+.btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--field-border);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--chip);
+  --bs-btn-hover-border-color: var(--field-border);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-bg: var(--chip-h);
+}
+.alert-success { --bs-alert-color: var(--ok); --bs-alert-bg: var(--ok-bg); --bs-alert-border-color: var(--ok); }
+.alert-danger { --bs-alert-color: var(--red); --bs-alert-bg: var(--red-bg); --bs-alert-border-color: var(--red); }
+.alert-warning { --bs-alert-color: var(--amber); --bs-alert-bg: var(--amber-bg); --bs-alert-border-color: var(--amber); }
+.alert-info { --bs-alert-color: var(--blue); --bs-alert-bg: var(--blue-bg); --bs-alert-border-color: var(--blue); }
+
+/* Nút bấm chuẩn bo góc 14px */
+.btn {
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--on-primary);
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary-d);
+  --bs-btn-hover-border-color: var(--primary-d);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary-d);
+  --bs-btn-active-border-color: var(--primary-d);
+  box-shadow: var(--shadow);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary);
+}
+
+/* Viền focus rõ cho bàn phím (WCAG 2.1 AA) */
+:focus-visible {
+  outline: 3px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+/* Nút bỏ qua menu điều hướng */
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -5rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  border-radius: 14px;
+  border: 2px solid var(--primary);
+  box-shadow: 0 6px 20px rgba(24, 32, 58, 0.16);
+  z-index: 1050;
+  text-decoration: none;
+}
+.skip:focus {
+  top: 0.75rem;
+}
+
+/* ==================== HEADER ==================== */
+.tch-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 3px solid var(--primary);
+  border-bottom: 1px solid var(--tch-border);
+  box-shadow: 0 4px 16px rgba(24, 32, 58, 0.04);
+}
+
+.tch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+.tch-brand:hover {
+  color: var(--primary-d);
+}
+.tch-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 11px;
+  background: var(--grad);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(44, 79, 217, 0.25);
+}
+.tch-brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.tch-brand-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+}
+/* Sửa lỗi chữ phụ "· Cổng học tập" bị nhỏ và lệch màu */
+.tch-brand-sub {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.tch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 14px;
+}
+.tch-link:hover {
+  background: var(--tch-surface-subtle);
+  color: var(--primary);
+}
+.tch-link[aria-current="page"] {
+  color: var(--primary);
+  background: var(--tch-primary-soft);
+  box-shadow: inset 0 0 0 1.5px rgba(44, 79, 217, 0.24);
+}
+
+.tch-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  padding: 0.32rem 0.8rem;
+  border-radius: 14px;
+  font-size: 0.85rem;
+}
+.tch-user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.tch-user-avatar.has-img {
+  background: var(--tch-surface-subtle);
+}
+.tch-user-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tch-user-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.tch-user-role {
+  color: var(--muted);
+  font-weight: 500;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--tch-border-strong);
+}
+.tch-logout-btn {
+  padding: 0.34rem 0.85rem;
+}
+
+/* Thông báo hệ thống */
+.tch-alert {
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(24, 32, 58, 0.05);
+}
+
+/* ==================== HERO BANNER & CARDS ==================== */
+.tch-card {
+  background: var(--tch-surface);
+  border: 1px solid var(--tch-border);
+  border-radius: 22px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(24, 32, 58, 0.04);
+}
+.tch-card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+.tch-card .table-responsive {
+  overflow-y: hidden;
+}
+
+/* Banner trang chủ Nhập điểm (index) */
+.tch-hero-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--grad);
+  color: #ffffff;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 10px 26px rgba(44, 79, 217, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.tch-hero-banner::after {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  top: -4rem;
+  width: 16rem;
+  height: 16rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+.tch-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  padding: 0.22rem 0.7rem;
+  border-radius: 14px;
+  margin-bottom: 0.5rem;
+}
+.tch-hero-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  color: #ffffff;
+}
+.tch-hero-desc {
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 0;
+  font-size: 0.925rem;
+}
+.tch-hero-stat {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  padding: 0.75rem 1.35rem;
+  text-align: center;
+  min-width: 9rem;
+}
+.tch-hero-stat-num {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.tch-hero-stat-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* ==================== BẢNG PHÂN CÔNG (INDEX) ==================== */
+.tch-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--tch-border);
+}
+.tch-card-header-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Sửa nhãn phụ ở góc phải bảng index để không bị nhầm là nút bấm */
+.tch-card-header .tch-meta-pill {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  user-select: none;
+}
+
+.tch-assignment-table {
+  margin-bottom: 0;
+}
+.tch-assignment-table th,
+.tch-assignment-table td {
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.tch-assignment-table tbody tr:last-child th,
+.tch-assignment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.tch-assignment-table thead th {
+  background: var(--tch-surface-subtle);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--tch-border);
+}
+.tch-assignment-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.tch-assignment-table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+
+.tch-class-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.tch-class-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 12px;
+  background: var(--tch-primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(44, 79, 217, 0.2);
+}
+.tch-class-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tch-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  border-radius: 12px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+.tch-subject-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.tch-subject-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.tch-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-bg);
+  border-radius: 12px;
+  color: var(--ok);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* ==================== TRANG BẢNG ĐIỂM (SHEET HEADER & TOOLBAR GỌN GÀNG) ==================== */
+.tch-sheet-header-card {
+  background: var(--surface);
+  border: 1px solid var(--tch-border);
+  border-radius: 22px;
+  padding: 0.95rem 1.35rem;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 4px 16px rgba(24, 32, 58, 0.03);
+}
+.tch-sheet-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.tch-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  padding: 0.28rem 0.75rem;
+  background: var(--tch-primary-soft);
+  border: 1px solid rgba(44, 79, 217, 0.18);
+  border-radius: 14px;
+}
+.tch-back-link:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.tch-sheet-main-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.tch-sheet-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.tch-sheet-title-wrap h1 {
+  font-size: 1.35rem;
+  margin-bottom: 0.15rem !important;
+}
+.tch-sheet-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 14px;
+  background: var(--grad);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 10px rgba(44, 79, 217, 0.22);
+  flex-shrink: 0;
+}
+
+.tch-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tch-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.65rem;
+  border-radius: 10px;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.tch-meta-pill strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Bộ chọn học kỳ dạng Segmented Pill */
+.tch-semester-nav .nav-pills {
+  background: var(--tch-surface-subtle);
+  padding: 0.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--tch-border);
+  display: inline-flex;
+}
+.tch-semester-nav .nav-link {
+  border-radius: 11px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.38rem 1rem;
+}
+.tch-semester-nav .nav-link:hover:not(.active) {
+  color: var(--primary);
+  background: var(--chip-h);
+}
+.tch-semester-nav .nav-link.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 2px 6px rgba(44, 79, 217, 0.28);
+}
+
+/* Thanh hướng dẫn & Chú giải (Xếp ngang gọn gàng trên màn hình lớn, không rớt dòng) */
+.tch-hint {
+  background: var(--surface);
+  border: 1px solid var(--tch-border);
+  border-left: 4px solid var(--primary);
+  border-radius: 16px;
+  padding: 0.65rem 1.15rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+  box-shadow: 0 2px 10px rgba(24, 32, 58, 0.02);
+}
+@media (min-width: 1200px) {
+  .tch-hint {
+    flex-wrap: nowrap;
+  }
+}
+.tch-hint strong {
+  color: var(--text);
+}
+.tch-kbd {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text);
+  background-color: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+.tch-legend {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+.tch-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  border-radius: 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.tch-legend-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.25rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.tch-legend-empty {
+  border: 1.5px dashed var(--muted);
+  background: var(--surface);
+  color: var(--muted);
+}
+.tch-legend-draft {
+  border: 1.5px solid var(--primary);
+  background: var(--tch-primary-soft);
+  color: var(--tch-primary-dark);
+}
+.tch-legend-locked {
+  border: 1.5px solid var(--tch-locked-border);
+  background: var(--tch-locked-bg);
+  color: var(--text);
+}
+
+/* ==================== BẢNG NHẬP ĐIỂM CHUYÊN NGHIỆP ==================== */
+.score-table {
+  --bs-table-bg: var(--surface);
+  --bs-table-hover-bg: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
+}
+.score-table th,
+.score-table td {
+  vertical-align: middle;
+  white-space: nowrap;
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.score-table th:last-child,
+.score-table td:last-child {
+  border-right: none;
+}
+.score-table tbody tr:last-child th,
+.score-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Dòng chẵn lẻ và tô nền nhẹ cho 2 cột trọng số cao (GK, CK) */
+.score-table tbody tr:nth-child(even) td,
+.score-table tbody tr:nth-child(even) th {
+  background-color: color-mix(in srgb, var(--primary) 2%, var(--surface));
+}
+.score-table tbody td:nth-last-child(2) {
+  background-color: color-mix(in srgb, var(--primary) 4%, var(--surface));
+}
+.score-table tbody td:last-child {
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.score-table tbody tr:nth-child(even) td:nth-last-child(2) {
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.score-table tbody tr:nth-child(even) td:last-child {
+  background-color: color-mix(in srgb, var(--primary) 7%, var(--surface));
+}
+
+.score-table tbody tr:hover th,
+.score-table tbody tr:hover td {
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--surface)) !important;
+}
+.score-table tbody tr:focus-within th,
+.score-table tbody tr:focus-within td {
+  background-color: color-mix(in srgb, var(--primary) 14%, var(--surface)) !important;
+}
+
+/* Tiêu đề cột bảng điểm */
+.score-table thead th {
+  text-align: center;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.7rem 0.6rem;
+  border-bottom: 2px solid var(--tch-border-strong);
+}
+.score-table thead th:first-child {
+  text-align: left;
+  padding-left: 1.25rem;
+}
+
+.score-col-header {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.score-col-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--tch-border-strong);
+  color: var(--text);
+  font-weight: 700;
+}
+/* Phân biệt rõ cột Giữa kỳ (GK) và Cuối kỳ (CK) */
+.score-table thead th[data-col="GK"] {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+}
+.score-table thead th[data-col="GK"] .score-col-badge {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.score-table thead th[data-col="CK"] {
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+}
+.score-table thead th[data-col="CK"] .score-col-badge {
+  background: var(--primary-d);
+  border-color: var(--primary-d);
+  color: var(--on-primary);
+}
+
+.score-table tbody th {
+  text-align: left;
+  font-weight: 500;
+  padding-left: 1.25rem;
+  padding-right: 1rem;
+}
+.score-table td {
+  min-width: 9rem;
+}
+
+/* Cột tên học sinh dính bên trái khi cuộn ngang */
+.score-table thead th:first-child,
+.score-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 15.5rem;
+  background-color: var(--surface);
+  border-right: 2px solid var(--tch-border-strong);
+  box-shadow: 4px 0 10px rgba(24, 32, 58, 0.04);
+}
+.score-table thead th:first-child {
+  background-color: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  z-index: 3;
+}
+
+.score-student-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.score-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  padding: 0.16rem 0.42rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.score-name {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+/* ==================== CỤM Ô ĐIỂM LIỀN KHỐI (KHỬ VIỀN LỒNG VIỀN) ==================== */
+.score-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.15rem;
+}
+
+/* Khung capsule liền lạc, không gây rối mắt bởi nhiều lớp viền */
+.score-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem 0.25rem;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--tch-border);
+  box-shadow: 0 1px 3px rgba(24, 32, 58, 0.03);
+}
+.score-capsule:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(44, 79, 217, 0.15);
+}
+
+.score-form {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+/* Ô nhập điểm: phân biệt rõ Ô ĐÃ LƯU NHÁP (nền xanh nhạt + viền đậm) và Ô TRỐNG (viền đứt) */
+.score-input {
+  width: 3.45rem;
+  height: 1.9rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: 11px;
+  padding: 0.15rem 0.3rem;
+  color: var(--tch-primary-dark);
+  background-color: var(--tch-primary-soft);
+  border: 1.5px solid var(--primary);
+}
+.score-input::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Ô trống chưa có điểm (value=""): viền nét đứt trên nền sáng */
+.score-input[value=""] {
+  background-color: color-mix(in srgb, var(--primary) 3%, var(--surface));
+  border: 1.5px dashed var(--muted);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.score-input:focus {
+  background-color: var(--surface);
+  border-style: solid;
+  border-color: var(--primary);
+  color: var(--text);
+  box-shadow: none;
+}
+
+/* Nút Lưu và Nút Xóa bên trong capsule: bỏ viền thừa khi nghỉ, nổi bật khi tương tác */
+.score-cell .btn {
+  --bs-btn-padding-x: 0.48rem;
+  --bs-btn-padding-y: 0.2rem;
+  --bs-btn-font-size: 0.75rem;
+  border-radius: 10px;
+  line-height: 1.25;
+}
+
+.score-save-btn {
+  color: var(--primary);
+  border: 1px solid transparent;
+  background-color: var(--tch-primary-soft);
+  box-shadow: none;
+}
+.score-form:focus-within .score-save-btn,
+.score-save-btn:hover,
+.score-save-btn:focus-visible {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.score-delete {
+  color: var(--tch-danger);
+  background-color: var(--tch-danger-soft);
+  border: 1px solid transparent;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.2rem 0.45rem;
+  border-radius: 10px;
+}
+.score-delete:hover,
+.score-delete:focus-visible {
+  color: var(--surface);
+  background-color: var(--tch-danger);
+  border-color: var(--tch-danger);
+  text-decoration: none;
+}
+
+/* Điểm chỉ xem (đã công bố hoặc học kỳ đã khóa) */
+.score-locked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 4.35rem;
+  height: 2.05rem;
+  padding: 0.2rem 0.65rem;
+  background: var(--tch-locked-bg);
+  border: 1.5px solid var(--tch-locked-border);
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.score-lock {
+  color: var(--muted);
+  flex: none;
+}
+
+/* Ô trống ở chế độ chỉ xem */
+.score-empty-readonly {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.35rem;
+  height: 2.05rem;
+  border-radius: 14px;
+  border: 1.5px dashed var(--tch-border);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 991.98px) {
+  .tch-legend {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .tch-hero-banner {
+    padding: 1.25rem;
+  }
+  .score-table thead th:first-child,
+  .score-table tbody th {
+    min-width: 12.5rem;
+    max-width: 13.5rem;
+    white-space: normal;
+  }
+  .tch-user-role {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Menu thả xuống ở ô tên (Thẻ 6b nhóm 3) */
+.tch-user-menu{position:relative}
+.tch-user-menu>summary{list-style:none;cursor:pointer}
+.tch-user-menu>summary::-webkit-details-marker{display:none}
+.tch-user-menu>summary::after{content:"";width:.45rem;height:.45rem;margin-left:.25rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
+.tch-user-menu[open]>summary::after{transform:rotate(-135deg)}
+.tch-user-list{position:absolute;right:0;top:calc(100% + .5rem);z-index:1030;min-width:12rem;margin:0;padding:.4rem;list-style:none;background:var(--surface);border:1px solid var(--tch-border);border-radius:14px;box-shadow:0 8px 24px rgba(24,32,58,.12)}
+.tch-user-list form{margin:0}
+.tch-user-list a,.tch-user-list button{display:block;width:100%;padding:.5rem .75rem;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.tch-user-list a:hover,.tch-user-list button:hover{background:var(--tch-primary-soft);color:var(--primary)}
+
+/* ==================== TÌM HỌC SINH VÀ ĐẾM Ô TRỐNG (Thẻ 11 nhóm 4) ==================== */
+.tch-search{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:.75rem}
+.tch-search .form-control{width:min(20rem,100%)}
+.tch-search-result{color:var(--muted);font-size:.85rem}
+.score-empty-count{display:block;margin-top:.25rem;color:var(--muted);font-size:.72rem;font-weight:600}
+.tch-user-menu>summary::after{border-color:var(--muted)}
+
+/* ==================== THANH BƯỚC TRANG NHẬP HỌC SINH (Thẻ 11 nhóm 5) ==================== */
+.tch-steps{list-style:none;margin:0 0 1.25rem;padding:0;display:flex;flex-wrap:wrap;gap:.75rem}
+.tch-step{display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:.9rem;font-weight:600}
+.tch-step-num{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--chip);color:var(--muted);font-size:.8rem;font-weight:700}
+.tch-step.is-done .tch-step-num{background:var(--ok-bg);color:var(--ok)}
+.tch-step.is-current{border-color:var(--primary);background:var(--soft);color:var(--primary)}
+.tch-step.is-current .tch-step-num{background:var(--primary);color:var(--on-primary)}
+
+/* ==================== TRẠNG THÁI LƯU Ô ĐIỂM (Thẻ 11 nhóm 6b) ==================== */
+.tch-save-status{min-height:1.5rem;margin:0 0 .5rem;color:var(--muted);font-size:.85rem;font-weight:600}
+.tch-save-status[data-state="ok"]{color:var(--ok)}
+.tch-save-status[data-state="error"]{color:var(--red)}
+.score-capsule.is-saving{opacity:.6}
+.score-input[aria-invalid="true"]{border-color:var(--red)}
+
+/* ==================== CHUÔNG THÔNG BÁO ==================== */
+.tch-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;flex:none;border:1px solid var(--tch-border);border-radius:14px;background:var(--tch-surface-subtle);color:var(--text)}
+a.tch-bell{text-decoration:none;color:var(--text)}
+a.tch-bell:hover{color:var(--primary)}
+a.tch-bell[aria-current="page"]{color:var(--primary);background:var(--tch-primary-soft);border-color:var(--primary)}
+.tch-bell-count{position:absolute;top:-.35rem;right:-.35rem;min-width:1.2rem;height:1.2rem;padding:0 .3rem;border-radius:999px;background:var(--red);color:var(--surface);font-size:.68rem;font-weight:700;line-height:1.2rem;text-align:center}
+
+

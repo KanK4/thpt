@@ -125,6 +125,51 @@
   @endif
 </section>
 
+<section class="tch-card mb-3" aria-labelledby="h-abs">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 id="h-abs" class="h5 fw-bold mb-0">Nghỉ nhiều trong học kỳ</h2>
+    <span class="tch-meta-pill">{{ count($absences) }} em</span>
+  </div>
+  <p class="text-secondary small mb-3">Tính em vắng từ {{ $absenceMinDays }} buổi (điểm danh ngày) hoặc từ {{ $absenceMinPeriods }} tiết (điểm danh của giáo viên bộ môn, mọi môn). Chỉ tính vắng có phép và không phép.</p>
+
+  @if ($absences === [])
+    <p class="text-secondary mb-0">Chưa có học sinh nào nghỉ nhiều trong học kỳ này.</p>
+  @else
+    <div role="region" aria-label="Danh sách học sinh nghỉ nhiều" tabindex="0" style="max-height: 24rem; overflow: auto;">
+      <table class="table align-middle mb-0">
+        <caption class="visually-hidden">Học sinh nghỉ nhiều, em vắng nhiều tiết nhất xếp trước</caption>
+        <thead>
+          <tr>
+            <th scope="col">Học sinh</th>
+            <th scope="col" class="text-end">Buổi vắng</th>
+            <th scope="col" class="text-end">Tiết vắng</th>
+            <th scope="col" class="text-end">Đi muộn</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($absences as $abs)
+            <tr>
+              <th scope="row">
+                <span class="score-code">{{ $abs['student']->student_code }}</span>
+                <span class="fw-semibold ms-1">{{ $abs['student']->full_name }}</span>
+              </th>
+              <td class="text-end">
+                <span class="fw-semibold">{{ $abs['day_absent'] }}</span>
+                <span class="small text-secondary d-block">có phép {{ $abs['day_excused'] }}, không phép {{ $abs['day_unexcused'] }}</span>
+              </td>
+              <td class="text-end">
+                <span class="fw-semibold">{{ $abs['period_absent'] }}</span>
+                <span class="small text-secondary d-block">có phép {{ $abs['period_excused'] }}, không phép {{ $abs['period_unexcused'] }}</span>
+              </td>
+              <td class="text-end">{{ $abs['late'] }} lần</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>
+
 <div class="row g-3 mb-3">
   <div class="col-lg-6">
     <section class="tch-card h-100" aria-labelledby="h-dist">

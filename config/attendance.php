@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Cấu hình điểm danh của giáo viên chủ nhiệm
+| Cấu hình điểm danh (giáo viên chủ nhiệm và giáo viên bộ môn)
 |--------------------------------------------------------------------------
 | GIÁ TRỊ TẠM, do AI đề xuất, chờ người dùng nghiệm thu.
 */
@@ -14,5 +14,10 @@ return [
 
     // Độ dài tối đa ghi chú của một học sinh.
     'note_max_length' => 255,
+
+    // "Nghỉ nhiều" ở trang lớp chủ nhiệm: vắng (có phép + không phép) từ bấy nhiêu BUỔI (điểm danh ngày)
+    // hoặc từ bấy nhiêu TIẾT (điểm danh của giáo viên bộ môn, mọi môn) trong một học kỳ.
+    'frequent_absence_days' => 5,
+    'frequent_absence_periods' => 10,
 
 ];

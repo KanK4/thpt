@@ -21,24 +21,39 @@ Cập nhật: 19/12/2026. Phần riêng GVCN (A đến G) đã XONG, test ok. Fi
 - Route: tiền tố giao-vien/mon-day/{assignment}, tên route teacher.subject.* (stats, announce, announce.store, export, comments, comments.store, comments.suggest). Dùng whereNumber('assignment').
 
 2.2. Các nhóm (thứ tự làm)
-H1. THỐNG KÊ MÔN + LỌC DƯỚI 5,0 (gộp A và B của mục 2.2 GVCN.md thành một trang teacher.subject.stats). Bảng mới: không.
-   - Nav-pills học kỳ (năm học của lớp).
-   - 3 thẻ: ĐTB môn của lớp, số học sinh có điểm, số học sinh dưới 5,0.
-   - Phân bố điểm ĐTB môn theo 5 khoảng: dưới 3,5; 3,5 đến dưới 5,0; 5,0 đến dưới 6,5; 6,5 đến dưới 8,0; từ 8,0 (thanh Bootstrap progress, nhãn chữ cả số lượng, không dùng Chart.js, dùng được khi tắt JS).
-   - So sánh ĐTB môn HK1 với HK2.
-   - Bảng "Học sinh dưới 5,0": mã, tên, ĐTB môn, huy hiệu chữ "Dưới 5,0", dấu * nếu tạm tính.
-   - Bảng cảnh báo sớm của môn: dùng InsightDetector, lọc theo môn đang dạy (mẫu: ClassAlertService).
-   - Môn nhận xét (đạt/chưa đạt): thay phân bố điểm bằng đếm Đạt, Chưa đạt, Chưa có.
-H2. THÔNG BÁO CHO LỚP MÌNH DẠY (C). Bảng mới: không.
-   - Gửi cho HỌC SINH VÀ PHỤ HUYNH của lớp mình dạy (giống thông báo của GVCN). Dùng AnnouncementService::createForUsers, mẫu: HomeroomAnnouncementService, TeacherHomeroomAnnouncementController và view announce của GVCN (AI đọc để làm đúng kiểu và đúng loại thông báo).
-   - Hiện số người nhận trước khi gửi; giới hạn throttle; tiêu đề, nội dung có giới hạn độ dài; ghi activity_logs.
-H3. XUẤT CSV BẢNG ĐIỂM MÔN (F). Bảng mới: không.
-   - UTF-8 có BOM, chống CSV injection bằng safeCell (mẫu: TeacherHomeroomExportController của GVCN). Chỉ điểm đã công bố. Không làm xlsx.
-H4. AI GỢI Ý NHẬN XÉT MÔN (G). Bảng mới: subject_comments.
-   - Bảng subject_comments: id, school_id, student_id, subject_id, semester_id, content (text), written_by, timestamps; duy nhất (student_id, subject_id, semester_id). Mẫu: homeroom_comments, HomeroomCommentService, CommentSuggestionService, CommentFacts, TeacherHomeroomCommentController và view comments (làm bản "môn" của chúng).
-   - Chỉ giáo viên dạy môn đó cho lớp đó được viết. AI chỉ GỢI Ý, giáo viên sửa rồi bấm Lưu mới ghi. Gửi AI số liệu ẩn danh (HS1, HS2, không tên, không mã), tối đa 5 em mỗi lần, khóa lỗi "comment".
-   - Học kỳ đã khóa điểm (SemesterLockService) thì chỉ xem.
-   - Chia 2 lượt: H4a (migration, model, service lưu, CommentFacts bản môn, service gợi ý, test), H4b (controller, view, route, nút, test trang).
+
+tạo file zip để mình tải rồi giải nến các file như zip được không. Không cần đọc thông tư gì cả cứ làm theo tôi đã nói. Làm tầm 4-5 file gộp thành zip 1 lần. Không tra cứu trên mạng thông tin gì cả không biết thì hỏi tôi. hiện tại tôi đã xong abcdefg rồi, test ok. Sau khi tạo file zip xong thì cho tôi thêm lệnh gộp file làm dữ liệu ngữ cảnh cho phần tiếp theo. Thiếu file nào thì bảo trước và tạo lệnh gộp để tôi gửi lên rồi làm tiếp. nếu tôi không nói gì mà cứ bảo làm tiếp nghĩa là test ok, lỗi thì tôi sẽ bảo.
+
+Ưu tiên 1: điểm danh theo tiết cho giáo viên bộ môn
+
+* Trước đó đã chốt GVCN điểm danh mỗi ngày một lần cho cả lớp, không theo tiết. Thêm điểm danh của giáo viên bộ môn không phải sửa cái đó, mà bổ sung một lớp dữ liệu mới.
+* Mình đề xuất:
+   * Mỗi tiết mình dạy, giáo viên chỉ tích các em vắng có phép, vắng không phép, đi muộn. Mặc định là có mặt, giống cách GVCN làm.
+   * Chỉ điểm danh được tiết nằm trong thời khóa biểu của chính mình, đúng ngày, và sửa trong 7 ngày (dùng chung giá trị cấu hình với GVCN).
+   * Thêm bảng mới period_attendances (lớp, học sinh, ngày, tiết, môn, trạng thái, người ghi), và ghi activity_logs.
+* GVCN sẽ thấy tổng số tiết vắng của từng em trong thẻ chuyên cần và ở cảnh báo sớm "nghỉ nhiều".
+
+Ưu tiên 2: giáo viên chưa có thời khóa biểu và trang tổng quan
+
+* Hiện giáo viên chưa xem được lịch dạy của mình. Mình đề xuất thêm trang "Lịch dạy" (lưới tuần giống học sinh, mỗi ô có nút "Điểm danh tiết này"). Đây là chỗ tự nhiên nhất để đặt điểm danh theo tiết.
+* Trang đầu của giáo viên nên có tóm tắt: tiết dạy hôm nay, số ô điểm nháp chưa công bố, các lớp có học sinh dưới 5,0.
+
+Ưu tiên 3: học sinh và phụ huynh chưa xem được phần GVCN đã làm
+
+* Điểm danh, nhận xét học bạ và rèn luyện (khi GVCN đã chốt) mới chỉ GVCN thấy. Cần thẻ chỉ đọc ở trang học sinh và phụ huynh.
+* Có thể thêm thông báo cho phụ huynh khi vắng không phép. Phần này đã ghi "để sau", mình đề xuất làm cùng đợt này.
+
+Ưu tiên 4: hồ sơ từng học sinh
+
+* Nhóm A có ghi bảng cần quan tâm chưa có nút "Xem điểm" vì route học sinh chặn giáo viên. Mình đề xuất một trang hồ sơ một em cho GVCN: điểm mọi môn, chuyên cần, rèn luyện, nhận xét, cảnh báo.
+* Giáo viên bộ môn chỉ thấy phần môn mình dạy, mở từ bảng "dưới 5,0".
+
+Ưu tiên 5: tiện ích nhỏ
+
+* Tiến độ nhập và công bố điểm của từng lớp.
+* So sánh các lớp mình dạy cùng một môn.
+* Danh sách liên lạc phụ huynh cho GVCN.
+* Xem lịch sử sửa điểm (bảng score_audit_logs đã có).
 
 2.3. Giữ nguyên
 Mọi service chỉ đọc không kiểm quyền (quyền do route); service ghi tự kiểm lại. Mỗi tính năng một khóa lỗi ValidationException riêng (stats không cần, announce, comment). Test không gọi mạng (FakeAiClient). Xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, aria-label, dùng được khi tắt JS.

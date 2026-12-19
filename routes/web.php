@@ -35,6 +35,7 @@ use App\Http\Controllers\TeacherHomeroomCommentController;
 use App\Http\Controllers\TeacherHomeroomController;
 use App\Http\Controllers\TeacherHomeroomExportController;
 use App\Http\Controllers\TeacherHomeroomLookupController;
+use App\Http\Controllers\TeacherPeriodAttendanceController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -236,6 +237,16 @@ Route::middleware('auth')->group(function () {
             Route::post('/nhan-xet/goi-y', [TeacherSubjectCommentController::class, 'suggest'])
                 ->middleware(['can:view,assignment', 'throttle:6,1'])
                 ->name('comments.suggest')
+                ->whereNumber('assignment');
+
+            // Điểm danh theo tiết của giáo viên bộ môn (bổ sung cho điểm danh theo ngày của GVCN); PeriodAttendanceService kiểm lại khi lưu.
+            Route::get('/diem-danh', [TeacherPeriodAttendanceController::class, 'show'])
+                ->middleware('can:view,assignment')
+                ->name('attendance')
+                ->whereNumber('assignment');
+            Route::post('/diem-danh', [TeacherPeriodAttendanceController::class, 'store'])
+                ->middleware(['can:view,assignment', 'throttle:30,1'])
+                ->name('attendance.store')
                 ->whereNumber('assignment');
         });
 
