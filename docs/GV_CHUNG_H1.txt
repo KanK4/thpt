@@ -1,0 +1,2292 @@
+﻿=== FILE: app\Enums\CommentOutcome.php
+<?php
+
+namespace App\Enums;
+
+enum CommentOutcome: string
+{
+    case Pass = 'pass';
+    case Fail = 'fail';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Pass => 'Đạt',
+            self::Fail => 'Chưa đạt',
+        };
+    }
+}
+
+
+=== FILE: app\Enums\SubjectType.php
+<?php
+
+namespace App\Enums;
+
+enum SubjectType: string
+{
+    case Scored = 'score';
+    case Commented = 'comment';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Scored => 'Môn tính điểm',
+            self::Commented => 'Môn nhận xét',
+        };
+    }
+}
+
+
+=== FILE: app\Http\Controllers\TeacherHomeroomController.php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\SchoolClass;
+use App\Services\Homeroom\AttendanceService;
+use App\Services\Homeroom\ClassAlertService;
+use App\Services\Homeroom\ClassHonorService;
+use App\Services\Homeroom\ClassReportService;
+use App\Services\Homeroom\ClassScoreMatrixService;
+use App\Services\Homeroom\HomeroomClassService;
+use App\Services\Scores\SemesterResolver;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Dashboard "Lớp chủ nhiệm" của giáo viên. Vai trò do route (EnsureRole), quyền trên từng lớp
+ * do SchoolClassPolicy::manageHomeroom (can:manageHomeroom,schoolClass). Học kỳ chỉ nhận trong danh sách của SemesterResolver.
+ */
+final class TeacherHomeroomController extends Controller
+{
+    public function __construct(
+        private readonly HomeroomClassService $homeroom,
+        private readonly SemesterResolver $semesters,
+        private readonly ClassReportService $reports,
+        private readonly ClassAlertService $alerts,
+        private readonly ClassScoreMatrixService $matrix,
+        private readonly ClassHonorService $honors,
+        private readonly AttendanceService $attendance,
+    ) {}
+
+    /** Chuyển tới lớp chủ nhiệm đầu tiên; không chủ nhiệm lớp nào thì 403. */
+    public function index(Request $request): RedirectResponse
+    {
+        $class = $this->homeroom->classesFor($request->user())->first();
+
+        abort_if($class === null, 403);
+
+        return redirect()->route('teacher.homeroom.show', $class);
+    }
+
+    public function show(Request $request, SchoolClass $schoolClass): View
+    {
+        $semesters = $this->semestersOf($request, $schoolClass);
+        $semester = $this->semesters->pick($semesters, $request->integer('semester') ?: null);
+
+        abort_if($semester === null, 404);
+
+        $report = $this->reports->build($schoolClass, $semester);
+
+        // So sánh ĐTB lớp giữa các học kỳ của năm học (học kỳ đang xem dùng lại kết quả vừa tính).
+        $comparison = $semesters
+            ->map(fn ($item): array => [
+                'semester' => $item,
+                'average' => $item->id === $semester->id
+                    ? $report['summary']['class_average']
+                    : $this->reports->build($schoolClass, $item)['summary']['class_average'],
+            ])
+            ->all();
+
+        return view('teacher.homeroom.show', [
+            'class' => $schoolClass,
+            'classes' => $this->homeroom->classesFor($request->user()),
+            'semesters' => $semesters,
+            'semester' => $semester,
+            'rows' => $report['rows'],
+            'summary' => $report['summary'],
+            'alerts' => $this->alerts->forClass($schoolClass, $semester),
+            'comparison' => $comparison,
+            'attendance' => $this->attendance->summary($schoolClass, today()),
+        ]);
+    }
+
+    /** Bảng điểm cả lớp theo học kỳ hoặc cả năm (?period=year), lọc một môn bằng ?subject=. */
+    public function scores(Request $request, SchoolClass $schoolClass): View
+    {
+        $semesters = $this->semestersOf($request, $schoolClass);
+        $isYear = $request->query('period') === 'year';
+        $semester = $this->semesters->pick($semesters, $request->integer('semester') ?: null);
+
+        abort_if($semester === null, 404);
+
+        $matrix = $this->matrix->build($schoolClass, $isYear ? $semesters->all() : [$semester], $isYear);
+
+        // Môn không có trong lớp thì coi như không lọc.
+        $subjectId = $request->integer('subject');
+        if (! isset($matrix['subjects'][$subjectId]) && ! isset($matrix['comment_subjects'][$subjectId])) {
+            $subjectId = 0;
+        }
+
+        $lists = $this->honors->build($matrix['rows'], $matrix['subjects'], $matrix['comment_subjects']);
+
+        return view('teacher.homeroom.scores', [
+            'class' => $schoolClass,
+            'semesters' => $semesters,
+            'semester' => $semester,
+            'isYear' => $isYear,
+            'subjectId' => $subjectId,
+            'subjects' => $matrix['subjects'],
+            'commentSubjects' => $matrix['comment_subjects'],
+            'rows' => $matrix['rows'],
+            'honors' => $lists['honors'],
+            'retake' => $lists['retake'],
+            'honorRating' => $lists['honor_rating'],
+        ]);
+    }
+
+    /** Chỉ học kỳ thuộc năm học của lớp (ClassReportService từ chối học kỳ năm khác). */
+    private function semestersOf(Request $request, SchoolClass $class)
+    {
+        return $this->semesters->forSchool($request->user()->school_id)
+            ->where('academic_year_id', $class->academic_year_id)
+            ->sortBy('number')
+            ->values();
+    }
+}
+
+
+
+
+=== FILE: app\Models\CommentResult.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\CommentOutcome;
+use App\Enums\ScoreStatus;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class CommentResult extends Model
+{
+    use HasFactory;
+
+    protected $table = 'comment_results';
+
+    protected $fillable = [
+        'school_id',
+        'student_id',
+        'subject_id',
+        'semester_id',
+        'result',
+        'status',
+        'entered_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'result' => CommentOutcome::class,
+            'status' => ScoreStatus::class,
+        ];
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', ScoreStatus::Published->value);
+    }
+}
+
+
+=== FILE: app\Models\SchoolClass.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class SchoolClass extends Model
+{
+    use HasFactory;
+
+    protected $table = 'classes';
+
+    protected $fillable = [
+        'school_id',
+        'academic_year_id',
+        'name',
+        'grade_level',
+        'homeroom_teacher_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'grade_level' => 'integer',
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function homeroomTeacher(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'homeroom_teacher_id');
+    }
+
+    public function classStudents(): HasMany
+    {
+        return $this->hasMany(ClassStudent::class, 'class_id');
+    }
+
+    public function teachingAssignments(): HasMany
+    {
+        return $this->hasMany(TeachingAssignment::class, 'class_id');
+    }
+
+    public function students(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class, 'class_students', 'class_id', 'student_id')->withPivot('academic_year_id', 'joined_at', 'left_at')->withTimestamps();
+    }
+}
+
+
+=== FILE: app\Models\Score.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\ScoreStatus;
+use App\Enums\ScoreType;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Score extends Model
+{
+    use HasFactory;
+
+    // Mọi đường đọc của học sinh, phụ huynh, phân tích, biểu đồ, thông báo, AI phải dùng ->published().
+    protected $fillable = [
+        'school_id',
+        'student_id',
+        'subject_id',
+        'semester_id',
+        'type',
+        'seq',
+        'value',
+        'score_date',
+        'status',
+        'published_at',
+        'entered_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => ScoreType::class,
+            'status' => ScoreStatus::class,
+            'seq' => 'integer',
+            'value' => 'decimal:2',
+            'score_date' => 'date',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class);
+    }
+
+    public function enteredBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'entered_by');
+    }
+
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(ScoreAuditLog::class, 'score_id');
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', ScoreStatus::Published->value);
+    }
+}
+
+
+=== FILE: app\Models\Semester.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Semester extends Model
+{
+    use HasFactory;
+
+    // grades_locked_at không cho gán hàng loạt: chỉ thao tác khóa/mở khóa điểm của admin được đặt.
+    protected $fillable = [
+        'school_id',
+        'academic_year_id',
+        'number',
+        'start_date',
+        'end_date',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'number' => 'integer',
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'grades_locked_at' => 'datetime',
+        ];
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class, 'semester_id');
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->grades_locked_at !== null;
+    }
+}
+
+
+=== FILE: app\Models\Subject.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\SubjectType;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Subject extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'school_id',
+        'code',
+        'name',
+        'type',
+        'is_elective',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => SubjectType::class,
+            'is_elective' => 'boolean',
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function levels(): HasMany
+    {
+        return $this->hasMany(SubjectLevel::class, 'subject_id');
+    }
+
+    public function combinations(): BelongsToMany
+    {
+        return $this->belongsToMany(Combination::class, 'combination_subjects', 'subject_id', 'combination_id');
+    }
+}
+
+
+=== FILE: app\Services\Analysis\InsightDetector.php
+<?php
+
+namespace App\Services\Analysis;
+
+use App\Enums\InsightKind;
+use App\Services\Dashboard\SemesterReport;
+use App\Services\Dashboard\SubjectAverage;
+use LogicException;
+
+/**
+ * Tìm những môn cần quan tâm trong một học kỳ, từ kết quả của StudentReportService
+ * (chỉ điểm đã công bố). Lớp thuần: không đụng CSDL, không kiểm quyền.
+ * Ngưỡng đọc từ config('grading.analysis'); so sánh bằng số nguyên theo phần mười.
+ * Mỗi môn tối đa một điều cần quan tâm, theo thứ tự ưu tiên: dưới mức đạt, giảm điểm, gần mức đạt.
+ */
+final class InsightDetector
+{
+    private readonly int $declineTenths;
+
+    private readonly int $passTenths;
+
+    private readonly int $marginTenths;
+
+    /** @param array<string, mixed> $config nội dung config('grading.analysis') */
+    public function __construct(array $config)
+    {
+        $this->declineTenths = self::tenths($config['decline_threshold'] ?? null, 'decline_threshold');
+        $this->passTenths = self::tenths($config['pass_score'] ?? null, 'pass_score');
+        $this->marginTenths = self::tenths($config['near_pass_margin'] ?? null, 'near_pass_margin');
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(config('grading.analysis'));
+    }
+
+    /**
+     * @param SemesterReport|null $previous kỳ liền trước có điểm (null nếu không có)
+     * @return list<Insight> môn nặng nhất trước, cùng mức thì theo tên môn
+     */
+    public function detect(SemesterReport $current, ?SemesterReport $previous = null): array
+    {
+        $before = [];
+        foreach ($previous?->subjects ?? [] as $subject) {
+            $before[$subject->subjectId] = $subject;
+        }
+
+        $insights = [];
+
+        foreach ($current->subjects as $subject) {
+            $old = $before[$subject->subjectId] ?? null;
+            $kind = $this->classify($subject, $old);
+
+            if ($kind === null) {
+                continue;
+            }
+
+            $insights[] = new Insight(
+                $kind,
+                $subject->subjectId,
+                $subject->subjectName,
+                $subject->average,
+                $old?->average,
+                $subject->provisional || ($kind === InsightKind::Declined && ($old?->provisional ?? false)),
+            );
+        }
+
+        usort(
+            $insights,
+            fn (Insight $a, Insight $b): int => [$a->kind->priority(), $a->subjectName] <=> [$b->kind->priority(), $b->subjectName],
+        );
+
+        return $insights;
+    }
+
+    private function classify(SubjectAverage $subject, ?SubjectAverage $old): ?InsightKind
+    {
+        $now = self::tenths($subject->average, 'average');
+
+        if ($now < $this->passTenths) {
+            return InsightKind::BelowPass;
+        }
+
+        if ($old !== null && self::tenths($old->average, 'average') - $now >= $this->declineTenths) {
+            return InsightKind::Declined;
+        }
+
+        if ($now < $this->passTenths + $this->marginTenths) {
+            return InsightKind::NearPass;
+        }
+
+        return null;
+    }
+
+    /** Đổi chuỗi một chữ số thập phân ("0.5", "5.0", "8.3") sang số phần mười (5, 50, 83). */
+    private static function tenths(mixed $value, string $name): int
+    {
+        if (! is_string($value) || ! preg_match('/^\d+\.\d$/', $value)) {
+            throw new LogicException("Giá trị \"{$name}\" phải là chuỗi có đúng 1 chữ số thập phân (config/grading.php, mục analysis).");
+        }
+
+        return (int) str_replace('.', '', $value);
+    }
+}
+
+=== FILE: app\Services\Dashboard\SemesterReport.php
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Models\Semester;
+
+/** Kết quả học tập của một học sinh trong một học kỳ. */
+final readonly class SemesterReport
+{
+    /**
+     * @param list<SubjectAverage> $subjects theo mã môn tăng dần
+     * @param string|null $overall ĐTB chung, null nếu chưa có môn nào
+     * @param bool $provisional true nếu có môn đang tạm tính
+     */
+    public function __construct(
+        public Semester $semester,
+        public ?int $gradeLevel,
+        public array $subjects,
+        public ?string $overall,
+        public bool $provisional,
+    ) {}
+}
+
+=== FILE: app\Services\Dashboard\StudentReportService.php
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Enums\ScoreType;
+use App\Enums\SubjectType;
+use App\Models\ClassStudent;
+use App\Models\Score;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Models\SubjectLevel;
+use App\Services\Grading\GradeCalculator;
+use Illuminate\Support\Collection;
+
+/**
+ * Tính ĐTB từng môn và ĐTB chung theo từng học kỳ, chỉ từ điểm ĐÃ CÔNG BỐ.
+ * Mọi phép tính điểm đi qua GradeCalculator. Không kiểm quyền: người gọi tự kiểm.
+ */
+final class StudentReportService
+{
+    /**
+     * @return list<SemesterReport> theo thời gian, cũ trước; chỉ gồm học kỳ có điểm đã công bố
+     */
+    public function reports(Student $student): array
+    {
+        return $this->reportsForMany([$student])[$student->id];
+    }
+
+    /**
+     * Như reports() nhưng cho nhiều học sinh, số câu truy vấn không tăng theo sĩ số.
+     *
+     * @param iterable<Student> $students
+     * @return array<int, list<SemesterReport>> theo id học sinh; em chưa có điểm thì mảng rỗng
+     */
+    public function reportsForMany(iterable $students): array
+    {
+        $result = [];
+
+        foreach ($students as $student) {
+            $result[$student->id] = [];
+        }
+
+        if ($result === []) {
+            return [];
+        }
+
+        $scores = Score::query()
+            ->published()
+            ->whereIn('student_id', array_keys($result))
+            ->whereHas('subject', fn ($query) => $query->where('type', SubjectType::Scored->value))
+            ->with(['subject:id,name', 'semester.academicYear'])
+            ->get();
+
+        if ($scores->isEmpty()) {
+            return $result;
+        }
+
+        // Khối lớp của từng học sinh theo từng năm học.
+        $classRows = ClassStudent::query()
+            ->whereIn('student_id', array_keys($result))
+            ->whereIn('academic_year_id', $scores->pluck('semester.academic_year_id')->unique()->values()->all())
+            ->with('schoolClass:id,grade_level')
+            ->get();
+
+        // Số tiết cả năm theo "môn-khối", để biết mỗi học kỳ cần bao nhiêu cột TX.
+        $levels = SubjectLevel::query()
+            ->whereIn('subject_id', $scores->pluck('subject_id')->unique()->values()->all())
+            ->whereIn('grade_level', $classRows->pluck('schoolClass.grade_level')->unique()->values()->all())
+            ->get()
+            ->mapWithKeys(fn (SubjectLevel $level): array => [$level->subject_id.'-'.$level->grade_level => $level->periods_per_year]);
+
+        $rowsByStudent = $classRows->groupBy('student_id');
+        $calculator = GradeCalculator::fromConfig();
+
+        foreach ($scores->groupBy('student_id') as $studentId => $studentScores) {
+            $semesters = $studentScores->pluck('semester')
+                ->unique('id')
+                ->sortBy(fn (Semester $semester): string => sprintf(
+                    '%s-%02d',
+                    $semester->academicYear->start_date->toDateString(),
+                    $semester->number,
+                ))
+                ->values();
+
+            $gradeByYear = $rowsByStudent->get($studentId, collect())
+                ->mapWithKeys(fn (ClassStudent $row): array => [$row->academic_year_id => $row->schoolClass->grade_level]);
+
+            $scoresBySemester = $studentScores->groupBy('semester_id');
+
+            $result[$studentId] = $semesters
+                ->map(fn (Semester $semester): SemesterReport => $this->report(
+                    $semester,
+                    $gradeByYear[$semester->academic_year_id] ?? null,
+                    $scoresBySemester[$semester->id],
+                    $levels,
+                    $calculator,
+                ))
+                ->all();
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param Collection<int, Score> $scores điểm đã công bố của một học sinh trong học kỳ này
+     * @param Collection<string, int> $levels số tiết theo "môn-khối"
+     */
+    private function report(
+        Semester $semester,
+        ?int $gradeLevel,
+        Collection $scores,
+        Collection $levels,
+        GradeCalculator $calculator,
+    ): SemesterReport {
+        $subjects = [];
+
+        foreach ($scores->groupBy('subject_id')->sortKeys() as $subjectId => $subjectScores) {
+            $regular = $subjectScores
+                ->filter(fn (Score $score): bool => $score->type === ScoreType::Regular)
+                ->sortBy('seq')
+                ->map(fn (Score $score): string => $score->value)
+                ->values()
+                ->all();
+            $midterm = $subjectScores->first(fn (Score $score): bool => $score->type === ScoreType::Midterm)?->value;
+            $final = $subjectScores->first(fn (Score $score): bool => $score->type === ScoreType::Final)?->value;
+
+            $periods = $gradeLevel === null ? null : $levels->get($subjectId.'-'.$gradeLevel);
+            $expected = $periods === null ? null : $calculator->regularCount((int) $periods);
+
+            // Không biết số cột cần có thì không thể gọi là "đủ điểm": coi như tạm tính.
+            $official = $expected === null
+                ? null
+                : $calculator->semesterAverage($regular, $midterm, $final, $expected);
+            $average = $official ?? $calculator->provisionalAverage($regular, $midterm, $final);
+
+            if ($average === null) {
+                continue;
+            }
+
+            $subjects[] = new SubjectAverage(
+                (int) $subjectId,
+                $subjectScores->first()->subject->name,
+                $average,
+                $official === null,
+            );
+        }
+
+        return new SemesterReport(
+            $semester,
+            $gradeLevel,
+            $subjects,
+            $calculator->overallAverage(array_map(fn (SubjectAverage $s): string => $s->average, $subjects)),
+            in_array(true, array_map(fn (SubjectAverage $s): bool => $s->provisional, $subjects), true),
+        );
+    }
+}
+
+
+=== FILE: app\Services\Grading\GradeCalculator.php
+<?php
+
+namespace App\Services\Grading;
+
+use InvalidArgumentException;
+use LogicException;
+
+/**
+ * NƠI DUY NHẤT tính điểm trung bình trong hệ thống.
+ *
+ * - Hệ số, số cột điểm thường xuyên, trọng số cả năm đọc từ config/grading.php.
+ * - Tính bằng SỐ NGUYÊN (điểm quy về phần trăm: 7,5 = 750 / 100), không dùng số thực,
+ *   nên không có sai số kiểu 8,25 thành 8,2.
+ * - Kết quả trả về là chuỗi một chữ số thập phân, ví dụ "8.3" (cùng kiểu với cột decimal trong CSDL).
+ * - Lớp này KHÔNG tự lọc trạng thái điểm: người gọi chỉ được truyền vào điểm đã công bố (published).
+ */
+final class GradeCalculator
+{
+    /** @param array<string, mixed> $config nội dung config/grading.php */
+    public function __construct(private readonly array $config)
+    {
+        if (($config['decimals'] ?? null) !== 1 || ($config['rounding'] ?? null) !== 'half_up') {
+            throw new LogicException('GradeCalculator hiện chỉ hỗ trợ làm tròn nửa lên, 1 chữ số thập phân (config/grading.php).');
+        }
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(config('grading'));
+    }
+
+    /** Số cột điểm thường xuyên mỗi học kỳ theo số tiết cả năm của môn. */
+    public function regularCount(int $periodsPerYear): int
+    {
+        foreach ($this->config['regular_count_by_periods'] as $rule) {
+            if ($rule['max_periods'] === null || $periodsPerYear <= $rule['max_periods']) {
+                return $rule['count'];
+            }
+        }
+
+        throw new LogicException('config/grading.php thiếu dòng cuối có max_periods = null.');
+    }
+
+    /**
+     * ĐTB môn học kỳ CHÍNH THỨC = (tổng TX + 2 x GK + 3 x CK) / (số TX + 5).
+     * Trả về null nếu thiếu điểm giữa kỳ, cuối kỳ, không có điểm TX,
+     * hoặc (khi biết $expectedRegular) chưa đủ số cột TX.
+     *
+     * @param list<string|int|float> $regular
+     */
+    public function semesterAverage(array $regular, string|int|float|null $midterm, string|int|float|null $final, ?int $expectedRegular = null): ?string
+    {
+        if ($regular === [] || $midterm === null || $final === null) {
+            return null;
+        }
+        if ($expectedRegular !== null && count($regular) < $expectedRegular) {
+            return null;
+        }
+
+        return $this->weighted($regular, $midterm, $final);
+    }
+
+    /**
+     * ĐTB TẠM TÍNH: dùng những điểm đã có, trọng số lấy theo từng loại điểm.
+     * Khi đủ điểm thì ra đúng bằng semesterAverage.
+     *
+     * @param list<string|int|float> $regular
+     */
+    public function provisionalAverage(array $regular, string|int|float|null $midterm, string|int|float|null $final): ?string
+    {
+        if ($regular === [] && $midterm === null && $final === null) {
+            return null;
+        }
+
+        return $this->weighted($regular, $midterm, $final);
+    }
+
+    /** ĐTB môn cả năm = (HK1 x 1 + HK2 x 2) / 3. Thiếu một học kỳ thì null. */
+    public function yearAverage(string|int|float|null $semester1, string|int|float|null $semester2): ?string
+    {
+        if ($semester1 === null || $semester2 === null) {
+            return null;
+        }
+
+        return $this->weightedTenths([
+            [$this->toHundredths($semester1), $this->config['year_weights']['semester_1']],
+            [$this->toHundredths($semester2), $this->config['year_weights']['semester_2']],
+        ]);
+    }
+
+    /**
+     * ĐTB chung = trung bình cộng các ĐTB môn tính điểm (mọi môn hệ số như nhau).
+     *
+     * @param list<string|int|float> $subjectAverages
+     */
+    public function overallAverage(array $subjectAverages): ?string
+    {
+        if ($subjectAverages === []) {
+            return null;
+        }
+
+        return $this->weightedTenths(array_map(fn ($v) => [$this->toHundredths($v), 1], $subjectAverages));
+    }
+
+    /**
+     * Tổng điểm các môn trong tổ hợp (Điểm tổ hợp tham khảo, tối đa 30).
+     *
+     * @param list<string|int|float> $subjectAverages
+     */
+    public function combinationTotal(array $subjectAverages): string
+    {
+        $sum = array_sum(array_map(fn ($v) => $this->toHundredths($v), $subjectAverages));
+
+        return $this->formatTenths($this->roundHalfUp($sum, 10));
+    }
+
+    /** @param list<string|int|float> $regular */
+    private function weighted(array $regular, string|int|float|null $midterm, string|int|float|null $final): string
+    {
+        $w = $this->config['weights'];
+        $items = array_map(fn ($s) => [$this->toHundredths($s), $w['TX']], $regular);
+        if ($midterm !== null) {
+            $items[] = [$this->toHundredths($midterm), $w['GK']];
+        }
+        if ($final !== null) {
+            $items[] = [$this->toHundredths($final), $w['CK']];
+        }
+
+        return $this->weightedTenths($items);
+    }
+
+    /** @param list<array{0:int,1:int}> $items mỗi phần tử: [điểm theo phần trăm, hệ số] */
+    private function weightedTenths(array $items): string
+    {
+        $sum = 0;
+        $weights = 0;
+        foreach ($items as [$hundredths, $weight]) {
+            $sum += $hundredths * $weight;
+            $weights += $weight;
+        }
+
+        // sum / weights (phần trăm) -> chia 10 để ra phần mười, làm tròn nửa lên
+        return $this->formatTenths($this->roundHalfUp($sum, $weights * 10));
+    }
+
+    /** Làm tròn nửa lên của $numerator / $denominator (số nguyên không âm). */
+    private function roundHalfUp(int $numerator, int $denominator): int
+    {
+        return intdiv(2 * $numerator + $denominator, 2 * $denominator);
+    }
+
+    private function formatTenths(int $tenths): string
+    {
+        return sprintf('%d.%d', intdiv($tenths, 10), $tenths % 10);
+    }
+
+    /** Đổi điểm ("7.5", 7.5, 8) sang số nguyên theo phần trăm (750), có kiểm tra thang điểm. */
+    private function toHundredths(string|int|float $value): int
+    {
+        $text = trim(is_float($value) ? number_format($value, 2, '.', '') : (string) $value);
+
+        if (! preg_match('/^(\d{1,2})(?:\.(\d{1,2}))?$/', $text, $m)) {
+            throw new InvalidArgumentException("Điểm không hợp lệ: \"$text\".");
+        }
+
+        $hundredths = (int) $m[1] * 100 + (int) str_pad($m[2] ?? '0', 2, '0');
+        if ($hundredths < (int) $this->config['scale']['min'] * 100 || $hundredths > (int) $this->config['scale']['max'] * 100) {
+            throw new InvalidArgumentException("Điểm ngoài thang điểm: \"$text\".");
+        }
+
+        return $hundredths;
+    }
+}
+
+
+=== FILE: app\Services\Homeroom\ClassAlertService.php
+<?php
+
+namespace App\Services\Homeroom;
+
+use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Models\Student;
+use App\Services\Analysis\Insight;
+use App\Services\Analysis\InsightDetector;
+use App\Services\Dashboard\StudentReportService;
+use InvalidArgumentException;
+
+/**
+ * Cảnh báo sớm cho cả lớp trong một học kỳ: dùng lại InsightDetector (chỉ điểm đã công bố),
+ * so với học kỳ liền trước của từng em. Nạp điểm theo lô, số câu truy vấn không tăng theo sĩ số.
+ * Không kiểm quyền: quyền do route (SchoolClassPolicy::manageHomeroom).
+ */
+final class ClassAlertService
+{
+    public function __construct(
+        private readonly ?HomeroomClassService $homeroom = null,
+        private readonly ?StudentReportService $reports = null,
+        private readonly ?InsightDetector $detector = null,
+    ) {}
+
+    /**
+     * @return list<array{student: Student, count: int, top: Insight, insights: list<Insight>}>
+     *         chỉ gồm em có ít nhất một cảnh báo; em nặng nhất trước, cùng mức thì nhiều cảnh báo hơn, rồi theo mã
+     */
+    public function forClass(SchoolClass $class, Semester $semester): array
+    {
+        if ((int) $semester->academic_year_id !== (int) $class->academic_year_id) {
+            throw new InvalidArgumentException('Học kỳ không thuộc năm học của lớp.');
+        }
+
+        $students = ($this->homeroom ?? new HomeroomClassService())->studentsOf($class);
+        $reports = ($this->reports ?? new StudentReportService())->reportsForMany($students);
+        $detector = $this->detector ?? InsightDetector::fromConfig();
+
+        $rows = [];
+
+        foreach ($students as $student) {
+            $list = $reports[$student->id] ?? [];
+            $index = null;
+
+            foreach ($list as $i => $report) {
+                if ($report->semester->id === $semester->id) {
+                    $index = $i;
+
+                    break;
+                }
+            }
+
+            if ($index === null) {
+                continue;
+            }
+
+            $insights = $detector->detect($list[$index], $index > 0 ? $list[$index - 1] : null);
+
+            if ($insights === []) {
+                continue;
+            }
+
+            $rows[] = [
+                'student' => $student,
+                'count' => count($insights),
+                'top' => $insights[0],
+                'insights' => $insights,
+            ];
+        }
+
+        usort(
+            $rows,
+            fn (array $a, array $b): int => [$a['top']->kind->priority(), -$a['count'], $a['student']->student_code]
+                <=> [$b['top']->kind->priority(), -$b['count'], $b['student']->student_code],
+        );
+
+        return $rows;
+    }
+}
+
+=== FILE: app\Services\Homeroom\ClassScoreMatrixService.php
+<?php
+
+namespace App\Services\Homeroom;
+
+use App\Enums\CommentOutcome;
+use App\Models\CommentResult;
+use App\Models\SchoolClass;
+use App\Models\Semester;
+use App\Models\Subject;
+use App\Services\Dashboard\StudentReportService;
+use App\Services\Grading\GradeCalculator;
+
+/**
+ * Ma trận điểm cả lớp (học sinh x môn) cho một học kỳ hoặc cả năm, chỉ từ điểm ĐÃ CÔNG BỐ.
+ * Cả năm = (HK1 + 2 x HK2) / 3, chỉ tính khi môn có đủ hai học kỳ; môn nhận xét lấy kết quả HK2.
+ * Không kiểm quyền: quyền do route (SchoolClassPolicy::manageHomeroom).
+ */
+final class ClassScoreMatrixService
+{
+    /**
+     * @param list<Semester> $semesters một học kỳ, hoặc các học kỳ của năm khi $isYear
+     * @return array{
+     *   subjects: array<int, string>,
+     *   comment_subjects: array<int, string>,
+     *   rows: list<array<string, mixed>>
+     * }
+     */
+    public function build(SchoolClass $class, array $semesters, bool $isYear): array
+    {
+        $students = (new HomeroomClassService())->studentsOf($class);
+        $reports = (new StudentReportService())->reportsForMany($students);
+        $classifier = AcademicClassifier::fromConfig();
+        $calculator = GradeCalculator::fromConfig();
+        $passTenths = $this->tenths((string) config('grading.analysis.pass_score'));
+
+        // Số học kỳ => id học kỳ cần dùng. Cả năm luôn cần đủ HK1 và HK2.
+        $ids = [];
+        foreach ($semesters as $semester) {
+            $ids[(int) $semester->number] = (int) $semester->id;
+        }
+
+        $comments = CommentResult::query()
+            ->published()
+            ->whereIn('semester_id', array_values($ids))
+            ->whereIn('student_id', $students->modelKeys())
+            ->get();
+
+        // Môn nhận xét cả năm lấy theo HK2.
+        if ($isYear) {
+            $comments = $comments->where('semester_id', $ids[2] ?? 0);
+        }
+
+        $commentSubjects = Subject::query()
+            ->whereIn('id', $comments->pluck('subject_id')->unique()->values()->all())
+            ->orderBy('id')
+            ->pluck('name', 'id')
+            ->all();
+        $commentsByStudent = $comments->groupBy('student_id');
+
+        $subjects = [];
+        $rows = [];
+
+        foreach ($students as $student) {
+            $bySemester = [];
+            foreach ($reports[$student->id] ?? [] as $report) {
+                $number = array_search((int) $report->semester->id, $ids, true);
+                if ($number === false) {
+                    continue;
+                }
+                foreach ($report->subjects as $subject) {
+                    $subjects[$subject->subjectId] = $subject->subjectName;
+                    $bySemester[$subject->subjectId][$number] = $subject;
+                }
+            }
+
+            $cells = [];
+            $incomplete = false;
+
+            foreach ($bySemester as $subjectId => $items) {
+                if ($isYear) {
+                    if (! isset($items[1], $items[2])) {
+                        $incomplete = true;
+
+                        continue;
+                    }
+                    $average = $this->yearAverage($items[1]->average, $items[2]->average);
+                    $provisional = $items[1]->provisional || $items[2]->provisional;
+                } else {
+                    $item = reset($items);
+                    $average = $item->average;
+                    $provisional = $item->provisional;
+                }
+
+                $cells[$subjectId] = [
+                    'average' => $average,
+                    'provisional' => $provisional,
+                    'below' => $this->tenths($average) < $passTenths,
+                ];
+            }
+
+            $passed = [];
+            $failedCount = 0;
+            foreach ($commentsByStudent->get($student->id, collect()) as $comment) {
+                $value = $comment->result instanceof CommentOutcome ? $comment->result->value : $comment->result;
+                $failed = $value === CommentOutcome::Fail->value;
+                $passed[$comment->subject_id] = ! $failed;
+                $failedCount += $failed ? 1 : 0;
+            }
+
+            $averages = array_values(array_column($cells, 'average'));
+
+            $rows[] = [
+                'student' => $student,
+                'cells' => $cells,
+                'comments' => $passed,
+                'overall' => $calculator->overallAverage($averages),
+                'provisional' => $incomplete || in_array(true, array_column($cells, 'provisional'), true),
+                'rating' => $averages === [] ? null : $classifier->classify($averages, $failedCount),
+            ];
+        }
+
+        ksort($subjects);
+
+        return ['subjects' => $subjects, 'comment_subjects' => $commentSubjects, 'rows' => $rows];
+    }
+
+    /** Tính bằng số nguyên phần mười, làm tròn 0,05 lên. */
+    private function yearAverage(string $first, string $second): string
+    {
+        $one = (int) config('grading.year_weights.semester_1');
+        $two = (int) config('grading.year_weights.semester_2');
+        $total = $one + $two;
+        $sum = $this->tenths($first) * $one + $this->tenths($second) * $two;
+        $result = intdiv(2 * $sum + $total, 2 * $total);
+
+        return intdiv($result, 10).'.'.($result % 10);
+    }
+
+    private function tenths(string $value): int
+    {
+        return (int) str_replace('.', '', $value);
+    }
+}
+
+
+=== FILE: app\Services\Homeroom\HomeroomClassService.php
+<?php
+
+namespace App\Services\Homeroom;
+
+use App\Enums\Role;
+use App\Models\ClassStudent;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Lớp chủ nhiệm của một giáo viên trong năm học hiện tại và danh sách học sinh đang học lớp đó.
+ * Quyền mở trang do SchoolClassPolicy::manageHomeroom kiểm ở route.
+ */
+final class HomeroomClassService
+{
+    /** @return Collection<int, SchoolClass> xếp theo tên lớp; rỗng nếu không chủ nhiệm lớp nào */
+    public function classesFor(User $user): Collection
+    {
+        if ($user->role !== Role::Teacher) {
+            return new Collection();
+        }
+
+        $teacherId = Teacher::query()->where('user_id', $user->id)->value('id');
+
+        if ($teacherId === null) {
+            return new Collection();
+        }
+
+        return SchoolClass::query()
+            ->where('school_id', $user->school_id)
+            ->where('homeroom_teacher_id', $teacherId)
+            ->whereHas('academicYear', fn ($query) => $query->where('is_current', true))
+            ->orderBy('name')
+            ->get();
+    }
+
+    /** @return Collection<int, Student> theo mã học sinh, không gồm em đã rời lớp */
+    public function studentsOf(SchoolClass $class): Collection
+    {
+        return Student::query()
+            ->whereIn(
+                'id',
+                ClassStudent::query()
+                    ->select('student_id')
+                    ->where('class_id', $class->id)
+                    ->where('academic_year_id', $class->academic_year_id)
+                    ->whereNull('left_at'),
+            )
+            ->orderBy('student_code')
+            ->get();
+    }
+}
+
+
+=== FILE: app\Services\Scores\SemesterResolver.php
+<?php
+
+namespace App\Services\Scores;
+
+use App\Models\Semester;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Chọn học kỳ cho trang nhập điểm của giáo viên.
+ * Danh sách: các học kỳ của năm học hiện tại của trường. Mặc định: học kỳ đang diễn ra theo ngày;
+ * nếu hôm nay nằm ngoài mọi học kỳ (nghỉ giữa hai kỳ) thì lấy học kỳ chưa khóa có số lớn nhất,
+ * và nếu đã khóa hết thì lấy học kỳ có số lớn nhất (chỉ để xem).
+ */
+final class SemesterResolver
+{
+    /** @return Collection<int, Semester> theo số học kỳ tăng dần */
+    public function forSchool(int $schoolId): Collection
+    {
+        return Semester::query()
+            ->where('school_id', $schoolId)
+            ->whereHas('academicYear', fn ($query) => $query->where('is_current', true))
+            ->orderBy('number')
+            ->get();
+    }
+
+    /**
+     * @param Collection<int, Semester> $semesters
+     * @param int|null $requestedId học kỳ giáo viên chọn; không thuộc danh sách thì bỏ qua
+     */
+    public function pick(Collection $semesters, ?int $requestedId = null, ?CarbonInterface $today = null): ?Semester
+    {
+        if ($semesters->isEmpty()) {
+            return null;
+        }
+
+        if ($requestedId !== null && ($requested = $semesters->firstWhere('id', $requestedId)) !== null) {
+            return $requested;
+        }
+
+        $today ??= today();
+
+        return $semesters->first(
+            fn (Semester $semester): bool => $semester->start_date->lte($today) && $semester->end_date->gte($today),
+        )
+            ?? $semesters->filter(fn (Semester $semester): bool => ! $semester->isLocked())->sortByDesc('number')->first()
+            ?? $semesters->sortByDesc('number')->first();
+    }
+}
+
+
+=== FILE: routes\web.php
+<?php
+
+use App\Enums\Role;
+use App\Http\Controllers\Admin\AiSettingsController;
+use App\Http\Controllers\Admin\SemesterController;
+use App\Http\Controllers\Admin\StudentImportController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordChangeController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\NotificationReadController;
+use App\Http\Controllers\ProfileAvatarController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudentAiController;
+use App\Http\Controllers\StudentAnalysisController;
+use App\Http\Controllers\StudentCombinationController;
+use App\Http\Controllers\StudentDashboardController;
+use App\Http\Controllers\StudentGoalController;
+use App\Http\Controllers\StudentHomeworkController;
+use App\Http\Controllers\StudentScoreController;
+use App\Http\Controllers\StudentTimetableController;
+use App\Http\Controllers\TeacherHomeworkNoticeController;
+use App\Http\Controllers\TeacherScoreController;
+use App\Http\Middleware\EnsureRole;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\NotificationReadAllController;
+use App\Http\Controllers\TeacherHomeroomAnnouncementController;
+use App\Http\Controllers\TeacherHomeroomAttendanceController;
+use App\Http\Controllers\TeacherHomeroomConductController;
+use App\Http\Controllers\TeacherHomeroomCommentController;
+use App\Http\Controllers\TeacherHomeroomController;
+use App\Http\Controllers\TeacherHomeroomExportController;
+use App\Http\Controllers\TeacherHomeroomLookupController;
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'create'])->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
+});
+
+Route::middleware('auth')->group(function () {
+    // Đổi mật khẩu tự nguyện: form nằm ở trang Cá nhân; GET /password/change chỉ chuyển hướng về đó.
+    Route::get('/password/change', [PasswordChangeController::class, 'edit'])->name('password.change');
+    Route::put('/password/change', [PasswordChangeController::class, 'update'])
+        ->middleware('throttle:6,1')
+        ->name('password.update');
+    Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::get('/', HomeController::class)->name('home');
+
+    // Trang Cá nhân của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/ca-nhan', ProfileController::class)->name('profile.show');
+
+    // Ảnh đại diện của mọi vai trò: chỉ xem, đổi, xóa ảnh của chính mình (không có id trên URL).
+    Route::get('/ca-nhan/anh-dai-dien', [ProfileAvatarController::class, 'show'])->name('profile.avatar.show');
+    Route::post('/ca-nhan/anh-dai-dien', [ProfileAvatarController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('profile.avatar.store');
+    Route::delete('/ca-nhan/anh-dai-dien', [ProfileAvatarController::class, 'destroy'])
+        ->middleware('throttle:20,1')
+        ->name('profile.avatar.destroy');
+
+    // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
+    Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
+        Route::post('/thong-bao/da-doc-tat-ca', NotificationReadAllController::class)
+        ->middleware('throttle:20,1')
+        ->name('notifications.read-all');
+    Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
+        ->middleware('throttle:60,1')
+        ->name('notifications.read')
+        ->whereNumber('announcement');
+
+    // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
+    Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.dashboard');
+
+    Route::get('/hoc-sinh/{student}/phan-tich', StudentAnalysisController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.analysis');
+
+    Route::get('/hoc-sinh/{student}/thoi-khoa-bieu', StudentTimetableController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.timetable');
+
+    Route::get('/hoc-sinh/{student}/bai-tap', StudentHomeworkController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.homework');
+
+    Route::get('/hoc-sinh/{student}/diem', StudentScoreController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.scores');
+
+    // Trợ lý AI: chỉ chính học sinh (xem lịch sử và gửi tin).
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:chat,student'])
+        ->prefix('/hoc-sinh/{student}/tro-ly-ai')
+        ->group(function () {
+            Route::get('/', [StudentAiController::class, 'index'])->name('student.ai');
+            Route::post('/', [StudentAiController::class, 'send'])
+                ->middleware('throttle:'.config('ai.limits.throttle_per_minute').',1')
+                ->name('student.ai.send');
+            Route::delete('/', [StudentAiController::class, 'destroyAll'])
+                ->middleware('throttle:20,1')
+                ->name('student.ai.destroy-all');
+            Route::delete('/{conversation}', [StudentAiController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.ai.destroy')
+                ->whereNumber('conversation');
+        });
+
+    // Mục tiêu học kỳ: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/muc-tieu', [StudentGoalController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.goals');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/muc-tieu')
+        ->group(function () {
+            Route::post('/', [StudentGoalController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.store');
+            Route::delete('/{goal}', [StudentGoalController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.goals.destroy')
+                ->whereNumber('goal');
+        });
+
+    // Tổ hợp xét tuyển: xem (học sinh, phụ huynh, admin) và ghi (chỉ chính học sinh).
+    Route::get('/hoc-sinh/{student}/to-hop', [StudentCombinationController::class, 'index'])
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.combinations');
+
+    Route::middleware([EnsureRole::allow(Role::Student), 'can:manage,student'])
+        ->prefix('/hoc-sinh/{student}/to-hop')
+        ->group(function () {
+            Route::post('/', [StudentCombinationController::class, 'store'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.store');
+            Route::delete('/{choice}', [StudentCombinationController::class, 'destroy'])
+                ->middleware('throttle:30,1')
+                ->name('student.combinations.destroy')
+                ->whereNumber('choice');
+        });
+
+    // Nhập điểm của giáo viên: vai trò (EnsureRole) rồi quyền trên từng phân công (can:view,assignment).
+    // Quyền từng ô điểm do ScoreEntryService kiểm bằng ScorePolicy; quyền công bố và thu hồi công bố
+    // do ScorePublishService kiểm bằng ScorePolicy.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/nhap-diem')
+        ->name('teacher.scores.')
+        ->controller(TeacherScoreController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::middleware('can:view,assignment')->group(function () {
+                Route::get('/{assignment}', 'show')->name('show')->whereNumber('assignment');
+                Route::post('/{assignment}/diem', 'store')
+                    ->middleware('throttle:120,1')
+                    ->name('store')
+                    ->whereNumber('assignment');
+                Route::delete('/{assignment}/diem/{score}', 'destroy')
+                    ->name('destroy')
+                    ->whereNumber(['assignment', 'score']);
+
+                Route::post('/{assignment}/cong-bo', 'publish')
+                    ->middleware('throttle:30,1')
+                    ->name('publish')
+                    ->whereNumber('assignment');
+                Route::get('/{assignment}/diem/{score}/thu-hoi', 'confirmUnpublish')
+                    ->name('unpublish.form')
+                    ->whereNumber(['assignment', 'score']);
+                Route::post('/{assignment}/diem/{score}/thu-hoi', 'unpublish')
+                    ->middleware('throttle:60,1')
+                    ->name('unpublish')
+                    ->whereNumber(['assignment', 'score']);
+            });
+        });
+
+    // Báo lịch bài tập và kiểm tra cho lớp: vai trò (EnsureRole); quyền tạo, sửa, xóa do
+    // HomeworkNoticeService kiểm bằng HomeworkPolicy (sửa và xóa chỉ chính giáo viên đã tạo).
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/bao-lich')
+        ->name('teacher.homework.')
+        ->controller(TeacherHomeworkNoticeController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')
+                ->middleware('throttle:30,1')
+                ->name('store');
+            Route::get('/{homework}/sua', 'edit')
+                ->name('edit')
+                ->whereNumber('homework');
+            Route::put('/{homework}', 'update')
+                ->middleware('throttle:30,1')
+                ->name('update')
+                ->whereNumber('homework');
+            Route::delete('/{homework}', 'destroy')
+                ->middleware('throttle:30,1')
+                ->name('destroy')
+                ->whereNumber('homework');
+        });
+
+    // Lớp chủ nhiệm: vai trò (EnsureRole) rồi quyền trên từng lớp (can:manageHomeroom,schoolClass).
+    // GVCN là quyền suy ra từ dữ liệu (classes.homeroom_teacher_id), không phải vai trò riêng.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{schoolClass}', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('show')
+                ->whereNumber('schoolClass');
+            Route::get('/{schoolClass}/bang-diem', 'scores')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('scores')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN viết nhận xét học bạ chung (AI chỉ gợi ý, không tự lưu): cùng hai lớp quyền; HomeroomCommentService kiểm lại khi lưu.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/nhan-xet')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomCommentController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('comments')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('comments.store')
+                ->whereNumber('schoolClass');
+            Route::post('/goi-y', 'suggest')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:6,1'])
+                ->name('comments.suggest')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN xuất bảng điểm lớp (CSV) và in phiếu điểm cá nhân: cùng hai lớp quyền; chỉ đọc, chỉ điểm đã công bố.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomExportController::class)
+        ->group(function () {
+            Route::get('/bang-diem/tai-csv', 'scoresCsv')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('scores.export')
+                ->whereNumber('schoolClass');
+            Route::get('/bang-diem/tai-xlsx', 'scoresXlsx')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('scores.export-xlsx')
+                ->whereNumber('schoolClass');
+            Route::get('/phieu-diem/{studentId}', 'reportCard')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('report-card')
+                ->whereNumber(['schoolClass', 'studentId']);
+        });
+
+    // GVCN gửi thông báo cho lớp chủ nhiệm: cùng hai lớp quyền; HomeroomAnnouncementService kiểm lại khi gửi.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/thong-bao')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomAnnouncementController::class)
+        ->group(function () {
+            Route::get('/', 'create')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('announce')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:10,1'])
+                ->name('announce.store')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN điểm danh theo ngày: cùng hai lớp quyền; AttendanceService kiểm lại quyền, ngày có tiết và thời hạn khi lưu.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/diem-danh')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomAttendanceController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('attendance')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('attendance.store')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN đánh giá rèn luyện cuối học kỳ: cùng hai lớp quyền; ConductRatingService kiểm lại quyền, khóa điểm và cờ chốt khi ghi.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/ren-luyen')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomConductController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('conduct')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('conduct.store')
+                ->whereNumber('schoolClass');
+            Route::post('/chot', 'publish')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('conduct.publish')
+                ->whereNumber('schoolClass');
+            Route::post('/bo-chot', 'unpublish')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('conduct.unpublish')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN tra cứu học sinh lớp chủ nhiệm (bộ lọc có cấu trúc; AI chỉ dịch câu hỏi thành bộ lọc): cùng hai lớp quyền; chỉ đọc.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/tra-cuu')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomLookupController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('lookup')
+                ->whereNumber('schoolClass');
+            Route::post('/hoi', 'ask')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:10,1'])
+                ->name('lookup.ask')
+                ->whereNumber('schoolClass');
+        });
+
+    // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
+    // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-ky')
+        ->name('admin.semesters.')
+        ->controller(SemesterController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+
+            Route::post('/{semester}/khoa', 'lock')
+                ->middleware(['can:lock,semester', 'throttle:20,1'])
+                ->name('lock')
+                ->whereNumber('semester');
+            Route::post('/{semester}/mo-khoa', 'unlock')
+                ->middleware(['can:unlock,semester', 'throttle:20,1'])
+                ->name('unlock')
+                ->whereNumber('semester');
+        });
+
+    // Bật và tắt Trợ lý AI của quản trị trường: vai trò (EnsureRole); quyền theo trường và nhật ký do AiToggleService.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/tro-ly-ai')
+        ->name('admin.ai.')
+        ->controller(AiSettingsController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'update')
+                ->middleware('throttle:20,1')
+                ->name('update');
+        });
+
+    // Nhập danh sách học sinh từ CSV (tải lên, xem trước, xác nhận và tải kết quả): vai trò (EnsureRole); quyền theo trường do controller.
+    Route::middleware(EnsureRole::allow(Role::Admin))
+        ->prefix('quan-tri/hoc-sinh/nhap-danh-sach')
+        ->name('admin.students.import.')
+        ->controller(StudentImportController::class)
+        ->group(function () {
+            Route::get('/', 'create')->name('create');
+            Route::post('/', 'store')
+                ->middleware('throttle:20,1')
+                ->name('store');
+            Route::get('/xem-truoc', 'preview')->name('preview');
+            Route::post('/xac-nhan', 'confirm')
+                ->middleware('throttle:5,1')
+                ->name('confirm');
+            Route::get('/ket-qua', 'result')->name('result');
+            Route::get('/ket-qua/tai-csv', 'download')->name('download');
+            Route::get('/mau', 'template')->name('template');
+        });
+});
+
+
+=== FILE: database\migrations\2026_10_09_000002_create_academic_structure_tables.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('academic_years', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('name', 20); // ví dụ 2025-2026
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->boolean('is_current')->default(false);
+            $table->timestamps();
+
+            $table->unique(['school_id', 'name']);
+        });
+
+        Schema::create('semesters', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('number'); // 1 hoặc 2
+            $table->date('start_date');
+            $table->date('end_date');
+            $table->timestamp('grades_locked_at')->nullable(); // có giá trị = đã khóa điểm, admin mở khóa
+            $table->timestamps();
+
+            $table->unique(['academic_year_id', 'number']);
+        });
+
+        // Model của bảng này đặt tên SchoolClass
+        Schema::create('classes', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
+            $table->string('name', 20); // 10A1
+            $table->unsignedTinyInteger('grade_level'); // 10, 11, 12
+            $table->foreignId('homeroom_teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['academic_year_id', 'name']);
+            $table->index(['school_id', 'grade_level']);
+        });
+
+        // Lịch sử xếp lớp. Lưu ý: academic_year_id phải khớp năm học của lớp,
+        // việc này kiểm tra bằng code và test, không ràng buộc ở CSDL.
+        Schema::create('class_students', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
+            $table->date('joined_at')->nullable();
+            $table->date('left_at')->nullable();
+            $table->timestamps();
+
+            // Mỗi học sinh chỉ thuộc 1 lớp trong 1 năm học
+            $table->unique(['student_id', 'academic_year_id']);
+            $table->index('class_id');
+        });
+
+        Schema::create('subjects', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->string('code', 20);
+            $table->string('name', 100);
+            $table->string('type', 20)->default('score'); // score = tính điểm | comment = nhận xét Đạt/Chưa đạt
+            $table->boolean('is_elective')->default(false);
+            $table->timestamps();
+
+            $table->unique(['school_id', 'code']);
+        });
+
+        // Môn học ở khối nào, bao nhiêu tiết cả năm (dùng để tính số cột điểm TX)
+        Schema::create('subject_levels', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('subject_id')->constrained()->cascadeOnDelete();
+            $table->unsignedTinyInteger('grade_level');
+            $table->unsignedSmallInteger('periods_per_year');
+            $table->timestamps();
+
+            $table->unique(['subject_id', 'grade_level']);
+        });
+
+        // Môn lựa chọn theo từng học sinh
+        Schema::create('student_subjects', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('academic_year_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['student_id', 'subject_id', 'academic_year_id'], 'student_subjects_unique');
+        });
+
+        // Giáo viên nào dạy môn nào ở lớp nào (quyền nhập điểm dựa vào bảng này, kiểm tra ở Policy)
+        Schema::create('teaching_assignments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('class_id')->constrained('classes')->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['class_id', 'subject_id'], 'teaching_assignments_class_subject_unique');
+            $table->index('teacher_id');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('teaching_assignments');
+        Schema::dropIfExists('student_subjects');
+        Schema::dropIfExists('subject_levels');
+        Schema::dropIfExists('subjects');
+        Schema::dropIfExists('class_students');
+        Schema::dropIfExists('classes');
+        Schema::dropIfExists('semesters');
+        Schema::dropIfExists('academic_years');
+    }
+};
+
+
+=== FILE: database\migrations\2026_10_09_000003_create_score_tables.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // Chỉ lưu điểm gốc. ĐTB tính khi cần, không lưu.
+        Schema::create('scores', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('semester_id')->constrained()->restrictOnDelete();
+            $table->string('type', 5);                       // TX | GK | CK
+            $table->unsignedTinyInteger('seq')->default(1);  // thứ tự lần TX; GK và CK luôn là 1
+            $table->decimal('value', 4, 2);                  // tuyệt đối không dùng float
+            $table->date('score_date');
+            $table->string('status', 12)->default('draft');  // draft | published
+            $table->timestamp('published_at')->nullable();
+            $table->foreignId('entered_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['student_id', 'subject_id', 'semester_id', 'type', 'seq'], 'scores_unique_slot');
+            $table->index(['student_id', 'semester_id', 'status']);
+            $table->index(['subject_id', 'semester_id']);
+        });
+
+        // Ràng buộc 0 đến 10 (cần MariaDB 10.2.1 trở lên, XAMPP hiện tại là 10.4.32)
+        DB::statement('ALTER TABLE scores ADD CONSTRAINT scores_value_range CHECK (`value` >= 0 AND `value` <= 10)');
+
+        // Môn nhận xét: Đạt / Chưa đạt
+        Schema::create('comment_results', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('semester_id')->constrained()->restrictOnDelete();
+            $table->string('result', 12);                    // pass | fail
+            $table->string('status', 12)->default('draft');  // draft | published
+            $table->foreignId('entered_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['student_id', 'subject_id', 'semester_id'], 'comment_results_unique_slot');
+        });
+
+        // Lịch sử sửa điểm. Giữ lại cả khi điểm bị xóa (score_id về NULL).
+        Schema::create('score_audit_logs', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('score_id')->nullable()->constrained('scores')->nullOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('subject_id')->constrained()->restrictOnDelete();
+            $table->foreignId('semester_id')->constrained()->restrictOnDelete();
+            $table->string('action', 20); // created | updated | published | unpublished | deleted
+            $table->decimal('old_value', 4, 2)->nullable();
+            $table->decimal('new_value', 4, 2)->nullable();
+            $table->string('old_status', 12)->nullable();
+            $table->string('new_status', 12)->nullable();
+            $table->foreignId('changed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('reason', 255)->nullable();
+            $table->timestamp('created_at')->useCurrent();
+
+            $table->index(['student_id', 'semester_id']);
+        });
+
+        // Tùy chọn: xếp loại học tập / rèn luyện của học kỳ
+        Schema::create('term_results', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained()->restrictOnDelete();
+            $table->foreignId('student_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('semester_id')->constrained()->restrictOnDelete();
+            $table->string('academic_rating', 20)->nullable();
+            $table->string('conduct_rating', 20)->nullable();
+            $table->string('status', 12)->default('draft'); // draft | published
+            $table->timestamps();
+
+            $table->unique(['student_id', 'semester_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('term_results');
+        Schema::dropIfExists('score_audit_logs');
+        Schema::dropIfExists('comment_results');
+        Schema::dropIfExists('scores');
+    }
+};
+
+
+=== FILE: resources\views\teacher\scores\sheet.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Bảng điểm '.$sheet->assignment->schoolClass->name.' · '.$sheet->assignment->subject->name)
+
+@section('content')
+@php
+    $assignment = $sheet->assignment;
+    $class = $assignment->schoolClass;
+    $subject = $assignment->subject;
+    $editable = $sheet->isEditable();
+    $draftCount = $editable ? $sheet->draftCount() : 0;
+
+    // Điểm hiển thị dấu phẩy, bỏ số 0 thừa: "8.00" -> "8", "8.50" -> "8,5".
+    $fmt = static fn (?string $value): string => $value === null
+        ? ''
+        : rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',');
+
+    $columns = [];
+    if ($sheet->scorable) {
+        for ($i = 1; $i <= $sheet->regularColumns; $i++) {
+            $columns[] = ['type' => \App\Enums\ScoreType::Regular, 'seq' => $i, 'label' => 'TX'.$i];
+        }
+        $columns[] = ['type' => \App\Enums\ScoreType::Midterm, 'seq' => 1, 'label' => 'GK'];
+        $columns[] = ['type' => \App\Enums\ScoreType::Final, 'seq' => 1, 'label' => 'CK'];
+    }
+
+    // Số ô trống mỗi cột, tính trên cả lớp (không đổi theo ô tìm kiếm).
+    $emptyCounts = [];
+    foreach ($columns as $col) {
+        $emptyCounts[$col['label']] = $sheet->students
+            ->filter(fn ($student) => $sheet->score($student->id, $col['type'], $col['seq']) === null)
+            ->count();
+    }
+
+    // Tìm theo tên hoặc mã, không phân biệt hoa thường và dấu. Lọc ở máy chủ nên không cần JavaScript.
+    $query = request()->query('q');
+    $query = is_string($query) ? trim($query) : '';
+    $normalize = static fn (string $text): string => mb_strtolower(\Illuminate\Support\Str::ascii($text));
+    $rows = $query === ''
+        ? $sheet->students
+        : $sheet->students->filter(
+            fn ($student) => str_contains($normalize($student->student_code.' '.$student->full_name), $normalize($query))
+        );
+@endphp
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-top-bar">
+    <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">&larr; Danh sách lớp và môn</a>
+    <span class="tch-meta-pill">Sổ điểm điện tử · Môn <strong>{{ $subject->name }}</strong></span>
+  </div>
+
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
+      <div>
+        <h1 class="h3 fw-bold mb-1">Lớp {{ $class->name }} · {{ $subject->name }}</h1>
+        <div class="tch-meta-list">
+          <span class="tch-meta-pill">Học kỳ <strong>{{ $sheet->semester->number }}</strong></span>
+          <span class="tch-meta-pill">Sĩ số <strong>{{ $sheet->students->count() }}</strong> học sinh</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+      <ul class="nav nav-pills gap-1 mb-0">
+        @foreach ($semesters as $item)
+          <li class="nav-item">
+            <a class="nav-link @if ($item->id === $sheet->semester->id) active @endif"
+               href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $item->id]) }}"
+               @if ($item->id === $sheet->semester->id) aria-current="page" @endif>
+              Học kỳ {{ $item->number }}@if ($item->isLocked()) (đã khóa)@endif
+            </a>
+          </li>
+        @endforeach
+      </ul>
+    </nav>
+  </div>
+</div>
+
+@if (! $sheet->scorable)
+  <div class="alert alert-info tch-alert" role="status">
+    Môn này không nhập điểm số (môn nhận xét hoặc không có ở khối {{ $class->grade_level }}).
+  </div>
+@elseif ($sheet->semester->isLocked())
+  <div class="alert alert-warning tch-alert" role="status">
+    Học kỳ này đã khóa điểm, bạn chỉ xem được, không sửa được.
+  </div>
+@else
+  <div class="tch-hint" role="note">
+    <div>
+      <p class="mb-1">
+        Nhập điểm từ <strong>0 đến 10</strong>, tối đa 1 chữ số thập phân (ví dụ <strong>8,5</strong>), rồi bấm <strong>"Lưu"</strong> hoặc phím <span class="tch-kbd">Enter</span>. Dùng phím <span class="tch-kbd">Tab</span> để chuyển nhanh.
+      </p>
+      <p class="mb-0">
+        Ô có biểu tượng
+        <svg class="score-lock" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
+        <strong>khóa</strong> là điểm đã công bố, chỉ xem. Chỉ sửa và xóa được điểm nháp; muốn sửa điểm đã công bố, bấm <strong>Thu hồi</strong> (cần nêu lý do), sửa rồi công bố lại.
+      </p>
+    </div>
+
+    <div class="tch-legend" aria-label="Chú giải trạng thái ô điểm">
+      <span class="tch-legend-item">
+        <span class="tch-legend-swatch tch-legend-empty" aria-hidden="true">—</span>
+        <span>Chưa nhập</span>
+      </span>
+      <span class="tch-legend-item">
+        <span class="tch-legend-swatch tch-legend-draft" aria-hidden="true">8,5</span>
+        <span>Điểm nháp</span>
+      </span>
+      <span class="tch-legend-item">
+        <span class="tch-legend-swatch tch-legend-locked" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 16 16" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
+        </span>
+        <span>Đã công bố</span>
+      </span>
+    </div>
+  </div>
+
+  @if ($draftCount > 0)
+    <form class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}" data-draft-form>
+      @csrf
+      <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
+      <p class="mb-0">Có <strong data-draft-count>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
+      <button class="btn btn-primary" type="submit" data-draft-button>Công bố {{ $draftCount }} điểm nháp</button>
+    </form>
+  @else
+    <div class="tch-card d-none mb-3" data-draft-reload role="note">
+      Vừa có điểm nháp mới. <a href="{{ request()->fullUrl() }}">Tải lại trang</a> để hiện nút công bố.
+    </div>
+  @endif
+@endif
+
+@if ($sheet->students->isEmpty())
+  <div class="tch-card text-center py-5"><p class="mb-0 text-secondary">Lớp này chưa có học sinh trong học kỳ này.</p></div>
+@elseif (! $sheet->scorable)
+  {{-- Không có cột điểm để hiển thị --}}
+@else
+  <form class="tch-search" method="GET" action="{{ route('teacher.scores.show', $assignment) }}" role="search">
+    <input type="hidden" name="semester" value="{{ $sheet->semester->id }}">
+    <label class="visually-hidden" for="q">Tìm học sinh theo tên hoặc mã</label>
+    <input class="form-control" id="q" type="search" name="q" value="{{ $query }}" maxlength="100" placeholder="Tìm theo tên hoặc mã học sinh">
+    <button class="btn btn-outline-primary" type="submit">Tìm</button>
+    @if ($query !== '')
+      <a class="btn btn-outline-secondary" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Bỏ lọc</a>
+      <span class="tch-search-result" role="status">Tìm thấy {{ $rows->count() }} trên {{ $sheet->students->count() }} học sinh.</span>
+    @endif
+  </form>
+
+  @if ($editable)
+    <p class="tch-save-status" data-score-status role="status" aria-live="polite"></p>
+  @endif
+
+  <div class="tch-card tch-card-flush">
+    <div class="table-responsive">
+      <table class="table table-hover score-table mb-0" @if ($editable) data-score-table @endif
+             aria-label="Bảng điểm lớp {{ $class->name }} môn {{ $subject->name }} học kỳ {{ $sheet->semester->number }}">
+        <thead>
+          <tr>
+            <th scope="col" class="text-start">Học sinh</th>
+            @foreach ($columns as $col)
+              <th scope="col" data-col="{{ $col['label'] }}" title="Điểm {{ $col['type']->label() }}">
+                <div class="score-col-header">
+                  <span class="score-col-badge">{{ $col['label'] }}</span>
+                  <span class="score-empty-count">{{ $emptyCounts[$col['label']] > 0 ? $emptyCounts[$col['label']].' ô trống' : 'Đã đủ' }}</span>
+                </div>
+              </th>
+            @endforeach
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($rows as $student)
+            <tr>
+              <th scope="row">
+                <div class="score-student-wrap">
+                  <span class="score-code">{{ $student->student_code }}</span>
+                  <span class="score-name">{{ $student->full_name }}</span>
+                </div>
+              </th>
+
+              @foreach ($columns as $col)
+                @php
+                    $score = $sheet->score($student->id, $col['type'], $col['seq']);
+                    $isDraft = $score === null || $score->status === \App\Enums\ScoreStatus::Draft;
+                    $cellName = 'điểm '.$col['type']->label().($col['type'] === \App\Enums\ScoreType::Regular ? ' '.$col['seq'] : '').' của '.$student->full_name;
+                @endphp
+                <td>
+                  @if ($editable && $isDraft)
+                    <div class="score-cell">
+                      <div class="score-capsule">
+                        <form class="score-form" method="POST" action="{{ route('teacher.scores.store', $assignment) }}">
+                          @csrf
+                          <input type="hidden" name="student_id" value="{{ $student->id }}">
+                          <input type="hidden" name="subject_id" value="{{ $subject->id }}">
+                          <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
+                          <input type="hidden" name="type" value="{{ $col['type']->value }}">
+                          <input type="hidden" name="seq" value="{{ $col['seq'] }}">
+                          <input class="form-control form-control-sm score-input" type="text" inputmode="decimal"
+                                 autocomplete="off" name="value" value="{{ $fmt($score?->value) }}"
+                                 placeholder="—" aria-label="Nhập {{ $cellName }}">
+                          <button class="btn btn-sm btn-outline-primary score-save-btn" type="submit" aria-label="Lưu {{ $cellName }}">Lưu</button>
+                        </form>
+
+                        @if ($score)
+                          <form class="score-form" method="POST" action="{{ route('teacher.scores.destroy', [$assignment, $score]) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-sm score-delete" type="submit" aria-label="Xóa {{ $cellName }}">Xóa</button>
+                          </form>
+                        @endif
+                      </div>
+                    </div>
+                  @elseif ($score)
+                    <div class="score-cell">
+                      <span class="score-locked">
+                        {{ $fmt($score->value) }}
+                        @if ($score->status === \App\Enums\ScoreStatus::Published)
+                          <svg class="score-lock" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
+                        @endif
+                        <span class="visually-hidden">({{ $score->status->label() }})</span>
+                      </span>
+                      @if ($editable && $score->status === \App\Enums\ScoreStatus::Published)
+                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('teacher.scores.unpublish.form', [$assignment, $score]) }}" aria-label="Thu hồi công bố {{ $cellName }}">Thu hồi</a>
+                      @endif
+                    </div>
+                  @else
+                    <div class="score-cell"><span class="score-empty-readonly" aria-label="Chưa có điểm">–</span></div>
+                  @endif
+                </td>
+              @endforeach
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+@endif
+
+@if ($editable)
+  @push('scripts')
+    <script src="{{ asset('js/score-sheet.js') }}"></script>
+  @endpush
+@endif
+@endsection
+
+=== FILE: tests\Feature\Homeroom\HomeroomAccessTest.php
+<?php
+
+namespace Tests\Feature\Homeroom;
+
+use App\Models\AcademicYear;
+use App\Models\ClassStudent;
+use App\Models\School;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\User;
+use App\Services\Homeroom\HomeroomClassService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
+use Tests\TestCase;
+
+class HomeroomAccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private School $school;
+
+    private AcademicYear $year;
+
+    private User $teacherUser;
+
+    private Teacher $teacher;
+
+    private SchoolClass $class;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->school = School::factory()->create();
+        $this->year = $this->academicYear('2026-2027', true);
+        [$this->teacherUser, $this->teacher] = $this->teacher('GV001');
+        $this->class = $this->classNamed('12A1', $this->year, $this->teacher);
+    }
+
+    private function academicYear(string $name, bool $current): AcademicYear
+    {
+        $start = (int) substr($name, 0, 4);
+
+        return AcademicYear::forceCreate([
+            'school_id' => $this->school->id,
+            'name' => $name,
+            'start_date' => $start.'-09-05',
+            'end_date' => ($start + 1).'-05-31',
+            'is_current' => $current,
+        ]);
+    }
+
+    /** @return array{0: User, 1: Teacher} */
+    private function teacher(string $code): array
+    {
+        $user = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+
+        $teacher = Teacher::create([
+            'school_id' => $this->school->id,
+            'user_id' => $user->id,
+            'teacher_code' => $code,
+            'full_name' => "Giao vien {$code}",
+        ]);
+
+        return [$user, $teacher];
+    }
+
+    private function classNamed(string $name, AcademicYear $year, ?Teacher $homeroom): SchoolClass
+    {
+        return SchoolClass::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $year->id,
+            'name' => $name,
+            'grade_level' => 12,
+            'homeroom_teacher_id' => $homeroom?->id,
+        ]);
+    }
+
+    private function studentIn(SchoolClass $class, string $code, ?string $leftAt = null): Student
+    {
+        $student = Student::create([
+            'school_id' => $this->school->id,
+            'student_code' => $code,
+            'full_name' => "Hoc sinh {$code}",
+            'date_of_birth' => '2009-01-01',
+        ]);
+
+        ClassStudent::create([
+            'class_id' => $class->id,
+            'student_id' => $student->id,
+            'academic_year_id' => $class->academic_year_id,
+            'left_at' => $leftAt,
+        ]);
+
+        return $student;
+    }
+
+    private function allows(User $user, SchoolClass $class): bool
+    {
+        return Gate::forUser($user)->allows('manageHomeroom', $class);
+    }
+
+    public function test_chi_giao_vien_chu_nhiem_cua_lop_duoc_phep(): void
+    {
+        [$other] = $this->teacher('GV002');
+
+        $this->assertTrue($this->allows($this->teacherUser, $this->class));
+        $this->assertFalse($this->allows($other, $this->class));
+
+        foreach (['admin', 'student', 'guardian'] as $state) {
+            $user = User::factory()->passwordChanged()->{$state}()->create(['school_id' => $this->school->id]);
+            $this->assertFalse($this->allows($user, $this->class), $state);
+        }
+    }
+
+    public function test_lop_cua_nam_hoc_cu_va_lop_chua_co_chu_nhiem_bi_tu_choi(): void
+    {
+        $old = $this->classNamed('11A1', $this->academicYear('2025-2026', false), $this->teacher);
+        $none = $this->classNamed('12A2', $this->year, null);
+
+        $this->assertFalse($this->allows($this->teacherUser, $old));
+        $this->assertFalse($this->allows($this->teacherUser, $none));
+    }
+
+    public function test_khac_truong_bi_tu_choi(): void
+    {
+        $this->teacherUser->forceFill(['school_id' => School::factory()->create()->id])->save();
+
+        $this->assertFalse($this->allows($this->teacherUser, $this->class));
+    }
+
+    public function test_danh_sach_lop_chu_nhiem_chi_gom_nam_hoc_hien_tai(): void
+    {
+        $this->classNamed('11A1', $this->academicYear('2025-2026', false), $this->teacher);
+        [$other] = $this->teacher('GV002');
+        $service = new HomeroomClassService();
+
+        $this->assertSame([$this->class->id], $service->classesFor($this->teacherUser)->modelKeys());
+        $this->assertSame([], $service->classesFor($other)->modelKeys());
+    }
+
+    public function test_danh_sach_hoc_sinh_theo_ma_va_bo_em_da_roi_lop(): void
+    {
+        $second = $this->studentIn($this->class, 'HS002');
+        $first = $this->studentIn($this->class, 'HS001');
+        $this->studentIn($this->class, 'HS003', '2026-10-01');
+
+        $this->assertSame(
+            [$first->id, $second->id],
+            (new HomeroomClassService())->studentsOf($this->class)->modelKeys(),
+        );
+    }
+}
+
+
+=== FACTORIES: SchoolFactory.php, UserFactory.php

@@ -231,6 +231,17 @@ Làm đúng 5 ý đề xuất ở GVCN.md mục 2, ba chỗ khác:
 Trang teacher.homeroom.conduct: nav-pills học kỳ, bảng cả lớp (ô chọn mức Tốt/Khá/Đạt/Chưa đạt + ghi chú), nút Lưu, cột Cả năm khi đủ 2 học kỳ,
 mục Chốt/Bỏ chốt (đang chốt hoặc học kỳ khóa điểm thì chỉ xem). Học sinh, phụ huynh chỉ thấy khi đã chốt (làm ở E3).
 
+--- Lớp chủ nhiệm (nhóm G2: tra cứu lớp) --- Trạng thái: Xong (19/12/2026)
+Trang teacher.homeroom.lookup: ô "Hỏi bằng câu thường" (AI dịch thành bộ lọc), bộ lọc tay (môn + dưới/từ + điểm, kết quả học tập, rèn luyện, môn dưới mức đạt, giảm điểm), bảng kết quả. Dùng được khi tắt JS.
+
+--- Giáo viên bộ môn (phần chung) --- Trạng thái: Đã duyệt (người dùng giao AI tự quyết, 19/12/2026)
+Chi tiết ở docs\GIAO_VIEN_CHUNG.md. Tóm tắt giao diện:
+ - Không thêm mục menu mới. Ở trang Nhập điểm, mỗi phân công (lớp, môn) có thêm các nút "Thống kê", "Gửi thông báo", "Xuất CSV", "Nhận xét môn".
+ - Thống kê môn (một trang): nav-pills học kỳ; 3 thẻ (ĐTB môn, số học sinh có điểm, số học sinh dưới 5,0); phân bố điểm 5 khoảng bằng thanh Bootstrap progress có nhãn chữ và số lượng; so sánh ĐTB HK1 với HK2; bảng "Học sinh dưới 5,0" (tên, ĐTB, huy hiệu chữ "Dưới 5,0"); bảng cảnh báo sớm của môn.
+ - Gửi thông báo: form tiêu đề + nội dung, gửi học sinh VÀ phụ huynh của lớp mình dạy, hiện rõ số người nhận trước khi gửi.
+ - Nhận xét môn: bảng cả lớp, ô nhập, nút "Gợi ý" (AI) giống trang Nhận xét học bạ.
+ - Giữ nguyên: xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
+
 ==================================================
 QUẢN TRỊ
 ==================================================

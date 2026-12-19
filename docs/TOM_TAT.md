@@ -1,5 +1,5 @@
 ﻿# TÓM TẮT DỰ ÁN (đọc file này là đủ, KHÔNG đọc file nào khác trừ khi người dùng bảo)
-Cập nhật: lần 4 ngày 13/12/2026, sau commit "Tro ly AI nhom 2" ở 917f316. Nếu git log có commit mới hơn thì bản này đã cũ.
+Cập nhật: lần 5 ngày 19/12/2026, sau nhóm G2 của GVCN (ghi mã git log -1 --format=%h vào đây sau khi commit). Nếu git log có commit mới hơn thì bản này đã cũ.
 
 ## Dự án
 Hệ thống quản lý và phân tích học tập THPT, làm một mình. Laravel 12, Blade, Chart.js (CDN), Bootstrap 5.3.3 (CDN) cho giáo viên và admin. XAMPP ở E:\Code\App\Xampp, dự án ở E:\Code\Code\hoc-tap-thpt, gõ lệnh bằng PowerShell. 4 vai trò: admin, giáo viên, học sinh, phụ huynh. Chỉ có dữ liệu mẫu (trường THPT ABC, 450 học sinh).
@@ -15,7 +15,10 @@ Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố đi
 - `HomeworkSeeder` đã viết lại: 8 mục mỗi lớp (4 sắp tới, 4 đã qua), có loại và tiết, không tạo `homework_statuses`.
 - Giao diện hai trang này mới ở mức dùng được, chưa duyệt (xem docs\GIAO_DIEN.txt).
 
+### GVCN: XONG toàn bộ phần riêng (A đến G, test ok). Chi tiết ở docs\GVCN.md.
+
 ### Việc kế tiếp
+- Phần CHUNG cho giáo viên (thống kê môn + lọc dưới 5,0, thông báo, xuất CSV, AI nhận xét môn): thiết kế đã chốt ở docs\GIAO_VIEN_CHUNG.md, bắt đầu từ bước H1. Chạy docs\tao-code-gv-chung.ps1 rồi gửi docs\GV_CHUNG_CODE.txt.
 - Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
 - Nghiệm thu tay Thẻ 11 (score-sheet.js, chế độ tối, ba vai trò ở máy tính và điện thoại).
 - Việc tách riêng trong docs\GIAO_DIEN.txt (dữ liệu mẫu năm 2024-2025, test tắt JavaScript, bộ lọc năm học).

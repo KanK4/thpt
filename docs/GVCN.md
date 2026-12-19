@@ -1,5 +1,5 @@
 GIÁO VIÊN CHỦ NHIỆM (GVCN) - TÀI LIỆU RIÊNG
-Cập nhật: lần 3 ngày 18/12/2026. Trạng thái: nhóm A, B, C, D, E xong (E3: học sinh, phụ huynh xem rèn luyện đã chốt ở Tổng quan). Còn F, G và phần chung cho giáo viên.
+Cập nhật: lần 4 ngày 19/12/2026. Trạng thái: PHẦN RIÊNG GVCN XONG (A đến G; G1 nhận xét học bạ, G2 tra cứu lớp). Còn phần chung cho giáo viên: xem docs\GIAO_VIEN_CHUNG.md.
 Đọc cùng docs\TOM_TAT.md (quy tắc làm việc) và docs\GIAO_DIEN.txt (quy trình giao diện). Nếu có commit mới hơn thì bản này đã cũ.
 
 
@@ -40,9 +40,9 @@ E. Đánh giá kết quả rèn luyện cuối học kỳ theo 4 mức (mục 5)
 
 F. Xuất bảng điểm tổng hợp cả lớp và phiếu điểm cá nhân (mục 6). Bảng mới: không.
 
-G. AI gợi ý nhận xét học bạ chung, tra cứu bằng ngôn ngữ tự nhiên trên dữ liệu lớp chủ nhiệm (mục 7). Bảng mới: có thể cần bảng nhận xét.
+G (XONG). AI gợi ý nhận xét học bạ chung (G1, bảng homeroom_comments) và tra cứu lớp bằng ngôn ngữ tự nhiên (G2: AI chỉ dịch câu hỏi thành bộ lọc có cấu trúc, không sinh SQL). Trang: teacher.homeroom.comments, teacher.homeroom.lookup.
 
-2.2. Chung cho giáo viên (GVCN và GV bộ môn) - xem mục 3
+2.2. Chung cho giáo viên (GVCN và GV bộ môn) - xem mục 3 và docs\GIAO_VIEN_CHUNG.md (đã chốt thiết kế 19/12/2026)
 
 A. Thống kê môn mình dạy (đề xuất, chờ duyệt).
 B. Lọc học sinh dưới 5,0 ở môn mình dạy (đề xuất, chờ duyệt).
@@ -152,8 +152,7 @@ Cảnh báo "điểm giảm đột ngột so với tháng trước" trong đề 
 Thời hạn sửa điểm danh 7 ngày và cờ chốt đánh giá rèn luyện là lựa chọn thiết kế của AI, chờ duyệt khi làm nhóm D, E.
 
 
-9. CẦN XEM TRƯỚC KHI LÀM (xin người dùng một lượt)
-ghi G xong (G1 nhận xét học bạ, G2 tra cứu), phần riêng GVCN hoàn tất.
+9. (ĐÃ XONG, giữ để tham chiếu) CẦN XEM TRƯỚC KHI LÀM
 - Chạy powershell -ExecutionPolicy Bypass -File docs\tao-code-gvcn.ps1, gửi docs\GVCN_CODE.txt.
 - Hai thứ script không gộp được: danh sách migration (đã nằm trong file gộp nếu có) và việc GV001 có chủ nhiệm lớp nào không. Cột GVCN trong bảng classes phải xem tên thật (suy từ StudentPolicy thì đã có khái niệm chủ nhiệm). Nếu GV001 chưa chủ nhiệm lớp nào thì thêm vào seeder.
 - Cuối mỗi nhóm: php artisan test, chạy lệnh gộp, git add đúng file, commit không dấu, cập nhật dòng "Cập nhật" và mục "Trạng thái" ở TOM_TAT.md (và mục này).
