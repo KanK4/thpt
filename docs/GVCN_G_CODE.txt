@@ -1,0 +1,364 @@
+﻿=== FILE: app\Services\Analysis\InsightDetector.php
+<?php
+
+namespace App\Services\Analysis;
+
+use App\Enums\InsightKind;
+use App\Services\Dashboard\SemesterReport;
+use App\Services\Dashboard\SubjectAverage;
+use LogicException;
+
+/**
+ * Tìm những môn cần quan tâm trong một học kỳ, từ kết quả của StudentReportService
+ * (chỉ điểm đã công bố). Lớp thuần: không đụng CSDL, không kiểm quyền.
+ * Ngưỡng đọc từ config('grading.analysis'); so sánh bằng số nguyên theo phần mười.
+ * Mỗi môn tối đa một điều cần quan tâm, theo thứ tự ưu tiên: dưới mức đạt, giảm điểm, gần mức đạt.
+ */
+final class InsightDetector
+{
+    private readonly int $declineTenths;
+
+    private readonly int $passTenths;
+
+    private readonly int $marginTenths;
+
+    /** @param array<string, mixed> $config nội dung config('grading.analysis') */
+    public function __construct(array $config)
+    {
+        $this->declineTenths = self::tenths($config['decline_threshold'] ?? null, 'decline_threshold');
+        $this->passTenths = self::tenths($config['pass_score'] ?? null, 'pass_score');
+        $this->marginTenths = self::tenths($config['near_pass_margin'] ?? null, 'near_pass_margin');
+    }
+
+    public static function fromConfig(): self
+    {
+        return new self(config('grading.analysis'));
+    }
+
+    /**
+     * @param SemesterReport|null $previous kỳ liền trước có điểm (null nếu không có)
+     * @return list<Insight> môn nặng nhất trước, cùng mức thì theo tên môn
+     */
+    public function detect(SemesterReport $current, ?SemesterReport $previous = null): array
+    {
+        $before = [];
+        foreach ($previous?->subjects ?? [] as $subject) {
+            $before[$subject->subjectId] = $subject;
+        }
+
+        $insights = [];
+
+        foreach ($current->subjects as $subject) {
+            $old = $before[$subject->subjectId] ?? null;
+            $kind = $this->classify($subject, $old);
+
+            if ($kind === null) {
+                continue;
+            }
+
+            $insights[] = new Insight(
+                $kind,
+                $subject->subjectId,
+                $subject->subjectName,
+                $subject->average,
+                $old?->average,
+                $subject->provisional || ($kind === InsightKind::Declined && ($old?->provisional ?? false)),
+            );
+        }
+
+        usort(
+            $insights,
+            fn (Insight $a, Insight $b): int => [$a->kind->priority(), $a->subjectName] <=> [$b->kind->priority(), $b->subjectName],
+        );
+
+        return $insights;
+    }
+
+    private function classify(SubjectAverage $subject, ?SubjectAverage $old): ?InsightKind
+    {
+        $now = self::tenths($subject->average, 'average');
+
+        if ($now < $this->passTenths) {
+            return InsightKind::BelowPass;
+        }
+
+        if ($old !== null && self::tenths($old->average, 'average') - $now >= $this->declineTenths) {
+            return InsightKind::Declined;
+        }
+
+        if ($now < $this->passTenths + $this->marginTenths) {
+            return InsightKind::NearPass;
+        }
+
+        return null;
+    }
+
+    /** Đổi chuỗi một chữ số thập phân ("0.5", "5.0", "8.3") sang số phần mười (5, 50, 83). */
+    private static function tenths(mixed $value, string $name): int
+    {
+        if (! is_string($value) || ! preg_match('/^\d+\.\d$/', $value)) {
+            throw new LogicException("Giá trị \"{$name}\" phải là chuỗi có đúng 1 chữ số thập phân (config/grading.php, mục analysis).");
+        }
+
+        return (int) str_replace('.', '', $value);
+    }
+}
+
+=== FILE: app\Services\Analysis\Insight.php
+<?php
+
+namespace App\Services\Analysis;
+
+use App\Enums\InsightKind;
+
+/** Một điều cần quan tâm về một môn trong một học kỳ (chỉ dựa trên điểm đã công bố). */
+final readonly class Insight
+{
+    /**
+     * @param string $average ĐTB môn kỳ đang xem, ví dụ "4.8"
+     * @param string|null $previousAverage ĐTB môn kỳ liền trước nếu có
+     * @param bool $provisional true nếu số liệu dùng để kết luận còn là tạm tính
+     */
+    public function __construct(
+        public InsightKind $kind,
+        public int $subjectId,
+        public string $subjectName,
+        public string $average,
+        public ?string $previousAverage,
+        public bool $provisional,
+    ) {}
+
+    /** Lời nhắn nhẹ nhàng cho học sinh và phụ huynh (số thập phân dùng dấu phẩy). */
+    public function message(): string
+    {
+        $average = self::vn($this->average);
+
+        $text = match ($this->kind) {
+            InsightKind::BelowPass => "{$this->subjectName}: điểm trung bình {$average} đang dưới mức đạt, nên ưu tiên ôn lại môn này.",
+            InsightKind::Declined => "{$this->subjectName}: điểm trung bình giảm {$this->declineAmount()} so với học kỳ trước ({$this->previousVn()} xuống {$average}).",
+            InsightKind::NearPass => "{$this->subjectName}: điểm trung bình {$average} đang gần mức đạt, cần giữ vững.",
+        };
+
+        return $this->provisional ? $text.' (tạm tính)' : $text;
+    }
+
+    private function declineAmount(): string
+    {
+        $diff = self::tenths((string) $this->previousAverage) - self::tenths($this->average);
+
+        return sprintf('%d,%d', intdiv($diff, 10), $diff % 10);
+    }
+
+    private function previousVn(): string
+    {
+        return self::vn((string) $this->previousAverage);
+    }
+
+    private static function vn(string $number): string
+    {
+        return str_replace('.', ',', $number);
+    }
+
+    /** ĐTB luôn có dạng "8.3" (GradeCalculator), nên bỏ dấu chấm là ra số phần mười. */
+    private static function tenths(string $average): int
+    {
+        return (int) str_replace('.', '', $average);
+    }
+}
+
+=== FILE: app\Models\Student.php
+<?php
+
+namespace App\Models;
+
+use App\Enums\StudentStatus;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Student extends Model
+{
+    use HasFactory;
+
+    // Học sinh chỉ được tự sửa SĐT và ảnh: giới hạn này đặt ở FormRequest/Policy, không ở Model.
+    protected $fillable = [
+        'school_id',
+        'user_id',
+        'parent_user_id',
+        'student_code',
+        'full_name',
+        'date_of_birth',
+        'gender',
+        'phone',
+        'avatar_path',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth' => 'date',
+            'status' => StudentStatus::class,
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function parentUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'parent_user_id');
+    }
+
+    public function scores(): HasMany
+    {
+        return $this->hasMany(Score::class, 'student_id');
+    }
+
+    public function classStudents(): HasMany
+    {
+        return $this->hasMany(ClassStudent::class, 'student_id');
+    }
+}
+
+
+=== FILE: app\Models\SchoolClass.php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class SchoolClass extends Model
+{
+    use HasFactory;
+
+    protected $table = 'classes';
+
+    protected $fillable = [
+        'school_id',
+        'academic_year_id',
+        'name',
+        'grade_level',
+        'homeroom_teacher_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'grade_level' => 'integer',
+        ];
+    }
+
+    public function school(): BelongsTo
+    {
+        return $this->belongsTo(School::class);
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function homeroomTeacher(): BelongsTo
+    {
+        return $this->belongsTo(Teacher::class, 'homeroom_teacher_id');
+    }
+
+    public function classStudents(): HasMany
+    {
+        return $this->hasMany(ClassStudent::class, 'class_id');
+    }
+
+    public function teachingAssignments(): HasMany
+    {
+        return $this->hasMany(TeachingAssignment::class, 'class_id');
+    }
+
+    public function students(): BelongsToMany
+    {
+        return $this->belongsToMany(Student::class, 'class_students', 'class_id', 'student_id')->withPivot('academic_year_id', 'joined_at', 'left_at')->withTimestamps();
+    }
+}
+
+
+=== FILE: resources\views\admin\ai\index.blade.php
+@extends('layouts.admin')
+
+@section('title', 'Trợ lý AI')
+
+@section('content')
+<div class="ds-banner mb-3">
+  <div>
+    <h1>Trợ lý AI</h1>
+    <p>
+      Khi bật, học sinh của trường dùng được Trợ lý AI để hỏi về điểm đã công bố, cách ôn tập và mục tiêu.
+      Khi tắt, trang Trợ lý AI của học sinh chỉ báo "Trợ lý AI đang tắt". Mỗi lần đổi đều được ghi vào nhật ký.
+    </p>
+  </div>
+</div>
+
+<div class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3">
+  <p class="mb-0">
+    Trạng thái hiện tại:
+    @if ($enabled)
+      <span class="ds-badge ds-badge--ok">Đang bật</span>
+    @else
+      <span class="ds-badge ds-badge--warn">Đang tắt</span>
+    @endif
+  </p>
+
+  <form method="POST" action="{{ route('admin.ai.update') }}">
+    @csrf
+    <input type="hidden" name="enabled" value="{{ $enabled ? 0 : 1 }}">
+    <button class="ds-btn {{ $enabled ? 'ds-btn--danger' : 'ds-btn--primary' }}" type="submit">{{ $enabled ? 'Tắt Trợ lý AI' : 'Bật Trợ lý AI' }}</button>
+  </form>
+</div>
+@endsection
+
+=== FILE: database\migrations\2026_12_18_000001_create_conduct_ratings_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('conduct_ratings', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_id')->constrained('schools');
+            $table->foreignId('student_id')->constrained('students')->cascadeOnDelete();
+            $table->foreignId('semester_id')->constrained('semesters');
+            $table->string('level', 10);
+            $table->string('note', 255)->nullable();
+            $table->foreignId('rated_by')->constrained('users');
+            // Cờ chốt: có giá trị thì học sinh, phụ huynh mới thấy; muốn sửa phải bỏ chốt.
+            $table->timestamp('published_at')->nullable();
+            $table->timestamps();
+
+            $table->unique(['student_id', 'semester_id']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('conduct_ratings');
+    }
+};
+
+

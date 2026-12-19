@@ -11,9 +11,10 @@ final class ClassExportService
     /**
      * @param array{subjects: array<int, string>, comment_subjects: array<int, string>, rows: list<array<string, mixed>>} $matrix
      * @param int $subjectId 0 là tất cả môn, khác 0 thì chỉ một môn (id không có trong lớp thì coi như tất cả)
+     * @param bool $csvSafe true (CSV) thì chống injection bằng dấu nháy; false (xlsx) trả nguyên văn vì ô xlsx ghi dạng chuỗi
      * @return list<list<string>> dòng đầu là tiêu đề
      */
-    public function rows(array $matrix, int $subjectId = 0): array
+    public function rows(array $matrix, int $subjectId = 0, bool $csvSafe = true): array
     {
         $subjects = $matrix['subjects'];
         $comments = $matrix['comment_subjects'];
@@ -24,7 +25,8 @@ final class ClassExportService
         }
 
         $header = array_merge(['Mã học sinh', 'Họ và tên'], array_values($subjects), array_values($comments), ['ĐTB chung', 'Xếp loại']);
-        $lines = [array_map($this->safeCell(...), $header)];
+        $clean = $csvSafe ? $this->safeCell(...) : static fn (string $value): string => $value;
+        $lines = [array_map($clean, $header)];
 
         foreach ($matrix['rows'] as $row) {
             $line = [(string) $row['student']->student_code, (string) $row['student']->full_name];
@@ -42,7 +44,7 @@ final class ClassExportService
             $line[] = $row['overall'] === null ? '' : $this->number($row['overall']).($row['provisional'] ? '*' : '');
             $line[] = $row['rating'] === null ? 'Chưa xếp loại' : $row['rating']->label().($row['provisional'] ? '*' : '');
 
-            $lines[] = array_map($this->safeCell(...), $line);
+            $lines[] = array_map($clean, $line);
         }
 
         return $lines;

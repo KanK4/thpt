@@ -245,6 +245,10 @@ Route::middleware('auth')->group(function () {
                 ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
                 ->name('scores.export')
                 ->whereNumber('schoolClass');
+            Route::get('/bang-diem/tai-xlsx', 'scoresXlsx')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
+                ->name('scores.export-xlsx')
+                ->whereNumber('schoolClass');
             Route::get('/phieu-diem/{studentId}', 'reportCard')
                 ->middleware('can:manageHomeroom,schoolClass')
                 ->name('report-card')

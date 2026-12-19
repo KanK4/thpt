@@ -8,7 +8,9 @@ use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Services\Homeroom\ClassExportService;
 use App\Services\Homeroom\ClassScoreMatrixService;
+use App\Services\Homeroom\ClassXlsxService;
 use App\Services\Scores\SemesterResolver;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -34,7 +36,7 @@ final class TeacherHomeroomExportController extends Controller
         $matrix = $this->matrix->build($schoolClass, $isYear ? $semesters->all() : [$semester], $isYear);
         $rows = $this->export->rows($matrix, $request->integer('subject'));
 
-        $name = 'bang-diem-'.preg_replace('/[^A-Za-z0-9]+/', '-', (string) $schoolClass->name).'-'.($isYear ? 'ca-nam' : 'hk'.$semester->number).'.csv';
+        $name = $this->fileName($schoolClass, $semester, $isYear, 'csv');
 
         return response()->streamDownload(function () use ($rows): void {
             $out = fopen('php://output', 'w');
@@ -46,6 +48,26 @@ final class TeacherHomeroomExportController extends Controller
 
             fclose($out);
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /** Excel (.xlsx) bảng điểm lớp, cùng tham số với CSV. Chưa cài thư viện hoặc extension thì quay lại trang trước kèm lời báo. */
+    public function scoresXlsx(Request $request, SchoolClass $schoolClass, ClassXlsxService $xlsx): StreamedResponse|RedirectResponse
+    {
+        if (! ClassXlsxService::available()) {
+            return back()->withErrors(['xlsx' => 'Máy chủ chưa cài thư viện xuất Excel (phpoffice/phpspreadsheet và extension zip, gd). Bạn có thể tải CSV thay thế.']);
+        }
+
+        [$semesters, $semester, $isYear] = $this->period($request, $schoolClass);
+
+        $matrix = $this->matrix->build($schoolClass, $isYear ? $semesters->all() : [$semester], $isYear);
+        $rows = $this->export->rows($matrix, $request->integer('subject'), false);
+        $title = 'Lớp '.$schoolClass->name.' '.($isYear ? 'cả năm' : 'HK'.$semester->number);
+
+        return response()->streamDownload(function () use ($xlsx, $rows, $title): void {
+            $xlsx->write($rows, $title);
+        }, $this->fileName($schoolClass, $semester, $isYear, 'xlsx'), [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
     }
 
     /** Phiếu điểm cá nhân của một học sinh trong lớp (học kỳ hoặc cả năm), thiết kế để in. */
@@ -100,6 +122,11 @@ final class TeacherHomeroomExportController extends Controller
         }
 
         return ['label' => ConductLevel::forYear($first->level, $second->level)->label(), 'note' => null];
+    }
+
+    private function fileName(SchoolClass $class, Semester $semester, bool $isYear, string $extension): string
+    {
+        return 'bang-diem-'.preg_replace('/[^A-Za-z0-9]+/', '-', (string) $class->name).'-'.($isYear ? 'ca-nam' : 'hk'.$semester->number).'.'.$extension;
     }
 
     /** @return array{0: Collection<int, Semester>, 1: Semester, 2: bool} */

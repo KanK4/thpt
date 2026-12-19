@@ -65,6 +65,7 @@
     </div>
     <button type="submit" class="btn btn-outline-primary">Lọc</button>
     <a class="btn btn-outline-secondary" href="{{ route('teacher.homeroom.scores.export', ['schoolClass' => $class] + ($isYear ? ['period' => 'year'] : ['semester' => $semester->id]) + $filter) }}">Tải CSV</a>
+    <a class="btn btn-outline-secondary" href="{{ route('teacher.homeroom.scores.export-xlsx', ['schoolClass' => $class] + ($isYear ? ['period' => 'year'] : ['semester' => $semester->id]) + $filter) }}">Tải Excel</a>
   </form>
 </div>
 
