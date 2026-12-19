@@ -10,10 +10,15 @@
     $editable = $sheet->isEditable();
     $draftCount = $editable ? $sheet->draftCount() : 0;
 
-    // Điểm hiển thị dấu phẩy, bỏ số 0 thừa: "8.00" -> "8", "8.50" -> "8,5".
-    $fmt = static fn (?string $value): string => $value === null
-        ? ''
-        : rtrim(rtrim(number_format((float) $value, 2, ',', ''), '0'), ',');
+    // Điểm hiển thị dấu phẩy, giữ 1 chữ số thập phân (vd: "8,0"), giữ nguyên 2 chữ số nếu khác 0 (vd: "7,25").
+    $fmt = static function (?string $value): string {
+        if ($value === null) {
+            return '';
+        }
+        $two = number_format((float) $value, 2, ',', '');
+
+        return str_ends_with($two, '0') ? number_format((float) $value, 1, ',', '') : $two;
+    };
 
     $columns = [];
     if ($sheet->scorable) {
@@ -41,6 +46,14 @@
         : $sheet->students->filter(
             fn ($student) => str_contains($normalize($student->student_code.' '.$student->full_name), $normalize($query))
         );
+
+    // Học sinh đầu tiên còn trống ở mỗi cột (trong danh sách đang hiện), để nhảy tới.
+    $firstEmpty = [];
+    foreach ($columns as $col) {
+        $firstEmpty[$col['label']] = $rows->first(
+            fn ($student) => $sheet->score($student->id, $col['type'], $col['seq']) === null
+        )?->id;
+    }
 @endphp
 
 <div class="tch-sheet-header-card">
@@ -165,7 +178,18 @@
               <th scope="col" data-col="{{ $col['label'] }}" title="Điểm {{ $col['type']->label() }}">
                 <div class="score-col-header">
                   <span class="score-col-badge">{{ $col['label'] }}</span>
-                  <span class="score-empty-count">{{ $emptyCounts[$col['label']] > 0 ? $emptyCounts[$col['label']].' ô trống' : 'Đã đủ' }}</span>
+                  @php
+                      $missing = $emptyCounts[$col['label']];
+                      $firstId = $firstEmpty[$col['label']] ?? null;
+                  @endphp
+                  @if ($editable && $missing > 0 && $firstId)
+                    <a class="score-jump" href="#o-{{ $col['label'] }}-{{ $firstId }}" data-jump-empty>
+                      <span class="score-empty-count is-missing">{{ $missing }} ô trống</span>
+                      <span class="visually-hidden">, nhảy tới ô trống đầu tiên</span>
+                    </a>
+                  @else
+                    <span class="score-empty-count">{{ $missing > 0 ? $missing.' ô trống' : 'Đã đủ' }}</span>
+                  @endif
                 </div>
               </th>
             @endforeach
@@ -187,7 +211,7 @@
                     $isDraft = $score === null || $score->status === \App\Enums\ScoreStatus::Draft;
                     $cellName = 'điểm '.$col['type']->label().($col['type'] === \App\Enums\ScoreType::Regular ? ' '.$col['seq'] : '').' của '.$student->full_name;
                 @endphp
-                <td>
+                <td @if ($score === null && ($firstEmpty[$col['label']] ?? null) === $student->id) id="o-{{ $col['label'] }}-{{ $student->id }}" @endif>
                   @if ($editable && $isDraft)
                     <div class="score-cell">
                       <div class="score-capsule">
@@ -223,7 +247,7 @@
                         <span class="visually-hidden">({{ $score->status->label() }})</span>
                       </span>
                       @if ($editable && $score->status === \App\Enums\ScoreStatus::Published)
-                        <a class="btn btn-sm btn-outline-secondary" href="{{ route('teacher.scores.unpublish.form', [$assignment, $score]) }}" aria-label="Thu hồi công bố {{ $cellName }}">Thu hồi</a>
+                        <a class="score-unpublish" href="{{ route('teacher.scores.unpublish.form', [$assignment, $score]) }}" aria-label="Thu hồi công bố {{ $cellName }}">Thu hồi</a>
                       @endif
                     </div>
                   @else
@@ -239,9 +263,30 @@
   </div>
 @endif
 
-@if ($editable)
-  @push('scripts')
+@push('scripts')
+  @if ($editable)
     <script src="{{ asset('js/score-sheet.js') }}"></script>
-  @endpush
-@endif
+  @endif
+  <script>
+    (function () {
+      try {
+        var header = document.querySelector('.tch-header');
+        var setNav = function () {
+          if (header) { document.documentElement.style.setProperty('--tch-nav-h', header.offsetHeight + 'px'); }
+        };
+        setNav();
+        window.addEventListener('resize', setNav);
+        document.addEventListener('click', function (e) {
+          var link = e.target.closest ? e.target.closest('[data-jump-empty]') : null;
+          if (!link) { return; }
+          setTimeout(function () {
+            var cell = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+            var input = cell ? cell.querySelector('input[name="value"]') : null;
+            if (input) { input.focus({ preventScroll: true }); }
+          }, 0);
+        });
+      } catch (e) {}
+    })();
+  </script>
+@endpush
 @endsection

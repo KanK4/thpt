@@ -218,7 +218,7 @@ Lỗi người dùng thấy: 7 nút thao tác xuống 2 hàng lệch nhau, huy h
  4. Dưới 1200px (không phải 768px như ghi ban đầu, vì 7 nút cần chỗ): mỗi lớp là một thẻ. Dòng 1 lớp, khối, môn; dòng 2 loại môn; dưới cùng lưới nút. Điện thoại (dưới 576px): lưới 2 cột, "Mở bảng điểm" rộng hết hàng, nút Tiến độ rộng hết thẻ.
  5. Giữ nguyên chữ của mọi nút và chữ ẩn cho trình đọc màn hình, nên test HTTP cũ vẫn khớp.
 
---- Bảng điểm (nhập điểm) --- Trạng thái: Đã duyệt (người dùng giao AI tự quyết, 19/12/2026)
+--- Danh sách lớp (trang Nhập điểm) --- Trạng thái: Xong (19/12/2026)
 File liên quan: teacher/scores/sheet.blade.php, teacher/scores/unpublish.blade.php, css/teacher.css
 Đề xuất đã làm (dựa trên code, chưa có ảnh):
  1. Ô điểm rộng cố định 10rem có sẵn chỗ nút Xóa, viền capsule chỉ hiện khi đang nhập; hết lệch độ rộng và hết xô ô sau khi lưu bằng JS.
