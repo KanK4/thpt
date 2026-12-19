@@ -179,7 +179,7 @@
             @foreach ($stats['below'] as $row)
               <tr>
                 <td>{{ $row['student']->student_code }}</td>
-                <th scope="row">{{ $row['student']->full_name }}</th>
+                <th scope="row"><a href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $row['student']->id, 'semester' => $semester->id]) }}">{{ $row['student']->full_name }}</a></th>
                 <td class="text-end">
                   {{ $fmt($row['average']) }}
                   @if ($row['provisional'])
@@ -219,7 +219,7 @@
             @foreach ($stats['alerts'] as $row)
               <tr>
                 <td>{{ $row['student']->student_code }}</td>
-                <th scope="row">{{ $row['student']->full_name }}</th>
+                <th scope="row"><a href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $row['student']->id, 'semester' => $semester->id]) }}">{{ $row['student']->full_name }}</a></th>
                 <td><span class="badge text-bg-warning">{{ $row['label'] }}</span></td>
                 <td class="text-end">
                   {{ $fmt($row['average']) }}
@@ -256,7 +256,7 @@
             @foreach ($stats['failed'] as $student)
               <tr>
                 <td>{{ $student->student_code }}</td>
-                <th scope="row">{{ $student->full_name }}</th>
+                <th scope="row"><a href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $student->id, 'semester' => $semester->id]) }}">{{ $student->full_name }}</a></th>
                 <td><span class="badge text-bg-danger">Chưa đạt</span></td>
               </tr>
             @endforeach

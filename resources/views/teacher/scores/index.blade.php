@@ -24,6 +24,10 @@
   </div>
 </div>
 
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-outline-primary" href="{{ route('teacher.progress.index') }}">Tiến độ nhập điểm và so sánh các lớp</a>
+</div>
+
 @if ($assignments->isEmpty())
   <div class="tch-card text-center py-5">
     <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
@@ -104,6 +108,10 @@
                 </a>
                 <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.attendance', $assignment) }}">
                   <span>Điểm danh tiết</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.history', $assignment) }}">
+                  <span>Lịch sử sửa điểm</span>
                   <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
                 </a>
                 <a class="btn btn-sm btn-primary px-3 py-2 d-inline-flex align-items-center gap-2" href="{{ route('teacher.scores.show', $assignment) }}">

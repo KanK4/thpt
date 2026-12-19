@@ -37,6 +37,7 @@ use App\Http\Controllers\TeacherHomeroomExportController;
 use App\Http\Controllers\TeacherHomeroomLookupController;
 use App\Http\Controllers\TeacherPeriodAttendanceController;
 use App\Http\Controllers\TeacherScheduleController;
+use App\Http\Controllers\TeacherStudentProfileController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -249,6 +250,12 @@ Route::middleware('auth')->group(function () {
                 ->middleware(['can:view,assignment', 'throttle:30,1'])
                 ->name('attendance.store')
                 ->whereNumber('assignment');
+
+            // Hồ sơ một học sinh, CHỈ phần môn mình dạy (điểm, điểm danh tiết, nhận xét môn của phân công này).
+            Route::get('/hoc-sinh/{studentId}', [TeacherStudentProfileController::class, 'subject'])
+                ->middleware('can:view,assignment')
+                ->name('student')
+                ->whereNumber(['assignment', 'studentId']);
         });
 
     // Lịch dạy tuần của chính giáo viên đăng nhập (không có id giáo viên trên URL); mỗi ô dẫn tới điểm danh tiết của phân công tương ứng.
@@ -410,6 +417,18 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('schoolClass');
         });
 
+    // GVCN xem hồ sơ đầy đủ một học sinh của lớp chủ nhiệm: cùng hai lớp quyền; chỉ đọc.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/hoc-sinh')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherStudentProfileController::class)
+        ->group(function () {
+            Route::get('/{studentId}', 'homeroom')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('student')
+                ->whereNumber(['schoolClass', 'studentId']);
+        });
+
     // Khóa điểm học kỳ của quản trị trường: vai trò (EnsureRole) rồi quyền trên từng học kỳ
     // (can:lock/unlock,semester). Nghiệp vụ và nhật ký do SemesterLockService.
     Route::middleware(EnsureRole::allow(Role::Admin))
@@ -460,3 +479,4 @@ Route::middleware('auth')->group(function () {
             Route::get('/mau', 'template')->name('template');
         });
 });
+require __DIR__.'/teacher_extra.php';

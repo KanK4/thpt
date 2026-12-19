@@ -30,6 +30,7 @@
       <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.comments', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Nhận xét học bạ</a>
       <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.announce', $class) }}">Gửi thông báo</a>
       <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.lookup', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Tra cứu</a>
+      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.contacts', $class) }}">Liên lạc phụ huynh</a>
     </div>
 
     <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
@@ -152,6 +153,7 @@
               <th scope="row">
                 <span class="score-code">{{ $abs['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $abs['student']->full_name }}</span>
+                <a class="small ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $abs['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $abs['student']->full_name }}">Hồ sơ</a>
               </th>
               <td class="text-end">
                 <span class="fw-semibold">{{ $abs['day_absent'] }}</span>
@@ -239,6 +241,7 @@
               <th scope="row">
                 <span class="score-code">{{ $alert['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $alert['student']->full_name }}</span>
+                <a class="small ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $alert['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $alert['student']->full_name }}">Hồ sơ</a>
               </th>
               <td>
                 <span class="ds-badge">{{ $alert['top']->kind->label() }}</span>
@@ -253,3 +256,4 @@
   @endif
 </section>
 @endsection
+
