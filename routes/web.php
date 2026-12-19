@@ -22,6 +22,7 @@ use App\Http\Controllers\StudentTimetableController;
 use App\Http\Controllers\TeacherHomeworkNoticeController;
 use App\Http\Controllers\TeacherScoreController;
 use App\Http\Controllers\TeacherSubjectAnnouncementController;
+use App\Http\Controllers\TeacherSubjectCommentController;
 use App\Http\Controllers\TeacherSubjectExportController;
 use App\Http\Controllers\TeacherSubjectStatsController;
 use App\Http\Middleware\EnsureRole;
@@ -221,6 +222,20 @@ Route::middleware('auth')->group(function () {
             Route::get('/tai-csv', [TeacherSubjectExportController::class, 'csv'])
                 ->middleware(['can:view,assignment', 'throttle:20,1'])
                 ->name('export')
+                ->whereNumber('assignment');
+
+            // Nhận xét môn (AI chỉ gợi ý, không tự lưu); SubjectCommentService kiểm lại quyền khi lưu.
+            Route::get('/nhan-xet', [TeacherSubjectCommentController::class, 'show'])
+                ->middleware('can:view,assignment')
+                ->name('comments')
+                ->whereNumber('assignment');
+            Route::post('/nhan-xet', [TeacherSubjectCommentController::class, 'store'])
+                ->middleware(['can:view,assignment', 'throttle:30,1'])
+                ->name('comments.store')
+                ->whereNumber('assignment');
+            Route::post('/nhan-xet/goi-y', [TeacherSubjectCommentController::class, 'suggest'])
+                ->middleware(['can:view,assignment', 'throttle:6,1'])
+                ->name('comments.suggest')
                 ->whereNumber('assignment');
         });
 
