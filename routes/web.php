@@ -22,6 +22,7 @@ use App\Http\Controllers\StudentTimetableController;
 use App\Http\Controllers\TeacherHomeworkNoticeController;
 use App\Http\Controllers\TeacherScoreController;
 use App\Http\Controllers\TeacherSubjectAnnouncementController;
+use App\Http\Controllers\TeacherSubjectExportController;
 use App\Http\Controllers\TeacherSubjectStatsController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
@@ -215,6 +216,11 @@ Route::middleware('auth')->group(function () {
             Route::post('/thong-bao', [TeacherSubjectAnnouncementController::class, 'store'])
                 ->middleware(['can:view,assignment', 'throttle:10,1'])
                 ->name('announce.store')
+                ->whereNumber('assignment');
+
+            Route::get('/tai-csv', [TeacherSubjectExportController::class, 'csv'])
+                ->middleware(['can:view,assignment', 'throttle:20,1'])
+                ->name('export')
                 ->whereNumber('assignment');
         });
 
