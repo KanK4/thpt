@@ -21,6 +21,7 @@ use App\Http\Controllers\StudentScoreController;
 use App\Http\Controllers\StudentTimetableController;
 use App\Http\Controllers\TeacherHomeworkNoticeController;
 use App\Http\Controllers\TeacherScoreController;
+use App\Http\Controllers\TeacherSubjectAnnouncementController;
 use App\Http\Controllers\TeacherSubjectStatsController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
@@ -205,6 +206,15 @@ Route::middleware('auth')->group(function () {
             Route::get('/thong-ke', [TeacherSubjectStatsController::class, 'show'])
                 ->middleware('can:view,assignment')
                 ->name('stats')
+                ->whereNumber('assignment');
+
+            Route::get('/thong-bao', [TeacherSubjectAnnouncementController::class, 'create'])
+                ->middleware('can:view,assignment')
+                ->name('announce')
+                ->whereNumber('assignment');
+            Route::post('/thong-bao', [TeacherSubjectAnnouncementController::class, 'store'])
+                ->middleware(['can:view,assignment', 'throttle:10,1'])
+                ->name('announce.store')
                 ->whereNumber('assignment');
         });
 

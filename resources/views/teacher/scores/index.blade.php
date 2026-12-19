@@ -90,6 +90,10 @@
                   <span>Thống kê</span>
                   <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
                 </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.announce', $assignment) }}">
+                  <span>Gửi thông báo</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
                 <a class="btn btn-sm btn-primary px-3 py-2 d-inline-flex align-items-center gap-2" href="{{ route('teacher.scores.show', $assignment) }}">
                   <span>Mở bảng điểm</span>
                   <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
