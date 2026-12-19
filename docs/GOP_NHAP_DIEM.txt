@@ -1,0 +1,1724 @@
+﻿=== FILE: public\css\teacher.css
+/* Giao diện giáo viên: Bootstrap 5 + bảng màu và font của dự án (Refined Edition) */
+:root {
+  --bs-body-font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-bg: var(--bg);
+  --bs-body-color: var(--text);
+  --bs-emphasis-color: var(--text);
+  --bs-heading-color: var(--text);
+  --bs-secondary-color: var(--muted); /* chữ phụ tối thiểu #595959 */
+  --bs-border-color: var(--line);
+  --bs-primary: var(--primary);
+  --bs-link-color: var(--primary);
+  --bs-link-hover-color: var(--primary-d);
+  --bs-border-radius: 14px;
+  --bs-border-radius-lg: 22px;
+
+  --tch-bg: var(--bg);
+  --tch-surface: var(--surface);
+  --tch-surface-subtle: var(--chip);
+  --tch-border: var(--line);
+  --tch-border-strong: var(--field-border);
+  --tch-primary: var(--primary);
+  --tch-primary-dark: var(--primary-d);
+  --tch-primary-soft: var(--soft);
+  --tch-danger: var(--red);
+  --tch-danger-soft: var(--red-bg);
+  --tch-locked-bg: var(--chip);
+  --tch-locked-border: var(--field-border);
+}
+
+/* Ghi đè Bootstrap bằng token của design.css để chế độ tối chạy không cần JavaScript */
+a:not([class]) { color: var(--primary); text-decoration: underline; }
+.text-primary { color: var(--primary) !important; }
+.text-secondary { color: var(--muted) !important; }
+.table {
+  --bs-table-color: var(--text);
+  --bs-table-bg: var(--surface);
+  --bs-table-border-color: var(--line);
+  --bs-table-hover-color: var(--text);
+  --bs-table-hover-bg: var(--chip);
+}
+.table-light { --bs-table-color: var(--text); --bs-table-bg: var(--chip); --bs-table-border-color: var(--line); }
+.form-control, .form-select { background-color: var(--chip); color: var(--text); border-color: var(--field-border); }
+.form-control:focus, .form-select:focus { background-color: var(--surface); color: var(--text); border-color: var(--primary); }
+.form-control::placeholder { color: var(--muted); }
+.btn-outline-secondary {
+  --bs-btn-color: var(--text);
+  --bs-btn-border-color: var(--field-border);
+  --bs-btn-hover-color: var(--text);
+  --bs-btn-hover-bg: var(--chip);
+  --bs-btn-hover-border-color: var(--field-border);
+  --bs-btn-active-color: var(--text);
+  --bs-btn-active-bg: var(--chip-h);
+}
+.alert-success { --bs-alert-color: var(--ok); --bs-alert-bg: var(--ok-bg); --bs-alert-border-color: var(--ok); }
+.alert-danger { --bs-alert-color: var(--red); --bs-alert-bg: var(--red-bg); --bs-alert-border-color: var(--red); }
+.alert-warning { --bs-alert-color: var(--amber); --bs-alert-bg: var(--amber-bg); --bs-alert-border-color: var(--amber); }
+.alert-info { --bs-alert-color: var(--blue); --bs-alert-bg: var(--blue-bg); --bs-alert-border-color: var(--blue); }
+
+/* Nút bấm chuẩn bo góc 14px */
+.btn {
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  --bs-btn-color: var(--on-primary);
+  --bs-btn-bg: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary-d);
+  --bs-btn-hover-border-color: var(--primary-d);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary-d);
+  --bs-btn-active-border-color: var(--primary-d);
+  box-shadow: var(--shadow);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--primary);
+  --bs-btn-border-color: var(--primary);
+  --bs-btn-hover-color: var(--on-primary);
+  --bs-btn-hover-bg: var(--primary);
+  --bs-btn-hover-border-color: var(--primary);
+  --bs-btn-active-color: var(--on-primary);
+  --bs-btn-active-bg: var(--primary);
+}
+
+/* Viền focus rõ cho bàn phím (WCAG 2.1 AA) */
+:focus-visible {
+  outline: 3px solid var(--primary) !important;
+  outline-offset: 2px !important;
+}
+
+/* Nút bỏ qua menu điều hướng */
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -5rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  padding: 0.6rem 1.1rem;
+  border-radius: 14px;
+  border: 2px solid var(--primary);
+  box-shadow: 0 6px 20px rgba(24, 32, 58, 0.16);
+  z-index: 1050;
+  text-decoration: none;
+}
+.skip:focus {
+  top: 0.75rem;
+}
+
+/* ==================== HEADER ==================== */
+.tch-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 3px solid var(--primary);
+  border-bottom: 1px solid var(--tch-border);
+  box-shadow: 0 4px 16px rgba(24, 32, 58, 0.04);
+}
+
+.tch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+.tch-brand:hover {
+  color: var(--primary-d);
+}
+.tch-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 11px;
+  background: var(--grad);
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(44, 79, 217, 0.25);
+}
+.tch-brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+.tch-brand-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+}
+/* Sửa lỗi chữ phụ "· Cổng học tập" bị nhỏ và lệch màu */
+.tch-brand-sub {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.tch-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 14px;
+}
+.tch-link:hover {
+  background: var(--tch-surface-subtle);
+  color: var(--primary);
+}
+.tch-link[aria-current="page"] {
+  color: var(--primary);
+  background: var(--tch-primary-soft);
+  box-shadow: inset 0 0 0 1.5px rgba(44, 79, 217, 0.24);
+}
+
+.tch-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  padding: 0.32rem 0.8rem;
+  border-radius: 14px;
+  font-size: 0.85rem;
+}
+.tch-user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.tch-user-avatar.has-img {
+  background: var(--tch-surface-subtle);
+}
+.tch-user-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tch-user-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.tch-user-role {
+  color: var(--muted);
+  font-weight: 500;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--tch-border-strong);
+}
+.tch-logout-btn {
+  padding: 0.34rem 0.85rem;
+}
+
+/* Thông báo hệ thống */
+.tch-alert {
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(24, 32, 58, 0.05);
+}
+
+/* ==================== HERO BANNER & CARDS ==================== */
+.tch-card {
+  background: var(--tch-surface);
+  border: 1px solid var(--tch-border);
+  border-radius: 22px;
+  padding: 1.5rem;
+  box-shadow: 0 8px 24px rgba(24, 32, 58, 0.04);
+}
+.tch-card-flush {
+  padding: 0;
+  overflow: hidden;
+}
+.tch-card .table-responsive {
+  overflow-y: hidden;
+}
+
+/* Banner trang chủ Nhập điểm (index) */
+.tch-hero-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--grad);
+  color: #ffffff;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 10px 26px rgba(44, 79, 217, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.tch-hero-banner::after {
+  content: "";
+  position: absolute;
+  right: -3rem;
+  top: -4rem;
+  width: 16rem;
+  height: 16rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+}
+.tch-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  padding: 0.22rem 0.7rem;
+  border-radius: 14px;
+  margin-bottom: 0.5rem;
+}
+.tch-hero-title {
+  font-size: 1.55rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  color: #ffffff;
+}
+.tch-hero-desc {
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 0;
+  font-size: 0.925rem;
+}
+.tch-hero-stat {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  padding: 0.75rem 1.35rem;
+  text-align: center;
+  min-width: 9rem;
+}
+.tch-hero-stat-num {
+  display: block;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.tch-hero-stat-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* ==================== BẢNG PHÂN CÔNG (INDEX) ==================== */
+.tch-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--tch-border);
+}
+.tch-card-header-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Sửa nhãn phụ ở góc phải bảng index để không bị nhầm là nút bấm */
+.tch-card-header .tch-meta-pill {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  user-select: none;
+}
+
+.tch-assignment-table {
+  margin-bottom: 0;
+}
+.tch-assignment-table th,
+.tch-assignment-table td {
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.tch-assignment-table tbody tr:last-child th,
+.tch-assignment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.tch-assignment-table thead th {
+  background: var(--tch-surface-subtle);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--tch-border);
+}
+.tch-assignment-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+.tch-assignment-table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+
+.tch-class-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.tch-class-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 12px;
+  background: var(--tch-primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(44, 79, 217, 0.2);
+}
+.tch-class-name {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tch-grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  border-radius: 12px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+.tch-subject-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  color: var(--text);
+  font-size: 0.95rem;
+}
+.tch-subject-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.tch-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.75rem;
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-bg);
+  border-radius: 12px;
+  color: var(--ok);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* ==================== TRANG BẢNG ĐIỂM (SHEET HEADER & TOOLBAR GỌN GÀNG) ==================== */
+.tch-sheet-header-card {
+  background: var(--surface);
+  border: 1px solid var(--tch-border);
+  border-radius: 22px;
+  padding: 0.95rem 1.35rem;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 4px 16px rgba(24, 32, 58, 0.03);
+}
+.tch-sheet-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.tch-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+  padding: 0.28rem 0.75rem;
+  background: var(--tch-primary-soft);
+  border: 1px solid rgba(44, 79, 217, 0.18);
+  border-radius: 14px;
+}
+.tch-back-link:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.tch-sheet-main-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.tch-sheet-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.tch-sheet-title-wrap h1 {
+  font-size: 1.35rem;
+  margin-bottom: 0.15rem !important;
+}
+.tch-sheet-badge-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 14px;
+  background: var(--grad);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 10px rgba(44, 79, 217, 0.22);
+  flex-shrink: 0;
+}
+
+.tch-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tch-meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.18rem 0.65rem;
+  border-radius: 10px;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.tch-meta-pill strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* Bộ chọn học kỳ dạng Segmented Pill */
+.tch-semester-nav .nav-pills {
+  background: var(--tch-surface-subtle);
+  padding: 0.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--tch-border);
+  display: inline-flex;
+}
+.tch-semester-nav .nav-link {
+  border-radius: 11px;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 0.38rem 1rem;
+}
+.tch-semester-nav .nav-link:hover:not(.active) {
+  color: var(--primary);
+  background: var(--chip-h);
+}
+.tch-semester-nav .nav-link.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 2px 6px rgba(44, 79, 217, 0.28);
+}
+
+/* Thanh hướng dẫn & Chú giải (Xếp ngang gọn gàng trên màn hình lớn, không rớt dòng) */
+.tch-hint {
+  background: var(--surface);
+  border: 1px solid var(--tch-border);
+  border-left: 4px solid var(--primary);
+  border-radius: 16px;
+  padding: 0.65rem 1.15rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+  box-shadow: 0 2px 10px rgba(24, 32, 58, 0.02);
+}
+@media (min-width: 1200px) {
+  .tch-hint {
+    flex-wrap: nowrap;
+  }
+}
+.tch-hint strong {
+  color: var(--text);
+}
+.tch-kbd {
+  display: inline-block;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text);
+  background-color: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+}
+
+.tch-legend {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+.tch-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  border-radius: 11px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.tch-legend-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.25rem;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.tch-legend-empty {
+  border: 1.5px dashed var(--muted);
+  background: var(--surface);
+  color: var(--muted);
+}
+.tch-legend-draft {
+  border: 1.5px solid var(--primary);
+  background: var(--tch-primary-soft);
+  color: var(--tch-primary-dark);
+}
+.tch-legend-locked {
+  border: 1.5px solid var(--tch-locked-border);
+  background: var(--tch-locked-bg);
+  color: var(--text);
+}
+
+/* ==================== BẢNG NHẬP ĐIỂM CHUYÊN NGHIỆP ==================== */
+.score-table {
+  --bs-table-bg: var(--surface);
+  --bs-table-hover-bg: color-mix(in srgb, var(--primary) 8%, var(--surface));
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 0;
+}
+.score-table th,
+.score-table td {
+  vertical-align: middle;
+  white-space: nowrap;
+  padding: 0.45rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.score-table th:last-child,
+.score-table td:last-child {
+  border-right: none;
+}
+.score-table tbody tr:last-child th,
+.score-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Dòng chẵn lẻ và tô nền nhẹ cho 2 cột trọng số cao (GK, CK) */
+.score-table tbody tr:nth-child(even) td,
+.score-table tbody tr:nth-child(even) th {
+  background-color: color-mix(in srgb, var(--primary) 2%, var(--surface));
+}
+.score-table tbody td:nth-last-child(2) {
+  background-color: color-mix(in srgb, var(--primary) 4%, var(--surface));
+}
+.score-table tbody td:last-child {
+  background-color: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+.score-table tbody tr:nth-child(even) td:nth-last-child(2) {
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.score-table tbody tr:nth-child(even) td:last-child {
+  background-color: color-mix(in srgb, var(--primary) 7%, var(--surface));
+}
+
+.score-table tbody tr:hover th,
+.score-table tbody tr:hover td {
+  background-color: color-mix(in srgb, var(--primary) 10%, var(--surface)) !important;
+}
+.score-table tbody tr:focus-within th,
+.score-table tbody tr:focus-within td {
+  background-color: color-mix(in srgb, var(--primary) 14%, var(--surface)) !important;
+}
+
+/* Tiêu đề cột bảng điểm */
+.score-table thead th {
+  text-align: center;
+  background: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.7rem 0.6rem;
+  border-bottom: 2px solid var(--tch-border-strong);
+}
+.score-table thead th:first-child {
+  text-align: left;
+  padding-left: 1.25rem;
+}
+
+.score-col-header {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.score-col-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--tch-border-strong);
+  color: var(--text);
+  font-weight: 700;
+}
+/* Phân biệt rõ cột Giữa kỳ (GK) và Cuối kỳ (CK) */
+.score-table thead th[data-col="GK"] {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+}
+.score-table thead th[data-col="GK"] .score-col-badge {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.score-table thead th[data-col="CK"] {
+  background: color-mix(in srgb, var(--primary) 18%, var(--surface));
+}
+.score-table thead th[data-col="CK"] .score-col-badge {
+  background: var(--primary-d);
+  border-color: var(--primary-d);
+  color: var(--on-primary);
+}
+
+.score-table tbody th {
+  text-align: left;
+  font-weight: 500;
+  padding-left: 1.25rem;
+  padding-right: 1rem;
+}
+.score-table td {
+  min-width: 9rem;
+}
+
+/* Cột tên học sinh dính bên trái khi cuộn ngang */
+.score-table thead th:first-child,
+.score-table tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 15.5rem;
+  background-color: var(--surface);
+  border-right: 2px solid var(--tch-border-strong);
+  box-shadow: 4px 0 10px rgba(24, 32, 58, 0.04);
+}
+.score-table thead th:first-child {
+  background-color: color-mix(in srgb, var(--primary) 9%, var(--surface));
+  z-index: 3;
+}
+
+.score-student-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.score-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.6rem;
+  padding: 0.16rem 0.42rem;
+  background: var(--tch-surface-subtle);
+  border: 1px solid var(--tch-border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.score-name {
+  font-weight: 600;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+/* ==================== CỤM Ô ĐIỂM LIỀN KHỐI (KHỬ VIỀN LỒNG VIỀN) ==================== */
+.score-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 2.15rem;
+}
+
+/* Khung capsule liền lạc, không gây rối mắt bởi nhiều lớp viền */
+.score-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem 0.25rem;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--tch-border);
+  box-shadow: 0 1px 3px rgba(24, 32, 58, 0.03);
+}
+.score-capsule:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 3px 10px rgba(44, 79, 217, 0.15);
+}
+
+.score-form {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+/* Ô nhập điểm: phân biệt rõ Ô ĐÃ LƯU NHÁP (nền xanh nhạt + viền đậm) và Ô TRỐNG (viền đứt) */
+.score-input {
+  width: 3.45rem;
+  height: 1.9rem;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: 11px;
+  padding: 0.15rem 0.3rem;
+  color: var(--tch-primary-dark);
+  background-color: var(--tch-primary-soft);
+  border: 1.5px solid var(--primary);
+}
+.score-input::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Ô trống chưa có điểm (value=""): viền nét đứt trên nền sáng */
+.score-input[value=""] {
+  background-color: color-mix(in srgb, var(--primary) 3%, var(--surface));
+  border: 1.5px dashed var(--muted);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.score-input:focus {
+  background-color: var(--surface);
+  border-style: solid;
+  border-color: var(--primary);
+  color: var(--text);
+  box-shadow: none;
+}
+
+/* Nút Lưu và Nút Xóa bên trong capsule: bỏ viền thừa khi nghỉ, nổi bật khi tương tác */
+.score-cell .btn {
+  --bs-btn-padding-x: 0.48rem;
+  --bs-btn-padding-y: 0.2rem;
+  --bs-btn-font-size: 0.75rem;
+  border-radius: 10px;
+  line-height: 1.25;
+}
+
+.score-save-btn {
+  color: var(--primary);
+  border: 1px solid transparent;
+  background-color: var(--tch-primary-soft);
+  box-shadow: none;
+}
+.score-form:focus-within .score-save-btn,
+.score-save-btn:hover,
+.score-save-btn:focus-visible {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.score-delete {
+  color: var(--tch-danger);
+  background-color: var(--tch-danger-soft);
+  border: 1px solid transparent;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.2rem 0.45rem;
+  border-radius: 10px;
+}
+.score-delete:hover,
+.score-delete:focus-visible {
+  color: var(--surface);
+  background-color: var(--tch-danger);
+  border-color: var(--tch-danger);
+  text-decoration: none;
+}
+
+/* Điểm chỉ xem (đã công bố hoặc học kỳ đã khóa) */
+.score-locked {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 4.35rem;
+  height: 2.05rem;
+  padding: 0.2rem 0.65rem;
+  background: var(--tch-locked-bg);
+  border: 1.5px solid var(--tch-locked-border);
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.score-lock {
+  color: var(--muted);
+  flex: none;
+}
+
+/* Ô trống ở chế độ chỉ xem */
+.score-empty-readonly {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.35rem;
+  height: 2.05rem;
+  border-radius: 14px;
+  border: 1.5px dashed var(--tch-border);
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@media (max-width: 991.98px) {
+  .tch-legend {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .tch-hero-banner {
+    padding: 1.25rem;
+  }
+  .score-table thead th:first-child,
+  .score-table tbody th {
+    min-width: 12.5rem;
+    max-width: 13.5rem;
+    white-space: normal;
+  }
+  .tch-user-role {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Menu thả xuống ở ô tên (Thẻ 6b nhóm 3) */
+.tch-user-menu{position:relative}
+.tch-user-menu>summary{list-style:none;cursor:pointer}
+.tch-user-menu>summary::-webkit-details-marker{display:none}
+.tch-user-menu>summary::after{content:"";width:.45rem;height:.45rem;margin-left:.25rem;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-2px)}
+.tch-user-menu[open]>summary::after{transform:rotate(-135deg)}
+.tch-user-list{position:absolute;right:0;top:calc(100% + .5rem);z-index:1030;min-width:12rem;margin:0;padding:.4rem;list-style:none;background:var(--surface);border:1px solid var(--tch-border);border-radius:14px;box-shadow:0 8px 24px rgba(24,32,58,.12)}
+.tch-user-list form{margin:0}
+.tch-user-list a,.tch-user-list button{display:block;width:100%;padding:.5rem .75rem;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:.9rem;font-weight:600;text-align:left;text-decoration:none;cursor:pointer}
+.tch-user-list a:hover,.tch-user-list button:hover{background:var(--tch-primary-soft);color:var(--primary)}
+
+/* ==================== TÌM HỌC SINH VÀ ĐẾM Ô TRỐNG (Thẻ 11 nhóm 4) ==================== */
+.tch-search{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:.75rem}
+.tch-search .form-control{width:min(20rem,100%)}
+.tch-search-result{color:var(--muted);font-size:.85rem}
+.score-empty-count{display:block;margin-top:.25rem;color:var(--muted);font-size:.72rem;font-weight:600}
+.tch-user-menu>summary::after{border-color:var(--muted)}
+
+/* ==================== THANH BƯỚC TRANG NHẬP HỌC SINH (Thẻ 11 nhóm 5) ==================== */
+.tch-steps{list-style:none;margin:0 0 1.25rem;padding:0;display:flex;flex-wrap:wrap;gap:.75rem}
+.tch-step{display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--muted);font-size:.9rem;font-weight:600}
+.tch-step-num{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--chip);color:var(--muted);font-size:.8rem;font-weight:700}
+.tch-step.is-done .tch-step-num{background:var(--ok-bg);color:var(--ok)}
+.tch-step.is-current{border-color:var(--primary);background:var(--soft);color:var(--primary)}
+.tch-step.is-current .tch-step-num{background:var(--primary);color:var(--on-primary)}
+
+/* ==================== TRẠNG THÁI LƯU Ô ĐIỂM (Thẻ 11 nhóm 6b) ==================== */
+.tch-save-status{min-height:1.5rem;margin:0 0 .5rem;color:var(--muted);font-size:.85rem;font-weight:600}
+.tch-save-status[data-state="ok"]{color:var(--ok)}
+.tch-save-status[data-state="error"]{color:var(--red)}
+.score-capsule.is-saving{opacity:.6}
+.score-input[aria-invalid="true"]{border-color:var(--red)}
+
+/* ==================== CHUÔNG THÔNG BÁO ==================== */
+.tch-bell{position:relative;display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;flex:none;border:1px solid var(--tch-border);border-radius:14px;background:var(--tch-surface-subtle);color:var(--text)}
+a.tch-bell{text-decoration:none;color:var(--text)}
+a.tch-bell:hover{color:var(--primary)}
+a.tch-bell[aria-current="page"]{color:var(--primary);background:var(--tch-primary-soft);border-color:var(--primary)}
+.tch-bell-count{position:absolute;top:-.35rem;right:-.35rem;min-width:1.2rem;height:1.2rem;padding:0 .3rem;border-radius:999px;background:var(--red);color:var(--surface);font-size:.68rem;font-weight:700;line-height:1.2rem;text-align:center}
+
+
+=== FILE: resources\views\teacher\progress\index.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Tiến độ nhập điểm')
+
+@section('content')
+@php
+    $rows = $data['progress'];
+    $totals = $data['totals'];
+    $groups = $data['comparison'];
+    $vn = static fn (?string $number): string => $number === null ? '—' : str_replace('.', ',', $number);
+@endphp
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-top-bar">
+    <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">&larr; Danh sách lớp và môn</a>
+  </div>
+
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Tiến độ nhập điểm</h1>
+        <div class="tch-meta-list">
+          <span class="tch-meta-pill">Học kỳ <strong>{{ $semester->number }}</strong></span>
+          <span class="tch-meta-pill"><strong>{{ count($rows) }}</strong> phân công</span>
+          @if ($semester->isLocked()) <span class="tch-meta-pill">Học kỳ đã khóa điểm</span> @endif
+        </div>
+      </div>
+    </div>
+
+    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+      <ul class="nav nav-pills gap-1 mb-0">
+        @foreach ($semesters as $item)
+          <li class="nav-item">
+            <a class="nav-link @if ($item->id === $semester->id) active @endif"
+               href="{{ route('teacher.progress.index', ['semester' => $item->id]) }}"
+               @if ($item->id === $semester->id) aria-current="page" @endif>Học kỳ {{ $item->number }}</a>
+          </li>
+        @endforeach
+      </ul>
+    </nav>
+  </div>
+</div>
+
+@if ($rows === [])
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
+  </div>
+@else
+  <div class="row g-3 mb-3">
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Điểm đã công bố</p>
+        <p class="display-6 fw-bold mb-0">{{ $totals['published'] }}</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Điểm nháp chưa công bố</p>
+        <p class="display-6 fw-bold mb-0">{{ $totals['draft'] }}</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Ô điểm còn trống</p>
+        <p class="display-6 fw-bold mb-0">{{ $totals['empty'] }}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-progress">
+    <div class="tch-card-header">
+      <h2 id="h-progress" class="tch-card-header-title"><span>Tiến độ từng lớp và môn</span></h2>
+      <span class="tch-meta-pill">Tính trên mọi cột điểm của học kỳ</span>
+    </div>
+
+    <div class="table-responsive" role="region" aria-label="Bảng tiến độ nhập điểm" tabindex="0">
+      <table class="table align-middle mb-0">
+        <caption class="visually-hidden">Tiến độ nhập và công bố điểm của từng lớp và môn, học kỳ {{ $semester->number }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Lớp</th>
+            <th scope="col">Môn</th>
+            <th scope="col" class="text-end">Sĩ số</th>
+            <th scope="col" style="min-width: 12rem;">Đã nhập</th>
+            <th scope="col" class="text-end">Đã công bố</th>
+            <th scope="col" class="text-end">Nháp chưa công bố</th>
+            <th scope="col" class="text-end">Còn trống</th>
+            <th scope="col"><span class="visually-hidden">Thao tác</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($rows as $row)
+            @php $assignment = $row['assignment']; @endphp
+            <tr>
+              <th scope="row">{{ $row['class'] }}</th>
+              <td>{{ $row['subject'] }}</td>
+              <td class="text-end">{{ $row['students'] }}</td>
+              @if ($row['kind'] === 'score')
+                <td>
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>{{ $row['published'] + $row['draft'] }}/{{ $row['expected'] }} ô</span>
+                    <span>{{ $row['entered_percent'] }}%</span>
+                  </div>
+                  <div class="progress" role="progressbar" aria-label="Lớp {{ $row['class'] }} môn {{ $row['subject'] }}: đã nhập {{ $row['entered_percent'] }}%"
+                       aria-valuenow="{{ $row['entered_percent'] }}" aria-valuemin="0" aria-valuemax="100" style="height: .6rem;">
+                    <div class="progress-bar" style="width: {{ $row['entered_percent'] }}%"></div>
+                  </div>
+                </td>
+                <td class="text-end">{{ $row['published'] }} <span class="small text-secondary">({{ $row['published_percent'] }}%)</span></td>
+                <td class="text-end">
+                  {{ $row['draft'] }}
+                  @if ($row['draft'] > 0 && ! $row['locked'])
+                    <span class="badge text-bg-warning">Cần công bố</span>
+                  @endif
+                </td>
+                <td class="text-end">{{ $row['empty'] }}</td>
+              @else
+                <td colspan="4" class="text-secondary">Môn nhận xét hoặc môn không nhập điểm số ở khối này.</td>
+              @endif
+              <td class="text-end">
+                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $semester->id]) }}">
+                    <span>Mở bảng điểm</span><span class="visually-hidden"> lớp {{ $row['class'] }} môn {{ $row['subject'] }}</span>
+                  </a>
+                  <a class="btn btn-sm btn-outline-primary" href="{{ route('teacher.subject.stats', ['assignment' => $assignment, 'semester' => $semester->id]) }}">
+                    <span>Thống kê</span><span class="visually-hidden"> lớp {{ $row['class'] }} môn {{ $row['subject'] }}</span>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tch-card mb-3" aria-labelledby="h-compare">
+    <h2 id="h-compare" class="h5 fw-bold mb-1">So sánh các lớp cùng môn</h2>
+    <p class="small text-secondary mb-3">Chỉ tính điểm đã công bố, chỉ gồm môn bạn dạy từ hai lớp trở lên. Lớp có ĐTB môn cao nhất xếp trước. Dấu * là có điểm tạm tính (chưa đủ cột điểm).</p>
+
+    @if ($groups === [])
+      <p class="text-secondary mb-0">Chưa có môn nào bạn dạy từ hai lớp trở lên (không tính môn nhận xét).</p>
+    @else
+      @foreach ($groups as $group)
+        <h3 class="h6 fw-bold mt-3 mb-2">{{ $group['subject'] }}</h3>
+        <div class="table-responsive" role="region" aria-label="So sánh các lớp môn {{ $group['subject'] }}" tabindex="0">
+          <table class="table align-middle mb-0">
+            <caption class="visually-hidden">So sánh điểm trung bình môn {{ $group['subject'] }} giữa các lớp, học kỳ {{ $semester->number }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Lớp</th>
+                <th scope="col" class="text-end">ĐTB môn</th>
+                <th scope="col" class="text-end">Số em có điểm</th>
+                <th scope="col" class="text-end">Dưới 5,0</th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach ($group['rows'] as $item)
+                <tr>
+                  <th scope="row">{{ $item['class'] }}</th>
+                  <td class="text-end fw-semibold">
+                    {{ $vn($item['average']) }}@if ($item['average'] !== null && $item['provisional'])<span aria-hidden="true">*</span><span class="visually-hidden">(tạm tính)</span>@endif
+                  </td>
+                  <td class="text-end">{{ $item['scored'] }}/{{ $item['students'] }}</td>
+                  <td class="text-end">{{ $item['below'] }} <span class="small text-secondary">({{ $item['below_percent'] }}%)</span></td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      @endforeach
+    @endif
+  </section>
+@endif
+@endsection
+
+
+=== FILE: resources\views\teacher\scores\index.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Nhập điểm')
+
+@section('content')
+<div class="tch-hero-banner">
+  <div>
+    <span class="tch-hero-kicker">
+      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+        <path fill="currentColor" d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/>
+      </svg>
+      Phân công chuyên môn
+    </span>
+    <h1 class="tch-hero-title">Nhập điểm học tập</h1>
+    <p class="tch-hero-desc">
+      Xin chào <strong>{{ $teacher->full_name }}</strong>. Danh sách lớp và môn bạn được phân công trong năm học hiện tại.
+    </p>
+  </div>
+
+  <div class="tch-hero-stat" aria-label="Tổng số lớp được phân công">
+    <span class="tch-hero-stat-num">{{ $assignments->count() }}</span>
+    <span class="tch-hero-stat-label">Lớp phụ trách</span>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-outline-primary" href="{{ route('teacher.progress.index') }}">Tiến độ nhập điểm và so sánh các lớp</a>
+</div>
+
+@if ($assignments->isEmpty())
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
+  </div>
+@else
+  <div class="tch-card tch-card-flush">
+    <div class="tch-card-header">
+      <h2 class="tch-card-header-title">
+        <svg width="18" height="18" viewBox="0 0 16 16" class="text-primary" aria-hidden="true" focusable="false">
+          <path fill="currentColor" d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
+        </svg>
+        <span>Danh sách lớp giảng dạy</span>
+      </h2>
+      <span class="tch-meta-pill">Chọn một lớp để mở sổ điểm điện tử</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle mb-0 tch-assignment-table">
+        <caption class="visually-hidden">Danh sách lớp và môn được phân công</caption>
+        <thead>
+          <tr>
+            <th scope="col">Lớp</th>
+            <th scope="col">Khối</th>
+            <th scope="col">Môn</th>
+            <th scope="col">Loại môn</th>
+            <th scope="col" class="text-end"><span class="visually-hidden">Thao tác</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($assignments as $assignment)
+            <tr>
+              <th scope="row">
+                <div class="tch-class-tile">
+                  <span class="tch-class-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 16 16" focusable="false">
+                      <path fill="currentColor" d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1H7zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
+                      <path fill="currentColor" fill-rule="evenodd" d="M5.216 14A2.238 2.238 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.325 6.325 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1h4.216z"/>
+                      <path fill="currentColor" d="M4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+                    </svg>
+                  </span>
+                  <span class="tch-class-name">{{ $assignment->schoolClass->name }}</span>
+                </div>
+              </th>
+              <td>
+                <span class="tch-grade-badge">Khối {{ $assignment->schoolClass->grade_level }}</span>
+              </td>
+              <td>
+                <span class="tch-subject-cell">
+                  <span class="tch-subject-dot" aria-hidden="true"></span>
+                  <span>{{ $assignment->subject->name }}</span>
+                </span>
+              </td>
+              <td>
+                <span class="tch-type-badge">
+                  <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
+                  </svg>
+                  {{ $assignment->subject->type->label() }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.stats', $assignment) }}">
+                  <span>Thống kê</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.announce', $assignment) }}">
+                  <span>Gửi thông báo</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.export', $assignment) }}">
+                  <span>Xuất CSV</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.comments', $assignment) }}">
+                  <span>Nhận xét môn</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.attendance', $assignment) }}">
+                  <span>Điểm danh tiết</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.history', $assignment) }}">
+                  <span>Lịch sử sửa điểm</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
+                <a class="btn btn-sm btn-primary px-3 py-2 d-inline-flex align-items-center gap-2" href="{{ route('teacher.scores.show', $assignment) }}">
+                  <span>Mở bảng điểm</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path fill="currentColor" fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+                  </svg>
+                </a>
+                </div>
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </div>
+@endif
+@endsection
+
+
+=== FILE: resources\views\teacher\subject\history.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Lịch sử sửa điểm '.$subject->name.' lớp '.$class->name)
+
+@section('content')
+@php
+    $rows = $data['rows'];
+    $totalAll = array_sum($data['counts']);
+    $commented = $subject->type === \App\Enums\SubjectType::Commented;
+@endphp
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-top-bar">
+    <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">&larr; Danh sách lớp và môn</a>
+    <a class="tch-back-link" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $semester->id]) }}">Mở bảng điểm</a>
+  </div>
+
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
+      <div>
+        <h1 class="h3 fw-bold mb-1">Lịch sử sửa điểm · {{ $subject->name }} · lớp {{ $class->name }}</h1>
+        <div class="tch-meta-list">
+          <span class="tch-meta-pill">Học kỳ <strong>{{ $semester->number }}</strong></span>
+          <span class="tch-meta-pill"><strong>{{ $totalAll }}</strong> lần thay đổi</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+      <ul class="nav nav-pills gap-1 mb-0">
+        @foreach ($semesters as $item)
+          <li class="nav-item">
+            <a class="nav-link @if ($item->id === $semester->id) active @endif"
+               href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $item->id]) }}"
+               @if ($item->id === $semester->id) aria-current="page" @endif>Học kỳ {{ $item->number }}</a>
+          </li>
+        @endforeach
+      </ul>
+    </nav>
+  </div>
+
+  <form class="d-flex flex-wrap align-items-end gap-2 mt-3" method="GET" action="{{ route('teacher.subject.history', $assignment) }}">
+    <input type="hidden" name="semester" value="{{ $semester->id }}">
+    <div>
+      <label class="form-label fw-semibold small mb-1" for="h-action">Hành động</label>
+      <select class="form-select" id="h-action" name="action">
+        <option value="">Tất cả ({{ $totalAll }})</option>
+        @foreach ($actions as $item)
+          <option value="{{ $item->value }}" @selected($action === $item)>{{ $item->label() }} ({{ $data['counts'][$item->value] ?? 0 }})</option>
+        @endforeach
+      </select>
+    </div>
+    <button class="btn btn-outline-primary" type="submit">Lọc</button>
+    @if ($action !== null)
+      <a class="btn btn-outline-secondary" href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $semester->id]) }}">Bỏ lọc</a>
+    @endif
+  </form>
+</div>
+
+<p class="text-secondary small mb-3">
+  Ghi lại mọi lần nhập, sửa, xóa, công bố và thu hồi điểm môn {{ $subject->name }} của lớp {{ $class->name }}, kể cả điểm nháp. Mới nhất xếp trước.
+  Điểm đã xóa không còn biết thuộc cột nào nên chỉ ghi "Điểm đã xóa".
+</p>
+
+@if ($commented)
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">Môn nhận xét không có điểm số nên không có lịch sử sửa điểm.</p>
+  </div>
+@elseif ($rows === [])
+  <div class="tch-card text-center py-5">
+    <p class="mb-0 text-secondary fw-medium">{{ $action === null ? 'Chưa có thay đổi điểm nào trong học kỳ này.' : 'Không có thay đổi nào khớp bộ lọc.' }}</p>
+  </div>
+@else
+  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-hist">
+    <div class="tch-card-header">
+      <h2 id="h-hist" class="tch-card-header-title"><span>Các lần thay đổi</span></h2>
+      <span class="tch-meta-pill">{{ $data['total'] }} lần</span>
+    </div>
+    <div class="table-responsive" role="region" aria-label="Lịch sử sửa điểm" tabindex="0" style="max-height: 40rem; overflow: auto;">
+      <table class="table align-middle mb-0">
+        <caption class="visually-hidden">Lịch sử sửa điểm môn {{ $subject->name }} lớp {{ $class->name }} học kỳ {{ $semester->number }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Thời gian</th>
+            <th scope="col">Học sinh</th>
+            <th scope="col">Cột điểm</th>
+            <th scope="col">Hành động</th>
+            <th scope="col" class="text-end">Điểm</th>
+            <th scope="col">Người thực hiện</th>
+            <th scope="col">Lý do</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($rows as $row)
+            <tr>
+              <td class="text-nowrap">{{ $row['at'] }}</td>
+              <th scope="row">
+                <span class="score-code">{{ $row['student_code'] }}</span>
+                <a class="ms-1" href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $row['student_id'], 'semester' => $semester->id]) }}">{{ $row['student_name'] }}</a>
+              </th>
+              <td>{{ $row['column'] ?? 'Điểm đã xóa' }}</td>
+              <td><span class="ds-badge">{{ $row['action'] }}</span></td>
+              <td class="text-end text-nowrap">{{ $row['change'] }}</td>
+              <td>{{ $row['actor'] ?? '—' }}</td>
+              <td>{{ $row['reason'] ?? '' }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if ($data['limited'])
+    <p class="small text-secondary">Chỉ hiện {{ $limit }} lần gần nhất trong {{ $data['total'] }} lần. Dùng bộ lọc hành động để thu hẹp.</p>
+  @endif
+@endif
+@endsection
+
+
+=== FILE: resources\views\teacher\subject\stats.blade.php
+@extends('layouts.teacher')
+
+@section('title', 'Thống kê '.$subject->name.' lớp '.$class->name)
+
+@section('content')
+@php
+    $fmt = static fn (?string $value): string => $value === null ? '—' : str_replace('.', ',', $value);
+    $isScore = $stats['kind'] === 'score';
+@endphp
+
+<div class="tch-sheet-header-card">
+  <div class="tch-sheet-top-bar">
+    <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">&larr; Danh sách lớp và môn</a>
+    <a class="tch-back-link" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $semester->id]) }}">Mở bảng điểm</a>
+  </div>
+
+  <div class="tch-sheet-main-bar">
+    <div class="tch-sheet-title-wrap">
+      <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
+      <div>
+        <h1 class="h3 fw-bold mb-1">Thống kê {{ $subject->name }} · lớp {{ $class->name }}</h1>
+        <div class="tch-meta-list">
+          <span class="tch-meta-pill">Học kỳ <strong>{{ $semester->number }}</strong></span>
+          <span class="tch-meta-pill"><strong>{{ $stats['student_count'] }}</strong> học sinh</span>
+          <span class="tch-meta-pill">{{ $subject->type->label() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+      <ul class="nav nav-pills gap-1 mb-0">
+        @foreach ($semesters as $item)
+          <li class="nav-item">
+            <a class="nav-link @if ($item->id === $semester->id) active @endif"
+               href="{{ route('teacher.subject.stats', ['assignment' => $assignment, 'semester' => $item->id]) }}"
+               @if ($item->id === $semester->id) aria-current="page" @endif>
+              Học kỳ {{ $item->number }}
+            </a>
+          </li>
+        @endforeach
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  @if ($isScore)
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">ĐTB môn của lớp</p>
+        <p class="display-6 fw-bold mb-0">
+          {{ $fmt($stats['average']) }}
+          @if ($stats['provisional'])
+            <span aria-hidden="true">*</span><span class="visually-hidden">(có điểm tạm tính)</span>
+          @endif
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Học sinh có điểm</p>
+        <p class="display-6 fw-bold mb-0">{{ $stats['scored_count'] }}<span class="fs-5 text-secondary"> / {{ $stats['student_count'] }}</span></p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Học sinh dưới 5,0</p>
+        <p class="display-6 fw-bold mb-0">{{ $stats['below_count'] }}</p>
+      </div>
+    </div>
+  @else
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Đạt</p>
+        <p class="display-6 fw-bold mb-0">{{ $stats['pass'] }}</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Chưa đạt</p>
+        <p class="display-6 fw-bold mb-0">{{ $stats['fail'] }}</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="tch-card h-100">
+        <p class="small text-secondary fw-semibold mb-1">Chưa có kết quả</p>
+        <p class="display-6 fw-bold mb-0">{{ $stats['none'] }}</p>
+      </div>
+    </div>
+  @endif
+</div>
+
+<div class="row g-3 mb-3">
+  @if ($isScore)
+    <div class="col-lg-7">
+      <section class="tch-card h-100" aria-labelledby="h-dist">
+        <h2 id="h-dist" class="h5 fw-bold mb-3">Phân bố điểm trung bình môn</h2>
+        @if ($stats['scored_count'] === 0)
+          <p class="text-secondary mb-0">Chưa có điểm đã công bố trong học kỳ này.</p>
+        @else
+          <ul class="list-unstyled mb-0">
+            @foreach ($stats['distribution'] as $bucket)
+              <li class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                  <span class="fw-semibold">{{ $bucket['label'] }}</span>
+                  <span>{{ $bucket['count'] }} học sinh ({{ $bucket['percent'] }}%)</span>
+                </div>
+                <div class="progress" role="progressbar" aria-label="{{ $bucket['label'] }}: {{ $bucket['count'] }} học sinh"
+                     aria-valuenow="{{ $bucket['percent'] }}" aria-valuemin="0" aria-valuemax="100" style="height: .75rem;">
+                  <div class="progress-bar" style="width: {{ $bucket['percent'] }}%"></div>
+                </div>
+              </li>
+            @endforeach
+          </ul>
+        @endif
+      </section>
+    </div>
+  @endif
+
+  <div class="{{ $isScore ? 'col-lg-5' : 'col-12' }}">
+    <section class="tch-card h-100" aria-labelledby="h-cmp">
+      <h2 id="h-cmp" class="h5 fw-bold mb-3">So sánh các học kỳ</h2>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">So sánh kết quả môn giữa các học kỳ</caption>
+          <thead>
+            <tr>
+              <th scope="col">Học kỳ</th>
+              @if ($isScore)
+                <th scope="col" class="text-end">ĐTB môn</th>
+                <th scope="col" class="text-end">Số em có điểm</th>
+              @else
+                <th scope="col" class="text-end">Đạt</th>
+                <th scope="col" class="text-end">Chưa đạt</th>
+              @endif
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($stats['comparison'] as $row)
+              <tr>
+                <th scope="row">Học kỳ {{ $row['semester']->number }}@if ($row['semester']->id === $semester->id) (đang xem)@endif</th>
+                @if ($isScore)
+                  <td class="text-end">{{ $fmt($row['average']) }}</td>
+                  <td class="text-end">{{ $row['count'] }}</td>
+                @else
+                  <td class="text-end">{{ $row['pass'] }}</td>
+                  <td class="text-end">{{ $row['fail'] }}</td>
+                @endif
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+@if ($isScore)
+  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-below">
+    <div class="tch-card-header">
+      <h2 id="h-below" class="tch-card-header-title"><span>Học sinh dưới 5,0</span></h2>
+      <span class="tch-meta-pill">{{ $stats['below_count'] }} học sinh</span>
+    </div>
+    @if ($stats['below'] === [])
+      <p class="p-3 mb-0 text-secondary">Không có học sinh nào dưới 5,0 ở môn này.</p>
+    @else
+      <div class="table-responsive" role="region" aria-label="Danh sách học sinh dưới 5,0" tabindex="0" style="max-height: 24rem; overflow: auto;">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">Học sinh có điểm trung bình môn dưới 5,0</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mã</th>
+              <th scope="col">Họ và tên</th>
+              <th scope="col" class="text-end">ĐTB môn</th>
+              <th scope="col">Mức</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($stats['below'] as $row)
+              <tr>
+                <td>{{ $row['student']->student_code }}</td>
+                <th scope="row"><a href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $row['student']->id, 'semester' => $semester->id]) }}">{{ $row['student']->full_name }}</a></th>
+                <td class="text-end">
+                  {{ $fmt($row['average']) }}
+                  @if ($row['provisional'])
+                    <span aria-hidden="true">*</span><span class="visually-hidden">(tạm tính)</span>
+                  @endif
+                </td>
+                <td><span class="badge text-bg-danger">Dưới 5,0</span></td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
+  </section>
+
+  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-alert">
+    <div class="tch-card-header">
+      <h2 id="h-alert" class="tch-card-header-title"><span>Cảnh báo sớm của môn</span></h2>
+      <span class="tch-meta-pill">{{ count($stats['alerts']) }} học sinh</span>
+    </div>
+    @if ($stats['alerts'] === [])
+      <p class="p-3 mb-0 text-secondary">Chưa có học sinh nào cần quan tâm ở môn này.</p>
+    @else
+      <div class="table-responsive" role="region" aria-label="Danh sách cảnh báo sớm" tabindex="0" style="max-height: 24rem; overflow: auto;">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">Học sinh cần quan tâm ở môn này</caption>
+          <thead>
+            <tr>
+              <th scope="col">Mã</th>
+              <th scope="col">Họ và tên</th>
+              <th scope="col">Lý do</th>
+              <th scope="col" class="text-end">ĐTB hiện tại</th>
+              <th scope="col" class="text-end">Học kỳ trước</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($stats['alerts'] as $row)
+              <tr>
+                <td>{{ $row['student']->student_code }}</td>
+                <th scope="row"><a href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $row['student']->id, 'semester' => $semester->id]) }}">{{ $row['student']->full_name }}</a></th>
+                <td><span class="badge text-bg-warning">{{ $row['label'] }}</span></td>
+                <td class="text-end">
+                  {{ $fmt($row['average']) }}
+                  @if ($row['provisional'])
+                    <span aria-hidden="true">*</span><span class="visually-hidden">(tạm tính)</span>
+                  @endif
+                </td>
+                <td class="text-end">{{ $fmt($row['previous']) }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
+  </section>
+
+  <p class="small text-secondary">* Có điểm tạm tính (chưa đủ cột điểm). Chỉ tính điểm đã công bố.</p>
+@else
+  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-fail">
+    <div class="tch-card-header">
+      <h2 id="h-fail" class="tch-card-header-title"><span>Học sinh chưa đạt</span></h2>
+      <span class="tch-meta-pill">{{ $stats['fail'] }} học sinh</span>
+    </div>
+    @if ($stats['failed'] === [])
+      <p class="p-3 mb-0 text-secondary">Không có học sinh nào chưa đạt trong học kỳ này.</p>
+    @else
+      <div class="table-responsive" role="region" aria-label="Danh sách học sinh chưa đạt" tabindex="0" style="max-height: 24rem; overflow: auto;">
+        <table class="table align-middle mb-0">
+          <caption class="visually-hidden">Học sinh chưa đạt môn nhận xét</caption>
+          <thead>
+            <tr><th scope="col">Mã</th><th scope="col">Họ và tên</th><th scope="col">Kết quả</th></tr>
+          </thead>
+          <tbody>
+            @foreach ($stats['failed'] as $student)
+              <tr>
+                <td>{{ $student->student_code }}</td>
+                <th scope="row"><a href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $student->id, 'semester' => $semester->id]) }}">{{ $student->full_name }}</a></th>
+                <td><span class="badge text-bg-danger">Chưa đạt</span></td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @endif
+  </section>
+  <p class="small text-secondary">Chỉ tính kết quả đã công bố.</p>
+@endif
+@endsection
+
+

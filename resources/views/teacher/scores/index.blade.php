@@ -24,42 +24,44 @@
   </div>
 </div>
 
-<div class="d-flex flex-wrap gap-2 mb-3">
-  <a class="btn btn-outline-primary" href="{{ route('teacher.progress.index') }}">Tiến độ nhập điểm và so sánh các lớp</a>
-</div>
-
-@if ($assignments->isEmpty())
-  <div class="tch-card text-center py-5">
-    <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
-  </div>
-@else
-  <div class="tch-card tch-card-flush">
-    <div class="tch-card-header">
+@php
+    $tickIcon = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/></svg>';
+@endphp
+<div class="tch-card tch-card-flush">
+  <div class="tch-card-header">
+    <div class="tch-card-header-text">
       <h2 class="tch-card-header-title">
         <svg width="18" height="18" viewBox="0 0 16 16" class="text-primary" aria-hidden="true" focusable="false">
           <path fill="currentColor" d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811V2.828zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492V2.687zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783z"/>
         </svg>
         <span>Danh sách lớp giảng dạy</span>
       </h2>
-      <span class="tch-meta-pill">Chọn một lớp để mở sổ điểm điện tử</span>
+      <p class="tch-card-header-sub">Chọn một lớp để mở sổ điểm điện tử</p>
     </div>
+    <a class="btn btn-sm btn-outline-primary" href="{{ route('teacher.progress.index') }}">Tiến độ nhập điểm và so sánh các lớp</a>
+  </div>
 
+  @if ($assignments->isEmpty())
+    <div class="text-center py-5">
+      <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
+    </div>
+  @else
     <div class="table-responsive">
       <table class="table align-middle mb-0 tch-assignment-table">
         <caption class="visually-hidden">Danh sách lớp và môn được phân công</caption>
         <thead>
           <tr>
-            <th scope="col">Lớp</th>
-            <th scope="col">Khối</th>
-            <th scope="col">Môn</th>
-            <th scope="col">Loại môn</th>
-            <th scope="col" class="text-end"><span class="visually-hidden">Thao tác</span></th>
+            <th scope="col" class="tch-col-class">Lớp</th>
+            <th scope="col" class="tch-col-grade">Khối</th>
+            <th scope="col" class="tch-col-subject">Môn</th>
+            <th scope="col" class="tch-col-type">Loại môn</th>
+            <th scope="col" class="tch-col-actions">Thao tác</th>
           </tr>
         </thead>
         <tbody>
           @foreach ($assignments as $assignment)
             <tr>
-              <th scope="row">
+              <th scope="row" class="tch-col-class">
                 <div class="tch-class-tile">
                   <span class="tch-class-icon" aria-hidden="true">
                     <svg width="16" height="16" viewBox="0 0 16 16" focusable="false">
@@ -71,56 +73,54 @@
                   <span class="tch-class-name">{{ $assignment->schoolClass->name }}</span>
                 </div>
               </th>
-              <td>
+              <td class="tch-col-grade">
                 <span class="tch-grade-badge">Khối {{ $assignment->schoolClass->grade_level }}</span>
               </td>
-              <td>
+              <td class="tch-col-subject">
                 <span class="tch-subject-cell">
                   <span class="tch-subject-dot" aria-hidden="true"></span>
                   <span>{{ $assignment->subject->name }}</span>
                 </span>
               </td>
-              <td>
+              <td class="tch-col-type tch-cell-type">
                 <span class="tch-type-badge">
-                  <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path fill="currentColor" d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/>
-                  </svg>
+                  {!! $tickIcon !!}
                   {{ $assignment->subject->type->label() }}
                 </span>
               </td>
-              <td class="text-end">
-                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
-                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.stats', $assignment) }}">
-                  <span>Thống kê</span>
-                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
-                </a>
-                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.announce', $assignment) }}">
-                  <span>Gửi thông báo</span>
-                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
-                </a>
-                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.export', $assignment) }}">
-                  <span>Xuất CSV</span>
-                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
-                </a>
-                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.comments', $assignment) }}">
-                  <span>Nhận xét môn</span>
-                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
-                </a>
-                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.attendance', $assignment) }}">
-                  <span>Điểm danh tiết</span>
-                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
-                </a>
-                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.history', $assignment) }}">
-                  <span>Lịch sử sửa điểm</span>
-                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
-                </a>
-                <a class="btn btn-sm btn-primary px-3 py-2 d-inline-flex align-items-center gap-2" href="{{ route('teacher.scores.show', $assignment) }}">
-                  <span>Mở bảng điểm</span>
-                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                    <path fill="currentColor" fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
-                  </svg>
-                </a>
+              <td class="tch-col-actions tch-cell-actions">
+                <div class="tch-actions">
+                  <a class="btn btn-primary tch-act tch-act-main" href="{{ route('teacher.scores.show', $assignment) }}">
+                    <span>Mở bảng điểm</span>
+                    <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                      <path fill="currentColor" fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
+                    </svg>
+                  </a>
+                    <a class="btn btn-sm btn-outline-primary tch-act" href="{{ route('teacher.subject.stats', $assignment) }}">
+                      <span>Thống kê</span>
+                      <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary tch-act" href="{{ route('teacher.subject.announce', $assignment) }}">
+                      <span>Gửi thông báo</span>
+                      <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary tch-act" href="{{ route('teacher.subject.export', $assignment) }}">
+                      <span>Xuất CSV</span>
+                      <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary tch-act" href="{{ route('teacher.subject.comments', $assignment) }}">
+                      <span>Nhận xét môn</span>
+                      <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary tch-act" href="{{ route('teacher.subject.attendance', $assignment) }}">
+                      <span>Điểm danh tiết</span>
+                      <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary tch-act" href="{{ route('teacher.subject.history', $assignment) }}">
+                      <span>Lịch sử sửa điểm</span>
+                      <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                    </a>
                 </div>
               </td>
             </tr>
@@ -128,6 +128,6 @@
         </tbody>
       </table>
     </div>
-  </div>
-@endif
+  @endif
+</div>
 @endsection

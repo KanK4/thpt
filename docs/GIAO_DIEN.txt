@@ -208,8 +208,26 @@ File liên quan: notifications/index.blade.php (chỉ phần học sinh/phụ hu
 ==================================================
 GIÁO VIÊN
 ==================================================
---- Danh sách lớp --- Trạng thái: Chưa xem
---- Bảng điểm --- Trạng thái: Chưa xem
+--- Danh sách lớp (trang Nhập điểm) --- Trạng thái: Đã duyệt (người dùng giao AI tự quyết, 19/12/2026)
+File liên quan: teacher/scores/index.blade.php, css/teacher.css
+Lỗi người dùng thấy: 7 nút thao tác xuống 2 hàng lệch nhau, huy hiệu "Khối 10" và "Môn tính điểm" bị bẻ dòng, cột dồn trái, cột nút không có tiêu đề, nút "Tiến độ nhập điểm..." lạc lõng.
+Đề xuất đã làm:
+ 1. Huy hiệu và ô bảng không xuống dòng (nowrap), biểu tượng dấu tick 14px không bị co.
+ 2. Cột "Thao tác" có tiêu đề; lưới 4 cột: "Mở bảng điểm" là nút xanh đặc cao 2 hàng ở cột đầu (đứng đầu thứ tự bàn phím), 6 nút phụ viền xếp 3 cột x 2 hàng, cùng cỡ. Mọi dòng cao bằng nhau, căn giữa dọc.
+ 3. Nút "Tiến độ nhập điểm và so sánh các lớp" chuyển vào đầu thẻ danh sách, bên phải; dòng phụ "Chọn một lớp..." nằm dưới tiêu đề. Thẻ luôn có đầu thẻ, kể cả khi chưa có phân công.
+ 4. Dưới 1200px (không phải 768px như ghi ban đầu, vì 7 nút cần chỗ): mỗi lớp là một thẻ. Dòng 1 lớp, khối, môn; dòng 2 loại môn; dưới cùng lưới nút. Điện thoại (dưới 576px): lưới 2 cột, "Mở bảng điểm" rộng hết hàng, nút Tiến độ rộng hết thẻ.
+ 5. Giữ nguyên chữ của mọi nút và chữ ẩn cho trình đọc màn hình, nên test HTTP cũ vẫn khớp.
+
+--- Bảng điểm (nhập điểm) --- Trạng thái: Đã duyệt (người dùng giao AI tự quyết, 19/12/2026)
+File liên quan: teacher/scores/sheet.blade.php, teacher/scores/unpublish.blade.php, css/teacher.css
+Đề xuất đã làm (dựa trên code, chưa có ảnh):
+ 1. Ô điểm rộng cố định 10rem có sẵn chỗ nút Xóa, viền capsule chỉ hiện khi đang nhập; hết lệch độ rộng và hết xô ô sau khi lưu bằng JS.
+ 2. Hướng dẫn thu vào thẻ details "Cách nhập điểm" (đóng mặc định, không cần JS); chú giải giữ bên phải.
+ 3. Bảng cuộn trong khung cao theo màn hình; hàng tiêu đề cột và cột tên dính.
+ 4. Thanh trên: bỏ chữ "Sổ điểm điện tử · Môn..." (lặp), thêm liên kết Thống kê và Lịch sử sửa điểm của đúng lớp, môn, học kỳ.
+ 5. Điện thoại: mã học sinh xếp trên tên, cột tên rộng 9,5rem.
+ 6. Trang Thu hồi công bố: thẻ rộng tối đa 48rem.
+
 --- Thu hồi công bố --- Trạng thái: Chưa xem
 
 --- Lớp chủ nhiệm (nhóm A) --- Trạng thái: Đã duyệt (người dùng bảo làm tiếp, 16/12/2026)

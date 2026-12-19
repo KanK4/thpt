@@ -1011,3 +1011,73 @@ a.tch-bell{text-decoration:none;color:var(--text)}
 a.tch-bell:hover{color:var(--primary)}
 a.tch-bell[aria-current="page"]{color:var(--primary);background:var(--tch-primary-soft);border-color:var(--primary)}
 .tch-bell-count{position:absolute;top:-.35rem;right:-.35rem;min-width:1.2rem;height:1.2rem;padding:0 .3rem;border-radius:999px;background:var(--red);color:var(--surface);font-size:.68rem;font-weight:700;line-height:1.2rem;text-align:center}
+
+/* ==================== TRANG NHẬP ĐIỂM: DANH SÁCH LỚP GIẢNG DẠY ==================== */
+.tch-card-header-text{min-width:0}
+.tch-card-header-sub{margin:.15rem 0 0;color:var(--muted);font-size:.85rem;font-weight:500}
+.tch-card-header .btn{white-space:nowrap}
+
+.tch-assignment-table th,
+.tch-assignment-table td{white-space:nowrap;vertical-align:middle}
+.tch-assignment-table .tch-col-class{width:11rem}
+.tch-assignment-table .tch-col-grade{width:7.5rem}
+.tch-assignment-table .tch-col-subject{width:12rem}
+.tch-assignment-table .tch-col-type{width:10.5rem}
+.tch-assignment-table .tch-col-actions{text-align:left}
+.tch-grade-badge,.tch-type-badge{white-space:nowrap}
+.tch-grade-badge svg,.tch-type-badge svg{flex:none}
+.tch-type-badge svg{width:14px;height:14px}
+
+/* Lưới nút thao tác: nút chính cao 2 hàng ở cột đầu, 6 nút phụ xếp 3 cột x 2 hàng */
+.tch-actions{display:grid;grid-template-columns:minmax(8rem,1.15fr) repeat(3,minmax(7.4rem,1fr));grid-auto-rows:2.25rem;gap:.4rem;min-width:33rem}
+.tch-act{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:0;padding:0 .5rem;font-size:.8rem;line-height:1.2;white-space:nowrap;border-radius:14px}
+.tch-act-main{grid-column:1;grid-row:span 2;font-size:.88rem}
+.tch-act svg{flex:none}
+
+/* Dưới 1200px: mỗi lớp là một thẻ, không phải cuộn ngang */
+@media (max-width:1199.98px){
+  .tch-card .table-responsive{overflow:visible}
+  .tch-assignment-table thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .tch-assignment-table,.tch-assignment-table tbody{display:block}
+  .tch-assignment-table tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .75rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+  .tch-assignment-table tbody tr:last-child{border-bottom:none}
+  .tch-assignment-table tbody th,
+  .tch-assignment-table tbody td{display:block;width:auto;padding:0;border:0;background:none}
+  .tch-assignment-table .tch-col-class,
+  .tch-assignment-table .tch-col-grade,
+  .tch-assignment-table .tch-col-subject,
+  .tch-assignment-table .tch-col-type{width:auto}
+  .tch-assignment-table td.tch-cell-type,
+  .tch-assignment-table td.tch-cell-actions{flex:1 0 100%}
+  .tch-actions{min-width:0}
+}
+@media (max-width:575.98px){
+  .tch-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tch-act-main{grid-column:1/-1;grid-row:auto}
+  .tch-actions{grid-auto-rows:2.5rem}
+  .tch-card-header .btn{width:100%;white-space:normal}
+}
+
+/* ==================== TRANG BẢNG ĐIỂM: Ô BẰNG NHAU, HƯỚNG DẪN GỌN, TIÊU ĐỀ DÍNH ==================== */
+.tch-howto{flex:1 1 auto;min-width:0}
+.tch-howto summary{cursor:pointer;color:var(--text);font-weight:600;font-size:.85rem}
+.tch-howto[open] summary{margin-bottom:.5rem}
+.tch-howto p{margin:0 0 .35rem}
+
+.score-table td{min-width:11rem}
+.score-cell{width:10rem;margin-inline:auto;justify-content:flex-start}
+.score-capsule{width:100%;justify-content:flex-start;background:transparent;border-color:transparent;box-shadow:none}
+.score-capsule:focus-within{background:var(--surface)}
+
+.tch-card .tch-sheet-scroll{max-height:calc(100vh - 12rem);overflow:auto}
+.tch-sheet-scroll .score-table thead th{position:sticky;top:0;z-index:3}
+.tch-sheet-scroll .score-table thead th:first-child{z-index:4}
+
+.tch-narrow{max-width:48rem}
+
+@media (max-width:767.98px){
+  .score-table thead th:first-child,
+  .score-table tbody th{min-width:9.5rem;max-width:10.5rem;padding-left:.75rem;padding-right:.5rem}
+  .score-student-wrap{flex-direction:column;align-items:flex-start;gap:.15rem}
+  .tch-card .tch-sheet-scroll{max-height:calc(100vh - 9rem)}
+}

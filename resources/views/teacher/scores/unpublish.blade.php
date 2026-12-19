@@ -16,7 +16,7 @@
 
 <a class="tch-back-link mb-3" href="{{ $backUrl }}">&larr; Về bảng điểm</a>
 
-<div class="tch-card">
+<div class="tch-card tch-narrow">
   <h1 class="h4 fw-bold mb-3">Thu hồi công bố điểm</h1>
 
   <dl class="row mb-3">

@@ -46,7 +46,10 @@
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-top-bar">
     <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">&larr; Danh sách lớp và môn</a>
-    <span class="tch-meta-pill">Sổ điểm điện tử · Môn <strong>{{ $subject->name }}</strong></span>
+    <span class="d-inline-flex flex-wrap gap-2">
+      <a class="tch-back-link" href="{{ route('teacher.subject.stats', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Thống kê</a>
+      <a class="tch-back-link" href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Lịch sử sửa điểm</a>
+    </span>
   </div>
 
   <div class="tch-sheet-main-bar">
@@ -87,7 +90,8 @@
   </div>
 @else
   <div class="tch-hint" role="note">
-    <div>
+    <details class="tch-howto">
+      <summary>Cách nhập điểm</summary>
       <p class="mb-1">
         Nhập điểm từ <strong>0 đến 10</strong>, tối đa 1 chữ số thập phân (ví dụ <strong>8,5</strong>), rồi bấm <strong>"Lưu"</strong> hoặc phím <span class="tch-kbd">Enter</span>. Dùng phím <span class="tch-kbd">Tab</span> để chuyển nhanh.
       </p>
@@ -96,7 +100,7 @@
         <svg class="score-lock" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 1a3 3 0 0 0-3 3v2H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1V4a3 3 0 0 0-3-3zm-1.5 3a1.5 1.5 0 0 1 3 0v2h-3V4z"/></svg>
         <strong>khóa</strong> là điểm đã công bố, chỉ xem. Chỉ sửa và xóa được điểm nháp; muốn sửa điểm đã công bố, bấm <strong>Thu hồi</strong> (cần nêu lý do), sửa rồi công bố lại.
       </p>
-    </div>
+    </details>
 
     <div class="tch-legend" aria-label="Chú giải trạng thái ô điểm">
       <span class="tch-legend-item">
@@ -151,7 +155,7 @@
   @endif
 
   <div class="tch-card tch-card-flush">
-    <div class="table-responsive">
+    <div class="table-responsive tch-sheet-scroll" role="region" aria-label="Bảng điểm, cuộn để xem thêm" tabindex="0">
       <table class="table table-hover score-table mb-0" @if ($editable) data-score-table @endif
              aria-label="Bảng điểm lớp {{ $class->name }} môn {{ $subject->name }} học kỳ {{ $sheet->semester->number }}">
         <thead>
