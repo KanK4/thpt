@@ -46,6 +46,28 @@ TEXT;
     ) {}
 
     /**
+     * Mã các em CÓ điểm đã công bố để gợi ý được (dùng cho nút "gợi ý các em còn trống").
+     * Không kiểm quyền: quyền do route (SchoolClassPolicy::manageHomeroom).
+     *
+     * @return list<int>
+     */
+    public function eligibleStudentIds(SchoolClass $class, Semester $semester): array
+    {
+        if ((int) $semester->academic_year_id !== (int) $class->academic_year_id) {
+            throw new InvalidArgumentException('Học kỳ không thuộc năm học của lớp.');
+        }
+
+        $ids = [];
+        foreach ((new ClassScoreMatrixService())->build($class, [$semester], false)['rows'] as $row) {
+            if ($row['cells'] !== [] && $row['overall'] !== null) {
+                $ids[] = (int) $row['student']->id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
      * @param list<int|string> $studentIds tối đa MAX_PER_CALL học sinh của lớp
      * @return array<int, string> [student_id => nội dung gợi ý]; em chưa có điểm công bố không có trong kết quả
      */

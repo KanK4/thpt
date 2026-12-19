@@ -153,7 +153,7 @@ Thời hạn sửa điểm danh 7 ngày và cờ chốt đánh giá rèn luyện
 
 
 9. CẦN XEM TRƯỚC KHI LÀM (xin người dùng một lượt)
- nhóm A, B xong, C đang làm
+ghi G xong (G1 nhận xét học bạ, G2 tra cứu), phần riêng GVCN hoàn tất.
 - Chạy powershell -ExecutionPolicy Bypass -File docs\tao-code-gvcn.ps1, gửi docs\GVCN_CODE.txt.
 - Hai thứ script không gộp được: danh sách migration (đã nằm trong file gộp nếu có) và việc GV001 có chủ nhiệm lớp nào không. Cột GVCN trong bảng classes phải xem tên thật (suy từ StudentPolicy thì đã có khái niệm chủ nhiệm). Nếu GV001 chưa chủ nhiệm lớp nào thì thêm vào seeder.
 - Cuối mỗi nhóm: php artisan test, chạy lệnh gộp, git add đúng file, commit không dấu, cập nhật dòng "Cập nhật" và mục "Trạng thái" ở TOM_TAT.md (và mục này).

@@ -27,7 +27,9 @@
       <a class="btn btn-primary" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Bảng điểm lớp</a>
       <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.attendance', $class) }}">Điểm danh</a>
       <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.conduct', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Rèn luyện</a>
+      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.comments', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Nhận xét học bạ</a>
       <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.announce', $class) }}">Gửi thông báo</a>
+      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.lookup', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Tra cứu</a>
     </div>
 
     <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
@@ -206,5 +208,3 @@
   @endif
 </section>
 @endsection
-
-

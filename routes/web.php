@@ -27,8 +27,10 @@ use App\Http\Controllers\NotificationReadAllController;
 use App\Http\Controllers\TeacherHomeroomAnnouncementController;
 use App\Http\Controllers\TeacherHomeroomAttendanceController;
 use App\Http\Controllers\TeacherHomeroomConductController;
+use App\Http\Controllers\TeacherHomeroomCommentController;
 use App\Http\Controllers\TeacherHomeroomController;
 use App\Http\Controllers\TeacherHomeroomExportController;
+use App\Http\Controllers\TeacherHomeroomLookupController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -235,6 +237,26 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('schoolClass');
         });
 
+    // GVCN viết nhận xét học bạ chung (AI chỉ gợi ý, không tự lưu): cùng hai lớp quyền; HomeroomCommentService kiểm lại khi lưu.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/nhan-xet')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomCommentController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('comments')
+                ->whereNumber('schoolClass');
+            Route::post('/', 'store')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:30,1'])
+                ->name('comments.store')
+                ->whereNumber('schoolClass');
+            Route::post('/goi-y', 'suggest')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:6,1'])
+                ->name('comments.suggest')
+                ->whereNumber('schoolClass');
+        });
+
     // GVCN xuất bảng điểm lớp (CSV) và in phiếu điểm cá nhân: cùng hai lớp quyền; chỉ đọc, chỉ điểm đã công bố.
     Route::middleware(EnsureRole::allow(Role::Teacher))
         ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}')
@@ -308,6 +330,22 @@ Route::middleware('auth')->group(function () {
             Route::post('/bo-chot', 'unpublish')
                 ->middleware(['can:manageHomeroom,schoolClass', 'throttle:20,1'])
                 ->name('conduct.unpublish')
+                ->whereNumber('schoolClass');
+        });
+
+    // GVCN tra cứu học sinh lớp chủ nhiệm (bộ lọc có cấu trúc; AI chỉ dịch câu hỏi thành bộ lọc): cùng hai lớp quyền; chỉ đọc.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/tra-cuu')
+        ->name('teacher.homeroom.')
+        ->controller(TeacherHomeroomLookupController::class)
+        ->group(function () {
+            Route::get('/', 'show')
+                ->middleware('can:manageHomeroom,schoolClass')
+                ->name('lookup')
+                ->whereNumber('schoolClass');
+            Route::post('/hoi', 'ask')
+                ->middleware(['can:manageHomeroom,schoolClass', 'throttle:10,1'])
+                ->name('lookup.ask')
                 ->whereNumber('schoolClass');
         });
 
