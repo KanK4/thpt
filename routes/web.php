@@ -21,6 +21,7 @@ use App\Http\Controllers\StudentScoreController;
 use App\Http\Controllers\StudentTimetableController;
 use App\Http\Controllers\TeacherHomeworkNoticeController;
 use App\Http\Controllers\TeacherScoreController;
+use App\Http\Controllers\TeacherSubjectStatsController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\NotificationReadAllController;
@@ -193,6 +194,18 @@ Route::middleware('auth')->group(function () {
                     ->name('unpublish')
                     ->whereNumber(['assignment', 'score']);
             });
+        });
+
+    // Phần chung cho giáo viên bộ môn: vai trò (EnsureRole) rồi quyền trên từng phân công giảng dạy
+    // (can:view,assignment). Chỉ đọc, chỉ điểm đã công bố.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/mon-day/{assignment}')
+        ->name('teacher.subject.')
+        ->group(function () {
+            Route::get('/thong-ke', [TeacherSubjectStatsController::class, 'show'])
+                ->middleware('can:view,assignment')
+                ->name('stats')
+                ->whereNumber('assignment');
         });
 
     // Báo lịch bài tập và kiểm tra cho lớp: vai trò (EnsureRole); quyền tạo, sửa, xóa do

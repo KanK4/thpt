@@ -85,6 +85,11 @@
                 </span>
               </td>
               <td class="text-end">
+                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                <a class="btn btn-sm btn-outline-primary px-3 py-2" href="{{ route('teacher.subject.stats', $assignment) }}">
+                  <span>Thống kê</span>
+                  <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
+                </a>
                 <a class="btn btn-sm btn-primary px-3 py-2 d-inline-flex align-items-center gap-2" href="{{ route('teacher.scores.show', $assignment) }}">
                   <span>Mở bảng điểm</span>
                   <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
@@ -92,6 +97,7 @@
                     <path fill="currentColor" fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
                   </svg>
                 </a>
+                </div>
               </td>
             </tr>
           @endforeach
