@@ -36,6 +36,7 @@ use App\Http\Controllers\TeacherHomeroomController;
 use App\Http\Controllers\TeacherHomeroomExportController;
 use App\Http\Controllers\TeacherHomeroomLookupController;
 use App\Http\Controllers\TeacherPeriodAttendanceController;
+use App\Http\Controllers\TeacherScheduleController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -249,6 +250,11 @@ Route::middleware('auth')->group(function () {
                 ->name('attendance.store')
                 ->whereNumber('assignment');
         });
+
+    // Lịch dạy tuần của chính giáo viên đăng nhập (không có id giáo viên trên URL); mỗi ô dẫn tới điểm danh tiết của phân công tương ứng.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->get('giao-vien/lich-day', [TeacherScheduleController::class, 'index'])
+        ->name('teacher.schedule.index');
 
     // Báo lịch bài tập và kiểm tra cho lớp: vai trò (EnsureRole); quyền tạo, sửa, xóa do
     // HomeworkNoticeService kiểm bằng HomeworkPolicy (sửa và xóa chỉ chính giáo viên đã tạo).
