@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * DỮ LIỆU MẪU: thời khóa biểu của 12 lớp năm học đang chạy (cả hai học kỳ) và vài thay đổi theo ngày cho lớp đầu tiên.
- * Học thứ Hai đến thứ Sáu; sáng tiết 1-5, chiều tiết 6-7 (chỉ vào các buổi chiều của từng khối); mỗi ngày tối đa 7 tiết.
+ * Học thứ Hai đến thứ Sáu, mỗi ngày tối đa 7 tiết. Ngày có học chiều (theo từng khối) là "sáng 5 chiều 2" (tiết 1-5 và 6-7)
+ * hoặc "sáng 4 chiều 3" (tiết 1-4 và 6-8), xen kẽ theo lớp và ngày. Ngày không học chiều chỉ học sáng 4 hoặc 5 tiết.
  * Mỗi lớp một phòng cố định; xếp tham lam để không trùng lớp, giáo viên (ba ràng buộc unique của timetable_entries).
  * Chạy lại được: xóa lịch cũ của các học kỳ năm đang chạy rồi nạp lại. Chạy sau AcademicSeeder và PeopleSeeder.
  */
@@ -27,24 +28,16 @@ class TimetableSeeder extends Seeder
 {
     private const DAYS = [1, 2, 3, 4, 5];
 
-    private const PERIODS = 10;
-
-    private const MAX_PER_DAY = 7;
-
     private const MAX_SAME_SUBJECT_PER_DAY = 2;
 
     /** Số tuần học mỗi năm, dùng để đổi số tiết cả năm ra số tiết mỗi tuần. */
     private const WEEKS = 35;
 
-    /** Môn ưu tiên xếp buổi chiều (theo mã môn). */
-    private const AFTERNOON_SUBJECTS = ['GDTC', 'HDTN', 'GDQP', 'GDDP'];
+    /** Môn luôn ưu tiên xếp buổi chiều (theo mã môn). Ngoài ra cứ 3 tiết của các môn khác lại có một tiết ưu tiên chiều để giáo viên nào cũng có tiết chiều. */
+    private const AFTERNOON_SUBJECTS = ['GDTC', 'GDQP', 'GDDP'];
 
     /** Các ngày có học chiều theo khối (1 = thứ Hai). */
     private const AFTERNOON_DAYS = [10 => [2, 4], 11 => [2, 4], 12 => [1, 3, 5]];
-
-    private const MORNING = [1, 2, 3, 4, 5];
-
-    private const AFTERNOON = [6, 7];
 
     public function run(): void
     {
@@ -118,7 +111,20 @@ class TimetableSeeder extends Seeder
             $perDay = array_fill_keys(self::DAYS, 0);
             $subjectDays = [];
 
+            [$pattern, $caps] = $this->dayPatterns($index, $afternoonDays);
+
             $lessons = $this->lessons($assignments->get($class->id, collect()), $weekly, $class->grade_level, $subjectCodes);
+
+            // Xoay thứ tự môn theo lớp để một môn không luôn rơi vào tiết 1, và cứ 3 tiết thì một tiết ưu tiên buổi chiều.
+            if (count($lessons) > 1) {
+                $shift = ($index * 5) % count($lessons);
+                $lessons = array_merge(array_slice($lessons, $shift), array_slice($lessons, 0, $shift));
+            }
+            foreach ($lessons as $position => $lesson) {
+                if (! $lesson[2] && ($position + $index) % 3 === 0) {
+                    $lessons[$position][2] = true;
+                }
+            }
 
             foreach ($lessons as [$subjectId, $teacherId, $afternoon]) {
                 $first = $afternoon ? 'afternoon' : 'morning';
@@ -127,10 +133,11 @@ class TimetableSeeder extends Seeder
 
                 foreach ([[$first, true], [$first, false], [$second, true], [$second, false], ['any', false]] as [$session, $strict]) {
                     $days = self::DAYS;
-                    usort($days, fn (int $a, int $b): int => [$perDay[$a], $a] <=> [$perDay[$b], $b]);
+                    // Điền theo tỷ lệ so với sức chứa của ngày: ngày học chiều đầy 7 tiết, ngày chỉ học sáng 4-5 tiết.
+                    usort($days, fn (int $a, int $b): int => [$perDay[$a] / $caps[$a], $a] <=> [$perDay[$b] / $caps[$b], $b]);
 
                     foreach ($days as $day) {
-                        if ($perDay[$day] >= self::MAX_PER_DAY) {
+                        if ($perDay[$day] >= $caps[$day]) {
                             continue;
                         }
 
@@ -139,7 +146,7 @@ class TimetableSeeder extends Seeder
                             continue;
                         }
 
-                        foreach ($this->periodsFor($session, $day, $afternoonDays) as $period) {
+                        foreach ($this->periodsFor($session, $pattern[$day]) as $period) {
                             $key = "{$day}-{$period}";
 
                             if (! isset($classBusy[$key]) && ! isset($teacherBusy[$teacherId][$key])) {
@@ -178,17 +185,45 @@ class TimetableSeeder extends Seeder
     }
 
     /**
-     * Các tiết có thể xếp trong một ngày theo buổi.
+     * Mẫu tiết từng ngày của một lớp: tiết buổi sáng, tiết buổi chiều và số tiết tối đa trong ngày (không quá 7).
      *
      * @param list<int> $afternoonDays
+     * @return array{0: array<int, array{morning: list<int>, afternoon: list<int>}>, 1: array<int, int>}
+     */
+    private function dayPatterns(int $classIndex, array $afternoonDays): array
+    {
+        $pattern = [];
+        $caps = [];
+
+        foreach (self::DAYS as $day) {
+            $variant = ($classIndex + $day) % 2;
+
+            if (in_array($day, $afternoonDays, true)) {
+                $pattern[$day] = $variant === 0
+                    ? ['morning' => [1, 2, 3, 4, 5], 'afternoon' => [6, 7]]
+                    : ['morning' => [1, 2, 3, 4], 'afternoon' => [6, 7, 8]];
+            } else {
+                $pattern[$day] = ['morning' => $variant === 0 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4], 'afternoon' => []];
+            }
+
+            $caps[$day] = count($pattern[$day]['morning']) + count($pattern[$day]['afternoon']);
+        }
+
+        return [$pattern, $caps];
+    }
+
+    /**
+     * Các tiết có thể xếp trong một ngày theo buổi.
+     *
+     * @param array{morning: list<int>, afternoon: list<int>} $day
      * @return list<int>
      */
-    private function periodsFor(string $session, int $day, array $afternoonDays): array
+    private function periodsFor(string $session, array $day): array
     {
         return match ($session) {
-            'morning' => self::MORNING,
-            'afternoon' => in_array($day, $afternoonDays, true) ? self::AFTERNOON : [],
-            default => range(1, self::PERIODS),
+            'morning' => $day['morning'],
+            'afternoon' => $day['afternoon'],
+            default => array_merge($day['morning'], $day['afternoon']),
         };
     }
 

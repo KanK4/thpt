@@ -68,7 +68,6 @@
   <section class="tch-card tch-card-flush tch-sch-card" aria-labelledby="h-sch">
     <div class="tch-card-header">
       <h2 id="h-sch" class="tch-card-header-title">Thời khóa biểu tuần</h2>
-      <button type="button" class="tch-sch-more" data-sch-toggle aria-expanded="false" hidden>Hiện thêm {{ $lateCount }} tiết trống</button>
     </div>
 
     <div class="tch-sch-wrap" data-sch-wrap>

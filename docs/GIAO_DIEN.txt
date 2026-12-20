@@ -4,11 +4,10 @@ Cập nhật: 05/12/2026
 Sửa / Tạo 5-7 file là bắt buộc phải dừng lại 
 
 QUY TRÌNH CHO TỪNG TRANG
-1. AI KHÔNG sửa code khi chưa hỏi. Trước mỗi trang, AI hỏi người dùng thấy xấu ở đâu và muốn sửa gì.
-2. Người dùng gửi ảnh và ý kiến. AI tổng hợp thành các ý, kèm đề xuất cách xử lý, ghi vào đúng mục của trang trong file này.
-3. Người dùng duyệt (hoặc sửa) đề xuất, trạng thái chuyển sang "Đã duyệt". Chỉ khi đó AI mới viết code.
-4. Sửa xong, người dùng nghiệm thu bằng mắt, trạng thái chuyển sang "Xong".
-5. Việc thuộc về dữ liệu hoặc chức năng (không phải giao diện) ghi ở mục "Việc tách riêng", không làm lẫn.
+1. - Luôn đọc GD.md trước và là ưu tiên cao nhất
+2. Người dùng gửi ảnh và ý kiến. 
+3. Sửa xong, người dùng nghiệm thu bằng mắt, trạng thái chuyển sang "Xong".
+4. Việc thuộc về dữ liệu hoặc chức năng (không phải giao diện) ghi ở mục "Việc tách riêng", không làm lẫn.
 Trạng thái: Chưa xem / Chờ duyệt / Đã duyệt / Xong
 
 GIỮ NGUYÊN KHI SỬA
@@ -284,7 +283,7 @@ File liên quan: teacher/schedule/index.blade.php, css/teacher.css, js/teacher-d
  - Thanh trên: bỏ hàng form riêng; ba nút tuần thành thanh phân đoạn (tch-seg, có chữ "‹ Tuần trước", "Tuần sau ›"), ô chọn ngày nằm cùng hàng.
  - Chọn ngày: JS thay ô date gốc bằng lịch tiếng Việt (T2..CN, Tháng N, chọn năm, nút Hôm nay, tô nhạt cả tuần đang xem; chọn ngày là tự chuyển trang). Dựng lại từ js/timetable-picker.js của học sinh. Tắt JS thì ô date gốc và nút "Xem" vẫn dùng được (khi đó trình duyệt tự hiện theo ngôn ngữ của nó).
  - Bảng: bỏ style nội dòng; ô tiết thành thẻ (viền trái theo trạng thái, huy hiệu chữ "Tiết nghỉ / Bạn dạy thay / Đã điểm danh"); cột hôm nay có nền nhạt và gạch xanh dưới tiêu đề; cột Tiết dính trái, tiêu đề dính trên; hàng tiết đang diễn ra được tô khi xem tuần có hôm nay.
- - Các tiết trống ở cuối ngày (sau tiết cuối có lớp trong tuần) ẩn đi, nút "Hiện thêm N tiết trống" (chỉ hiện khi JS chạy) để mở. Tắt JS thì các hàng này vẫn nằm trong HTML ở trạng thái ẩn (chỉ là hàng trống).
+ - Chỉ hiện các tiết đến tiết cuối có lớp trong tuần đó (tuần có tiết 7 thì hiện đến tiết 7, không có thì thôi). Các hàng trống phía sau nằm trong HTML ở trạng thái ẩn, không có nút mở.
  - Câu hướng dẫn "Bấm Điểm danh tiết này..." chuyển xuống chân thẻ bảng.
  - Khung cuộn cao theo màn hình (từ 992px rộng và 560px cao) như trang Nhập điểm.
 
