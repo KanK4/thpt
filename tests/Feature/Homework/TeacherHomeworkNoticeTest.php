@@ -246,6 +246,19 @@ class TeacherHomeworkNoticeTest extends TestCase
         $response->assertViewHas('homeworks', fn ($items): bool => $items->count() === 1);
     }
 
+    public function test_trang_bao_lich_co_khung_cuon_va_bo_chon_ngay(): void
+    {
+        $this->homeworkOf($this->teacher, 'Muc cua toi');
+
+        $html = $this->actingAs($this->teacherUser)->get(route('teacher.homework.index'))->getContent();
+
+        $this->assertStringContainsString('js/teacher-homework.js', $html);
+        $this->assertStringContainsString('js/teacher-date-picker.js', $html);
+        $this->assertStringContainsString('data-hw-scroll', $html);
+        $this->assertStringContainsString('data-tch-pick="field"', $html);
+        $this->assertStringContainsString('name="date"', $html);
+    }
+
     public function test_menu_bao_lich_co_va_duoc_danh_dau_aria_current(): void
     {
         $html = $this->actingAs($this->teacherUser)->get(route('teacher.homework.index'))->getContent();

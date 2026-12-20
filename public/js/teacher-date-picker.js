@@ -1,11 +1,14 @@
 // Lịch chọn ngày tiếng Việt cho trang Lịch dạy của giáo viên (dựa trên bộ chọn ngày của học sinh).
 // Nâng cấp từ ô <input type="date"> gốc. JS lỗi hoặc tắt thì ô gốc và nút "Xem" vẫn dùng được.
+// Hai chế độ: data-tch-pick (trang Lịch dạy, chọn ngày là gửi form) và data-tch-pick="field"
+// (trang Báo lịch, chỉ điền ngày vào ô, không gửi form; ngày trước thuộc tính min bị khóa).
 (function () {
   'use strict';
 
   var form = document.querySelector('[data-tch-pick]');
   if (!form) return;
 
+  var fieldMode = form.getAttribute('data-tch-pick') === 'field';
   var input = form.querySelector('input[name="date"]');
   var submit = form.querySelector('[data-tch-submit]');
   var label = form.querySelector('label');
@@ -31,6 +34,7 @@
     return new Date(d.getFullYear(), d.getMonth(), d.getDate() - lead);
   }
   function inSelectedWeek(d) {
+    if (fieldMode) return false;
     return iso(weekStart(d)) === iso(weekStart(selected));
   }
 
@@ -40,6 +44,7 @@
 
   var now = new Date();
   var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var minKey = input.getAttribute('min') || '';
   var selected = parse(input.value) || today;
   var viewY = selected.getFullYear();
   var viewM = selected.getMonth();
@@ -137,7 +142,7 @@
   // Thay ô ngày gốc bằng nút; ô gốc giữ lại (ẩn) để form vẫn gửi ?date=
   input.parentNode.insertBefore(wrap, input);
   input.type = 'hidden';
-  if (submit) submit.hidden = true; // chọn ngày là tự chuyển trang
+  if (submit) submit.hidden = true; // chọn ngày là tự chuyển trang (chế độ field: chỉ điền vào ô)
   if (label) label.setAttribute('for', btn.id);
   btnText.textContent = fullLabel(selected);
 
@@ -177,6 +182,11 @@
       cellBtn.dataset.date = k;
       cellBtn.setAttribute('aria-label', fullLabel(date));
       cellBtn.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+      if (minKey && k < minKey) {
+        cellBtn.classList.add('is-disabled');
+        cellBtn.setAttribute('aria-disabled', 'true');
+        cellBtn.title = 'Không chọn được ngày đã qua';
+      }
       if (k === focusKey) hasFocus = true;
       cellBtn.tabIndex = k === focusKey ? 0 : -1;
       grid.appendChild(cellBtn);
@@ -208,8 +218,16 @@
   }
 
   function choose(key) {
+    if (minKey && key < minKey) return;
     input.value = key;
-    form.submit();
+    if (!fieldMode) {
+      form.submit();
+      return;
+    }
+    selected = parse(key) || selected;
+    btnText.textContent = fullLabel(selected);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    close(true);
   }
 
   // ---- Mở và đóng ----

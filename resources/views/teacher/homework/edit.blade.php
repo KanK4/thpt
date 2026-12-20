@@ -3,7 +3,7 @@
 @section('title', 'Sửa báo lịch')
 
 @section('content')
-<div class="tch-hero-banner">
+<div class="tch-hero-banner tch-hero-compact">
   <div>
     <h1 class="tch-hero-title">Sửa báo lịch</h1>
     <p class="tch-hero-desc">
@@ -12,22 +12,20 @@
   </div>
 </div>
 
-<div class="tch-card">
-  <form method="POST" action="{{ route('teacher.homework.update', $homework) }}">
+<div class="tch-card tch-hw-card">
+  <form method="POST" action="{{ route('teacher.homework.update', $homework) }}" data-hw-form>
     @csrf
     @method('PUT')
 
-    <div class="mb-3">
-      <label class="form-label fw-semibold" for="class_subject">Lớp · Môn</label>
-      <input class="form-control" id="class_subject" type="text" value="{{ $homework->schoolClass->name }} · {{ $homework->subject->name }}" readonly>
-    </div>
+    @include('teacher.homework.partials.fields', ['homework' => $homework, 'periods' => $periods, 'assignments' => null])
 
-    @include('teacher.homework.partials.fields', ['homework' => $homework, 'periods' => $periods])
-
-    <div class="mt-3 d-flex gap-2">
-      <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+    <div class="tch-hw-actions">
+      <button class="btn btn-primary" type="submit" data-hw-submit>Lưu thay đổi</button>
       <a class="btn btn-outline-secondary" href="{{ route('teacher.homework.index') }}">Hủy</a>
     </div>
   </form>
 </div>
+
+<script src="{{ asset('js/teacher-date-picker.js') }}" defer></script>
+<script src="{{ asset('js/teacher-homework.js') }}" defer></script>
 @endsection

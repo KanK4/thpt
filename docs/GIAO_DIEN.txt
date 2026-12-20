@@ -287,6 +287,18 @@ File liên quan: teacher/schedule/index.blade.php, css/teacher.css, js/teacher-d
  - Câu hướng dẫn "Bấm Điểm danh tiết này..." chuyển xuống chân thẻ bảng.
  - Khung cuộn cao theo màn hình (từ 992px rộng và 560px cao) như trang Nhập điểm.
 
+--- Báo lịch (giáo viên) --- Trạng thái: Xong (20/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/homework/index.blade.php, teacher/homework/edit.blade.php, teacher/homework/partials/fields.blade.php, css/teacher.css, js/teacher-homework.js (mới), js/teacher-date-picker.js (thêm chế độ field), TeacherHomeworkNoticeTest
+Ý kiến người dùng: sửa cho đẹp, AI tự quyết, "Các mục đã gửi" có thanh cuộn riêng cho ngắn. ĐÃ ĐỔI CẤU TRÚC:
+ - Form "Báo lịch mới": từ xếp dọc sang lưới. Hàng 1: Lớp · Môn, Loại, Ngày, Tiết; Nội dung và Ghi chú rộng hết hàng, có bộ đếm ký tự, ghi chú tự cao thêm. Ô "Lớp · Môn" chuyển vào partial fields (trang sửa dùng chung, hiện ô chỉ đọc). Dưới 992px: 2 cột; điện thoại: 1 cột.
+ - Ô Ngày: JS thay ô date gốc bằng lịch tiếng Việt (dùng lại teacher-date-picker.js, thêm chế độ data-tch-pick="field": chọn ngày chỉ điền vào ô, không gửi form; ngày trước min bị khóa). Tắt JS thì ô date gốc vẫn dùng được.
+ - Nút Gửi/Lưu: khóa khi đang gửi để không gửi đôi, hiện chữ "Đang gửi…".
+ - "Các mục bạn đã gửi": bọc trong khung cuộn riêng (từ 992px rộng, 560px cao: cao theo màn hình; nhỏ hơn thì cuộn cả trang), tiêu đề cột dính, role region + tabindex + aria-label.
+ - Thêm thanh công cụ (chỉ hiện khi JS chạy): ô tìm, nút lọc Tất cả / Sắp tới / Đã qua kèm số lượng, dòng "n/m mục". Mỗi hàng thêm data-state, data-search.
+ - Mỗi hàng: ngày và huy hiệu chữ (Đã qua / Hôm nay / Sắp tới) xếp hai dòng; loại có biểu tượng; nội dung cắt 2 dòng có title; mục đã qua nhạt nhẹ. Trạng thái rỗng có biểu tượng.
+ - Banner trang tạo và trang sửa dùng bản thu gọn (tch-hero-compact).
+ - Test thêm: test_trang_bao_lich_co_khung_cuon_va_bo_chon_ngay.
+
 ==================================================
 QUẢN TRỊ
 ==================================================
