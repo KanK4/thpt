@@ -23,16 +23,6 @@
       </div>
     </div>
 
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-primary" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Bảng điểm lớp</a>
-      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.attendance', $class) }}">Điểm danh</a>
-      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.conduct', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Rèn luyện</a>
-      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.comments', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Nhận xét học bạ</a>
-      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.announce', $class) }}">Gửi thông báo</a>
-      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.lookup', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Tra cứu</a>
-      <a class="btn btn-outline-primary" href="{{ route('teacher.homeroom.contacts', $class) }}">Liên lạc phụ huynh</a>
-    </div>
-
     <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
       <ul class="nav nav-pills gap-1 mb-0">
         @foreach ($semesters as $item)
@@ -55,6 +45,16 @@
   @endif
 </div>
 
+<nav class="hr-actions" aria-label="Chức năng lớp chủ nhiệm">
+  <a class="hr-action hr-action--main" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#128202;</span><span>Bảng điểm lớp</span></a>
+  <a class="hr-action" href="{{ route('teacher.homeroom.attendance', $class) }}"><span class="hr-ico" aria-hidden="true">&#9989;</span><span>Điểm danh</span></a>
+  <a class="hr-action" href="{{ route('teacher.homeroom.conduct', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#127793;</span><span>Rèn luyện</span></a>
+  <a class="hr-action" href="{{ route('teacher.homeroom.comments', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#128221;</span><span>Nhận xét học bạ</span></a>
+  <a class="hr-action" href="{{ route('teacher.homeroom.announce', $class) }}"><span class="hr-ico" aria-hidden="true">&#128227;</span><span>Gửi thông báo</span></a>
+  <a class="hr-action" href="{{ route('teacher.homeroom.lookup', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#128269;</span><span>Tra cứu</span></a>
+  <a class="hr-action" href="{{ route('teacher.homeroom.contacts', $class) }}"><span class="hr-ico" aria-hidden="true">&#128222;</span><span>Liên lạc phụ huynh</span></a>
+</nav>
+
 <p class="text-secondary small mb-3">Chỉ tính điểm đã công bố. Kết quả học tập xếp theo Thông tư 22/2021/TT-BGDĐT.@if ($summary['provisional']) Dấu * là có môn tạm tính (chưa đủ điểm).@endif</p>
 
 @if ($rated === 0)
@@ -65,30 +65,30 @@
 
 <div class="row g-3 mb-3">
   <div class="col-6 col-lg-3">
-    <div class="tch-card h-100">
-      <p class="text-secondary small fw-semibold text-uppercase mb-1">Điểm trung bình lớp</p>
+    <div class="tch-card h-100 prg-stat prg-stat--blue">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1"><span class="prg-dot" aria-hidden="true"></span>Điểm trung bình lớp</p>
       <p class="h2 fw-bold mb-0">{{ $vn($summary['class_average']) }}{{ $summary['class_average'] !== null ? $mark : '' }}</p>
     </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="tch-card h-100">
-      <p class="text-secondary small fw-semibold text-uppercase mb-1">Số học sinh</p>
-      <p class="h2 fw-bold mb-0">{{ $summary['student_count'] }}</p>
+    <div class="tch-card h-100 prg-stat prg-stat--ok">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1"><span class="prg-dot" aria-hidden="true"></span>Số học sinh</p>
+      <p class="h2 fw-bold mb-0" data-count>{{ $summary['student_count'] }}</p>
       @if ($summary['without_scores'] > 0)
         <p class="small text-secondary mb-0">{{ $summary['without_scores'] }} em chưa có điểm công bố</p>
       @endif
     </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="tch-card h-100">
-      <p class="text-secondary small fw-semibold text-uppercase mb-1">Học sinh cần quan tâm</p>
-      <p class="h2 fw-bold mb-0">{{ count($alerts) }}</p>
+    <div class="tch-card h-100 prg-stat prg-stat--draft">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1"><span class="prg-dot" aria-hidden="true"></span>Học sinh cần quan tâm</p>
+      <p class="h2 fw-bold mb-0" data-count>{{ count($alerts) }}</p>
     </div>
   </div>
   <div class="col-6 col-lg-3">
-    <div class="tch-card h-100">
-      <p class="text-secondary small fw-semibold text-uppercase mb-1">Dưới 5,0 ít nhất một môn</p>
-      <p class="h2 fw-bold mb-0">{{ $summary['below_pass_students'] }}</p>
+    <div class="tch-card h-100 prg-stat prg-stat--red">
+      <p class="text-secondary small fw-semibold text-uppercase mb-1"><span class="prg-dot" aria-hidden="true"></span>Dưới 5,0 ít nhất một môn</p>
+      <p class="h2 fw-bold mb-0" data-count>{{ $summary['below_pass_students'] }}</p>
     </div>
   </div>
 </div>
@@ -136,8 +136,8 @@
   @if ($absences === [])
     <p class="text-secondary mb-0">Chưa có học sinh nào nghỉ nhiều trong học kỳ này.</p>
   @else
-    <div role="region" aria-label="Danh sách học sinh nghỉ nhiều" tabindex="0" style="max-height: 24rem; overflow: auto;">
-      <table class="table align-middle mb-0">
+    <div class="hr-tablewrap" data-hr-more role="region" aria-label="Danh sách học sinh nghỉ nhiều" tabindex="0">
+      <table class="table align-middle mb-0 hr-table">
         <caption class="visually-hidden">Học sinh nghỉ nhiều, em vắng nhiều tiết nhất xếp trước</caption>
         <thead>
           <tr>
@@ -153,7 +153,7 @@
               <th scope="row">
                 <span class="score-code">{{ $abs['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $abs['student']->full_name }}</span>
-                <a class="small ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $abs['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $abs['student']->full_name }}">Hồ sơ</a>
+                <a class="hr-profile ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $abs['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $abs['student']->full_name }}">Hồ sơ</a>
               </th>
               <td class="text-end">
                 <span class="fw-semibold">{{ $abs['day_absent'] }}</span>
@@ -186,8 +186,8 @@
             <span>{{ $rating->label() }}</span>
             <span>{{ $count }} học sinh · {{ $pct }}%</span>
           </div>
-          <div class="progress" role="progressbar" aria-label="{{ $rating->label() }}: {{ $count }} học sinh" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" style="height: .9rem;">
-            <div class="progress-bar" style="width: {{ $pct }}%"></div>
+          <div class="progress prg-bar" role="progressbar" aria-label="{{ $rating->label() }}: {{ $count }} học sinh" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" style="height: .9rem;">
+            <div class="prg-seg prg-seg--r{{ $loop->index }}" data-w="{{ $pct }}" style="width: {{ $pct }}%"></div>
           </div>
         </div>
       @endforeach
@@ -207,8 +207,8 @@
             <span>Học kỳ {{ $item['semester']->number }}</span>
             <span>{{ $avg === null ? 'Chưa có dữ liệu' : $vn($avg) }}</span>
           </div>
-          <div class="progress" role="progressbar" aria-label="Học kỳ {{ $item['semester']->number }}: {{ $avg === null ? 'chưa có dữ liệu' : $vn($avg) }}" aria-valuenow="{{ $avg === null ? 0 : (float) $avg }}" aria-valuemin="0" aria-valuemax="10" style="height: .9rem;">
-            <div class="progress-bar" style="width: {{ $avg === null ? 0 : (float) $avg * 10 }}%"></div>
+          <div class="progress prg-bar" role="progressbar" aria-label="Học kỳ {{ $item['semester']->number }}: {{ $avg === null ? 'chưa có dữ liệu' : $vn($avg) }}" aria-valuenow="{{ $avg === null ? 0 : (float) $avg }}" aria-valuemin="0" aria-valuemax="10" style="height: .9rem;">
+            <div class="prg-seg prg-seg--blue" data-w="{{ $avg === null ? 0 : min(100, (float) $avg * 10) }}" style="width: {{ $avg === null ? 0 : min(100, (float) $avg * 10) }}%"></div>
           </div>
         </div>
       @endforeach
@@ -225,8 +225,8 @@
   @if ($alerts === [])
     <p class="text-secondary mb-0">Chưa có học sinh nào cần quan tâm trong học kỳ này.</p>
   @else
-    <div role="region" aria-label="Danh sách học sinh cần quan tâm" tabindex="0" style="max-height: 24rem; overflow: auto;">
-      <table class="table align-middle mb-0">
+    <div class="hr-tablewrap" data-hr-more role="region" aria-label="Danh sách học sinh cần quan tâm" tabindex="0">
+      <table class="table align-middle mb-0 hr-table">
         <caption class="visually-hidden">Học sinh cần quan tâm, em nặng nhất xếp trước</caption>
         <thead>
           <tr>
@@ -241,10 +241,10 @@
               <th scope="row">
                 <span class="score-code">{{ $alert['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $alert['student']->full_name }}</span>
-                <a class="small ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $alert['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $alert['student']->full_name }}">Hồ sơ</a>
+                <a class="hr-profile ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $alert['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $alert['student']->full_name }}">Hồ sơ</a>
               </th>
               <td>
-                <span class="ds-badge">{{ $alert['top']->kind->label() }}</span>
+                <span class="ds-badge hr-warn">{{ $alert['top']->kind->label() }}</span>
                 {{ $alert['top']->subjectName }} ({{ $vn($alert['top']->average) }}){{ $alert['top']->provisional ? '*' : '' }}
               </td>
               <td class="text-end fw-semibold">{{ $alert['count'] }}</td>
@@ -255,5 +255,9 @@
     </div>
   @endif
 </section>
+@push('scripts')
+<script src="{{ asset('js/teacher-progress.js') }}" defer></script>
+<script src="{{ asset('js/teacher-homeroom.js') }}" defer></script>
+@endpush
 @endsection
 

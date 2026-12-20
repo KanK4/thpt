@@ -1742,3 +1742,27 @@ section[aria-labelledby="h-cmp"] .tch-st-cmpcol{width:26%;min-width:6rem}
 .prg-top{color:var(--amber);margin-left:.35rem;font-size:.9em}
 @media (prefers-reduced-motion:reduce){.prg-need{animation:none}.prg-seg{transition:none}.prg-stat{transition:none}}
 .prg-avg > span:last-child{min-width:3.4rem;text-align:right}
+
+/* ===== Trang lớp chủ nhiệm ===== */
+.hr-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.75rem;margin-bottom:1rem}
+.hr-action{display:flex;align-items:center;gap:.65rem;padding:.8rem 1rem;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);font-weight:600;font-size:.92rem;text-decoration:none;transition:transform .15s,box-shadow .2s,border-color .2s}
+.hr-action:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 10px 22px -14px rgba(24,32,58,.4);color:var(--primary)}
+.hr-action:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hr-ico{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:12px;background:var(--soft);font-size:1.1rem;flex:none}
+.hr-action--main{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.hr-action--main:hover{color:var(--on-primary);filter:brightness(1.08)}
+.hr-action--main .hr-ico{background:rgba(255,255,255,.2)}
+.prg-stat--blue{--c:var(--primary)}.prg-stat--red{--c:var(--red)}
+.prg-seg--blue{background:linear-gradient(90deg,var(--primary),var(--primary-d))}
+.prg-seg--r0{background:var(--ok)}.prg-seg--r1{background:var(--primary)}.prg-seg--r2{background:var(--amber)}.prg-seg--r3{background:var(--red)}
+.hr-tablewrap{overflow-x:auto}
+.hr-table tbody tr{transition:background .2s}
+.hr-table tbody tr:hover{background:color-mix(in srgb,var(--chip) 60%,transparent)}
+.hr-table tbody tr[hidden]{display:none}
+.ds-badge.hr-warn{background:var(--red-bg);color:var(--red)}
+.hr-profile{display:inline-block;padding:.1rem .6rem;border-radius:999px;background:var(--soft);color:var(--primary);font-size:.78rem;font-weight:600;text-decoration:none}
+.hr-profile:hover{background:var(--primary);color:var(--on-primary)}
+.hr-more{display:block;margin:.75rem auto 0;border:1.5px solid var(--field-border);background:var(--surface);color:var(--primary);font:inherit;font-weight:600;font-size:.88rem;padding:.4rem 1.2rem;border-radius:999px;cursor:pointer;transition:background .2s}
+.hr-more:hover{background:var(--soft)}
+@media (max-width:575.98px){.hr-actions{grid-template-columns:repeat(2,1fr)}.hr-action{padding:.65rem .75rem;font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){.hr-action{transition:none}}
