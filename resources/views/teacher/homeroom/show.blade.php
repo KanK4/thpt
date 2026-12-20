@@ -10,6 +10,8 @@
     $mark = $summary['provisional'] ? '*' : '';
 @endphp
 
+@include('teacher.homeroom._tabs', ['active' => 'overview'])
+
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">
@@ -44,16 +46,6 @@
     </nav>
   @endif
 </div>
-
-<nav class="hr-actions" aria-label="Chức năng lớp chủ nhiệm">
-  <a class="hr-action hr-action--main" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#128202;</span><span>Bảng điểm lớp</span></a>
-  <a class="hr-action" href="{{ route('teacher.homeroom.attendance', $class) }}"><span class="hr-ico" aria-hidden="true">&#9989;</span><span>Điểm danh</span></a>
-  <a class="hr-action" href="{{ route('teacher.homeroom.conduct', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#127793;</span><span>Rèn luyện</span></a>
-  <a class="hr-action" href="{{ route('teacher.homeroom.comments', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#128221;</span><span>Nhận xét học bạ</span></a>
-  <a class="hr-action" href="{{ route('teacher.homeroom.announce', $class) }}"><span class="hr-ico" aria-hidden="true">&#128227;</span><span>Gửi thông báo</span></a>
-  <a class="hr-action" href="{{ route('teacher.homeroom.lookup', ['schoolClass' => $class, 'semester' => $semester->id]) }}"><span class="hr-ico" aria-hidden="true">&#128269;</span><span>Tra cứu</span></a>
-  <a class="hr-action" href="{{ route('teacher.homeroom.contacts', $class) }}"><span class="hr-ico" aria-hidden="true">&#128222;</span><span>Liên lạc phụ huynh</span></a>
-</nav>
 
 <p class="text-secondary small mb-3">Chỉ tính điểm đã công bố. Kết quả học tập xếp theo Thông tư 22/2021/TT-BGDĐT.@if ($summary['provisional']) Dấu * là có môn tạm tính (chưa đủ điểm).@endif</p>
 
@@ -92,6 +84,84 @@
     </div>
   </div>
 </div>
+
+@php
+    $mxSubjects = $matrix['subjects'];
+    $mxComments = $matrix['comment_subjects'];
+    $mxRows = $matrix['rows'];
+    $mxPeriod = ['schoolClass' => $class, 'semester' => $semester->id];
+@endphp
+<section class="tch-card mb-3" aria-labelledby="h-mx">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h2 id="h-mx" class="h5 fw-bold mb-1">Điểm các môn của lớp</h2>
+      <p class="text-secondary small mb-0">Điểm trung bình học kỳ {{ $semester->number }} của {{ count($mxRows) }} học sinh. Ô đỏ là dưới 5,0. Bấm tiêu đề cột để sắp xếp, vuốt ngang để xem thêm môn.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-sm btn-outline-primary" href="{{ route('teacher.homeroom.scores', ['schoolClass' => $class, 'period' => 'year']) }}">Xem cả năm</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ route('teacher.homeroom.scores.export-xlsx', $mxPeriod) }}">Tải Excel</a>
+    </div>
+  </div>
+
+  @if ($mxSubjects === [] && $mxComments === [])
+    <p class="hr-empty hr-empty--warn mb-0"><span aria-hidden="true">&#9203;</span> Chưa có điểm đã công bố cho học kỳ này.</p>
+  @else
+    <div class="hr-mx" data-hr-more data-hr-limit="all" data-hr-sort role="region" aria-label="Bảng điểm các môn của cả lớp, cuộn ngang để xem thêm môn" tabindex="0">
+      <table class="table align-middle mb-0 hr-mx-table">
+        <caption class="visually-hidden">Điểm trung bình từng môn của học sinh lớp {{ $class->name }}, học kỳ {{ $semester->number }}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="hr-mx-name" aria-sort="none" data-sort="name"><button type="button" class="hr-sort">Học sinh</button></th>
+            @foreach ($mxSubjects as $name)
+              <th scope="col" aria-sort="none" data-sort="num"><button type="button" class="hr-sort">{{ $name }}</button></th>
+            @endforeach
+            @foreach ($mxComments as $name)
+              <th scope="col">{{ $name }}</th>
+            @endforeach
+            <th scope="col" aria-sort="none" data-sort="num"><button type="button" class="hr-sort">ĐTB chung</button></th>
+            <th scope="col">Xếp loại</th>
+          </tr>
+        </thead>
+        <tbody>
+          @foreach ($mxRows as $row)
+            @php
+                $nameParts = explode(' ', trim($row['student']->full_name));
+                $given = end($nameParts);
+            @endphp
+            <tr data-search="{{ mb_strtolower($row['student']->student_code.' '.$row['student']->full_name) }}">
+              <th scope="row" class="hr-mx-name" data-v="{{ $given.' '.$row['student']->full_name }}">
+                <span class="fw-semibold">{{ $row['student']->full_name }}</span>
+                <span class="hr-mx-sub"><span class="score-code">{{ $row['student']->student_code }}</span>
+                  <a class="hr-profile ms-1" href="{{ route('teacher.homeroom.report-card', ['schoolClass' => $class, 'studentId' => $row['student']->id, 'semester' => $semester->id]) }}" aria-label="Phiếu điểm của {{ $row['student']->full_name }}">Phiếu điểm</a>
+                </span>
+              </th>
+              @foreach ($mxSubjects as $id => $name)
+                @php $cell = $row['cells'][$id] ?? null; @endphp
+                @if ($cell === null)
+                  <td class="text-secondary" data-v="">—</td>
+                @else
+                  <td class="@if ($cell['below']) hr-mx-low @endif" data-v="{{ $cell['average'] }}">{{ $vn($cell['average']) }}{{ $cell['provisional'] ? '*' : '' }}</td>
+                @endif
+              @endforeach
+              @foreach ($mxComments as $id => $name)
+                @php $passed = $row['comments'][$id] ?? null; @endphp
+                <td class="@if ($passed === false) hr-mx-low @endif">{{ $passed === null ? 'Chưa có' : ($passed ? 'Đạt' : 'Chưa đạt') }}</td>
+              @endforeach
+              <td class="hr-mx-avg" data-v="{{ $row['overall'] }}">{{ $vn($row['overall']) }}{{ $row['overall'] !== null && $row['provisional'] ? '*' : '' }}</td>
+              <td>
+                @if ($row['rating'] === null)
+                  <span class="text-secondary small">Chưa xếp loại</span>
+                @else
+                  <span class="ds-badge">{{ $row['rating']->label() }}</span>{{ $row['provisional'] ? '*' : '' }}
+                @endif
+              </td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>
 
 <section class="tch-card mb-3" aria-labelledby="h-att">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">

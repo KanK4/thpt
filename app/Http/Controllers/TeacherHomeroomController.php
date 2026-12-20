@@ -70,6 +70,8 @@ final class TeacherHomeroomController extends Controller
             'rows' => $report['rows'],
             'summary' => $report['summary'],
             'alerts' => $this->alerts->forClass($schoolClass, $semester),
+            // Ma trận điểm cả lớp (học sinh x môn) cho học kỳ đang xem, hiện ngay ở tổng quan.
+            'matrix' => $this->matrix->build($schoolClass, [$semester], false),
             'comparison' => $comparison,
             'attendance' => $this->attendance->summary($schoolClass, today()),
             'absences' => $this->frequentAbsences($schoolClass, $semester),

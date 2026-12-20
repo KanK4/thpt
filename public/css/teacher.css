@@ -1906,3 +1906,44 @@ th[aria-sort="ascending"] .lk-sort,th[aria-sort="descending"] .lk-sort{color:var
 @media (max-width:575.98px){.lk-hint{display:none}}
 .tch-card-flush:has(.lk-tablewrap) > .tch-card-header{border-radius:22px 22px 0 0}
 
+
+/* ===== Lớp chủ nhiệm v3: bảng điểm cả lớp ngay ở tổng quan ===== */
+.hr-actions .hr-action:nth-child(8){animation-delay:.28s}
+.hr-mx{max-height:min(30rem,70vh);overflow:auto;border:1px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.hr-mx:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hr-mx-table{border-collapse:separate;border-spacing:0;margin:0;width:max-content;min-width:100%}
+.hr-mx-table th,.hr-mx-table td{padding:.55rem .7rem;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line);background:var(--surface)}
+.hr-mx-table td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hr-mx-table tbody tr:last-child > *{border-bottom:0}
+.hr-mx-table thead th{position:sticky;top:0;z-index:2;min-width:4.6rem;max-width:7.5rem;font-size:.74rem;line-height:1.25;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:normal;box-shadow:0 1px 0 var(--line)}
+.hr-mx-table .hr-mx-name{position:sticky;left:0;z-index:1;min-width:12rem;text-align:left;box-shadow:1px 0 0 var(--line)}
+.hr-mx-table thead .hr-mx-name{z-index:3}
+.hr-mx-table tbody tr:hover > *{background:color-mix(in srgb,var(--chip) 70%,var(--surface))}
+.hr-mx-table tbody tr[hidden]{display:none}
+.hr-mx-table .hr-mx-low{background:var(--red-bg);color:var(--red);font-weight:700}
+.hr-mx-table .hr-mx-avg{font-weight:700}
+.hr-mx-sub{display:block;margin-top:.15rem;font-size:.76rem;font-weight:500;color:var(--muted)}
+.hr-sort{all:unset;display:inline-flex;align-items:center;justify-content:center;gap:.25rem;padding:.1rem .25rem;border-radius:6px;cursor:pointer;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit}
+.hr-sort:hover{color:var(--primary)}
+.hr-sort:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.hr-mx-table th[data-sort] .hr-sort::after{content:"\2195";font-size:.7rem;opacity:.4}
+.hr-mx-table th[aria-sort="ascending"] .hr-sort::after{content:"\25B2";font-size:.6rem;opacity:1;color:var(--primary)}
+.hr-mx-table th[aria-sort="descending"] .hr-sort::after{content:"\25BC";font-size:.6rem;opacity:1;color:var(--primary)}
+@media (max-width:575.98px){
+  .hr-mx{max-height:68vh}
+  .hr-mx-table th,.hr-mx-table td{padding:.45rem .5rem}
+  .hr-mx-table .hr-mx-name{min-width:9.5rem;max-width:9.5rem}
+}
+
+/* Thanh chuyển trang dùng chung cho mọi trang GVCN: gọn, không chớp mỗi lần chuyển trang */
+.hr-actions{position:relative;grid-template-columns:repeat(auto-fit,minmax(8.6rem,1fr));gap:.6rem}
+.hr-actions .hr-action{animation:none;padding:.6rem .8rem;border-radius:14px;font-size:.88rem;line-height:1.2}
+.hr-actions .hr-ico{width:2rem;height:2rem;font-size:1rem}
+.hr-action--main{cursor:default}
+@media (min-width:992px){.hr-actions{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1200px){.hr-actions{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:991.98px){
+  .hr-actions{display:flex;overflow-x:auto;gap:.5rem;padding-bottom:.35rem;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .hr-actions::-webkit-scrollbar{display:none}
+  .hr-actions .hr-action{flex:none;scroll-snap-align:center;white-space:nowrap}
+}

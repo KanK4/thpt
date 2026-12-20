@@ -121,7 +121,7 @@ class HomeroomScoresTest extends TestCase
         $this->actingAs($this->teacherUser)
             ->get($this->scoresUrl())
             ->assertOk()
-            ->assertSee('Bảng điểm lớp 12A1')
+            ->assertSee('Bảng điểm đầy đủ lớp 12A1')
             ->assertSee('Hoc sinh HS002')
             ->assertSee('4,0')
             ->assertSee('Dưới 5,0')

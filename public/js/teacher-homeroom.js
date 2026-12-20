@@ -15,7 +15,7 @@
     var tbody = wrap.querySelector('tbody');
     var cols = wrap.querySelectorAll('thead th').length || 1;
     var open = false, query = '';
-    var canCollapse = rows.length > LIMIT + 2;
+    var canCollapse = wrap.getAttribute('data-hr-limit') !== 'all' && rows.length > LIMIT + 2;
 
     var btn = null;
     if (canCollapse) {
@@ -66,6 +66,52 @@
       btn.addEventListener('click', function () { open = !open; render(); });
     }
     render();
+  });
+
+  /* Bảng điểm cả lớp: bấm tiêu đề cột để sắp xếp (lần 1 theo chiều tự nhiên, lần 2 đảo, lần 3 về ban đầu) */
+  document.querySelectorAll('[data-hr-sort]').forEach(function (wrap) {
+    var tbody = wrap.querySelector('tbody');
+    var tail = tbody.querySelector('.hr-nores');
+    var rows = [].slice.call(tbody.querySelectorAll('tr')).filter(function (r) { return r !== tail; });
+    rows.forEach(function (r, i) { r._i = i; });
+    var ths = [].slice.call(wrap.querySelectorAll('thead th'));
+    var cur = { col: -1, dir: 0 };
+
+    function value(row, col) {
+      var cell = row.children[col];
+      return cell ? cell.getAttribute('data-v') : null;
+    }
+
+    function apply() {
+      var th = ths[cur.col];
+      var isName = th && th.getAttribute('data-sort') === 'name';
+      var list = rows.slice().sort(function (a, b) {
+        if (cur.dir === 0) return a._i - b._i;
+        var x = value(a, cur.col), y = value(b, cur.col);
+        var xe = x === null || x === '', ye = y === null || y === '';
+        if (xe || ye) return xe === ye ? a._i - b._i : (xe ? 1 : -1);
+        var r = isName ? x.localeCompare(y, 'vi') : parseFloat(x) - parseFloat(y);
+        return r === 0 ? a._i - b._i : r * cur.dir;
+      });
+      list.forEach(function (r) { tbody.appendChild(r); });
+      if (tail) tbody.appendChild(tail);
+      ths.forEach(function (t, i) {
+        if (!t.hasAttribute('data-sort')) return;
+        t.setAttribute('aria-sort', i === cur.col && cur.dir !== 0 ? (cur.dir === 1 ? 'ascending' : 'descending') : 'none');
+      });
+    }
+
+    ths.forEach(function (th, idx) {
+      var b = th.querySelector('.hr-sort');
+      if (!b) return;
+      var first = th.getAttribute('data-sort') === 'name' ? 1 : -1;
+      b.addEventListener('click', function () {
+        if (cur.col !== idx) { cur = { col: idx, dir: first }; }
+        else if (cur.dir === first) { cur.dir = -first; }
+        else { cur.dir = 0; }
+        apply();
+      });
+    });
   });
 
   /* Điểm trung bình lớp đếm lên (số thập phân) */

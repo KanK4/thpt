@@ -111,6 +111,14 @@ class HomeroomPeriodAbsenceTest extends TestCase
             ->get(route('teacher.homeroom.show', ['schoolClass' => $this->class, 'semester' => $this->semester->id]));
     }
 
+    /** Chỉ lấy khối "Nghỉ nhiều" (bảng điểm cả lớp ở cùng trang cũng liệt kê mọi học sinh). */
+    private function absenceSection(\Illuminate\Testing\TestResponse $response): string
+    {
+        preg_match('/<section[^>]*aria-labelledby="h-abs".*?<\/section>/s', $response->getContent(), $match);
+
+        return $match[0] ?? '';
+    }
+
     public function test_em_vang_du_so_tiet_hien_trong_the_nghi_nhieu(): void
     {
         config(['attendance.frequent_absence_periods' => 3]);
@@ -120,12 +128,12 @@ class HomeroomPeriodAbsenceTest extends TestCase
         $this->absent($this->a, 3, 'unexcused');
         $this->absent($this->b, 1, 'unexcused');
 
-        $this->page()
-            ->assertOk()
-            ->assertSee('Nghỉ nhiều trong học kỳ')
-            ->assertSee('Hoc sinh HS001')
-            ->assertDontSee('Hoc sinh HS002')
-            ->assertSee('có phép 1, không phép 2');
+        $response = $this->page()->assertOk()->assertSee('Nghỉ nhiều trong học kỳ');
+        $section = $this->absenceSection($response);
+
+        $this->assertStringContainsString('Hoc sinh HS001', $section);
+        $this->assertStringNotContainsString('Hoc sinh HS002', $section);
+        $this->assertStringContainsString('có phép 1, không phép 2', $section);
     }
 
     public function test_di_muon_khong_tinh_la_vang(): void
@@ -136,10 +144,11 @@ class HomeroomPeriodAbsenceTest extends TestCase
         $this->absent($this->a, 2, 'late');
         $this->absent($this->a, 3, 'late');
 
-        $this->page()
+        $response = $this->page()
             ->assertOk()
-            ->assertSee('Chưa có học sinh nào nghỉ nhiều trong học kỳ này.')
-            ->assertDontSee('Hoc sinh HS001');
+            ->assertSee('Chưa có học sinh nào nghỉ nhiều trong học kỳ này.');
+
+        $this->assertStringNotContainsString('Hoc sinh HS001', $this->absenceSection($response));
     }
 
     public function test_tiet_vang_ngoai_hoc_ky_khong_tinh(): void
@@ -148,6 +157,8 @@ class HomeroomPeriodAbsenceTest extends TestCase
 
         $this->absent($this->a, 1, 'unexcused', '2026-08-20');
 
-        $this->page()->assertOk()->assertDontSee('Hoc sinh HS001');
+        $response = $this->page()->assertOk();
+
+        $this->assertStringNotContainsString('Hoc sinh HS001', $this->absenceSection($response));
     }
 }

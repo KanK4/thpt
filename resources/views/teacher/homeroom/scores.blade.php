@@ -1,6 +1,6 @@
 @extends('layouts.teacher')
 
-@section('title', 'Bảng điểm lớp '.$class->name)
+@section('title', 'Bảng điểm đầy đủ lớp '.$class->name)
 
 @section('content')
 @php
@@ -13,20 +13,22 @@
 <style>
   .hr-matrix { max-height: 70vh; overflow: auto; }
   .hr-matrix table { border-collapse: separate; border-spacing: 0; }
-  .hr-matrix th, .hr-matrix td { white-space: nowrap; text-align: center; }
-  .hr-matrix thead th { position: sticky; top: 0; z-index: 2; background: var(--bs-body-bg); }
+  .hr-matrix th, .hr-matrix td { white-space: nowrap; text-align: center; padding-inline: .75rem; }
+  .hr-matrix thead th { position: sticky; top: 0; z-index: 2; background: var(--bs-body-bg); white-space: normal; min-width: 4.6rem; max-width: 7.5rem; line-height: 1.25; vertical-align: middle; }
   .hr-matrix .hr-name { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--bs-body-bg); }
   .hr-matrix thead .hr-name { z-index: 3; }
   .hr-matrix td.hr-low { background: var(--bs-danger-bg-subtle); color: var(--bs-danger-text-emphasis); font-weight: 700; }
   .hr-low small { display: block; font-size: .7rem; font-weight: 600; }
 </style>
 
+@include('teacher.homeroom._tabs', ['active' => 'scores'])
+
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">
       <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
       <div>
-        <h1 class="h3 fw-bold mb-1">Bảng điểm lớp {{ $class->name }}</h1>
+        <h1 class="h3 fw-bold mb-1">Bảng điểm đầy đủ lớp {{ $class->name }}</h1>
         <a class="tch-back-link" href="{{ route('teacher.homeroom.show', ['schoolClass' => $class, 'semester' => $semester->id]) }}">Về tổng quan lớp</a>
       </div>
     </div>

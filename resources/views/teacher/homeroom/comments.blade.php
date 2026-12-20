@@ -8,6 +8,8 @@
     $suggested = array_map('intval', (array) session('suggested', []));
 @endphp
 
+@include('teacher.homeroom._tabs', ['active' => 'comments'])
+
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">

@@ -11,6 +11,8 @@
     $showTable = $rows !== [] && ($editable || $recorded);
 @endphp
 
+@include('teacher.homeroom._tabs', ['active' => 'attendance'])
+
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">

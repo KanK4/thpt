@@ -26,8 +26,10 @@
   }
 </style>
 
+@include('teacher.homeroom._tabs', ['active' => 'scores'])
+
 <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <a class="tch-back-link" href="{{ $back }}">Về bảng điểm lớp</a>
+  <a class="tch-back-link" href="{{ $back }}">Về bảng điểm đầy đủ</a>
   <nav aria-label="Chọn kỳ của phiếu điểm">
     <ul class="nav nav-pills gap-1 mb-0">
       @foreach ($semesters as $item)

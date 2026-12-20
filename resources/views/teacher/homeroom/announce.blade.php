@@ -12,6 +12,8 @@
     $selected = old('audience', 'all');
 @endphp
 
+@include('teacher.homeroom._tabs', ['active' => 'announce'])
+
 <div class="tch-sheet-header-card tch-sheet-compact">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">

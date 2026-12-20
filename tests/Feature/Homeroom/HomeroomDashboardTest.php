@@ -133,6 +133,8 @@ class HomeroomDashboardTest extends TestCase
             ->assertSee('Phân bố kết quả học tập')
             ->assertSee('Học sinh cần quan tâm')
             ->assertSee('Hoc sinh HS002')
+            ->assertSee('Điểm các môn của lớp')
+            ->assertSee('Hoc sinh HS001')
             ->assertSee('6,0');
     }
 

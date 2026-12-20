@@ -10,6 +10,10 @@
     $att = $profile['attendance'];
 @endphp
 
+@if ($isHomeroom)
+  @include('teacher.homeroom._tabs')
+@endif
+
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">

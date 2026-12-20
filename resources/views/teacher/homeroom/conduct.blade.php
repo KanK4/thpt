@@ -10,6 +10,8 @@
 @endphp
 
 <div data-cdt data-total="{{ $total }}">
+@include('teacher.homeroom._tabs', ['active' => 'conduct'])
+
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">

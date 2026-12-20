@@ -3,6 +3,8 @@
 @section('title', 'Liên lạc phụ huynh lớp '.$class->name)
 
 @section('content')
+@include('teacher.homeroom._tabs', ['active' => 'contacts'])
+
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">
