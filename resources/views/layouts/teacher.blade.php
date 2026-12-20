@@ -125,6 +125,21 @@
 
   @yield('content')
 </main>
+<script>
+  (function () {
+    var header = document.querySelector('.tch-header');
+    if (!header) { return; }
+    var root = document.documentElement;
+    var setNav = function () {
+      root.style.setProperty('--tch-nav-h', header.getBoundingClientRect().height + 'px');
+    };
+    setNav();
+    window.addEventListener('resize', setNav);
+    window.addEventListener('orientationchange', setNav);
+    window.addEventListener('load', setNav);
+    if (window.ResizeObserver) { new ResizeObserver(setNav).observe(header); }
+  })();
+</script>
 @stack('scripts')
 </body>
 </html>

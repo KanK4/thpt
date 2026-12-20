@@ -1582,7 +1582,7 @@ section[aria-labelledby="h-cmp"] .tch-st-cmpcol{width:26%;min-width:6rem}
 /* ===== Trang nhận xét (môn học + học bạ): danh sách thẻ, thanh công cụ dính ===== */
 .cmt-card{overflow:visible}
 .cmt-card .tch-card-header{border-radius:22px 22px 0 0}
-.cmt-toolbar{position:sticky;top:calc(var(--tch-nav-h, 64px) - 2px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;padding:.85rem 1.25rem;background:color-mix(in srgb,var(--surface) 97%,transparent);backdrop-filter:blur(10px);box-shadow:0 6px 14px -10px rgba(24,32,58,.25);border-bottom:1px solid var(--line)}
+.cmt-toolbar{position:sticky;top:calc(var(--tch-nav-h, 64px) - 1px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;padding:.85rem 1.25rem;background:var(--surface);box-shadow:0 6px 14px -10px rgba(24,32,58,.25);border-bottom:1px solid var(--line)}
 .cmt-progress{flex:1 1 14rem;min-width:12rem}
 .cmt-progress-text{font-size:.85rem;color:var(--muted);font-weight:500;margin-bottom:.35rem}
 .cmt-progress-text strong{color:var(--text)}
@@ -1947,3 +1947,6 @@ th[aria-sort="ascending"] .lk-sort,th[aria-sort="descending"] .lk-sort{color:var
   .hr-actions::-webkit-scrollbar{display:none}
   .hr-actions .hr-action{flex:none;scroll-snap-align:center;white-space:nowrap}
 }
+
+/* Thanh dính (nhận xét/điểm danh): phủ kín khe hở phía trên để chữ dòng bên dưới không lọt ra */
+.cmt-toolbar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:12px;background:var(--surface);pointer-events:none}
