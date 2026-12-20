@@ -299,6 +299,15 @@ File liên quan: teacher/homework/index.blade.php, teacher/homework/edit.blade.p
  - Banner trang tạo và trang sửa dùng bản thu gọn (tch-hero-compact).
  - Test thêm: test_trang_bao_lich_co_khung_cuon_va_bo_chon_ngay.
 
+--- Bảng điểm (trang Nhập điểm của một lớp) --- Trạng thái: Xong (20/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/scores/sheet.blade.php, css/teacher.css
+Lỗi người dùng thấy (ảnh): 4 khối phía trên (thanh điều hướng, hướng dẫn, banner công bố, ô tìm) đẩy bảng xuống, màn hình đầu chỉ thấy khoảng 2 hàng; chữ "Thu hồi" gạch chân lặp ở gần 200 ô. ĐÃ ĐỔI CẤU TRÚC:
+ - Đầu trang: gộp thanh trên (Danh sách lớp và môn / Thống kê / Lịch sử sửa điểm) vào thanh chính. Một hàng: nút mũi tên quay lại (chữ ẩn cho trình đọc màn hình), ô lớp, tên, huy hiệu; bên phải chọn học kỳ và hai nút liên kết.
+ - Banner "Có N điểm nháp... Công bố N điểm nháp" không còn là thẻ riêng: chuyển xuống hàng công cụ, nằm cùng hàng với ô tìm (ô tìm trái, nút công bố phải). Chữ và thuộc tính data-draft-* giữ nguyên nên score-sheet.js và test cũ vẫn khớp.
+ - Hướng dẫn và chú giải giữ một dòng, thu gọn khoảng cách.
+ - "Thu hồi": bỏ gạch chân, hơi nhạt; rõ lên và có viền khi di chuột hoặc focus vào hàng.
+ - Không đổi: bảng, ô nhập, route, form, tiêu đề cột dính, JS.
+
 ==================================================
 QUẢN TRỊ
 ==================================================

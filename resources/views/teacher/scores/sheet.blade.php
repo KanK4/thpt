@@ -56,19 +56,15 @@
     }
 @endphp
 
-<div class="tch-sheet-header-card">
-  <div class="tch-sheet-top-bar">
-    <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">&larr; Danh sách lớp và môn</a>
-    <span class="d-inline-flex flex-wrap gap-2">
-      <a class="tch-back-link" href="{{ route('teacher.subject.stats', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Thống kê</a>
-      <a class="tch-back-link" href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Lịch sử sửa điểm</a>
-    </span>
-  </div>
-
+<div class="tch-sheet-header-card tch-sheet-compact">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">
+      <a class="tch-back-btn" href="{{ route('teacher.scores.index') }}" title="Danh sách lớp và môn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="visually-hidden">Danh sách lớp và môn</span>
+      </a>
       <div class="tch-sheet-badge-icon" aria-hidden="true">{{ $class->name }}</div>
-      <div>
+      <div class="min-w-0">
         <h1 class="h3 fw-bold mb-1">Lớp {{ $class->name }} · {{ $subject->name }}</h1>
         <div class="tch-meta-list">
           <span class="tch-meta-pill">Học kỳ <strong>{{ $sheet->semester->number }}</strong></span>
@@ -77,19 +73,25 @@
       </div>
     </div>
 
-    <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
-      <ul class="nav nav-pills gap-1 mb-0">
-        @foreach ($semesters as $item)
-          <li class="nav-item">
-            <a class="nav-link @if ($item->id === $sheet->semester->id) active @endif"
-               href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $item->id]) }}"
-               @if ($item->id === $sheet->semester->id) aria-current="page" @endif>
-              Học kỳ {{ $item->number }}@if ($item->isLocked()) (đã khóa)@endif
-            </a>
-          </li>
-        @endforeach
-      </ul>
-    </nav>
+    <div class="tch-sheet-actions">
+      <nav class="tch-semester-nav" aria-label="Chọn học kỳ">
+        <ul class="nav nav-pills gap-1 mb-0">
+          @foreach ($semesters as $item)
+            <li class="nav-item">
+              <a class="nav-link @if ($item->id === $sheet->semester->id) active @endif"
+                 href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $item->id]) }}"
+                 @if ($item->id === $sheet->semester->id) aria-current="page" @endif>
+                Học kỳ {{ $item->number }}@if ($item->isLocked()) (đã khóa)@endif
+              </a>
+            </li>
+          @endforeach
+        </ul>
+      </nav>
+      <span class="tch-sheet-links">
+        <a class="tch-back-link" href="{{ route('teacher.subject.stats', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Thống kê</a>
+        <a class="tch-back-link" href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Lịch sử sửa điểm</a>
+      </span>
+    </div>
   </div>
 </div>
 
@@ -133,18 +135,6 @@
     </div>
   </div>
 
-  @if ($draftCount > 0)
-    <form class="tch-card d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}" data-draft-form>
-      @csrf
-      <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
-      <p class="mb-0">Có <strong data-draft-count>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
-      <button class="btn btn-primary" type="submit" data-draft-button>Công bố {{ $draftCount }} điểm nháp</button>
-    </form>
-  @else
-    <div class="tch-card d-none mb-3" data-draft-reload role="note">
-      Vừa có điểm nháp mới. <a href="{{ request()->fullUrl() }}">Tải lại trang</a> để hiện nút công bố.
-    </div>
-  @endif
 @endif
 
 @if ($sheet->students->isEmpty())
@@ -152,16 +142,33 @@
 @elseif (! $sheet->scorable)
   {{-- Không có cột điểm để hiển thị --}}
 @else
+  <div class="tch-sheet-tools">
   <form class="tch-search" method="GET" action="{{ route('teacher.scores.show', $assignment) }}" role="search">
-    <input type="hidden" name="semester" value="{{ $sheet->semester->id }}">
-    <label class="visually-hidden" for="q">Tìm học sinh theo tên hoặc mã</label>
-    <input class="form-control" id="q" type="search" name="q" value="{{ $query }}" maxlength="100" placeholder="Tìm theo tên hoặc mã học sinh">
-    <button class="btn btn-outline-primary" type="submit">Tìm</button>
-    @if ($query !== '')
-      <a class="btn btn-outline-secondary" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Bỏ lọc</a>
-      <span class="tch-search-result" role="status">Tìm thấy {{ $rows->count() }} trên {{ $sheet->students->count() }} học sinh.</span>
+      <input type="hidden" name="semester" value="{{ $sheet->semester->id }}">
+      <label class="visually-hidden" for="q">Tìm học sinh theo tên hoặc mã</label>
+      <input class="form-control" id="q" type="search" name="q" value="{{ $query }}" maxlength="100" placeholder="Tìm theo tên hoặc mã học sinh">
+      <button class="btn btn-outline-primary" type="submit">Tìm</button>
+      @if ($query !== '')
+        <a class="btn btn-outline-secondary" href="{{ route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $sheet->semester->id]) }}">Bỏ lọc</a>
+        <span class="tch-search-result" role="status">Tìm thấy {{ $rows->count() }} trên {{ $sheet->students->count() }} học sinh.</span>
+      @endif
+    </form>
+
+    @if ($editable)
+      @if ($draftCount > 0)
+        <form class="tch-draftbar" method="POST" action="{{ route('teacher.scores.publish', $assignment) }}" data-draft-form>
+          @csrf
+          <input type="hidden" name="semester_id" value="{{ $sheet->semester->id }}">
+          <p class="tch-draftbar-text mb-0">Có <strong data-draft-count>{{ $draftCount }}</strong> điểm nháp. Học sinh và phụ huynh chỉ thấy điểm sau khi bạn công bố.</p>
+          <button class="btn btn-primary" type="submit" data-draft-button>Công bố {{ $draftCount }} điểm nháp</button>
+        </form>
+      @else
+        <div class="tch-draftbar d-none" data-draft-reload role="note">
+          Vừa có điểm nháp mới. <a href="{{ request()->fullUrl() }}">Tải lại trang</a> để hiện nút công bố.
+        </div>
+      @endif
     @endif
-  </form>
+  </div>
 
   @if ($editable)
     <p class="tch-save-status" data-score-status role="status" aria-live="polite"></p>

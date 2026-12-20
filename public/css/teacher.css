@@ -1469,3 +1469,41 @@ a.tch-bell[aria-current="page"]{color:var(--primary);background:var(--tch-primar
   .tch-hw-card,.tch-hw-table tbody tr{animation:none}
   .tch-hw-rowact .btn:hover{transform:none}
 }
+
+
+/* ==================== TRANG BẢNG ĐIỂM: ĐẦU TRANG GỌN, BẢNG LÊN CAO (20/12/2026) ==================== */
+.min-w-0{min-width:0}
+.tch-sheet-compact{padding:.7rem 1.1rem;margin-bottom:.6rem}
+.tch-sheet-compact .tch-sheet-title-wrap{gap:.75rem;min-width:0}
+.tch-sheet-compact .tch-sheet-title-wrap h1{font-size:1.25rem}
+.tch-sheet-compact .tch-sheet-badge-icon{width:2.6rem;height:2.6rem;font-size:.85rem}
+.tch-back-btn{display:grid;place-items:center;flex:none;width:2.4rem;height:2.4rem;border:1px solid rgba(44,79,217,.18);border-radius:14px;background:var(--tch-primary-soft);color:var(--primary);transition:background .2s,color .2s,transform .2s}
+.tch-back-btn:hover,.tch-back-btn:focus-visible{background:var(--primary);color:var(--on-primary);transform:translateX(-2px)}
+.tch-sheet-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem}
+.tch-sheet-links{display:inline-flex;flex-wrap:wrap;gap:.4rem}
+
+.tch-hint{padding:.5rem 1rem;margin-bottom:.6rem}
+
+/* Hàng công cụ: ô tìm bên trái, nút công bố điểm nháp bên phải, cùng một hàng */
+.tch-sheet-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-bottom:.6rem}
+.tch-sheet-tools .tch-search{margin:0;flex:0 1 auto}
+.tch-draftbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:0 0 0 auto;padding:.35rem .4rem .35rem 1rem;border:1px solid var(--tch-border);border-left:4px solid var(--primary);border-radius:16px;background:var(--surface);color:var(--text);font-size:.85rem}
+.tch-draftbar.d-none{display:none!important}
+.tch-draftbar-text{color:var(--muted)}
+.tch-draftbar-text strong{color:var(--text)}
+.tch-draftbar .btn{min-height:2.4rem;padding-inline:1.1rem;font-weight:600;white-space:nowrap}
+.tch-save-status{min-height:1.1rem;margin:0 0 .3rem}
+
+/* "Thu hồi": không gạch chân, hiện rõ khi di chuột hoặc focus vào hàng */
+.score-unpublish{text-decoration:none;padding:.15rem .6rem;border:1px solid transparent;border-radius:999px;opacity:.7;transition:opacity .2s,color .2s,background .2s,border-color .2s}
+.score-table tbody tr:hover .score-unpublish,.score-table tbody tr:focus-within .score-unpublish,.score-unpublish:hover,.score-unpublish:focus-visible{opacity:1;color:var(--primary);border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+
+@media (max-width:767.98px){
+  .tch-sheet-compact{padding:.7rem .85rem}
+  .tch-sheet-actions{width:100%}
+  .tch-sheet-tools .tch-search,.tch-draftbar{flex:1 1 100%;margin-left:0}
+  .tch-draftbar .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .tch-back-btn:hover,.tch-back-btn:focus-visible{transform:none}
+}
