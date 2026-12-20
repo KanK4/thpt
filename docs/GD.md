@@ -4,9 +4,11 @@
 - Bạn ko cần bám sát chắc chắn vào cấu trúc của mình tạo đâu, 
 - nếu xấu thì thay đổi cũng được nhưng phải viết phần sửa cấu trúc vào file tóm tắt hoặc giao diện đó cho mình biết là đã sửa cấu trúc ở đoạn nào rồi
 - sau khi sửa xong cho vào file zip gửi mình với đúng chuẩn cấu trúc ví dụ như public\css\teacher.css
+- sửa docs thì chỉ cần nói sửa phần nào rồi không cần nói chi tiết ra như đề xuất nào
+- nếu bạn thấy ok không cần phải sửa giao diện này thì bảo mình ok mình gửi ảnh giao diện khác
 
 Các Lệnh sau khi có file
 php artisan test 
-git add -A   
-git commit -m "" 
-git push origin main     
+git add -A
+git commit -m ""
+git push origin main

@@ -308,6 +308,17 @@ Lỗi người dùng thấy (ảnh): 4 khối phía trên (thanh điều hướn
  - "Thu hồi": bỏ gạch chân, hơi nhạt; rõ lên và có viền khi di chuột hoặc focus vào hàng.
  - Không đổi: bảng, ô nhập, route, form, tiêu đề cột dính, JS.
 
+--- Thống kê môn (giáo viên) --- Trạng thái: Xong (20/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/subject/stats.blade.php, css/teacher.css, SubjectStatsTest
+Lỗi người dùng thấy (ảnh): đầu trang chiếm cao, 3 thẻ số trống, thanh phân bố cùng một màu xanh, thẻ "So sánh các học kỳ" để trống phía dưới, hai bảng nhỏ có thanh cuộn dọc dù chỉ 2 dòng, tên học sinh là liên kết xanh gạch chân. ĐÃ ĐỔI CẤU TRÚC:
+ - Đầu trang gộp một hàng như trang Bảng điểm (nút mũi tên quay lại, chữ ẩn giữ nguyên "Danh sách lớp và môn").
+ - 3 thẻ số: thêm ô biểu tượng theo ý nghĩa, số lớn; thẻ "dưới 5,0" có huy hiệu chữ "Cần quan tâm" khi > 0.
+ - Phân bố điểm: bỏ progress Bootstrap, dùng thanh riêng tô màu theo mức (đỏ, đỏ, vàng, xanh, xanh lá; mức vẫn ghi bằng chữ và số lượng), thanh chạy ra khi tải trang.
+ - So sánh các học kỳ: thêm cột thanh nhỏ theo ĐTB; thẻ không kéo giãn bằng thẻ bên cạnh nên hết khoảng trống.
+ - Các bảng: bỏ style nội dòng; chỉ có khung cuộn dọc (tiêu đề dính) khi hơn 8 dòng; huy hiệu đổi sang ds-badge có chữ; tên học sinh bỏ gạch chân mặc định, rê chuột mới hiện.
+ - Chữ và route giữ nguyên nên SubjectStatsTest vẫn khớp.
+ - So sánh các học kỳ (người dùng thấy lệch cao với thẻ bên cạnh và có thanh trượt ngang): ĐÃ ĐỔI CẤU TRÚC, bỏ bảng, thay bằng thẻ từng học kỳ xếp dọc (tên + huy hiệu chữ "Đang xem", ĐTB môn và số em có điểm là số lớn, thanh nhỏ theo ĐTB). Thẻ cao bằng thẻ Phân bố, không còn cuộn ngang. Môn nhận xét: thẻ hiện Đạt / Chưa đạt.
+
 ==================================================
 QUẢN TRỊ
 ==================================================
