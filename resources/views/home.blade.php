@@ -19,6 +19,7 @@
       @endif
 
       @if ($user->hasRole(\App\Enums\Role::Admin))
+        <a class="btn-primary btn-link" href="{{ route('admin.dashboard') }}">Tổng quan quản trị</a>
         <a class="btn-primary btn-link" href="{{ route('admin.semesters.index') }}">Khóa điểm học kỳ</a>
       @endif
 

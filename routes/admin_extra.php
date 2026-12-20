@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParentController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Middleware\EnsureRole;
@@ -15,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')->group(function () {
+    // Tổng quan quản trị (Việc 3).
+    Route::get('/', DashboardController::class)->name('admin.dashboard');
+
     // Giáo viên: danh sách, thêm (một hoặc nhiều), cấp lại mật khẩu, tạm khóa / mở lại.
     Route::prefix('giao-vien')->name('admin.teachers.')->controller(TeacherController::class)->group(function () {
         Route::get('/', 'index')->name('index');

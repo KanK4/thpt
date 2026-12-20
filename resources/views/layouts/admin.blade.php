@@ -21,31 +21,50 @@
 @include('admin.partials.icons')
 <a class="skip" href="#main">Bỏ qua, đến nội dung chính</a>
 
-<header class="adm-header">
-  <div class="container-xxl adm-wrap">
-    <a class="adm-brand" href="{{ route('home') }}">
-      <span class="adm-brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
-          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="currentColor"/>
-          <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor" opacity="0.85"/>
-        </svg>
-      </span>
-      <span class="adm-brand-text">
-        <span class="adm-brand-title">THPT ABC</span>
-        <span class="adm-brand-sub">Quản trị</span>
-      </span>
-    </a>
+<div class="adm-shell" id="adm-shell">
+  <script>try{if(localStorage.getItem('adm.side.collapsed')==='1'&&innerWidth>=1100)document.getElementById('adm-shell').classList.add('is-collapsed')}catch(e){}</script>
+  <div class="adm-scrim" data-nav-close hidden></div>
 
-    <div class="adm-tools">
-      @include('partials.theme-toggle')
-      @include('admin.partials.user-menu')
+  <aside class="adm-side" id="adm-side" aria-label="Thanh điều hướng quản trị">
+    <div class="adm-side-top">
+      <a class="adm-brand" href="{{ route('admin.dashboard') }}">
+        <span class="adm-brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="currentColor"/>
+            <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor" opacity="0.85"/>
+          </svg>
+        </span>
+        <span class="adm-brand-text">
+          <span class="adm-brand-title">THPT ABC</span>
+          <span class="adm-brand-sub">Quản trị</span>
+        </span>
+      </a>
+      <button type="button" class="adm-iconbtn adm-side-close" data-nav-close aria-label="Đóng menu">
+        <svg class="i" aria-hidden="true"><use href="#a-close"/></svg>
+      </button>
     </div>
 
     @include('admin.partials.nav')
-  </div>
-</header>
 
-<main id="main" class="container-xxl py-4 adm-page">
+    <button type="button" class="adm-collapse" id="adm-collapse" aria-pressed="false">
+      <svg class="i" aria-hidden="true"><use href="#a-chev"/></svg><span>Thu gọn menu</span>
+    </button>
+  </aside>
+
+  <div class="adm-main">
+    <header class="adm-header">
+      <button type="button" class="adm-iconbtn adm-burger" data-nav-open aria-controls="adm-side" aria-expanded="false" aria-label="Mở menu">
+        <svg class="i" aria-hidden="true"><use href="#a-menu"/></svg>
+      </button>
+      <a class="adm-top-brand" href="{{ route('admin.dashboard') }}">THPT ABC</a>
+      <p class="adm-crumb">@yield('title', 'Quản trị')</p>
+      <div class="adm-tools">
+        @include('partials.theme-toggle')
+        @include('admin.partials.user-menu')
+      </div>
+    </header>
+
+<main id="main" class="adm-page">
   @if (session('status'))
     <div class="alert alert-success tch-alert adm-flash mb-3" role="status">
       <svg class="i" aria-hidden="true"><use href="#info"/></svg>
@@ -69,5 +88,7 @@
 
   @yield('content')
 </main>
+  </div>
+</div>
 </body>
 </html>
