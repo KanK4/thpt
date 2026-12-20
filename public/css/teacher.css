@@ -1755,7 +1755,7 @@ section[aria-labelledby="h-cmp"] .tch-st-cmpcol{width:26%;min-width:6rem}
 .prg-stat--blue{--c:var(--primary)}.prg-stat--red{--c:var(--red)}
 .prg-seg--blue{background:linear-gradient(90deg,var(--primary),var(--primary-d))}
 .prg-seg--r0{background:var(--ok)}.prg-seg--r1{background:var(--primary)}.prg-seg--r2{background:var(--amber)}.prg-seg--r3{background:var(--red)}
-.hr-tablewrap{overflow-x:auto}
+.hr-tablewrap{overflow-x:auto;overflow-y:hidden}
 .hr-table tbody tr{transition:background .2s}
 .hr-table tbody tr:hover{background:color-mix(in srgb,var(--chip) 60%,transparent)}
 .hr-table tbody tr[hidden]{display:none}
@@ -1766,3 +1766,39 @@ section[aria-labelledby="h-cmp"] .tch-st-cmpcol{width:26%;min-width:6rem}
 .hr-more:hover{background:var(--soft)}
 @media (max-width:575.98px){.hr-actions{grid-template-columns:repeat(2,1fr)}.hr-action{padding:.65rem .75rem;font-size:.85rem}}
 @media (prefers-reduced-motion:reduce){.hr-action{transition:none}}
+
+/* ===== Lớp chủ nhiệm v2: mức cảnh báo, tìm nhanh, thẻ trên điện thoại ===== */
+.hr-lv{margin-right:.35rem}
+.hr-lv--red{background:var(--red-bg);color:var(--red)}
+.hr-lv--amber{background:var(--amber-bg);color:var(--amber)}
+.hr-lv--blue{background:var(--blue-bg);color:var(--blue)}
+.hr-count{display:inline-grid;place-items:center;min-width:2rem;height:2rem;padding:0 .5rem;border-radius:999px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--chip);color:var(--text)}
+.hr-count--mid{background:var(--amber-bg);color:var(--amber)}
+.hr-count--high{background:var(--red-bg);color:var(--red)}
+.hr-empty{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-radius:14px;background:var(--chip);color:var(--muted);font-weight:500}
+.hr-empty--ok{background:var(--ok-bg);color:var(--ok)}
+.hr-empty--warn{background:var(--amber-bg);color:var(--amber)}
+.hr-search{display:block;width:100%;max-width:20rem;margin:0 0 .85rem;padding:.5rem .9rem .5rem 2.3rem;border:1.5px solid var(--field-border);border-radius:999px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%23888' d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E") no-repeat .8rem center;color:var(--text);font:inherit;font-size:.9rem}
+.hr-search:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.hr-nores td{text-align:center;color:var(--muted);padding:1rem}
+.hr-reveal{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.hr-reveal.is-in{opacity:1;transform:none}
+.hr-actions .hr-action{animation:hr-pop .45s both}
+.hr-actions .hr-action:nth-child(2){animation-delay:.04s}.hr-actions .hr-action:nth-child(3){animation-delay:.08s}.hr-actions .hr-action:nth-child(4){animation-delay:.12s}.hr-actions .hr-action:nth-child(5){animation-delay:.16s}.hr-actions .hr-action:nth-child(6){animation-delay:.2s}.hr-actions .hr-action:nth-child(7){animation-delay:.24s}
+@keyframes hr-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.hr-table thead th{font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+@media (min-width:576px) and (max-width:991.98px){.hr-actions{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:575.98px){
+  .hr-search{max-width:none}
+  .hr-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hr-table,.hr-table tbody{display:block}
+  .hr-table tbody tr{display:block;padding:.75rem .85rem;margin-bottom:.6rem;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  .hr-table tbody tr[hidden]{display:none}
+  .hr-table tbody th,.hr-table tbody td{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.3rem 0;border:0;text-align:left!important;background:transparent}
+  .hr-table tbody th{flex-wrap:wrap;justify-content:flex-start;padding-bottom:.5rem;margin-bottom:.25rem;border-bottom:1px dashed var(--line)}
+  .hr-table tbody td::before{content:attr(data-label);font-size:.76rem;font-weight:600;text-transform:uppercase;color:var(--muted);flex:none}
+  .hr-table td[data-label="Lý do nặng nhất"]{flex-wrap:wrap}
+  .hr-nores td{display:block}
+  .hr-nores td::before{content:none}
+}
+@media (prefers-reduced-motion:reduce){.hr-reveal{opacity:1;transform:none;transition:none}.hr-actions .hr-action{animation:none}}

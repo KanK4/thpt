@@ -67,7 +67,7 @@
   <div class="col-6 col-lg-3">
     <div class="tch-card h-100 prg-stat prg-stat--blue">
       <p class="text-secondary small fw-semibold text-uppercase mb-1"><span class="prg-dot" aria-hidden="true"></span>Điểm trung bình lớp</p>
-      <p class="h2 fw-bold mb-0">{{ $vn($summary['class_average']) }}{{ $summary['class_average'] !== null ? $mark : '' }}</p>
+      <p class="h2 fw-bold mb-0" @if ($summary['class_average'] !== null) data-count-dec="{{ $summary['class_average'] }}" data-count-mark="{{ $mark }}" @endif>{{ $vn($summary['class_average']) }}{{ $summary['class_average'] !== null ? $mark : '' }}</p>
     </div>
   </div>
   <div class="col-6 col-lg-3">
@@ -100,9 +100,9 @@
   </div>
 
   @if (! $attendance['lesson_day'])
-    <p class="text-secondary mb-0">Hôm nay lớp không có tiết học.</p>
+    <p class="hr-empty mb-0"><span aria-hidden="true">&#128564;</span> Hôm nay lớp không có tiết học.</p>
   @elseif (! $attendance['recorded'])
-    <p class="text-secondary mb-0">Chưa điểm danh hôm nay.</p>
+    <p class="hr-empty hr-empty--warn mb-0"><span aria-hidden="true">&#9203;</span> Chưa điểm danh hôm nay.</p>
   @else
     <div class="tch-meta-list mb-3">
       <span class="tch-meta-pill">Đi học <strong>{{ $attendance['present'] }}/{{ $attendance['total'] }}</strong> ({{ $attendance['rate'] }}%)</span>
@@ -110,7 +110,7 @@
       <span class="tch-meta-pill">Đi muộn <strong>{{ $attendance['late'] }}</strong></span>
     </div>
     @if ($attendance['list'] === [])
-      <p class="text-secondary mb-0">Cả lớp có mặt đầy đủ.</p>
+      <p class="hr-empty hr-empty--ok mb-0"><span aria-hidden="true">&#127881;</span> Cả lớp có mặt đầy đủ.</p>
     @else
       <ul class="list-unstyled mb-0">
         @foreach ($attendance['list'] as $mark)
@@ -134,7 +134,7 @@
   <p class="text-secondary small mb-3">Tính em vắng từ {{ $absenceMinDays }} buổi (điểm danh ngày) hoặc từ {{ $absenceMinPeriods }} tiết (điểm danh của giáo viên bộ môn, mọi môn). Chỉ tính vắng có phép và không phép.</p>
 
   @if ($absences === [])
-    <p class="text-secondary mb-0">Chưa có học sinh nào nghỉ nhiều trong học kỳ này.</p>
+    <p class="hr-empty hr-empty--ok mb-0"><span aria-hidden="true">&#9989;</span> Chưa có học sinh nào nghỉ nhiều trong học kỳ này.</p>
   @else
     <div class="hr-tablewrap" data-hr-more role="region" aria-label="Danh sách học sinh nghỉ nhiều" tabindex="0">
       <table class="table align-middle mb-0 hr-table">
@@ -149,21 +149,21 @@
         </thead>
         <tbody>
           @foreach ($absences as $abs)
-            <tr>
+            <tr data-search="{{ mb_strtolower($abs['student']->student_code.' '.$abs['student']->full_name) }}">
               <th scope="row">
                 <span class="score-code">{{ $abs['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $abs['student']->full_name }}</span>
                 <a class="hr-profile ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $abs['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $abs['student']->full_name }}">Hồ sơ</a>
               </th>
-              <td class="text-end">
+              <td class="text-end" data-label="Buổi vắng">
                 <span class="fw-semibold">{{ $abs['day_absent'] }}</span>
                 <span class="small text-secondary d-block">có phép {{ $abs['day_excused'] }}, không phép {{ $abs['day_unexcused'] }}</span>
               </td>
-              <td class="text-end">
+              <td class="text-end" data-label="Tiết vắng">
                 <span class="fw-semibold">{{ $abs['period_absent'] }}</span>
                 <span class="small text-secondary d-block">có phép {{ $abs['period_excused'] }}, không phép {{ $abs['period_unexcused'] }}</span>
               </td>
-              <td class="text-end">{{ $abs['late'] }} lần</td>
+              <td class="text-end" data-label="Đi muộn">{{ $abs['late'] }} lần</td>
             </tr>
           @endforeach
         </tbody>
@@ -223,7 +223,7 @@
   </div>
 
   @if ($alerts === [])
-    <p class="text-secondary mb-0">Chưa có học sinh nào cần quan tâm trong học kỳ này.</p>
+    <p class="hr-empty hr-empty--ok mb-0"><span aria-hidden="true">&#9989;</span> Chưa có học sinh nào cần quan tâm trong học kỳ này.</p>
   @else
     <div class="hr-tablewrap" data-hr-more role="region" aria-label="Danh sách học sinh cần quan tâm" tabindex="0">
       <table class="table align-middle mb-0 hr-table">
@@ -237,17 +237,17 @@
         </thead>
         <tbody>
           @foreach ($alerts as $alert)
-            <tr>
+            <tr data-search="{{ mb_strtolower($alert['student']->student_code.' '.$alert['student']->full_name) }}">
               <th scope="row">
                 <span class="score-code">{{ $alert['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $alert['student']->full_name }}</span>
                 <a class="hr-profile ms-1" href="{{ route('teacher.homeroom.student', ['schoolClass' => $class, 'studentId' => $alert['student']->id, 'semester' => $semester->id]) }}" aria-label="Hồ sơ của {{ $alert['student']->full_name }}">Hồ sơ</a>
               </th>
-              <td>
-                <span class="ds-badge hr-warn">{{ $alert['top']->kind->label() }}</span>
+              <td data-label="Lý do nặng nhất">
+                <span class="ds-badge hr-lv hr-lv--{{ $alert['top']->kind->level() }}">{{ $alert['top']->kind->label() }}</span>
                 {{ $alert['top']->subjectName }} ({{ $vn($alert['top']->average) }}){{ $alert['top']->provisional ? '*' : '' }}
               </td>
-              <td class="text-end fw-semibold">{{ $alert['count'] }}</td>
+              <td class="text-end" data-label="Số cảnh báo"><span class="hr-count hr-count--{{ $alert['count'] >= 4 ? 'high' : ($alert['count'] >= 2 ? 'mid' : 'low') }}">{{ $alert['count'] }}</span></td>
             </tr>
           @endforeach
         </tbody>
