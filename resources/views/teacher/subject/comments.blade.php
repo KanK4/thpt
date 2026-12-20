@@ -55,83 +55,96 @@
     <p class="mb-0 text-secondary fw-medium">Lớp chưa có học sinh nào.</p>
   </div>
 @else
-  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-comments">
+  <section class="tch-card tch-card-flush mb-3 cmt-card" aria-labelledby="h-comments" data-cmt data-max="{{ $maxLength }}">
     <div class="tch-card-header">
       <h2 id="h-comments" class="tch-card-header-title">Danh sách lớp</h2>
       <span class="tch-meta-pill">{{ $total }} học sinh</span>
     </div>
 
     @if ($editable)
-      <form method="POST" action="{{ route('teacher.subject.comments.store', $assignment) }}">
+      <form method="POST" action="{{ route('teacher.subject.comments.store', $assignment) }}" data-cmt-form>
         @csrf
         <input type="hidden" name="semester" value="{{ $semester->id }}">
 
-        <div class="p-3 border-bottom d-flex flex-wrap gap-2">
-          <button class="btn btn-primary" type="submit">Lưu nhận xét</button>
-          @if ($aiEnabled)
-            <button class="btn btn-outline-primary" type="submit" name="mode" value="empty"
-                    formaction="{{ route('teacher.subject.comments.suggest', $assignment) }}">Gợi ý cho {{ $maxPerCall }} em còn trống</button>
-          @endif
+        <div class="cmt-toolbar">
+          <div class="cmt-progress" aria-live="polite">
+            <div class="cmt-progress-text"><strong data-cmt-filled>{{ $written }}</strong>/{{ $total }} học sinh đã có nhận xét <span class="cmt-dirty" data-cmt-dirty hidden>· chưa lưu</span></div>
+            <div class="cmt-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-valuenow="{{ $written }}"><span data-cmt-bar style="width: {{ $total ? round($written / $total * 100) : 0 }}%"></span></div>
+          </div>
+          <div class="cmt-filter" role="group" aria-label="Lọc danh sách">
+            <button type="button" class="cmt-chip is-active" data-cmt-filter="all">Tất cả</button>
+            <button type="button" class="cmt-chip" data-cmt-filter="empty">Còn trống</button>
+            <button type="button" class="cmt-chip" data-cmt-filter="filled">Đã viết</button>
+          </div>
+          <div class="cmt-actions">
+            @if ($aiEnabled)
+              <button class="btn btn-outline-primary" type="submit" name="mode" value="empty"
+                      formaction="{{ route('teacher.subject.comments.suggest', $assignment) }}">&#10024; Gợi ý cho {{ $maxPerCall }} em còn trống</button>
+            @endif
+            <button class="btn btn-primary" type="submit">Lưu nhận xét</button>
+          </div>
         </div>
     @endif
 
-    <div role="region" aria-label="Danh sách nhận xét môn" tabindex="0" style="max-height: 40rem; overflow: auto;">
-      <table class="table align-middle mb-0">
-        <caption class="visually-hidden">Nhận xét môn {{ $subject->name }} học kỳ {{ $semester->number }}, lớp {{ $class->name }}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Học sinh</th>
-            <th scope="col">Nhận xét</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach ($rows as $row)
-            @php
-                $student = $row['student'];
-                $comment = $row['comment'];
-                $value = old('items.'.$student->id, $comment?->content ?? '');
-                $isSuggested = in_array((int) $student->id, $suggested, true);
-            @endphp
-            <tr>
-              <th scope="row" style="min-width: 12rem;">
-                <span class="score-code">{{ $student->student_code }}</span>
-                <span class="fw-semibold ms-1">{{ $student->full_name }}</span>
-              </th>
-              <td style="min-width: 22rem;">
-                @if ($editable)
-                  <textarea class="form-control form-control-sm" rows="3" maxlength="{{ $maxLength }}"
-                            name="items[{{ $student->id }}]"
-                            aria-label="Nhận xét môn {{ $subject->name }} của {{ $student->full_name }}">{{ $value }}</textarea>
-                  <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
-                    @if ($isSuggested)
-                      <span class="ds-badge">AI gợi ý, chưa lưu</span>
-                    @endif
-                    @if ($aiEnabled)
-                      @if (isset($eligible[$student->id]))
-                        <button class="btn btn-sm btn-outline-secondary" type="submit" name="only" value="{{ $student->id }}"
-                                formaction="{{ route('teacher.subject.comments.suggest', $assignment) }}"
-                                aria-label="Nhờ AI gợi ý nhận xét môn cho {{ $student->full_name }}">Gợi ý</button>
-                      @else
-                        <span class="small text-secondary">Chưa có kết quả đã công bố, chưa gợi ý được</span>
-                      @endif
-                    @endif
-                  </div>
-                @else
-                  {{ $comment?->content ?? '—' }}
+    <div class="cmt-list" role="list" aria-label="Danh sách nhận xét môn">
+      @foreach ($rows as $row)
+        @php
+            $student = $row['student'];
+            $comment = $row['comment'];
+            $value = old('items.'.$student->id, $comment?->content ?? '');
+            $isSuggested = in_array((int) $student->id, $suggested, true);
+        @endphp
+        <article class="cmt-item @if (trim($value) !== '') is-filled @endif" role="listitem" data-cmt-item>
+          <div class="cmt-student">
+            <span class="score-code">{{ $student->student_code }}</span>
+            <span class="cmt-name">{{ $student->full_name }}</span>
+          </div>
+          <div class="cmt-field">
+            @if ($editable)
+              <textarea class="form-control" rows="2" maxlength="{{ $maxLength }}"
+                        name="items[{{ $student->id }}]" placeholder="Nhập nhận xét cho {{ $student->full_name }}…"
+                        data-cmt-text data-saved="{{ $comment?->content ?? '' }}"
+                        aria-label="Nhận xét môn {{ $subject->name }} của {{ $student->full_name }}">{{ $value }}</textarea>
+              <div class="cmt-meta">
+                <span class="cmt-count" data-cmt-count aria-hidden="true">0/{{ $maxLength }}</span>
+                @if ($isSuggested)
+                  <span class="ds-badge">AI gợi ý, chưa lưu</span>
                 @endif
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
+                <span class="cmt-state cmt-state--del" data-cmt-state hidden>Sẽ bị xóa khi bấm "Lưu nhận xét"</span>
+                <div class="cmt-tools">
+                  <button type="button" class="cmt-tool" data-cmt-edit aria-label="Sửa nhận xét của {{ $student->full_name }}">&#9998; Sửa</button>
+                  <button type="button" class="cmt-tool cmt-tool--danger" data-cmt-delete aria-label="Xóa nhận xét của {{ $student->full_name }}">&#128465; Xóa</button>
+                  <button type="button" class="cmt-tool" data-cmt-undo hidden aria-label="Hoàn tác nhận xét của {{ $student->full_name }}">&#8630; Hoàn tác</button>
+                @if ($aiEnabled)
+                  @if (isset($eligible[$student->id]))
+                    <button class="cmt-ai" type="submit" name="only" value="{{ $student->id }}"
+                            formaction="{{ route('teacher.subject.comments.suggest', $assignment) }}"
+                            aria-label="Nhờ AI gợi ý nhận xét môn cho {{ $student->full_name }}">&#10024; Gợi ý</button>
+                  @else
+                    <span class="small text-secondary">Chưa có kết quả đã công bố, chưa gợi ý được</span>
+                  @endif
+                @endif
+                </div>
+              </div>
+            @else
+              <p class="cmt-readonly">{{ $comment?->content ?? '—' }}</p>
+            @endif
+          </div>
+        </article>
+      @endforeach
+      <p class="cmt-none" data-cmt-none hidden>Không có học sinh nào trong mục này.</p>
     </div>
 
     @if ($editable)
-        <div class="p-3 border-top">
+        <div class="cmt-savebar">
+          <span class="cmt-savebar-hint">Mẹo: nhấn <kbd>Ctrl</kbd>+<kbd>S</kbd> để lưu nhanh</span>
           <button class="btn btn-primary" type="submit">Lưu nhận xét</button>
         </div>
       </form>
     @endif
   </section>
 @endif
+@push('scripts')
+<script src="{{ asset('js/teacher-comments.js') }}" defer></script>
+@endpush
 @endsection
