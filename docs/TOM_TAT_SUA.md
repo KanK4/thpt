@@ -1,5 +1,8 @@
 # Tóm tắt sửa giao diện: trang Nhận xét (môn học + học bạ)
 
+## Quy tắc làm việc
+- Luôn đọc GD.md trước và là ưu tiên cao nhất
+
 ## Đã sửa cấu trúc (theo yêu cầu "xấu thì đổi")
 - `resources/views/teacher/subject/comments.blade.php` và `resources/views/teacher/homeroom/comments.blade.php`:
   phần danh sách (từ `<section class="tch-card ...">` đến `</section>`) đổi từ `<table>` trong khung cuộn `max-height: 40rem` sang danh sách thẻ `.cmt-list > .cmt-item`.
@@ -52,3 +55,13 @@
 # Trang Tiến độ nhập điểm (`resources/views/teacher/progress/index.blade.php`)
 - Sửa cấu trúc: thanh "Đã nhập" đổi từ 1 thanh sang thanh chồng 2 đoạn (xanh lá = đã công bố, vàng = nháp), thêm chú thích màu ở đầu bảng. Phần so sánh các lớp: mỗi lớp có thanh ĐTB nhỏ, lớp cao nhất có dấu sao (chỉ khi môn có từ 2 lớp). Thẻ số liệu có viền màu và số đếm lên; thanh ĐTB được cố định độ rộng cột số cho thẳng hàng.
 - Mới: `public/js/teacher-progress.js`; khối `.prg-*` cuối `teacher.css`. Không đổi controller; các chữ test kiểm tra đều giữ nguyên.
+
+---
+# Trang Lớp chủ nhiệm (`resources/views/teacher/homeroom/show.blade.php`)
+
+## Đã sửa cấu trúc
+- 7 nút chức năng (Bảng điểm lớp, Điểm danh, Rèn luyện, Nhận xét học bạ, Gửi thông báo, Tra cứu, Liên lạc phụ huynh) tách khỏi thẻ tiêu đề thành lưới ô có biểu tượng (`.hr-actions`); link, route và chữ giữ nguyên.
+- Hai bảng "Nghỉ nhiều" và "Học sinh cần quan tâm" bỏ khung cuộn `max-height: 24rem`; thay bằng hiện 8 dòng đầu + nút "Xem tất cả N em" (JS `teacher-homeroom.js`, không có JS thì vẫn hiện đủ các dòng sau khi tải xong vì chỉ ẩn bằng JS).
+- Phân bố kết quả học tập: mỗi mức một màu (Tốt xanh lá, Khá xanh dương, Đạt vàng, Chưa đạt đỏ); thanh điểm TB theo học kỳ có hiệu ứng chạy ra.
+- Thẻ số liệu dùng lại style và số đếm của trang Tiến độ (`prg-stat`, `teacher-progress.js`).
+- File mới: `public/js/teacher-homeroom.js`; khối `.hr-*` cuối `teacher.css`.
