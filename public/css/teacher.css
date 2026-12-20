@@ -1849,3 +1849,60 @@ section[aria-labelledby="h-cmp"] .tch-st-cmpcol{width:26%;min-width:6rem}
 @media (max-width:575.98px){.hra-auds{grid-template-columns:1fr}.hra-card{padding:1rem}}
 @media (prefers-reduced-motion:reduce){.hra-item,.hra-bar span{animation:none}.hra-aud label,.hra-item{transition:none}}
 
+/* ===== Tra cứu học sinh lớp chủ nhiệm ===== */
+.lk-presets{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-bottom:1rem}
+.lk-presets-label{font-size:.82rem;font-weight:600;color:var(--muted);margin-right:.2rem}
+.lk-preset{display:inline-flex;align-items:center;padding:.3rem .85rem;border:1.5px solid var(--field-border);border-radius:999px;background:var(--surface);color:var(--text);font-size:.84rem;font-weight:600;text-decoration:none;transition:background .2s,border-color .2s,transform .15s}
+.lk-preset:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
+.lk-preset.is-on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.lk-preset:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.lk-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.8rem 1.5rem;border-bottom:1px solid var(--line)}
+.lk-tools .hr-search{margin:0;flex:1 1 15rem}
+.lk-csv{border:1.5px solid var(--field-border);background:var(--surface);color:var(--primary);font:inherit;font-weight:600;font-size:.85rem;padding:.4rem 1rem;border-radius:999px;cursor:pointer;transition:background .2s}
+.lk-csv:hover{background:var(--soft)}
+.tch-card-flush:has(.lk-tablewrap){overflow:visible}
+.lk-table thead th{position:sticky;top:calc(var(--tch-nav-h) - 2px);z-index:3;background:var(--surface);white-space:nowrap;box-shadow:inset 0 -1px 0 var(--line);padding:0}
+.lk-table thead th:first-child{padding-left:0}
+.lk-sort{display:inline-flex;align-items:center;gap:.35rem;width:100%;padding:.75rem .9rem;border:0;background:transparent;color:var(--muted);font:inherit;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;text-align:left;cursor:pointer}
+.lk-sort::after{content:"\2195";font-size:.8rem;opacity:.35}
+th[aria-sort="ascending"] .lk-sort::after{content:"\2191";opacity:1;color:var(--primary)}
+th[aria-sort="descending"] .lk-sort::after{content:"\2193";opacity:1;color:var(--primary)}
+th[aria-sort="ascending"] .lk-sort,th[aria-sort="descending"] .lk-sort{color:var(--primary)}
+.lk-sort:hover{color:var(--primary)}
+.lk-sort:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:8px}
+.lk-table tbody tr{transition:background .2s;animation:hra-in .35s both;animation-delay:calc(var(--i) * 30ms)}
+.lk-table tbody tr:hover{background:color-mix(in srgb,var(--chip) 60%,transparent)}
+.lk-table tbody tr[hidden]{display:none}
+.lk-table tbody th{padding-left:1.5rem}
+.lk-score{font-weight:700;font-variant-numeric:tabular-nums}
+.lk-score--high{color:var(--ok)}.lk-score--mid{color:var(--text)}.lk-score--low{color:var(--red)}
+.lk-chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.lk-chip{display:inline-flex;padding:.12rem .6rem;border-radius:999px;background:var(--red-bg);color:var(--red);font-size:.8rem;font-weight:600;white-space:nowrap}
+.lk-chip--amber{background:var(--amber-bg);color:var(--amber)}
+.lk-nores td{text-align:center;color:var(--muted);padding:1rem}
+@media (max-width:991.98px){.lk-tablewrap{overflow-x:auto}.lk-table thead th{position:static}}
+@media (max-width:575.98px){
+  .lk-tools{padding:.8rem 1rem}
+  .lk-tablewrap{overflow:visible}
+  .lk-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .lk-table,.lk-table tbody{display:block}
+  .lk-table tbody tr{display:block;padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+  .lk-table tbody th{display:block;padding:0 0 .4rem;border:0;background:transparent}
+  .lk-table tbody td{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.25rem 0;border:0;background:transparent}
+  .lk-table tbody td::before{content:attr(data-label);font-size:.74rem;font-weight:600;text-transform:uppercase;color:var(--muted);flex:none}
+  .lk-nores td{display:block}
+  .lk-nores td::before{content:none!important}
+}
+@media (prefers-reduced-motion:reduce){.lk-table tbody tr{animation:none}.lk-preset{transition:none}}
+
+/* Tra cứu: khung bảng cao bằng 10 học sinh, tiêu đề dính trong khung (JS tính chính xác, đây là mức dự phòng) */
+.lk-hint{font-size:.82rem;font-weight:500;color:var(--muted);margin-left:auto}
+@media (min-width:576px){
+  .lk-tablewrap{max-height:calc(3.4rem + 10 * 3.65rem);overflow:auto;border-radius:0 0 22px 22px}
+  .lk-table thead th{top:0}
+  .lk-tablewrap::-webkit-scrollbar{width:10px;height:10px}
+  .lk-tablewrap::-webkit-scrollbar-thumb{background:var(--field-border);border-radius:999px;border:2px solid var(--surface)}
+}
+@media (max-width:575.98px){.lk-hint{display:none}}
+.tch-card-flush:has(.lk-tablewrap) > .tch-card-header{border-radius:22px 22px 0 0}
+

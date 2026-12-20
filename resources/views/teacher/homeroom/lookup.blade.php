@@ -8,6 +8,23 @@
     $count = count($rows);
     $keep = ['schoolClass' => $class];
     $currentConduct = $criteria->conduct;
+    $baseQuery = $criteria->toQuery();
+    $presetUrl = static function (string $key, mixed $value) use ($baseQuery, $class, $semester): string {
+        $query = $baseQuery;
+        if (($query[$key] ?? null) === $value) {
+            unset($query[$key]);
+        } else {
+            $query[$key] = $value;
+        }
+
+        return route('teacher.homeroom.lookup', ['schoolClass' => $class, 'semester' => $semester->id] + $query);
+    };
+    $presets = [
+        ['Dưới mức đạt ít nhất một môn', 'below_any', 1, $criteria->belowAny],
+        ['Có môn giảm điểm', 'declined', 1, $criteria->declined],
+        ['Chưa đánh giá rèn luyện', 'conduct', 'none', $currentConduct === 'none'],
+    ];
+    $ratingRank = ['tot' => 3, 'kha' => 2, 'dat' => 1, 'chua_dat' => 0];
 @endphp
 
 <div class="tch-sheet-header-card">
@@ -63,7 +80,13 @@
 </section>
 
 <section class="tch-card mb-3" aria-labelledby="h-filter">
-  <h2 id="h-filter" class="h5 fw-bold mb-3">Bộ lọc</h2>
+  <h2 id="h-filter" class="h5 fw-bold mb-2">Bộ lọc</h2>
+  <div class="lk-presets" role="group" aria-label="Lọc nhanh">
+    <span class="lk-presets-label">Lọc nhanh:</span>
+    @foreach ($presets as [$label, $key, $value, $active])
+      <a class="lk-preset @if ($active) is-on @endif" href="{{ $presetUrl($key, $value) }}" @if ($active) aria-pressed="true" @endif>{{ $label }}</a>
+    @endforeach
+  </div>
   <form method="GET" action="{{ route('teacher.homeroom.lookup', $class) }}">
     <input type="hidden" name="semester" value="{{ $semester->id }}">
     <div class="row g-3">
@@ -144,39 +167,56 @@
     <p class="mb-0 text-secondary fw-medium">Không có học sinh nào khớp bộ lọc.</p>
   </div>
 @else
-  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-result">
+  <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-result" data-lk>
     <div class="tch-card-header">
       <h2 id="h-result" class="tch-card-header-title">Kết quả</h2>
       <span class="tch-meta-pill">{{ $count }} học sinh</span>
     </div>
-    <div role="region" aria-label="Kết quả tra cứu" tabindex="0" style="max-height: 36rem; overflow: auto;">
-      <table class="table align-middle mb-0">
-        <caption class="visually-hidden">Học sinh khớp bộ lọc, học kỳ {{ $semester->number }}, lớp {{ $class->name }}</caption>
+    <div class="lk-tools">
+      <input type="search" class="hr-search lk-search" data-lk-search placeholder="Tìm trong kết quả" aria-label="Tìm trong kết quả">
+      @if ($count > 10) <span class="lk-hint">Cuộn trong bảng để xem đủ {{ $count }} em</span> @endif
+      <button type="button" class="lk-csv" data-lk-csv>Tải bảng CSV</button>
+    </div>
+    <div class="lk-tablewrap" role="region" aria-label="Kết quả tra cứu" tabindex="0">
+      <table class="table align-middle mb-0 lk-table" data-lk-table>
+        <caption class="visually-hidden">Học sinh khớp bộ lọc, học kỳ {{ $semester->number }}, lớp {{ $class->name }}. Bấm tiêu đề cột để sắp xếp.</caption>
         <thead>
           <tr>
-            <th scope="col">Học sinh</th>
-            @if ($criteria->subjectId !== null) <th scope="col">{{ $subjects[$criteria->subjectId] ?? 'Môn' }}</th> @endif
-            <th scope="col">ĐTB chung</th>
-            <th scope="col">Kết quả học tập</th>
-            <th scope="col">Rèn luyện</th>
-            <th scope="col">Môn dưới mức đạt</th>
-            <th scope="col">Môn giảm điểm</th>
+            <th scope="col" aria-sort="none"><button type="button" class="lk-sort" data-type="text">Học sinh</button></th>
+            @if ($criteria->subjectId !== null) <th scope="col" aria-sort="none"><button type="button" class="lk-sort" data-type="num">{{ $subjects[$criteria->subjectId] ?? 'Môn' }}</button></th> @endif
+            <th scope="col" aria-sort="none"><button type="button" class="lk-sort" data-type="num">ĐTB chung</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="lk-sort" data-type="num">Kết quả học tập</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="lk-sort" data-type="num">Rèn luyện</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="lk-sort" data-type="num">Môn dưới mức đạt</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="lk-sort" data-type="num">Môn giảm điểm</button></th>
           </tr>
         </thead>
         <tbody>
           @foreach ($rows as $row)
-            @php $student = $row['student']; @endphp
-            <tr>
-              <th scope="row">
+            @php
+                $student = $row['student'];
+                $ratingKey = $row['rating']?->value;
+                $conductKey = $row['conduct']?->value;
+                $overall = $row['overall'];
+                $tone = $overall === null ? 'none' : ((float) $overall >= 8 ? 'high' : ((float) $overall >= 5 ? 'mid' : 'low'));
+            @endphp
+            <tr data-search="{{ mb_strtolower($student->student_code.' '.$student->full_name) }}" style="--i: {{ min($loop->index, 12) }}">
+              <th scope="row" data-v="{{ $student->student_code }}">
                 <span class="score-code">{{ $student->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $student->full_name }}</span>
               </th>
-              @if ($criteria->subjectId !== null) <td>{{ $vn($row['subject_average']) }}</td> @endif
-              <td>{{ $vn($row['overall']) }}{{ $row['provisional'] ? '*' : '' }}</td>
-              <td>{{ $row['rating']?->label() ?? 'Chưa xếp loại' }}</td>
-              <td>{{ $row['conduct']?->label() ?? 'Chưa đánh giá' }}</td>
-              <td>{{ $row['below'] === [] ? '—' : implode(', ', $row['below']) }}</td>
-              <td>{{ $row['declines'] > 0 ? $row['declines'].' môn' : '—' }}</td>
+              @if ($criteria->subjectId !== null) <td data-label="{{ $subjects[$criteria->subjectId] ?? 'Môn' }}" data-v="{{ $row['subject_average'] ?? -1 }}"><span class="lk-score">{{ $vn($row['subject_average']) }}</span></td> @endif
+              <td data-label="ĐTB chung" data-v="{{ $overall ?? -1 }}"><span class="lk-score lk-score--{{ $tone }}">{{ $vn($overall) }}{{ $row['provisional'] ? '*' : '' }}</span></td>
+              <td data-label="Kết quả học tập" data-v="{{ $ratingKey !== null ? $ratingRank[$ratingKey] : -1 }}"><span class="ds-badge cdt-lv cdt-lv--{{ $ratingKey ?? 'none' }}">{{ $row['rating']?->label() ?? 'Chưa xếp loại' }}</span></td>
+              <td data-label="Rèn luyện" data-v="{{ $conductKey !== null ? $ratingRank[$conductKey] : -1 }}"><span class="ds-badge cdt-lv cdt-lv--{{ $conductKey ?? 'none' }}">{{ $row['conduct']?->label() ?? 'Chưa đánh giá' }}</span></td>
+              <td data-label="Môn dưới mức đạt" data-v="{{ count($row['below']) }}">
+                @if ($row['below'] === [])
+                  —
+                @else
+                  <span class="lk-chips">@foreach ($row['below'] as $item)<span class="lk-chip">{{ $item }}</span>@endforeach</span>
+                @endif
+              </td>
+              <td data-label="Môn giảm điểm" data-v="{{ $row['declines'] }}">@if ($row['declines'] > 0)<span class="lk-chip lk-chip--amber">{{ $row['declines'] }} môn</span>@else — @endif</td>
             </tr>
           @endforeach
         </tbody>
@@ -185,4 +225,7 @@
   </section>
   <p class="text-secondary small mb-3">Dấu * là có môn tạm tính (chưa đủ điểm).</p>
 @endif
+@push('scripts')
+<script src="{{ asset('js/teacher-lookup.js') }}" defer></script>
+@endpush
 @endsection
