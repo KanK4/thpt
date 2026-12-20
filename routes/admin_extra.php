@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParentController;
 use App\Http\Controllers\Admin\TeacherController;
@@ -33,5 +34,11 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
         Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
         Route::post('/{student}/dat-lai-mat-khau', 'resetPassword')->middleware('throttle:20,1')->name('reset')->whereNumber('student');
         Route::post('/{student}/trang-thai', 'toggle')->middleware('throttle:30,1')->name('toggle')->whereNumber('student');
+    });
+
+    // Gửi thông báo: cả trường, theo vai trò hoặc theo lớp (Việc 4).
+    Route::prefix('thong-bao')->name('admin.announcements.')->controller(AnnouncementController::class)->group(function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/', 'store')->middleware('throttle:10,1')->name('store');
     });
 });

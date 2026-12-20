@@ -27,6 +27,12 @@ class SchoolPolicy
         return $this->isSchoolAdmin($user, $school);
     }
 
+    /** Gửi thông báo tới cả trường, theo vai trò hoặc theo lớp. */
+    public function sendAnnouncements(User $user, School $school): bool
+    {
+        return $this->isSchoolAdmin($user, $school);
+    }
+
     private function isSchoolAdmin(User $user, School $school): bool
     {
         return match ($user->role) {

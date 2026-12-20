@@ -23,6 +23,7 @@
     lockSubmit();
     rowsEditor();
     csvDownload();
+    composeForm();
   });
 
   // Thanh bên (Việc 3): ngăn kéo trên điện thoại/iPad, nút thu gọn trên máy tính (nhớ lựa chọn)
@@ -91,6 +92,99 @@
       collapsed(on);
       try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* bỏ qua */ }
     });
+  }
+
+
+  // Soạn thông báo (Việc 4): chọn nhóm nhận, đếm người nhận, xem trước, đổi nội dung hộp xác nhận
+  function composeForm() {
+    var form = $('#adm-compose');
+    if (!form) return;
+    var counts = JSON.parse(form.dataset.counts || '{}');
+    var classes = JSON.parse(form.dataset.classes || '{}');
+    var hidden = $('#adm-audience');
+    var pick = $('#adm-classpick');
+    var select = $('#class_id');
+    var recip = $('#adm-recip');
+    var title = $('#title');
+    var body = $('#body');
+    var CLASS_ALL = 'class_all';
+
+    function isClass(v) { return v.indexOf('class_') === 0; }
+    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+    $$('[data-aud-count]').forEach(function (el) {
+      var v = el.dataset.audCount;
+      if (counts.school && counts.school[v] !== undefined) el.textContent = fmt(counts.school[v]) + ' người';
+      else el.textContent = 'Chọn lớp';
+    });
+
+    function recipients() {
+      var v = hidden.value;
+      if (!isClass(v)) return (counts.school || {})[v] || 0;
+      var c = (counts.classes || {})[select.value];
+      return c ? (c[v] || 0) : null;
+    }
+
+    function audienceLabel() {
+      var main = $('[data-aud-main]:checked');
+      var label = main ? $('b', main.parentNode).textContent : '';
+      if (isClass(hidden.value)) {
+        var sub = $('[data-aud-sub][aria-pressed="true"]');
+        var cls = classes[select.value];
+        return 'Lớp ' + (cls || '…') + (sub && hidden.value !== CLASS_ALL ? ' · ' + sub.textContent.toLowerCase() : '');
+      }
+      return label;
+    }
+
+    function refresh() {
+      var n = recipients();
+      if (n === null) {
+        recip.textContent = 'Hãy chọn lớp';
+        recip.classList.add('is-zero');
+      } else {
+        recip.textContent = 'Sẽ gửi tới ' + fmt(n) + ' tài khoản';
+        recip.classList.toggle('is-zero', n === 0);
+      }
+      form.dataset.confirm = 'Gửi tới ' + audienceLabel() + (n === null ? '' : ' (' + fmt(n) + ' tài khoản)') + '? Thông báo đã gửi không thu hồi được.';
+      $('#pv-to').textContent = 'Gửi tới: ' + audienceLabel();
+      var t = title.value.trim(), b = body.value.trim();
+      $('#pv-title').textContent = t || 'Tiêu đề thông báo';
+      $('#pv-body').textContent = b || 'Nội dung sẽ hiện ở đây khi bạn soạn.';
+      $('.adm-pv-card').classList.toggle('is-empty', !t && !b);
+      $('#adm-body-count').textContent = body.value.length + '/' + body.getAttribute('maxlength');
+    }
+
+    function setMain(v) {
+      if (v === CLASS_ALL) {
+        var sub = $('[data-aud-sub][aria-pressed="true"]');
+        hidden.value = sub ? sub.dataset.audSub : CLASS_ALL;
+        pick.hidden = false;
+      } else {
+        hidden.value = v;
+        pick.hidden = true;
+      }
+      refresh();
+    }
+
+    $$('[data-aud-main]').forEach(function (r) {
+      r.addEventListener('change', function () { setMain(r.value); });
+    });
+    $$('[data-aud-sub]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $$('[data-aud-sub]').forEach(function (x) {
+          var on = x === b;
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+          x.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+        hidden.value = b.dataset.audSub;
+        refresh();
+      });
+    });
+    select.addEventListener('change', refresh);
+    [title, body].forEach(function (el) { el.addEventListener('input', refresh); });
+
+    // Số lượng từng lớp hiện ngay trong danh sách chọn lớp theo nhóm đang chọn
+    refresh();
   }
 
   // Thông báo: nút đóng, thông báo thành công tự mờ sau 8 giây

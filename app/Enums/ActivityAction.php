@@ -18,6 +18,7 @@ enum ActivityAction: string
     case PasswordReset = 'user.password_reset';
     case UserActivated = 'user.activated';
     case UserDeactivated = 'user.deactivated';
+    case AnnouncementSent = 'admin.announcement_sent';
 
     public function label(): string
     {
@@ -32,6 +33,7 @@ enum ActivityAction: string
             self::PasswordReset => 'Cấp lại mật khẩu',
             self::UserActivated => 'Mở lại tài khoản',
             self::UserDeactivated => 'Tạm khóa tài khoản',
+            self::AnnouncementSent => 'Gửi thông báo',
         };
     }
 }
