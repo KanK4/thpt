@@ -264,6 +264,30 @@ Chi tiết ở docs\GIAO_VIEN_CHUNG.md. Tóm tắt giao diện:
  - Nhận xét môn: bảng cả lớp, ô nhập, nút "Gợi ý" (AI) giống trang Nhận xét học bạ.
  - Giữ nguyên: xanh #2c4fd9, Be Vietnam Pro, thẻ bo 22px, chế độ tối, giảm chuyển động, aria-label, bàn phím, dùng được khi tắt JS.
 
+--- Tổng quan giáo viên (home) --- Trạng thái: Xong (20/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/home.blade.php, css/teacher.css, js/teacher-home.js, TeacherOverviewTest
+Người dùng giao AI tự quyết, được phép đổi cấu trúc. ĐÃ ĐỔI CẤU TRÚC:
+ - Banner xanh có đồng hồ chạy thật; 3 thẻ số liệu là liên kết, số đếm từ 0 lên, có huy hiệu chữ trạng thái.
+ - "Tiết dạy hôm nay": bảng đổi thành dòng thời gian (thẻ từng tiết). JS gắn "Đang diễn ra / Sắp tới / Đã kết thúc".
+ - "Điểm nháp và học sinh dưới 5,0": bảng đổi thành lưới thẻ từng lớp (số to + huy hiệu chữ), có nút lọc "Chỉ lớp có học sinh dưới 5,0" (chỉ hiện khi JS chạy).
+ - Test thêm 2 dòng kiểm 'js/teacher-home.js' và 'data-home-filter'.
+
+--- Nhập điểm: danh sách lớp --- Trạng thái: Xong (20/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/scores/index.blade.php, css/teacher.css, js/teacher-scores-index.js
+Yêu cầu người dùng: danh sách lớp nằm trong khung cuộn để trang vừa một màn hình. ĐÃ ĐỔI CẤU TRÚC:
+ - Banner thu gọn (tch-hero-compact). Bảng nằm trong khung cuộn riêng (tch-assign-scroll), chiều cao JS tính theo màn hình còn lại (từ 992px rộng và 560px cao), tiêu đề cột dính.
+ - Thêm thanh công cụ (chỉ hiện khi JS chạy): ô tìm lớp hoặc môn, nút lọc theo khối, dòng "Hiển thị n/m lớp". Mỗi hàng thêm data-grade, data-search.
+
+--- Lịch dạy (giáo viên) --- Trạng thái: Xong (20/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/schedule/index.blade.php, css/teacher.css, js/teacher-date-picker.js (mới), js/teacher-schedule.js (mới)
+Ý kiến người dùng: trang xấu, ô chọn ngày hiện kiểu tháng/ngày/năm tiếng Anh, muốn tiếng Việt, còn lại AI tự làm. ĐÃ ĐỔI CẤU TRÚC:
+ - Thanh trên: bỏ hàng form riêng; ba nút tuần thành thanh phân đoạn (tch-seg, có chữ "‹ Tuần trước", "Tuần sau ›"), ô chọn ngày nằm cùng hàng.
+ - Chọn ngày: JS thay ô date gốc bằng lịch tiếng Việt (T2..CN, Tháng N, chọn năm, nút Hôm nay, tô nhạt cả tuần đang xem; chọn ngày là tự chuyển trang). Dựng lại từ js/timetable-picker.js của học sinh. Tắt JS thì ô date gốc và nút "Xem" vẫn dùng được (khi đó trình duyệt tự hiện theo ngôn ngữ của nó).
+ - Bảng: bỏ style nội dòng; ô tiết thành thẻ (viền trái theo trạng thái, huy hiệu chữ "Tiết nghỉ / Bạn dạy thay / Đã điểm danh"); cột hôm nay có nền nhạt và gạch xanh dưới tiêu đề; cột Tiết dính trái, tiêu đề dính trên; hàng tiết đang diễn ra được tô khi xem tuần có hôm nay.
+ - Các tiết trống ở cuối ngày (sau tiết cuối có lớp trong tuần) ẩn đi, nút "Hiện thêm N tiết trống" (chỉ hiện khi JS chạy) để mở. Tắt JS thì các hàng này vẫn nằm trong HTML ở trạng thái ẩn (chỉ là hàng trống).
+ - Câu hướng dẫn "Bấm Điểm danh tiết này..." chuyển xuống chân thẻ bảng.
+ - Khung cuộn cao theo màn hình (từ 992px rộng và 560px cao) như trang Nhập điểm.
+
 ==================================================
 QUẢN TRỊ
 ==================================================
