@@ -9,6 +9,7 @@
     $hasYear = collect($years)->filter()->isNotEmpty();
 @endphp
 
+<div data-cdt data-total="{{ $total }}">
 <div class="tch-sheet-header-card">
   <div class="tch-sheet-main-bar">
     <div class="tch-sheet-title-wrap">
@@ -17,7 +18,7 @@
         <h1 class="h3 fw-bold mb-1">Đánh giá rèn luyện lớp {{ $class->name }}</h1>
         <div class="tch-meta-list">
           <span class="tch-meta-pill">Học kỳ <strong>{{ $semester->number }}</strong></span>
-          <span class="tch-meta-pill">Đã đánh giá <strong>{{ $rated }}/{{ $total }}</strong></span>
+          <span class="tch-meta-pill">Đã đánh giá <strong><span data-cdt-rated>{{ $rated }}</span>/{{ $total }}</strong></span>
           <span class="tch-meta-pill">{{ $published ? 'Đã chốt' : 'Chưa chốt' }}</span>
           @if ($locked) <span class="tch-meta-pill">Học kỳ đã khóa điểm</span> @endif
         </div>
@@ -37,6 +38,9 @@
       </ul>
     </nav>
   </div>
+  <div class="cdt-progress" role="progressbar" aria-label="Tiến độ đánh giá rèn luyện" aria-valuemin="0" aria-valuemax="{{ $total }}" aria-valuenow="{{ $rated }}" data-cdt-progress>
+    <span data-cdt-bar data-w="{{ $total > 0 ? round($rated / $total * 100) : 0 }}" style="width: {{ $total > 0 ? round($rated / $total * 100) : 0 }}%"></span>
+  </div>
 </div>
 
 @if (session('status'))
@@ -55,7 +59,7 @@
 
 <div class="tch-meta-list mb-3" aria-label="Thống kê mức rèn luyện">
   @foreach ($levels as $level)
-    <span class="tch-meta-pill">{{ $level->label() }} <strong>{{ $counts[$level->value] }}</strong></span>
+    <span class="tch-meta-pill cdt-pill cdt-pill--{{ $level->value }}">{{ $level->label() }} <strong data-cdt-count="{{ $level->value }}">{{ $counts[$level->value] }}</strong></span>
   @endforeach
 </div>
 
@@ -76,8 +80,22 @@
         <input type="hidden" name="semester" value="{{ $semester->id }}">
     @endif
 
-    <div role="region" aria-label="Bảng đánh giá rèn luyện" tabindex="0" style="max-height: 36rem; overflow: auto;">
-      <table class="table align-middle mb-0">
+    <div class="cdt-tools">
+      <input type="search" class="hr-search cdt-search mb-0" data-cdt-search placeholder="Tìm theo tên hoặc mã học sinh" aria-label="Tìm học sinh trong bảng">
+      @if ($editable)
+        <div class="cdt-bulk" role="group" aria-label="Đặt nhanh cho em chưa đánh giá">
+          <span class="cdt-bulk-label">Đặt nhanh cho em chưa chọn:</span>
+          @foreach ($levels as $level)
+            @if ($level !== \App\Enums\ConductLevel::ChuaDat)
+              <button type="button" class="cdt-bulk-btn cdt-bulk-btn--{{ $level->value }}" data-cdt-bulk="{{ $level->value }}">{{ $level->label() }}</button>
+            @endif
+          @endforeach
+        </div>
+      @endif
+    </div>
+
+    <div class="cdt-tablewrap" role="region" aria-label="Bảng đánh giá rèn luyện" tabindex="0">
+      <table class="table align-middle mb-0 cdt-table">
         <caption class="visually-hidden">Đánh giá rèn luyện học kỳ {{ $semester->number }}, lớp {{ $class->name }}</caption>
         <thead>
           <tr>
@@ -96,24 +114,24 @@
                 $note = old('items.'.$student->id.'.note', $rating?->note ?? '');
                 $year = $years[$student->id] ?? null;
             @endphp
-            <tr>
+            <tr data-search="{{ mb_strtolower($student->student_code.' '.$student->full_name) }}">
               <th scope="row">
                 <span class="score-code">{{ $student->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $student->full_name }}</span>
               </th>
-              <td>
+              <td data-label="Mức rèn luyện">
                 @if ($editable)
-                  <select class="form-select form-select-sm" name="items[{{ $student->id }}][level]" aria-label="Mức rèn luyện của {{ $student->full_name }}">
+                  <select class="form-select form-select-sm cdt-select" data-cdt-select data-initial="{{ $current }}" data-level="{{ $current }}" name="items[{{ $student->id }}][level]" aria-label="Mức rèn luyện của {{ $student->full_name }}">
                     <option value="" @selected($current === '')>Chưa đánh giá</option>
                     @foreach ($levels as $level)
                       <option value="{{ $level->value }}" @selected($current === $level->value)>{{ $level->label() }}</option>
                     @endforeach
                   </select>
                 @else
-                  <span class="ds-badge">{{ $rating?->level->label() ?? 'Chưa đánh giá' }}</span>
+                  <span class="ds-badge cdt-lv cdt-lv--{{ $rating?->level->value ?? 'none' }}">{{ $rating?->level->label() ?? 'Chưa đánh giá' }}</span>
                 @endif
               </td>
-              <td>
+              <td data-label="Ghi chú">
                 @if ($editable)
                   <input class="form-control form-control-sm" type="text" name="items[{{ $student->id }}][note]" maxlength="255"
                          value="{{ $note }}" aria-label="Ghi chú của {{ $student->full_name }}">
@@ -122,7 +140,7 @@
                 @endif
               </td>
               @if ($hasYear)
-                <td>{{ $year?->label() ?? '—' }}</td>
+                <td data-label="Cả năm">{{ $year?->label() ?? '—' }}</td>
               @endif
             </tr>
           @endforeach
@@ -131,8 +149,9 @@
     </div>
 
     @if ($editable)
-        <div class="p-3 border-top">
+        <div class="p-3 border-top cdt-savebar">
           <button class="btn btn-primary" type="submit">Lưu đánh giá</button>
+          <span class="cdt-dirty" data-cdt-dirty hidden role="status">Có thay đổi chưa lưu</span>
         </div>
       </form>
     @endif
@@ -163,4 +182,8 @@
     </section>
   @endunless
 @endif
+</div>
+@push('scripts')
+<script src="{{ asset('js/teacher-conduct.js') }}" defer></script>
+@endpush
 @endsection
