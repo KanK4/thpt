@@ -68,7 +68,7 @@
     <p class="text-secondary small mb-3">Mặc định cả lớp có mặt. Chỉ chọn trạng thái cho em nghỉ hoặc đi muộn rồi bấm "Lưu điểm danh".</p>
   @endif
 
-  <section class="tch-card tch-card-flush" aria-labelledby="h-att-sheet">
+  <section class="tch-card tch-card-flush cmt-card att-card" data-att aria-labelledby="h-att-sheet">
     <div class="tch-card-header">
       <h2 id="h-att-sheet" class="tch-card-header-title">Danh sách lớp</h2>
       <span class="tch-meta-pill">{{ count($rows) }} học sinh</span>
@@ -80,66 +80,67 @@
         <input type="hidden" name="date" value="{{ $dateStr }}">
     @endif
 
-    <div role="region" aria-label="Bảng điểm danh" tabindex="0" style="max-height: 36rem; overflow: auto;">
-      <table class="table align-middle mb-0">
-        <caption class="visually-hidden">Điểm danh ngày {{ $date->format('d/m/Y') }}, lớp {{ $class->name }}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Học sinh</th>
-            <th scope="col">Trạng thái</th>
-            <th scope="col">Ghi chú</th>
-            <th scope="col">Cả học kỳ</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach ($rows as $row)
-            @php
-                $student = $row['student'];
-                $current = old('entries.'.$student->id.'.status', $row['status']?->value ?? '');
-                $note = old('entries.'.$student->id.'.note', $row['note'] ?? '');
-                $c = $counts[$student->id] ?? ['excused' => 0, 'unexcused' => 0, 'late' => 0];
-                $absent = $c['excused'] + $c['unexcused'];
-            @endphp
-            <tr>
-              <th scope="row">
-                <span class="score-code">{{ $student->student_code }}</span>
-                <span class="fw-semibold ms-1">{{ $student->full_name }}</span>
-              </th>
-              <td>
-                @if ($editable)
-                  <select class="form-select form-select-sm" name="entries[{{ $student->id }}][status]" aria-label="Trạng thái của {{ $student->full_name }}">
-                    <option value="" @selected($current === '')>Có mặt</option>
-                    @foreach ($statuses as $status)
-                      <option value="{{ $status->value }}" @selected($current === $status->value)>{{ $status->label() }}</option>
-                    @endforeach
-                  </select>
-                @else
-                  {{ $row['status']?->label() ?? 'Có mặt' }}
-                @endif
-              </td>
-              <td>
-                @if ($editable)
-                  <input class="form-control form-control-sm" type="text" name="entries[{{ $student->id }}][note]" maxlength="{{ config('attendance.note_max_length', 255) }}"
-                         value="{{ $note }}" aria-label="Ghi chú của {{ $student->full_name }}">
-                @else
-                  {{ $row['note'] ?? '' }}
-                @endif
-              </td>
-              <td class="small text-secondary">
-                @if ($absent === 0 && $c['late'] === 0)
-                  —
-                @else
-                  Vắng {{ $absent }} buổi (có phép {{ $c['excused'] }}, không phép {{ $c['unexcused'] }}) · muộn {{ $c['late'] }} lần
-                @endif
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
+    <div class="att-bar cmt-toolbar" data-att-bar>
+      <div class="att-summary" aria-live="polite">
+        <span class="att-sum att-sum--ok">Có mặt <strong data-att-sum="">{{ count($rows) }}</strong></span>
+        @foreach ($statuses as $status)
+          <span class="att-sum att-sum--{{ $status->value }}">{{ $status->label() }} <strong data-att-sum="{{ $status->value }}">0</strong></span>
+        @endforeach
+      </div>
+      @if ($editable)
+        <div class="cmt-actions">
+          <button type="button" class="btn btn-outline-primary" data-att-allpresent>Cả lớp có mặt</button>
+          <button class="btn btn-primary" type="submit">Lưu điểm danh</button>
+        </div>
+      @endif
+    </div>
+
+    <div class="cmt-list" role="list" aria-label="Danh sách điểm danh">
+      <p class="visually-hidden">Điểm danh ngày {{ $date->format('d/m/Y') }}, lớp {{ $class->name }}</p>
+      @foreach ($rows as $row)
+        @php
+            $student = $row['student'];
+            $current = old('entries.'.$student->id.'.status', $row['status']?->value ?? '');
+            $note = old('entries.'.$student->id.'.note', $row['note'] ?? '');
+            $c = $counts[$student->id] ?? ['excused' => 0, 'unexcused' => 0, 'late' => 0];
+            $absent = $c['excused'] + $c['unexcused'];
+        @endphp
+        <article class="att-item" role="listitem" data-att-item data-status="{{ $current }}">
+          <div class="cmt-student">
+            <span class="score-code">{{ $student->student_code }}</span>
+            <span class="cmt-name">{{ $student->full_name }}</span>
+          </div>
+          @if ($editable)
+            <div class="att-status" role="group" aria-label="Trạng thái của {{ $student->full_name }}">
+              <button type="button" class="att-chip" data-value="" aria-pressed="{{ $current === '' ? 'true' : 'false' }}">Có mặt</button>
+              @foreach ($statuses as $status)
+                <button type="button" class="att-chip att-chip--{{ $status->value }}" data-value="{{ $status->value }}" aria-pressed="{{ $current === $status->value ? 'true' : 'false' }}">{{ $status->label() }}</button>
+              @endforeach
+              <select class="att-select" name="entries[{{ $student->id }}][status]" tabindex="-1" aria-hidden="true">
+                <option value="" @selected($current === '')>Có mặt</option>
+                @foreach ($statuses as $status)
+                  <option value="{{ $status->value }}" @selected($current === $status->value)>{{ $status->label() }}</option>
+                @endforeach
+              </select>
+            </div>
+            <input class="form-control form-control-sm att-note" type="text" name="entries[{{ $student->id }}][note]" maxlength="{{ config('attendance.note_max_length', 255) }}"
+                   value="{{ $note }}" placeholder="Ghi chú (không bắt buộc)" aria-label="Ghi chú của {{ $student->full_name }}">
+          @else
+            <div class="att-status"><span class="att-pill att-pill--{{ $row['status']?->value ?? 'ok' }}">{{ $row['status']?->label() ?? 'Có mặt' }}</span></div>
+            <div class="att-note-ro">{{ $row['note'] ?? '' }}</div>
+          @endif
+          @if ($absent !== 0 || $c['late'] !== 0)
+          <div class="att-term">
+            Cả học kỳ: Vắng {{ $absent }} buổi (có phép {{ $c['excused'] }}, không phép {{ $c['unexcused'] }}) · muộn {{ $c['late'] }} lần
+          </div>
+          @endif
+        </article>
+      @endforeach
     </div>
 
     @if ($editable)
-        <div class="p-3 border-top">
+        <div class="cmt-savebar">
+          <span class="cmt-savebar-hint">Mẹo: nhấn <kbd>Ctrl</kbd>+<kbd>S</kbd> để lưu nhanh</span>
           <button class="btn btn-primary" type="submit">Lưu điểm danh</button>
         </div>
       </form>
@@ -150,4 +151,7 @@
     <p class="mb-0 text-secondary fw-medium">Lớp chưa có học sinh nào để điểm danh.</p>
   </div>
 @endif
+@push('scripts')
+<script src="{{ asset('js/teacher-attendance.js') }}" defer></script>
+@endpush
 @endsection

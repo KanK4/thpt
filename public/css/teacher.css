@@ -1582,7 +1582,7 @@ section[aria-labelledby="h-cmp"] .tch-st-cmpcol{width:26%;min-width:6rem}
 /* ===== Trang nhận xét (môn học + học bạ): danh sách thẻ, thanh công cụ dính ===== */
 .cmt-card{overflow:visible}
 .cmt-card .tch-card-header{border-radius:22px 22px 0 0}
-.cmt-toolbar{position:sticky;top:calc(var(--tch-nav-h, 64px) + 2px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;padding:.85rem 1.25rem;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.cmt-toolbar{position:sticky;top:calc(var(--tch-nav-h, 64px) - 2px);z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;padding:.85rem 1.25rem;background:color-mix(in srgb,var(--surface) 97%,transparent);backdrop-filter:blur(10px);box-shadow:0 6px 14px -10px rgba(24,32,58,.25);border-bottom:1px solid var(--line)}
 .cmt-progress{flex:1 1 14rem;min-width:12rem}
 .cmt-progress-text{font-size:.85rem;color:var(--muted);font-weight:500;margin-bottom:.35rem}
 .cmt-progress-text strong{color:var(--text)}
@@ -1645,3 +1645,48 @@ section[aria-labelledby="h-cmp"] .tch-st-cmpcol{width:26%;min-width:6rem}
 .cmt-state--del{font-size:.78rem;font-weight:600;color:var(--red)}
 .cmt-item.is-deleting{border-left-color:var(--red)}
 .cmt-item.is-deleting textarea{border-color:var(--red);background:var(--red-bg)}
+
+/* ===== Trang điểm danh: chọn nhanh trạng thái bằng nút ===== */
+.att-summary{display:flex;flex-wrap:wrap;gap:.5rem;flex:1 1 16rem}
+.att-sum{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border-radius:999px;background:var(--chip);color:var(--muted);font-size:.82rem;font-weight:600}
+.att-sum strong{color:var(--text);font-variant-numeric:tabular-nums;transition:transform .2s}
+.att-sum--ok{background:var(--ok-bg);color:var(--ok)}
+.att-sum--excused{background:var(--blue-bg);color:var(--blue)}
+.att-sum--unexcused{background:var(--red-bg);color:var(--red)}
+.att-sum--late{background:var(--amber-bg);color:var(--amber)}
+.att-sum--ok strong,.att-sum--excused strong,.att-sum--unexcused strong,.att-sum--late strong{color:inherit}
+
+.att-item{display:grid;grid-template-columns:minmax(11rem,16rem) auto minmax(10rem,1fr);gap:.5rem 1.25rem;align-items:center;padding:.75rem 1.5rem;border-bottom:1px solid var(--line);border-left:4px solid var(--ok);transition:background .2s,border-color .2s;animation:cmt-in .3s ease both}
+.att-item:hover{background:color-mix(in srgb,var(--chip) 55%,transparent)}
+.att-item[data-status="excused"]{border-left-color:var(--blue)}
+.att-item[data-status="unexcused"]{border-left-color:var(--red)}
+.att-item[data-status="late"]{border-left-color:var(--amber)}
+.att-item .cmt-student{padding-top:0}
+.att-status{display:flex;flex-wrap:wrap;gap:.35rem;position:relative}
+.att-select{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+.att-chip{border:1.5px solid var(--field-border);background:var(--surface);color:var(--muted);font:inherit;font-size:.82rem;font-weight:600;padding:.32rem .8rem;border-radius:999px;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .15s}
+.att-chip:hover{color:var(--text);border-color:var(--primary)}
+.att-chip:active{transform:scale(.96)}
+.att-chip[aria-pressed="true"]{color:var(--on-primary);background:var(--ok);border-color:var(--ok)}
+.att-chip--excused[aria-pressed="true"]{background:var(--blue);border-color:var(--blue)}
+.att-chip--unexcused[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.att-chip--late[aria-pressed="true"]{background:var(--amber);border-color:var(--amber)}
+.att-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.att-note{border-radius:12px}
+.att-note-ro{color:var(--muted);font-size:.9rem}
+.att-term{grid-column:2 / -1;font-size:.78rem;color:var(--muted)}
+.att-pill{display:inline-flex;padding:.25rem .8rem;border-radius:999px;font-size:.82rem;font-weight:600;background:var(--ok-bg);color:var(--ok)}
+.att-pill--excused{background:var(--blue-bg);color:var(--blue)}
+.att-pill--unexcused{background:var(--red-bg);color:var(--red)}
+.att-pill--late{background:var(--amber-bg);color:var(--amber)}
+
+/* Thanh chọn ngày/tiết ở đầu trang điểm danh: cuộn ngang trên điện thoại */
+.tch-sheet-header-card nav[aria-label^="Các "]{overflow-x:auto;flex-wrap:nowrap !important;padding-bottom:.25rem;scrollbar-width:thin}
+.tch-sheet-header-card nav[aria-label^="Các "] a{white-space:nowrap;flex:none}
+.tch-sheet-header-card nav[aria-label^="Các "] a[aria-current="page"]{background:var(--primary);color:var(--on-primary)}
+
+@media (max-width:991.98px){
+  .att-item{grid-template-columns:1fr;padding:.9rem 1rem}
+  .att-term{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){.att-item{animation:none}}

@@ -20,3 +20,21 @@
 - public/js/teacher-comments.js (mới)
 - resources/views/teacher/subject/comments.blade.php
 - resources/views/teacher/homeroom/comments.blade.php
+
+
+---
+# Trang Điểm danh (môn học: tiết, lớp chủ nhiệm: buổi)
+
+## Đã sửa cấu trúc
+- `resources/views/teacher/subject/attendance.blade.php` và `resources/views/teacher/homeroom/attendance.blade.php`:
+  bảng `<table>` trong khung cuộn `max-height: 36rem` đổi thành danh sách thẻ `.att-item`.
+  Cột "Trạng thái" từ ô chọn (select) sang nút bấm nhanh Có mặt / Có phép / Không phép / Muộn.
+  Thẻ `<select name="entries[id][status]">` vẫn còn trong form (ẩn bằng CSS, JS đồng bộ với nút bấm), nên phần server và test không đổi.
+- Thanh tổng (số em theo từng trạng thái) và nút "Cả lớp có mặt" gộp vào thanh công cụ dính; nút "Lưu điểm danh" có thêm thanh lưu dính ở dưới.
+- Cột "Số tiết cả học kỳ" thành dòng nhỏ dưới mỗi học sinh.
+
+## Thêm mới
+- `public/js/teacher-attendance.js` (mới): đếm tổng trực tiếp, Ctrl+S, cảnh báo chưa lưu, khóa nút sau khi bấm.
+- `public/css/teacher.css`: thêm khối `.att-*` ở cuối file; thanh chọn ngày/tiết cuộn ngang trên điện thoại.
+
+- Điểm danh: dòng "Cả học kỳ" chỉ hiện khi em có vắng/muộn (bỏ dấu "—" làm hàng cao thừa); chỉnh vị trí thanh công cụ dính cho khít dưới menu.
