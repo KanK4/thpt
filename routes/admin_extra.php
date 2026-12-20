@@ -1,0 +1,33 @@
+<?php
+
+use App\Enums\Role;
+use App\Http\Controllers\Admin\ParentController;
+use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Middleware\EnsureRole;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Các trang quản trị bổ sung. File này được nạp từ cuối routes/web.php
+| (dòng: require __DIR__.'/admin_extra.php';) nên chạy trong nhóm middleware web.
+| Các việc sau (thời khóa biểu, thông báo...) sẽ thêm tiếp vào file này.
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')->group(function () {
+    // Giáo viên: danh sách, thêm (một hoặc nhiều), cấp lại mật khẩu, tạm khóa / mở lại.
+    Route::prefix('giao-vien')->name('admin.teachers.')->controller(TeacherController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+        Route::post('/{teacher}/dat-lai-mat-khau', 'resetPassword')->middleware('throttle:20,1')->name('reset')->whereNumber('teacher');
+        Route::post('/{teacher}/trang-thai', 'toggle')->middleware('throttle:30,1')->name('toggle')->whereNumber('teacher');
+    });
+
+    // Phụ huynh: danh sách theo học sinh, tạo tài khoản còn thiếu, cấp lại mật khẩu, tạm khóa / mở lại.
+    Route::prefix('phu-huynh')->name('admin.parents.')->controller(ParentController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+        Route::post('/{student}/dat-lai-mat-khau', 'resetPassword')->middleware('throttle:20,1')->name('reset')->whereNumber('student');
+        Route::post('/{student}/trang-thai', 'toggle')->middleware('throttle:30,1')->name('toggle')->whereNumber('student');
+    });
+});

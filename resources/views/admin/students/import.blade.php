@@ -8,7 +8,7 @@
     $steps = [1 => 'Tải tệp lên', 2 => 'Kiểm tra tệp', 3 => 'Nhận mật khẩu'];
 @endphp
 
-<ol class="tch-steps" aria-label="Các bước nhập danh sách">
+<ol class="tch-steps adm-steps" aria-label="Các bước nhập danh sách">
   @foreach ($steps as $number => $label)
     <li class="tch-step @if ($step === $number) is-current @elseif ($step > $number) is-done @endif" data-step="{{ $number }}" @if ($step === $number) aria-current="step" @endif>
       <span class="tch-step-num" aria-hidden="true">{{ $number }}</span>
@@ -21,12 +21,17 @@
 </ol>
 
 @if ($result ?? null)
-  <div class="ds-banner mb-3">
-    <div>
-      <h1>Đã nhập {{ count($result) }} học sinh</h1>
-      <p>Tài khoản học sinh và phụ huynh đã được tạo, mỗi tài khoản có mật khẩu ngẫu nhiên.</p>
+  <div class="ds-banner adm-banner mb-3">
+    <div class="adm-banner-main">
+      <span class="adm-banner-ico" aria-hidden="true"><svg class="i"><use href="#a-check"/></svg></span>
+      <div>
+        <h1>Đã nhập {{ count($result) }} học sinh</h1>
+        <p>Tài khoản học sinh và phụ huynh đã được tạo, mỗi tài khoản có mật khẩu ngẫu nhiên.</p>
+      </div>
     </div>
-    <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.download') }}">Tải CSV tài khoản và mật khẩu</a>
+    <div class="adm-banner-actions">
+      <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.download') }}">Tải CSV tài khoản và mật khẩu</a>
+    </div>
   </div>
 
   <div class="ds-alert ds-alert--warn mb-3" role="note">
@@ -40,9 +45,13 @@
     </div>
   </div>
 
-  <div class="tch-card tch-card-flush">
-    <div class="table-responsive">
-      <table class="table table-sm align-middle mb-0 tch-assignment-table">
+  <section class="adm-card adm-reveal">
+    <div class="adm-card-head">
+      <h2>Tài khoản vừa tạo <span class="ds-badge">{{ count($result) }} học sinh</span></h2>
+      <button type="button" class="ds-btn ds-btn--soft ds-btn--sm" data-pw-toggle aria-pressed="false" hidden>Ẩn mật khẩu</button>
+    </div>
+    <div class="adm-tablewrap">
+      <table class="adm-table adm-table--cards">
         <caption class="visually-hidden">Tài khoản vừa tạo</caption>
         <thead>
           <tr>
@@ -58,71 +67,111 @@
         <tbody>
           @foreach ($result as $item)
             <tr>
-              <td>{{ $item['student_code'] }}</td>
-              <td>{{ $item['full_name'] }}</td>
-              <td>{{ $item['class_name'] }}</td>
-              <td>{{ $item['student_username'] }}</td>
-              <td><code>{{ $item['student_password'] }}</code></td>
-              <td>{{ $item['parent_username'] }}</td>
-              <td><code>{{ $item['parent_password'] }}</code></td>
+              <td data-label="Mã">{{ $item['student_code'] }}</td>
+              <td data-label="Họ tên"><strong>{{ $item['full_name'] }}</strong></td>
+              <td data-label="Lớp">{{ $item['class_name'] }}</td>
+              <td data-label="Tài khoản học sinh">{{ $item['student_username'] }}</td>
+              <td data-label="Mật khẩu học sinh"><span class="adm-pw"><code>{{ $item['student_password'] }}</code><button type="button" class="adm-copy" data-copy="{{ $item['student_password'] }}" aria-label="Sao chép mật khẩu của {{ $item['full_name'] }}">⧉</button></span></td>
+              <td data-label="Tài khoản phụ huynh">{{ $item['parent_username'] }}</td>
+              <td data-label="Mật khẩu phụ huynh"><span class="adm-pw"><code>{{ $item['parent_password'] }}</code><button type="button" class="adm-copy" data-copy="{{ $item['parent_password'] }}" aria-label="Sao chép mật khẩu phụ huynh của {{ $item['full_name'] }}">⧉</button></span></td>
             </tr>
           @endforeach
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 @else
-  <div class="ds-banner mb-3">
-    <div>
-      <h1>Nhập danh sách học sinh</h1>
-      <p>Tải lên tệp CSV, kiểm tra từng dòng rồi mới ghi vào hệ thống.</p>
+  <div class="ds-banner adm-banner mb-3">
+    <div class="adm-banner-main">
+      <span class="adm-banner-ico" aria-hidden="true"><svg class="i"><use href="#a-users"/></svg></span>
+      <div>
+        <h1>Nhập danh sách học sinh</h1>
+        <p>Tải lên tệp CSV, kiểm tra từng dòng rồi mới ghi vào hệ thống.</p>
+      </div>
     </div>
-    <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.template') }}">Tải tệp CSV mẫu</a>
+    <div class="adm-banner-actions">
+      <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.template') }}">Tải tệp CSV mẫu</a>
+    </div>
   </div>
 
-  <div class="tch-card mb-3">
-    <p class="text-secondary mb-2">
-      Tải lên tệp CSV (UTF-8). Cột bắt buộc: ma_hoc_sinh, ho_ten, ngay_sinh (dd/mm/yyyy hoặc yyyy-mm-dd), lop.
-      Cột tùy chọn: gioi_tinh (Nam hoặc Nữ), so_dien_thoai. Chỉ tạo học sinh mới, xếp vào lớp của năm học hiện tại.
-    </p>
-    <p class="text-secondary mb-0">
-      Mỗi học sinh được tạo kèm tài khoản học sinh (HS + mã) và tài khoản phụ huynh (PH + mã) với mật khẩu ngẫu nhiên.
-    </p>
-  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-7">
+      <form class="adm-card h-100 adm-reveal" method="POST" action="{{ route('admin.students.import.store') }}" enctype="multipart/form-data">
+        @csrf
+        <div class="adm-card-body d-grid gap-3">
+          <label class="adm-drop" for="file">
+            <span class="adm-drop-ico" aria-hidden="true"><svg class="i"><use href="#a-upload"/></svg></span>
+            <strong>Tệp CSV</strong>
+            <span class="adm-drop-hint adm-muted">Kéo thả tệp vào đây hoặc bấm để chọn (.csv, .txt)</span>
+            <span class="adm-file-name"></span>
+            <input type="file" id="file" name="file" accept=".csv,.txt" required>
+          </label>
+          <button class="ds-btn ds-btn--primary" type="submit">Tải lên và kiểm tra</button>
+        </div>
+      </form>
+    </div>
 
-  <div class="tch-card mb-3">
-    <form method="POST" action="{{ route('admin.students.import.store') }}" enctype="multipart/form-data">
-      @csrf
-      <label class="form-label fw-semibold" for="file">Tệp CSV</label>
-      <input class="form-control mb-3" type="file" id="file" name="file" accept=".csv,.txt" required>
-      <button class="ds-btn ds-btn--primary" type="submit">Tải lên và kiểm tra</button>
-    </form>
+    <div class="col-lg-5">
+      <section class="adm-card h-100 adm-reveal">
+        <div class="adm-card-head"><h2><svg class="i" aria-hidden="true"><use href="#a-file"/></svg>Định dạng tệp</h2></div>
+        <div class="adm-card-body d-grid gap-3">
+          <div>
+            <p class="adm-muted small mb-2">Cột bắt buộc (UTF-8):</p>
+            <ul class="adm-cols">
+              <li class="is-req">ma_hoc_sinh</li><li class="is-req">ho_ten</li><li class="is-req">ngay_sinh</li><li class="is-req">lop</li>
+            </ul>
+            <p class="adm-muted small mt-2 mb-2">Cột tùy chọn:</p>
+            <ul class="adm-cols"><li>gioi_tinh</li><li>so_dien_thoai</li></ul>
+          </div>
+          <p class="text-secondary small mb-0">
+            Ngày sinh theo dd/mm/yyyy hoặc yyyy-mm-dd; giới tính ghi Nam hoặc Nữ. Chỉ tạo học sinh mới, xếp vào lớp của năm học hiện tại.
+          </p>
+          <p class="text-secondary small mb-0">
+            Mỗi học sinh được tạo kèm tài khoản học sinh (HS + mã) và tài khoản phụ huynh (PH + mã) với mật khẩu ngẫu nhiên.
+          </p>
+        </div>
+      </section>
+    </div>
   </div>
 
   @if ($report ?? null)
-    <div class="tch-card mb-3">
-      <h2 class="h5 fw-bold mb-3">Kết quả kiểm tra</h2>
-      <div class="d-flex flex-wrap gap-2 mb-3">
-        <span class="ds-badge">Tổng số dòng: {{ $report->total() }}</span>
-        <span class="ds-badge ds-badge--ok">Hợp lệ: {{ $report->validCount() }}</span>
-        <span class="ds-badge {{ $report->invalidCount() > 0 ? 'ds-badge--bad' : '' }}">Có lỗi: {{ $report->invalidCount() }}</span>
+    <section class="adm-card mb-3 adm-reveal">
+      <div class="adm-card-head"><h2>Kết quả kiểm tra</h2></div>
+      <div class="adm-card-body">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="ds-badge">Tổng số dòng: {{ $report->total() }}</span>
+          <span class="ds-badge ds-badge--ok">Hợp lệ: {{ $report->validCount() }}</span>
+          <span class="ds-badge {{ $report->invalidCount() > 0 ? 'ds-badge--bad' : '' }}">Có lỗi: {{ $report->invalidCount() }}</span>
+        </div>
+        @if ($report->isValid())
+          <p class="mb-3">Tệp hợp lệ. Bấm nút dưới để ghi {{ $report->total() }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
+          <form method="POST" action="{{ route('admin.students.import.confirm') }}"
+                data-confirm="Hệ thống sẽ tạo {{ $report->total() }} học sinh cùng tài khoản học sinh và phụ huynh. Việc này ghi vào dữ liệu thật của trường."
+                data-confirm-title="Xác nhận nhập danh sách" data-confirm-ok="Nhập {{ $report->total() }} học sinh">
+            @csrf
+            <button class="ds-btn ds-btn--primary" type="submit">Xác nhận nhập {{ $report->total() }} học sinh</button>
+          </form>
+        @elseif ($report->total() === 0)
+          <p class="mb-0">Tệp không có dòng dữ liệu nào.</p>
+        @else
+          <p class="mb-0">Hãy sửa các dòng lỗi trong tệp rồi tải lên lại.</p>
+        @endif
       </div>
-      @if ($report->isValid())
-        <p class="mb-3">Tệp hợp lệ. Bấm nút dưới để ghi {{ $report->total() }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
-        <form method="POST" action="{{ route('admin.students.import.confirm') }}">
-          @csrf
-          <button class="ds-btn ds-btn--primary" type="submit">Xác nhận nhập {{ $report->total() }} học sinh</button>
-        </form>
-      @elseif ($report->total() === 0)
-        <p class="mb-0">Tệp không có dòng dữ liệu nào.</p>
-      @else
-        <p class="mb-0">Hãy sửa các dòng lỗi trong tệp rồi tải lên lại.</p>
-      @endif
-    </div>
+    </section>
 
-    <div class="tch-card tch-card-flush">
-      <div class="table-responsive">
-        <table class="table table-sm align-middle mb-0 tch-assignment-table">
+    <section class="adm-card adm-reveal">
+      <div class="adm-card-head">
+        <h2>Từng dòng của tệp</h2>
+        @if ($report->invalidCount() > 0)
+          <div class="adm-chips" role="group" aria-label="Lọc dòng theo kết quả" data-filter-group="import-rows">
+            <button type="button" class="adm-chip" data-filter="all" aria-pressed="true">Tất cả <small>{{ $report->total() }}</small></button>
+            <button type="button" class="adm-chip" data-filter="bad" aria-pressed="false">Dòng lỗi <small>{{ $report->invalidCount() }}</small></button>
+            <button type="button" class="adm-chip" data-filter="ok" aria-pressed="false">Dòng tốt <small>{{ $report->validCount() }}</small></button>
+          </div>
+        @endif
+      </div>
+      <div class="adm-tablewrap" id="import-rows">
+        <table class="adm-table">
           <caption class="visually-hidden">Từng dòng của tệp vừa tải lên</caption>
           <thead>
             <tr>
@@ -139,7 +188,7 @@
           <tbody>
             @foreach ($report->rows as $row)
               @php $rowErrors = $report->errorsFor($row->line); @endphp
-              <tr>
+              <tr data-state="{{ $rowErrors === [] ? 'ok' : 'bad' }}" @class(['is-bad' => $rowErrors !== []])>
                 <td>{{ $row->line }}</td>
                 <td>{{ $row->studentCode }}</td>
                 <td>{{ $row->fullName }}</td>
@@ -152,7 +201,7 @@
                     <span class="ds-badge ds-badge--ok">Hợp lệ</span>
                   @else
                     <span class="ds-badge ds-badge--bad"><svg class="i" aria-hidden="true"><use href="#warn"/></svg><strong>Lỗi:</strong></span>
-                    <ul class="mb-0 mt-1 ps-3">
+                    <ul class="adm-errs">
                       @foreach ($rowErrors as $message)
                         <li>{{ $message }}</li>
                       @endforeach
@@ -164,7 +213,7 @@
           </tbody>
         </table>
       </div>
-    </div>
+    </section>
   @endif
 @endif
 @endsection

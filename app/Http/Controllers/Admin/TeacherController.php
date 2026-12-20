@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreTeachersRequest;
+use App\Models\Teacher;
+use App\Services\Accounts\AccountService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/** Danh sách và thêm giáo viên của quản trị trường. Controller mỏng: nghiệp vụ ở AccountService. */
+final class TeacherController extends Controller
+{
+    public function __construct(private readonly AccountService $accounts) {}
+
+    public function index(Request $request): View
+    {
+        $schoolId = $request->user()->school_id;
+        $q = trim((string) $request->query('q', ''));
+
+        $teachers = Teacher::query()
+            ->where('school_id', $schoolId)
+            ->with('user')
+            ->withCount('teachingAssignments')
+            ->when($q !== '', function ($query) use ($q): void {
+                $like = '%'.addcslashes($q, '%_\\').'%';
+                $query->where(fn ($w) => $w->where('full_name', 'like', $like)->orWhere('teacher_code', 'like', $like));
+            })
+            ->orderBy('full_name')
+            ->paginate(20)
+            ->withQueryString();
+
+        $total = Teacher::query()->where('school_id', $schoolId)->count();
+        $active = Teacher::query()->where('school_id', $schoolId)->whereHas('user', fn ($u) => $u->where('is_active', true))->count();
+
+        return view('admin.teachers.index', [
+            'teachers' => $teachers,
+            'q' => $q,
+            'total' => $total,
+            'active' => $active,
+            'paused' => $total - $active,
+        ]);
+    }
+
+    public function store(StoreTeachersRequest $request): RedirectResponse
+    {
+        $credentials = $this->accounts->createTeachers($request->user(), $request->user()->school, $request->validated('teachers'));
+
+        return redirect()->route('admin.teachers.index')
+            ->with('status', 'Đã thêm '.count($credentials).' giáo viên.')
+            ->with('credentials', $credentials);
+    }
+
+    public function resetPassword(Request $request, Teacher $teacher): RedirectResponse
+    {
+        $user = $this->accountOf($request, $teacher);
+
+        return back()
+            ->with('status', 'Đã cấp lại mật khẩu cho '.$teacher->full_name.'.')
+            ->with('credentials', [$this->accounts->resetPassword($request->user(), $user)]);
+    }
+
+    public function toggle(Request $request, Teacher $teacher): RedirectResponse
+    {
+        $user = $this->accountOf($request, $teacher);
+        $active = ! $user->is_active;
+        $this->accounts->setActive($request->user(), $user, $active);
+
+        return back()->with('status', ($active ? 'Đã mở lại tài khoản của ' : 'Đã tạm khóa tài khoản của ').$teacher->full_name.'.');
+    }
+
+    private function accountOf(Request $request, Teacher $teacher): \App\Models\User
+    {
+        abort_unless($teacher->school_id === $request->user()->school_id && $teacher->user !== null, 404);
+
+        return $teacher->user;
+    }
+}

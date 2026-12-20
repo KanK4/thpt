@@ -21,6 +21,12 @@ class SchoolPolicy
         return $this->isSchoolAdmin($user, $school);
     }
 
+    /** Thêm giáo viên, phụ huynh, cấp lại mật khẩu, tạm khóa tài khoản. */
+    public function manageAccounts(User $user, School $school): bool
+    {
+        return $this->isSchoolAdmin($user, $school);
+    }
+
     private function isSchoolAdmin(User $user, School $school): bool
     {
         return match ($user->role) {

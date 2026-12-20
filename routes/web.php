@@ -480,3 +480,4 @@ Route::middleware('auth')->group(function () {
         });
 });
 require __DIR__.'/teacher_extra.php';
+require __DIR__.'/admin_extra.php';

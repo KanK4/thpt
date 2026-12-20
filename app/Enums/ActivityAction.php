@@ -13,6 +13,11 @@ enum ActivityAction: string
     case AiEnabled = 'ai.enabled';
     case AiDisabled = 'ai.disabled';
     case StudentsImported = 'students.imported';
+    case TeachersCreated = 'teachers.created';
+    case ParentCreated = 'parent.created';
+    case PasswordReset = 'user.password_reset';
+    case UserActivated = 'user.activated';
+    case UserDeactivated = 'user.deactivated';
 
     public function label(): string
     {
@@ -22,6 +27,11 @@ enum ActivityAction: string
             self::AiEnabled => 'Bật Trợ lý AI',
             self::AiDisabled => 'Tắt Trợ lý AI',
             self::StudentsImported => 'Nhập danh sách học sinh',
+            self::TeachersCreated => 'Thêm giáo viên',
+            self::ParentCreated => 'Thêm tài khoản phụ huynh',
+            self::PasswordReset => 'Cấp lại mật khẩu',
+            self::UserActivated => 'Mở lại tài khoản',
+            self::UserDeactivated => 'Tạm khóa tài khoản',
         };
     }
 }

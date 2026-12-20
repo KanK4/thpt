@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Services\Accounts;
+
+use App\Enums\ActivityAction;
+use App\Enums\Role;
+use App\Models\ActivityLog;
+use App\Models\School;
+use App\Models\Student;
+use App\Models\Teacher;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * NƠI DUY NHẤT admin tạo giáo viên, tạo tài khoản phụ huynh, cấp lại mật khẩu và tạm khóa tài khoản.
+ * Mỗi thao tác chạy trong transaction, kiểm quyền bằng SchoolPolicy::manageAccounts và ghi activity_logs
+ * (nhật ký KHÔNG chứa mật khẩu). Mật khẩu chỉ trả về một lần cho người gọi để hiển thị.
+ */
+final class AccountService
+{
+    private const PASSWORD_LENGTH = 10;
+
+    /** Bỏ các ký tự dễ nhầm (0 O, 1 l I). */
+    private const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+
+    /**
+     * @param array<int|string, array{teacher_code: string, full_name: string, phone?: ?string}> $rows khóa mảng giữ nguyên để báo lỗi đúng dòng
+     * @return list<array{label: string, full_name: string, username: string, password: string}>
+     */
+    public function createTeachers(User $actor, School $school, array $rows): array
+    {
+        return DB::transaction(function () use ($actor, $school, $rows): array {
+            $school = School::query()->lockForUpdate()->findOrFail($school->id);
+            Gate::forUser($actor)->authorize('manageAccounts', $school);
+
+            $errors = [];
+            foreach ($rows as $key => $row) {
+                $code = trim($row['teacher_code']);
+                $username = 'GV'.$code;
+
+                if (Teacher::query()->where('school_id', $school->id)->where('teacher_code', $code)->exists()) {
+                    $errors["teachers.$key.teacher_code"] = "Mã giáo viên {$code} đã có trong trường.";
+                } elseif (User::query()->where('username', $username)->exists()) {
+                    $errors["teachers.$key.teacher_code"] = "Tên đăng nhập {$username} đã được dùng.";
+                }
+            }
+
+            if ($errors !== []) {
+                throw ValidationException::withMessages($errors);
+            }
+
+            $credentials = [];
+            foreach ($rows as $row) {
+                $code = trim($row['teacher_code']);
+                $name = trim($row['full_name']);
+                $password = $this->password();
+
+                $user = User::create([
+                    'school_id' => $school->id,
+                    'username' => 'GV'.$code,
+                    'password' => $password,
+                    'role' => Role::Teacher,
+                    'full_name' => $name,
+                    'must_change_password' => false,
+                    'is_active' => true,
+                ]);
+
+                Teacher::create([
+                    'school_id' => $school->id,
+                    'user_id' => $user->id,
+                    'teacher_code' => $code,
+                    'full_name' => $name,
+                    'phone' => ($row['phone'] ?? '') !== '' ? trim((string) $row['phone']) : null,
+                ]);
+
+                $credentials[] = ['label' => 'Giáo viên', 'full_name' => $name, 'username' => $user->username, 'password' => $password];
+            }
+
+            $this->log($actor, $school, ActivityAction::TeachersCreated, 'school', $school->id, ['count' => count($credentials)]);
+
+            return $credentials;
+        });
+    }
+
+    /**
+     * Tạo tài khoản phụ huynh (PH + mã học sinh) cho học sinh chưa có.
+     *
+     * @return array{label: string, full_name: string, username: string, password: string}
+     */
+    public function createParent(User $actor, School $school, string $studentCode, ?string $fullName): array
+    {
+        return DB::transaction(function () use ($actor, $school, $studentCode, $fullName): array {
+            $school = School::query()->lockForUpdate()->findOrFail($school->id);
+            Gate::forUser($actor)->authorize('manageAccounts', $school);
+
+            $student = Student::query()
+                ->where('school_id', $school->id)
+                ->where('student_code', trim($studentCode))
+                ->lockForUpdate()
+                ->first();
+
+            if ($student === null) {
+                throw ValidationException::withMessages(['student_code' => 'Không tìm thấy học sinh có mã này trong trường.']);
+            }
+
+            if ($student->parent_user_id !== null) {
+                throw ValidationException::withMessages(['student_code' => 'Học sinh này đã có tài khoản phụ huynh.']);
+            }
+
+            $username = 'PH'.$student->student_code;
+            if (User::query()->where('username', $username)->exists()) {
+                throw ValidationException::withMessages(['student_code' => "Tên đăng nhập {$username} đã được dùng."]);
+            }
+
+            $name = trim((string) $fullName) !== ''
+                ? trim((string) $fullName)
+                : mb_substr('Phụ huynh '.$student->full_name, 0, 150);
+            $password = $this->password();
+
+            $user = User::create([
+                'school_id' => $school->id,
+                'username' => $username,
+                'password' => $password,
+                'role' => Role::Guardian,
+                'full_name' => $name,
+                'must_change_password' => false,
+                'is_active' => true,
+            ]);
+
+            $student->forceFill(['parent_user_id' => $user->id])->save();
+
+            $this->log($actor, $school, ActivityAction::ParentCreated, 'student', $student->id, ['username' => $username]);
+
+            return ['label' => 'Phụ huynh', 'full_name' => $name, 'username' => $username, 'password' => $password];
+        });
+    }
+
+    /**
+     * Cấp mật khẩu ngẫu nhiên mới, mở khóa đăng nhập sai, đăng xuất mọi phiên đang mở của tài khoản đó.
+     *
+     * @return array{label: string, full_name: string, username: string, password: string}
+     */
+    public function resetPassword(User $actor, User $target): array
+    {
+        return DB::transaction(function () use ($actor, $target): array {
+            $school = $this->authorizeTarget($actor, $target);
+            $password = $this->password();
+
+            $target->forceFill([
+                'password' => $password,
+                'must_change_password' => false,
+                'failed_login_attempts' => 0,
+                'locked_until' => null,
+            ])->save();
+
+            DB::table('sessions')->where('user_id', $target->id)->delete();
+
+            $this->log($actor, $school, ActivityAction::PasswordReset, 'user', $target->id, ['username' => $target->username, 'role' => $target->role->value]);
+
+            return ['label' => $target->role->label(), 'full_name' => $target->full_name, 'username' => $target->username, 'password' => $password];
+        });
+    }
+
+    /** Tạm khóa hoặc mở lại tài khoản. Tạm khóa thì đăng xuất mọi phiên đang mở. Trả về true nếu có đổi. */
+    public function setActive(User $actor, User $target, bool $active): bool
+    {
+        return DB::transaction(function () use ($actor, $target, $active): bool {
+            $school = $this->authorizeTarget($actor, $target);
+
+            if ($target->is_active === $active) {
+                return false;
+            }
+
+            $target->forceFill(['is_active' => $active])->save();
+
+            if (! $active) {
+                DB::table('sessions')->where('user_id', $target->id)->delete();
+            }
+
+            $this->log(
+                $actor,
+                $school,
+                $active ? ActivityAction::UserActivated : ActivityAction::UserDeactivated,
+                'user',
+                $target->id,
+                ['username' => $target->username, 'role' => $target->role->value],
+            );
+
+            return true;
+        });
+    }
+
+    /** Chỉ tác động tài khoản giáo viên, phụ huynh, học sinh cùng trường; không bao giờ tác động quản trị. */
+    private function authorizeTarget(User $actor, User $target): School
+    {
+        $school = School::query()->lockForUpdate()->findOrFail($actor->school_id);
+        Gate::forUser($actor)->authorize('manageAccounts', $school);
+
+        if ($target->school_id !== $school->id || $target->role === Role::Admin) {
+            abort(404);
+        }
+
+        return $school;
+    }
+
+    /** @param array<string, mixed> $details */
+    private function log(User $actor, School $school, ActivityAction $action, string $subjectType, int $subjectId, array $details): void
+    {
+        ActivityLog::query()->create([
+            'school_id' => $school->id,
+            'user_id' => $actor->id,
+            'action' => $action->value,
+            'subject_type' => $subjectType,
+            'subject_id' => $subjectId,
+            'details' => $details,
+        ]);
+    }
+
+    private function password(): string
+    {
+        $max = strlen(self::PASSWORD_ALPHABET) - 1;
+        $password = '';
+
+        for ($i = 0; $i < self::PASSWORD_LENGTH; $i++) {
+            $password .= self::PASSWORD_ALPHABET[random_int(0, $max)];
+        }
+
+        return $password;
+    }
+}

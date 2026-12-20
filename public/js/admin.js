@@ -1,0 +1,323 @@
+// Giao diện quản trị (Việc 1): menu cuộn, thông báo tự đóng, hộp xác nhận, lọc, kéo thả tệp, sao chép, hiệu ứng.
+(function () {
+  'use strict';
+
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.remove('no-js');
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    navScroll();
+    flash();
+    confirmDialog();
+    revealOnScroll();
+    countUp();
+    timebars();
+    filters();
+    dropzone();
+    reasonCounters();
+    copyButtons();
+    pwToggle();
+    lockSubmit();
+    rowsEditor();
+    csvDownload();
+  });
+
+  // Menu ngang: cuộn mục đang chọn vào giữa (điện thoại, iPad dọc)
+  function navScroll() {
+    var current = $('.adm-nav [aria-current="page"]');
+    if (current && current.scrollIntoView) {
+      var nav = current.parentElement;
+      nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    }
+  }
+
+  // Thông báo: nút đóng, thông báo thành công tự mờ sau 8 giây
+  function flash() {
+    $$('.adm-flash').forEach(function (box) {
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'adm-flash-x';
+      close.setAttribute('aria-label', 'Đóng thông báo');
+      close.innerHTML = '&times;';
+      box.appendChild(close);
+      function hide() {
+        box.classList.add('is-gone');
+        setTimeout(function () { box.remove(); }, 450);
+      }
+      close.addEventListener('click', hide);
+      if (box.getAttribute('role') === 'status') setTimeout(hide, 8000);
+    });
+  }
+
+  // Hộp xác nhận cho form có data-confirm (không có JS thì form gửi thẳng như cũ)
+  function confirmDialog() {
+    var forms = $$('form[data-confirm]');
+    if (!forms.length || typeof HTMLDialogElement === 'undefined') return;
+
+    var dialog = document.createElement('dialog');
+    dialog.className = 'adm-dialog';
+    dialog.setAttribute('aria-labelledby', 'adm-dlg-title');
+    dialog.innerHTML =
+      '<form method="dialog">' +
+      '<h2 id="adm-dlg-title"></h2><p></p>' +
+      '<div class="adm-dialog-actions">' +
+      '<button class="ds-btn ds-btn--soft" value="cancel">Hủy</button>' +
+      '<button class="ds-btn ds-btn--primary" value="ok"></button>' +
+      '</div></form>';
+    document.body.appendChild(dialog);
+
+    var pending = null;
+    forms.forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (form.dataset.confirmed === '1') return;
+        // Ô lý do chưa hợp lệ thì để trình duyệt báo lỗi trước
+        if (!form.checkValidity()) return;
+        event.preventDefault();
+        pending = form;
+        $('h2', dialog).textContent = form.dataset.confirmTitle || 'Xác nhận thao tác';
+        $('p', dialog).textContent = form.dataset.confirm;
+        var ok = $('button[value="ok"]', dialog);
+        ok.textContent = form.dataset.confirmOk || 'Đồng ý';
+        ok.className = 'ds-btn ' + (form.dataset.confirmDanger ? 'ds-btn--danger' : 'ds-btn--primary');
+        dialog.showModal();
+      });
+    });
+
+    dialog.addEventListener('close', function () {
+      if (dialog.returnValue === 'ok' && pending) {
+        pending.dataset.confirmed = '1';
+        if (pending.requestSubmit) pending.requestSubmit(); else pending.submit();
+      }
+      pending = null;
+      dialog.returnValue = '';
+    });
+  }
+
+  function revealOnScroll() {
+    var items = $$('.adm-reveal');
+    if (!items.length) return;
+    if (reduce || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    items.forEach(function (el, i) {
+      el.style.transitionDelay = Math.min(i, 8) * 40 + 'ms';
+      io.observe(el);
+    });
+  }
+
+  // Số liệu đếm lên
+  function countUp() {
+    if (reduce) return;
+    $$('[data-count]').forEach(function (el) {
+      var target = parseInt(el.dataset.count, 10);
+      if (!target || target < 2) return;
+      var start = performance.now();
+      var dur = 700;
+      (function tick(now) {
+        var p = Math.min(1, (now - start) / dur);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('vi-VN');
+        if (p < 1) requestAnimationFrame(tick);
+      })(start);
+    });
+  }
+
+  function timebars() {
+    $$('.adm-timebar > span[data-pct]').forEach(function (bar) {
+      var pct = bar.dataset.pct;
+      if (reduce) { bar.style.width = pct + '%'; return; }
+      requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.width = pct + '%'; }); });
+    });
+  }
+
+  // Chip lọc: nút có data-filter, mục có data-state
+  function filters() {
+    $$('[data-filter-group]').forEach(function (group) {
+      var scope = document.getElementById(group.dataset.filterGroup) || document;
+      var chips = $$('[data-filter]', group);
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var want = chip.dataset.filter;
+          chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+          $$('[data-state]', scope).forEach(function (item) {
+            item.hidden = want !== 'all' && item.dataset.state !== want;
+          });
+        });
+      });
+    });
+  }
+
+  // Kéo thả tệp CSV
+  function dropzone() {
+    $$('.adm-drop').forEach(function (zone) {
+      var input = $('input[type=file]', zone);
+      var form = zone.closest('form');
+      var submit = form ? $('[type=submit]', form) : null;
+      var name = $('.adm-file-name', zone);
+      var hint = $('.adm-drop-hint', zone);
+      if (!input) return;
+      if (submit) submit.disabled = true;
+
+      function show() {
+        var f = input.files && input.files[0];
+        zone.classList.toggle('has-file', !!f);
+        if (submit) submit.disabled = !f;
+        if (name) name.textContent = f ? f.name + ' (' + Math.max(1, Math.round(f.size / 1024)) + ' KB)' : '';
+        if (hint) hint.hidden = !!f;
+      }
+      input.addEventListener('change', show);
+      ['dragenter', 'dragover'].forEach(function (ev) {
+        zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('is-over'); });
+      });
+      ['dragleave', 'drop'].forEach(function (ev) {
+        zone.addEventListener(ev, function () { zone.classList.remove('is-over'); });
+      });
+      show();
+    });
+  }
+
+  // Ô lý do mở khóa: đếm ký tự, đổi màu khi đủ độ dài tối thiểu
+  function reasonCounters() {
+    $$('.adm-reason').forEach(function (box) {
+      var input = $('input', box);
+      var out = $('.adm-reason-count', box);
+      if (!input || !out) return;
+      var min = parseInt(input.getAttribute('minlength') || '0', 10);
+      function update() {
+        var n = input.value.trim().length;
+        out.textContent = n + '/' + input.getAttribute('maxlength');
+        out.classList.toggle('is-ok', n >= min);
+      }
+      input.addEventListener('input', update);
+      update();
+    });
+  }
+
+  function copyButtons() {
+    $$('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = btn.dataset.copy;
+        function done() {
+          btn.classList.add('is-done');
+          var old = btn.textContent;
+          btn.textContent = '✓';
+          setTimeout(function () { btn.classList.remove('is-done'); btn.textContent = old; }, 1400);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { /* bỏ qua */ }
+          ta.remove();
+        }
+      });
+    });
+  }
+
+  // Nút hiện/ẩn toàn bộ mật khẩu ở trang kết quả
+  function pwToggle() {
+    var btn = $('[data-pw-toggle]');
+    if (!btn) return;
+    var cells = $$('.adm-pw');
+    function set(hidden) {
+      cells.forEach(function (c) { c.classList.toggle('adm-pw-hidden', hidden); });
+      btn.setAttribute('aria-pressed', String(!hidden));
+      btn.textContent = hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu';
+    }
+    btn.hidden = false;
+    set(true);
+    btn.addEventListener('click', function () { set(btn.getAttribute('aria-pressed') === 'true'); });
+  }
+
+  // Khóa nút sau khi gửi để không gửi hai lần
+  function lockSubmit() {
+    $$('form').forEach(function (form) {
+      if (form.hasAttribute('data-confirm')) {
+        form.addEventListener('submit', function () {
+          if (form.dataset.confirmed !== '1' && form.checkValidity()) return;
+          markBusy(form);
+        });
+        return;
+      }
+      form.addEventListener('submit', function () { markBusy(form); });
+    });
+    function markBusy(form) {
+      setTimeout(function () {
+        $$('button[type=submit]', form).forEach(function (b) { b.classList.add('is-busy'); });
+      }, 0);
+    }
+    // Quay lại bằng nút Back không để nút kẹt trạng thái bận
+    addEventListener('pageshow', function (e) {
+      if (e.persisted) $$('.is-busy').forEach(function (b) { b.classList.remove('is-busy'); });
+    });
+  }
+
+  // Bảng nhập nhiều dòng: thêm và xóa dòng (không có JS vẫn dùng được 3 dòng sẵn)
+  function rowsEditor() {
+    var host = $('[data-rows-host]');
+    var tpl = $('template[data-row-template]');
+    var add = $('[data-add-row]');
+    if (!host || !tpl || !add) return;
+    var next = parseInt(host.dataset.next || '0', 10);
+
+    function renumber() {
+      $$('[data-row]', host).forEach(function (row, i) {
+        var n = $('.adm-formrow-n', row);
+        if (n) n.textContent = String(i + 1);
+      });
+    }
+    add.addEventListener('click', function () {
+      var count = $$('[data-row]', host).length;
+      if (count >= 100) return;
+      var html = tpl.innerHTML.replace(/__I__/g, String(next)).replace(/__N__/g, String(count + 1));
+      next += 1;
+      host.insertAdjacentHTML('beforeend', html);
+      var first = $$('[data-row]', host).pop().querySelector('input');
+      if (first) first.focus();
+    });
+    host.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-remove-row]');
+      if (!btn) return;
+      var rows = $$('[data-row]', host);
+      if (rows.length <= 1) {
+        $$('input', rows[0]).forEach(function (i) { i.value = ''; });
+        return;
+      }
+      btn.closest('[data-row]').remove();
+      renumber();
+    });
+  }
+
+  // Tải CSV ngay trên trình duyệt từ dữ liệu đang hiện (máy chủ không lưu mật khẩu)
+  function csvDownload() {
+    $$('[data-csv-download]').forEach(function (btn) {
+      var rows;
+      try { rows = JSON.parse(btn.dataset.rows || '[]'); } catch (e) { return; }
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        function q(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
+        var lines = [['loai', 'ho_ten', 'ten_dang_nhap', 'mat_khau'].join(',')];
+        rows.forEach(function (r) { lines.push([q(r.label), q(r.full_name), q(r.username), q(r.password)].join(',')); });
+        var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = btn.dataset.csvDownload || 'tai-khoan.csv';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      });
+    });
+  }
+})();
