@@ -46,23 +46,23 @@
     <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
   </div>
 @else
-  <div class="row g-3 mb-3">
+  <div class="row g-3 mb-3 prg-stats">
     <div class="col-md-4">
-      <div class="tch-card h-100">
-        <p class="small text-secondary fw-semibold mb-1">Điểm đã công bố</p>
-        <p class="display-6 fw-bold mb-0">{{ $totals['published'] }}</p>
+      <div class="tch-card h-100 prg-stat prg-stat--ok">
+        <p class="small text-secondary fw-semibold mb-1"><span class="prg-dot" aria-hidden="true"></span>Điểm đã công bố</p>
+        <p class="display-6 fw-bold mb-0" data-count>{{ $totals['published'] }}</p>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="tch-card h-100">
-        <p class="small text-secondary fw-semibold mb-1">Điểm nháp chưa công bố</p>
-        <p class="display-6 fw-bold mb-0">{{ $totals['draft'] }}</p>
+      <div class="tch-card h-100 prg-stat prg-stat--draft">
+        <p class="small text-secondary fw-semibold mb-1"><span class="prg-dot" aria-hidden="true"></span>Điểm nháp chưa công bố</p>
+        <p class="display-6 fw-bold mb-0" data-count>{{ $totals['draft'] }}</p>
       </div>
     </div>
     <div class="col-md-4">
-      <div class="tch-card h-100">
-        <p class="small text-secondary fw-semibold mb-1">Ô điểm còn trống</p>
-        <p class="display-6 fw-bold mb-0">{{ $totals['empty'] }}</p>
+      <div class="tch-card h-100 prg-stat prg-stat--empty">
+        <p class="small text-secondary fw-semibold mb-1"><span class="prg-dot" aria-hidden="true"></span>Ô điểm còn trống</p>
+        <p class="display-6 fw-bold mb-0" data-count>{{ $totals['empty'] }}</p>
       </div>
     </div>
   </div>
@@ -70,11 +70,12 @@
   <section class="tch-card tch-card-flush mb-3" aria-labelledby="h-progress">
     <div class="tch-card-header">
       <h2 id="h-progress" class="tch-card-header-title"><span>Tiến độ từng lớp và môn</span></h2>
+      <span class="prg-legend" aria-hidden="true"><i class="prg-key prg-key--ok"></i>Đã công bố <i class="prg-key prg-key--draft"></i>Nháp <i class="prg-key prg-key--empty"></i>Còn trống</span>
       <span class="tch-meta-pill">Tính trên mọi cột điểm của học kỳ</span>
     </div>
 
     <div class="table-responsive" role="region" aria-label="Bảng tiến độ nhập điểm" tabindex="0">
-      <table class="table align-middle mb-0">
+      <table class="table align-middle mb-0 prg-table">
         <caption class="visually-hidden">Tiến độ nhập và công bố điểm của từng lớp và môn, học kỳ {{ $semester->number }}</caption>
         <thead>
           <tr>
@@ -101,19 +102,20 @@
                     <span>{{ $row['published'] + $row['draft'] }}/{{ $row['expected'] }} ô</span>
                     <span>{{ $row['entered_percent'] }}%</span>
                   </div>
-                  <div class="progress" role="progressbar" aria-label="Lớp {{ $row['class'] }} môn {{ $row['subject'] }}: đã nhập {{ $row['entered_percent'] }}%"
+                  <div class="progress prg-bar" role="progressbar" aria-label="Lớp {{ $row['class'] }} môn {{ $row['subject'] }}: đã nhập {{ $row['entered_percent'] }}%"
                        aria-valuenow="{{ $row['entered_percent'] }}" aria-valuemin="0" aria-valuemax="100" style="height: .6rem;">
-                    <div class="progress-bar" style="width: {{ $row['entered_percent'] }}%"></div>
+                    <div class="prg-seg prg-seg--ok" data-w="{{ min(100, (float) $row['published_percent']) }}" style="width: {{ min(100, (float) $row['published_percent']) }}%"></div>
+                    <div class="prg-seg prg-seg--draft" data-w="{{ max(0, min(100, (float) $row['entered_percent'] - (float) $row['published_percent'])) }}" style="width: {{ max(0, min(100, (float) $row['entered_percent'] - (float) $row['published_percent'])) }}%"></div>
                   </div>
                 </td>
                 <td class="text-end">{{ $row['published'] }} <span class="small text-secondary">({{ $row['published_percent'] }}%)</span></td>
                 <td class="text-end">
                   {{ $row['draft'] }}
                   @if ($row['draft'] > 0 && ! $row['locked'])
-                    <span class="badge text-bg-warning">Cần công bố</span>
+                    <span class="badge text-bg-warning prg-need">Cần công bố</span>
                   @endif
                 </td>
-                <td class="text-end">{{ $row['empty'] }}</td>
+                <td class="text-end @if ($row['empty'] > 0) prg-empty @endif">{{ $row['empty'] }}</td>
               @else
                 <td colspan="4" class="text-secondary">Môn nhận xét hoặc môn không nhập điểm số ở khối này.</td>
               @endif
@@ -156,10 +158,15 @@
             </thead>
             <tbody>
               @foreach ($group['rows'] as $item)
-                <tr>
-                  <th scope="row">{{ $item['class'] }}</th>
+                <tr class="@if ($loop->first && count($group['rows']) > 1) prg-best @endif">
+                  <th scope="row">{{ $item['class'] }}@if ($loop->first && count($group['rows']) > 1) <span class="prg-top" title="ĐTB môn cao nhất">&#9733;</span>@endif</th>
                   <td class="text-end fw-semibold">
-                    {{ $vn($item['average']) }}@if ($item['average'] !== null && $item['provisional'])<span aria-hidden="true">*</span><span class="visually-hidden">(tạm tính)</span>@endif
+                    <div class="prg-avg">
+                      @if ($item['average'] !== null)
+                        <span class="prg-avg-bar" aria-hidden="true"><span style="width: {{ min(100, max(0, (float) $item['average'] * 10)) }}%"></span></span>
+                      @endif
+                      <span>{{ $vn($item['average']) }}@if ($item['average'] !== null && $item['provisional'])<span aria-hidden="true">*</span><span class="visually-hidden">(tạm tính)</span>@endif</span>
+                    </div>
                   </td>
                   <td class="text-end">{{ $item['scored'] }}/{{ $item['students'] }}</td>
                   <td class="text-end">{{ $item['below'] }} <span class="small text-secondary">({{ $item['below_percent'] }}%)</span></td>
@@ -173,3 +180,7 @@
   </section>
 @endif
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/teacher-progress.js') }}" defer></script>
+@endpush

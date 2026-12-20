@@ -40,22 +40,18 @@
     </nav>
   </div>
 
-  <form class="d-flex flex-wrap align-items-end gap-2 mt-3" method="GET" action="{{ route('teacher.subject.history', $assignment) }}">
-    <input type="hidden" name="semester" value="{{ $semester->id }}">
-    <div>
-      <label class="form-label fw-semibold small mb-1" for="h-action">Hành động</label>
-      <select class="form-select" id="h-action" name="action">
-        <option value="">Tất cả ({{ $totalAll }})</option>
-        @foreach ($actions as $item)
-          <option value="{{ $item->value }}" @selected($action === $item)>{{ $item->label() }} ({{ $data['counts'][$item->value] ?? 0 }})</option>
-        @endforeach
-      </select>
-    </div>
-    <button class="btn btn-outline-primary" type="submit">Lọc</button>
+  <nav class="hist-filter" aria-label="Lọc theo hành động">
+    <a class="hist-chip @if ($action === null) is-active @endif" href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $semester->id]) }}"
+       @if ($action === null) aria-current="true" @endif>Tất cả <span>{{ $totalAll }}</span></a>
+    @foreach ($actions as $item)
+      <a class="hist-chip hist-chip--{{ $item->value }} @if ($action === $item) is-active @endif"
+         href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $semester->id, 'action' => $item->value]) }}"
+         @if ($action === $item) aria-current="true" @endif>{{ $item->label() }} <span>{{ $data['counts'][$item->value] ?? 0 }}</span></a>
+    @endforeach
     @if ($action !== null)
-      <a class="btn btn-outline-secondary" href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $semester->id]) }}">Bỏ lọc</a>
+      <a class="hist-chip hist-chip--clear" href="{{ route('teacher.subject.history', ['assignment' => $assignment, 'semester' => $semester->id]) }}">Bỏ lọc</a>
     @endif
-  </form>
+  </nav>
 </div>
 
 <p class="text-secondary small mb-3">
@@ -77,8 +73,8 @@
       <h2 id="h-hist" class="tch-card-header-title"><span>Các lần thay đổi</span></h2>
       <span class="tch-meta-pill">{{ $data['total'] }} lần</span>
     </div>
-    <div class="table-responsive" role="region" aria-label="Lịch sử sửa điểm" tabindex="0" style="max-height: 40rem; overflow: auto;">
-      <table class="table align-middle mb-0">
+    <div class="hist-wrap" role="region" aria-label="Lịch sử sửa điểm" tabindex="0">
+      <table class="table align-middle mb-0 hist-table">
         <caption class="visually-hidden">Lịch sử sửa điểm môn {{ $subject->name }} lớp {{ $class->name }} học kỳ {{ $semester->number }}</caption>
         <thead>
           <tr>
@@ -93,17 +89,27 @@
         </thead>
         <tbody>
           @foreach ($rows as $row)
-            <tr>
-              <td class="text-nowrap">{{ $row['at'] }}</td>
+            @php
+                $tone = match ($row['action']) {
+                    \App\Enums\ScoreAuditAction::Created->label() => 'created',
+                    \App\Enums\ScoreAuditAction::Updated->label() => 'updated',
+                    \App\Enums\ScoreAuditAction::Deleted->label() => 'deleted',
+                    \App\Enums\ScoreAuditAction::Published->label() => 'published',
+                    \App\Enums\ScoreAuditAction::Unpublished->label() => 'unpublished',
+                    default => 'created',
+                };
+            @endphp
+            <tr class="hist-row hist-row--{{ $tone }}">
+              <td class="text-nowrap hist-time">{{ $row['at'] }}</td>
               <th scope="row">
                 <span class="score-code">{{ $row['student_code'] }}</span>
                 <a class="ms-1" href="{{ route('teacher.subject.student', ['assignment' => $assignment, 'studentId' => $row['student_id'], 'semester' => $semester->id]) }}">{{ $row['student_name'] }}</a>
               </th>
               <td>{{ $row['column'] ?? 'Điểm đã xóa' }}</td>
-              <td><span class="ds-badge">{{ $row['action'] }}</span></td>
-              <td class="text-end text-nowrap">{{ $row['change'] }}</td>
+              <td><span class="hist-badge hist-badge--{{ $tone }}">{{ $row['action'] }}</span></td>
+              <td class="text-end text-nowrap hist-change">{{ $row['change'] }}</td>
               <td>{{ $row['actor'] ?? '—' }}</td>
-              <td>{{ $row['reason'] ?? '' }}</td>
+              <td class="hist-reason">{{ $row['reason'] ?? '' }}</td>
             </tr>
           @endforeach
         </tbody>

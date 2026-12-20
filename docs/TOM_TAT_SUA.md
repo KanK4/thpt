@@ -38,3 +38,17 @@
 - `public/css/teacher.css`: thêm khối `.att-*` ở cuối file; thanh chọn ngày/tiết cuộn ngang trên điện thoại.
 
 - Điểm danh: dòng "Cả học kỳ" chỉ hiện khi em có vắng/muộn (bỏ dấu "—" làm hàng cao thừa); chỉnh vị trí thanh công cụ dính cho khít dưới menu.
+
+---
+# Trang Lịch sử sửa điểm (`resources/views/teacher/subject/history.blade.php`)
+
+## Đã sửa cấu trúc
+- Bộ lọc "Hành động" từ ô chọn + nút Lọc đổi thành hàng nút lọc (thẻ `<a>` gửi `?action=...`, có số lượng từng loại). Route và tham số giữ nguyên.
+- Bảng bỏ khung cuộn `max-height: 40rem` (hết thanh cuộn lồng nhau), tiêu đề cột đứng yên (sticky gây lỗi đè hàng nên đã bỏ), chỉ cuộn ngang khi màn hình hẹp.
+- Hành động có màu theo loại (tạo / sửa / xóa / công bố / thu hồi), viền trái hàng cùng màu; thời gian giữ nguyên dạng "dd/mm/yyyy HH:ii" (test kiểm tra chuỗi liền); có nút "Bỏ lọc" khi đang lọc.
+- Chỉ sửa blade + khối `.hist-*` cuối `teacher.css`, không đổi controller hay service.
+
+---
+# Trang Tiến độ nhập điểm (`resources/views/teacher/progress/index.blade.php`)
+- Sửa cấu trúc: thanh "Đã nhập" đổi từ 1 thanh sang thanh chồng 2 đoạn (xanh lá = đã công bố, vàng = nháp), thêm chú thích màu ở đầu bảng. Phần so sánh các lớp: mỗi lớp có thanh ĐTB nhỏ, lớp cao nhất có dấu sao (chỉ khi môn có từ 2 lớp). Thẻ số liệu có viền màu và số đếm lên; thanh ĐTB được cố định độ rộng cột số cho thẳng hàng.
+- Mới: `public/js/teacher-progress.js`; khối `.prg-*` cuối `teacher.css`. Không đổi controller; các chữ test kiểm tra đều giữ nguyên.
