@@ -1116,3 +1116,28 @@ a.tch-bell[aria-current="page"]{color:var(--primary);background:var(--tch-primar
 .score-empty-count.is-missing{display:inline-block;margin-top:.25rem;padding:.15rem .65rem;border-radius:999px;background:var(--amber-bg);color:var(--amber);font-size:.75rem;font-weight:700}
 .score-jump:hover .score-empty-count.is-missing{text-decoration:underline}
 .score-table td:target{box-shadow:inset 0 0 0 2px var(--primary)}
+
+/* ==================== TRANG THU HỒI CÔNG BỐ ==================== */
+.tch-unpub-head{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+.tch-unpub-icon{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border-radius:14px;background:var(--soft);color:var(--primary)}
+
+.tch-unpub-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;margin-bottom:1.25rem}
+.tch-unpub-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:0}
+.tch-unpub-facts>div{padding:.6rem .9rem;border-radius:14px;background:var(--chip);min-width:0}
+.tch-unpub-facts dt{margin:0 0 .1rem;color:var(--muted);font-size:.78rem;font-weight:600}
+.tch-unpub-facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.tch-unpub-score{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;min-width:9rem;padding:.75rem 1.25rem;border-radius:14px;background:var(--soft);text-align:center}
+.tch-unpub-score span{color:var(--muted);font-size:.78rem;font-weight:600}
+.tch-unpub-score b{font-size:2.5rem;line-height:1.1;color:var(--primary);font-variant-numeric:tabular-nums}
+
+.tch-unpub-alert{margin-bottom:1.25rem}
+.tch-unpub-alert p{margin:0}
+.tch-unpub-reason{min-height:7rem;resize:vertical}
+.tch-unpub-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.25rem}
+.tch-unpub-actions .btn{min-height:2.9rem;padding-inline:1.5rem}
+
+@media (max-width:575.98px){
+  .tch-unpub-summary{grid-template-columns:minmax(0,1fr)}
+  .tch-unpub-facts{grid-template-columns:minmax(0,1fr)}
+  .tch-unpub-actions .btn{flex:1 1 100%}
+}

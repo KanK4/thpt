@@ -228,7 +228,11 @@ File liên quan: teacher/scores/sheet.blade.php, teacher/scores/unpublish.blade.
  5. Điện thoại: mã học sinh xếp trên tên, cột tên rộng 9,5rem.
  6. Trang Thu hồi công bố: thẻ rộng tối đa 48rem.
 
---- Thu hồi công bố --- Trạng thái: Chưa xem
+--- Thu hồi công bố --- Trạng thái: Xong (19/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/scores/unpublish.blade.php, css/teacher.css
+Ý kiến người dùng (19/12/2026): giao AI tự sửa.
+Đã làm: đầu thẻ có biểu tượng và dòng phụ; thông tin dạng lưới ô, điểm to bên phải; cảnh báo dùng ds-alert--warn có biểu tượng; ô lý do cao hơn, lỗi hiện đúng chỗ; hai nút lớn, điện thoại rộng hết hàng.
+Giữ nguyên chữ của nút, tiêu đề, route, nên test HTTP cũ vẫn khớp.
 
 --- Lớp chủ nhiệm (nhóm A) --- Trạng thái: Đã duyệt (người dùng bảo làm tiếp, 16/12/2026)
 Làm đúng 5 ý đề xuất ở GVCN.md mục 2, ba chỗ khác:
