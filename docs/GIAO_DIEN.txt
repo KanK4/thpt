@@ -319,6 +319,16 @@ Lỗi người dùng thấy (ảnh): đầu trang chiếm cao, 3 thẻ số tr�
  - Chữ và route giữ nguyên nên SubjectStatsTest vẫn khớp.
  - So sánh các học kỳ (người dùng thấy lệch cao với thẻ bên cạnh và có thanh trượt ngang): ĐÃ ĐỔI CẤU TRÚC, bỏ bảng, thay bằng thẻ từng học kỳ xếp dọc (tên + huy hiệu chữ "Đang xem", ĐTB môn và số em có điểm là số lớn, thanh nhỏ theo ĐTB). Thẻ cao bằng thẻ Phân bố, không còn cuộn ngang. Môn nhận xét: thẻ hiện Đạt / Chưa đạt.
 
+--- Gửi thông báo (giáo viên bộ môn) --- Trạng thái: Xong (20/12/2026, chờ người dùng nghiệm thu bằng mắt)
+File liên quan: teacher/subject/announce.blade.php, css/teacher.css, js/teacher-announce.js (mới), SubjectAnnouncementTest
+Yêu cầu người dùng: giao diện vừa khung hình. ĐÃ ĐỔI CẤU TRÚC:
+ - Đầu trang gộp một hàng như trang Bảng điểm (nút mũi tên quay lại, chữ ẩn giữ nguyên).
+ - Hai thẻ nằm trong lưới data-fit-viewport: từ 992px rộng và 600px cao, JS đặt chiều cao đúng phần màn hình còn lại (không thấp hơn 28rem) nên trang không cuộn; ô Nội dung tự giãn lấp chỗ trống; danh sách "Đã gửi gần đây" cuộn bên trong thẻ. Màn nhỏ hơn: xếp dọc, cuộn cả trang.
+ - "Gửi cho": 3 nút radio thành 3 thẻ chọn trên một hàng (vẫn là radio thật, bàn phím dùng bình thường, chữ "Học sinh và phụ huynh (N tài khoản)" giữ nguyên).
+ - Thêm: bộ đếm ký tự nội dung, dòng "Sẽ gửi tới N tài khoản" cạnh nút (cập nhật khi đổi người nhận), khóa nút khi đang gửi. Tất cả chỉ khi JS chạy.
+ - Tin đã gửi: mỗi tin là một thẻ có thanh tỉ lệ đã đọc; trạng thái rỗng có biểu tượng.
+ - Có thể dùng lại data-fit-viewport và js/teacher-announce.js cho trang Gửi thông báo của lớp chủ nhiệm.
+
 ==================================================
 QUẢN TRỊ
 ==================================================
