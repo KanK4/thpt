@@ -3,7 +3,7 @@
 @section('title', 'Nhập điểm')
 
 @section('content')
-<div class="tch-hero-banner">
+<div class="tch-hero-banner tch-hero-compact">
   <div>
     <span class="tch-hero-kicker">
       <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -46,7 +46,18 @@
       <p class="mb-0 text-secondary fw-medium">Bạn chưa có phân công dạy nào trong năm học hiện tại.</p>
     </div>
   @else
-    <div class="table-responsive">
+    <div class="tch-assign-toolbar" data-assign-toolbar hidden>
+      <label class="tch-assign-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="visually-hidden">Tìm lớp hoặc môn</span>
+        <input type="search" class="tch-assign-input" data-assign-search placeholder="Tìm lớp hoặc môn..." autocomplete="off">
+      </label>
+      <div class="tch-assign-chips" role="group" aria-label="Lọc theo khối" data-assign-chips></div>
+      <span class="tch-assign-count" data-assign-count role="status" aria-live="polite"></span>
+    </div>
+
+    <div class="tch-assign-wrap" data-assign-wrap>
+    <div class="table-responsive tch-assign-scroll" data-assign-scroll role="region" tabindex="0" aria-label="Danh sách lớp giảng dạy, cuộn để xem thêm">
       <table class="table align-middle mb-0 tch-assignment-table">
         <caption class="visually-hidden">Danh sách lớp và môn được phân công</caption>
         <thead>
@@ -60,7 +71,7 @@
         </thead>
         <tbody>
           @foreach ($assignments as $assignment)
-            <tr>
+            <tr style="--i:{{ $loop->index }}" data-grade="{{ $assignment->schoolClass->grade_level }}" data-search="{{ mb_strtolower($assignment->schoolClass->name.' '.$assignment->subject->name) }}">
               <th scope="row" class="tch-col-class">
                 <div class="tch-class-tile">
                   <span class="tch-class-icon" aria-hidden="true">
@@ -128,6 +139,12 @@
         </tbody>
       </table>
     </div>
+    </div>
+    <p class="tch-assign-empty text-secondary" data-assign-empty role="status" hidden>Không có lớp nào khớp với bộ lọc.</p>
   @endif
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/teacher-scores-index.js') }}" defer></script>
+@endpush

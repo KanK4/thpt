@@ -146,7 +146,9 @@ class TeacherOverviewTest extends TestCase
             ->assertSee('Tiết 1')
             ->assertSee('Tiết 2')
             ->assertSee('Chưa điểm danh')
-            ->assertSee('Nhập điểm');
+            ->assertSee('Nhập điểm')
+            ->assertSee('js/teacher-home.js')
+            ->assertSee('data-home-filter', false);
 
         $this->assertSame([1, 2], array_column($response->viewData('overview')['lessons'], 'number'));
     }
