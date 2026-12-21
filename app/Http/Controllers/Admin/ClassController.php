@@ -1,0 +1,178 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\ActivityAction;
+use App\Http\Controllers\Controller;
+use App\Models\AcademicYear;
+use App\Models\ActivityLog;
+use App\Models\ClassStudent;
+use App\Models\SchoolClass;
+use App\Models\Subject;
+use App\Models\Teacher;
+use App\Models\TeachingAssignment;
+use App\Models\TimetableEntry;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+/** Lớp và phân công giảng dạy của năm học hiện tại. */
+final class ClassController extends Controller
+{
+    public function index(Request $request): View
+    {
+        [$school, $year] = $this->context($request);
+        $classes = $year === null ? collect() : SchoolClass::query()->where('school_id', $school->id)->where('academic_year_id', $year->id)
+            ->with('homeroomTeacher:id,full_name')
+            ->withCount(['classStudents as size' => fn ($q) => $q->whereNull('left_at')])
+            ->orderBy('grade_level')->orderBy('name')->get();
+        $class = $classes->firstWhere('id', $request->integer('lop')) ?? $classes->first();
+
+        return view('admin.classes.index', [
+            'year' => $year,
+            'classes' => $classes,
+            'class' => $class,
+            'teachers' => Teacher::query()->where('school_id', $school->id)->orderBy('full_name')->get(),
+            'subjects' => Subject::query()->where('school_id', $school->id)->orderBy('name')->get(),
+            'assigned' => $class ? $class->teachingAssignments()->pluck('teacher_id', 'subject_id') : collect(),
+            'students' => $class
+                ? $class->classStudents()->whereNull('left_at')->with('student:id,student_code,full_name')->get()->sortBy('student.student_code')
+                : collect(),
+            'targets' => $class ? $classes->where('grade_level', $class->grade_level)->where('id', '!=', $class->id) : collect(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        [$school, $year] = $this->context($request);
+        abort_if($year === null, 404);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:20', Rule::unique('classes', 'name')->where('academic_year_id', $year->id)],
+            'grade_level' => ['required', 'integer', 'between:10,12'],
+        ], ['name.unique' => 'Năm học này đã có lớp trùng tên.']);
+
+        $class = SchoolClass::query()->create($data + ['school_id' => $school->id, 'academic_year_id' => $year->id]);
+        $this->log($request, $class, ['created' => $class->name]);
+
+        return $this->back($class, 'Đã tạo lớp '.$class->name.'.');
+    }
+
+    public function homeroom(Request $request, int $class): RedirectResponse
+    {
+        $class = $this->find($request, $class);
+        $id = $request->validate(['teacher_id' => ['nullable', 'integer', Rule::exists('teachers', 'id')->where('school_id', $class->school_id)]])['teacher_id'] ?? null;
+
+        $other = $id ? SchoolClass::query()->where('academic_year_id', $class->academic_year_id)->where('homeroom_teacher_id', $id)->where('id', '!=', $class->id)->first() : null;
+        if ($other !== null) {
+            throw ValidationException::withMessages(['teacher_id' => 'Giáo viên này đang chủ nhiệm lớp '.$other->name.'.']);
+        }
+
+        $class->update(['homeroom_teacher_id' => $id]);
+        $this->log($request, $class, ['homeroom_teacher_id' => $id]);
+
+        return $this->back($class, 'Đã lưu giáo viên chủ nhiệm.');
+    }
+
+    public function assignments(Request $request, int $class): RedirectResponse
+    {
+        $class = $this->find($request, $class);
+        $data = $request->validate([
+            'teachers' => ['required', 'array'],
+            'teachers.*' => ['nullable', 'integer', Rule::exists('teachers', 'id')->where('school_id', $class->school_id)],
+        ])['teachers'];
+        $subjects = Subject::query()->where('school_id', $class->school_id)->get();
+
+        DB::transaction(function () use ($class, $data, $subjects): void {
+            foreach ($subjects as $subject) {
+                if (! array_key_exists($subject->id, $data)) {
+                    continue;
+                }
+                $teacherId = $data[$subject->id] ? (int) $data[$subject->id] : null;
+                $key = ['class_id' => $class->id, 'subject_id' => $subject->id];
+                $current = TeachingAssignment::query()->where($key)->first();
+                if ($current?->teacher_id === $teacherId) {
+                    continue;
+                }
+                $entries = TimetableEntry::query()->where($key)->get();
+
+                if ($teacherId === null) {
+                    if ($entries->isNotEmpty()) {
+                        throw ValidationException::withMessages(['teachers' => $subject->name.' đang có tiết trong thời khóa biểu. Hãy bỏ các tiết đó trước khi bỏ phân công.']);
+                    }
+                    $current?->delete();
+
+                    continue;
+                }
+
+                // Đổi giáo viên thì tiết đã xếp đổi theo, nên giáo viên mới không được bận ở các tiết đó.
+                foreach ($entries as $e) {
+                    $busy = TimetableEntry::query()->where('teacher_id', $teacherId)->where('class_id', '!=', $class->id)
+                        ->where('semester_id', $e->semester_id)->where('day_of_week', $e->day_of_week)->where('period_id', $e->period_id)->exists();
+                    if ($busy) {
+                        throw ValidationException::withMessages(['teachers' => 'Giáo viên mới của môn '.$subject->name.' bị trùng tiết với lớp khác.']);
+                    }
+                }
+                TeachingAssignment::query()->updateOrCreate($key, ['school_id' => $class->school_id, 'teacher_id' => $teacherId]);
+                TimetableEntry::query()->where($key)->update(['teacher_id' => $teacherId]);
+            }
+        });
+        $this->log($request, $class, ['assignments' => true]);
+
+        return $this->back($class, 'Đã lưu phân công giảng dạy.');
+    }
+
+    public function transfer(Request $request, int $class): RedirectResponse
+    {
+        $class = $this->find($request, $class);
+        $data = $request->validate([
+            'students' => ['required', 'array'],
+            'students.*' => ['integer'],
+            'to' => ['required', 'integer'],
+        ], ['students.required' => 'Hãy chọn ít nhất một học sinh.']);
+        $target = SchoolClass::query()->where('school_id', $class->school_id)->where('academic_year_id', $class->academic_year_id)
+            ->where('grade_level', $class->grade_level)->where('id', '!=', $class->id)->findOrFail($data['to']);
+
+        $count = ClassStudent::query()->where('class_id', $class->id)->whereNull('left_at')
+            ->whereIn('student_id', $data['students'])->update(['class_id' => $target->id]);
+        $this->log($request, $class, ['to' => $target->name, 'students' => $data['students']]);
+
+        return $this->back($class, "Đã chuyển {$count} học sinh sang lớp {$target->name}.");
+    }
+
+    private function context(Request $request): array
+    {
+        $school = $request->user()->school;
+        Gate::authorize('manageClasses', $school);
+
+        return [$school, AcademicYear::query()->where('school_id', $school->id)->where('is_current', true)->first()];
+    }
+
+    private function find(Request $request, int $id): SchoolClass
+    {
+        [$school, $year] = $this->context($request);
+
+        return SchoolClass::query()->where('school_id', $school->id)->where('academic_year_id', $year?->id)->findOrFail($id);
+    }
+
+    private function back(SchoolClass $class, string $status): RedirectResponse
+    {
+        return redirect()->route('admin.classes.index', ['lop' => $class->id])->with('status', $status);
+    }
+
+    private function log(Request $request, SchoolClass $class, array $details): void
+    {
+        ActivityLog::query()->create([
+            'school_id' => $class->school_id,
+            'user_id' => $request->user()->id,
+            'action' => ActivityAction::ClassChanged->value,
+            'subject_type' => 'class',
+            'subject_id' => $class->id,
+            'details' => $details,
+        ]);
+    }
+}

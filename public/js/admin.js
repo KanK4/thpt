@@ -500,3 +500,25 @@
     });
   });
 })();
+
+/* Việc 7: tìm, chọn tất cả và đếm học sinh cần chuyển lớp. */
+(function () {
+  var form = document.querySelector('[data-transfer]');
+  if (!form) { return; }
+  var boxes = Array.prototype.slice.call(form.querySelectorAll('input[name="students[]"]'));
+  var out = form.querySelector('[data-count]');
+  function count() { if (out) { out.textContent = boxes.filter(function (b) { return b.checked; }).length; } }
+  form.addEventListener('input', function (e) {
+    if (e.target.matches('[data-find]')) {
+      var q = e.target.value.trim().toLowerCase();
+      boxes.forEach(function (b) { b.parentNode.hidden = b.parentNode.textContent.toLowerCase().indexOf(q) === -1; });
+    }
+  });
+  form.addEventListener('change', function (e) {
+    if (e.target.matches('[data-all]')) {
+      boxes.forEach(function (b) { if (!b.parentNode.hidden) { b.checked = e.target.checked; } });
+    }
+    count();
+  });
+  count();
+})();

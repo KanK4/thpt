@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\ClassController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParentController;
 use App\Http\Controllers\Admin\TimetableClassController;
@@ -64,4 +65,13 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
 
     // Thời khóa biểu giáo viên: tổng hợp từ thời khóa biểu lớp (Việc 6).
     Route::get('thoi-khoa-bieu/giao-vien', TimetableTeacherController::class)->name('admin.timetable.teachers.index');
+
+    // Lớp và phân công giảng dạy (Việc 7).
+    Route::prefix('lop')->name('admin.classes.')->controller(ClassController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+        Route::post('/{class}/chu-nhiem', 'homeroom')->middleware('throttle:60,1')->name('homeroom')->whereNumber('class');
+        Route::post('/{class}/phan-cong', 'assignments')->middleware('throttle:60,1')->name('assignments')->whereNumber('class');
+        Route::post('/{class}/chuyen-lop', 'transfer')->middleware('throttle:30,1')->name('transfer')->whereNumber('class');
+    });
 });

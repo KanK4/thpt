@@ -23,6 +23,7 @@ enum ActivityAction: string
     case TimetableSlotCleared = 'timetable.slot_cleared';
     case TimetableImported = 'timetable.imported';
     case TimetableCopied = 'timetable.copied';
+    case ClassChanged = 'class.changed';
 
     public function label(): string
     {
@@ -42,6 +43,7 @@ enum ActivityAction: string
             self::TimetableSlotCleared => 'Bỏ tiết thời khóa biểu',
             self::TimetableImported => 'Nhập thời khóa biểu từ tệp',
             self::TimetableCopied => 'Sao chép thời khóa biểu giữa học kỳ',
+            self::ClassChanged => 'Thay đổi lớp và phân công',
         };
     }
 }

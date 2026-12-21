@@ -343,3 +343,16 @@ a.adm-stat:hover{box-shadow:0 14px 34px rgba(20,30,70,.12)}
 .adm-tt-cell.is-dim{opacity:.25}
 @media(prefers-reduced-motion:reduce){.adm-tt-cell{transition:none}}
 @media print{@page{size:landscape}body *{visibility:hidden}#tkb-gv,#tkb-gv *{visibility:visible}#tkb-gv{position:absolute;inset:0 0 auto 0}.adm-tt-chips{display:none}.adm-tt-cell{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* ---------- Việc 7: lớp và phân công ---------- */
+.adm-cls-list,.adm-cls-grid{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr))}
+.adm-cls{display:flex;flex-direction:column;padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;text-decoration:none;transition:border-color .15s}
+.adm-cls:hover,.adm-cls.is-active{border-color:var(--primary);text-decoration:none}
+.adm-cls.is-active{background:var(--soft);box-shadow:0 0 0 2px var(--primary)}
+.adm-cls b{font-size:1.2rem}
+.adm-cls small{color:var(--muted)}
+.adm-cls-students{max-height:22rem;overflow-y:auto;border:1px solid var(--line);border-radius:14px}
+.adm-cls-row{display:flex;align-items:center;gap:.6rem;min-height:44px;padding:.25rem .75rem;margin:0}
+.adm-cls-row[hidden]{display:none}
+.adm-cls-row small{margin-left:auto;color:var(--muted)}
+.adm-cls-row:has(input:checked){background:var(--soft)}

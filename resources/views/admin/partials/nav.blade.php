@@ -10,6 +10,7 @@
         ],
         'Học vụ' => [
             ['admin.semesters.index', 'admin.semesters.*', 'Khóa điểm học kỳ', 'a-lock'],
+            ['admin.classes.index', 'admin.classes.*', 'Lớp và phân công', 'a-users'],
             ['admin.students.import.create', 'admin.students.import.*', 'Nhập học sinh', 'a-upload'],
             ['admin.timetable.classes.index', 'admin.timetable.classes.*', 'Thời khóa biểu lớp', 'a-sem'],
             ['admin.timetable.teachers.index', 'admin.timetable.teachers.*', 'Thời khóa biểu giáo viên', 'a-clock'],
