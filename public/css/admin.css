@@ -363,5 +363,9 @@ a.adm-stat:hover{box-shadow:0 14px 34px rgba(20,30,70,.12)}
 .adm-log time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
 .adm-log b{display:block}
 .adm-log summary{color:var(--primary);cursor:pointer;font-size:.85rem}
-.adm-log code{display:block;margin-top:.35rem;padding:.5rem .7rem;border-radius:14px;background:var(--soft);color:inherit;overflow-wrap:anywhere}
+.adm-log-detail{margin:.35rem 0 0;padding:.5rem .7rem;border-radius:14px;background:var(--soft)}
+.adm-log-detail div{display:flex;flex-wrap:wrap;gap:0 .4rem}
+.adm-log-detail dt{color:var(--muted);font-weight:400}
+.adm-log-detail dt::after{content:":"}
+.adm-log-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
 @media(max-width:575.98px){.adm-log li{grid-template-columns:minmax(0,1fr);gap:.15rem}}

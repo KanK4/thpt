@@ -24,6 +24,14 @@ enum ActivityAction: string
     case TimetableImported = 'timetable.imported';
     case TimetableCopied = 'timetable.copied';
     case ClassChanged = 'class.changed';
+    case SubjectAnnouncementSent = 'subject_announcement_sent';
+    case SubjectCommentSaved = 'subject_comment_saved';
+    case PeriodAttendanceSaved = 'period_attendance_saved';
+    case AttendanceSaved = 'attendance_saved';
+    case HomeroomCommentSaved = 'homeroom_comment_saved';
+    case ConductSaved = 'conduct_saved';
+    case ConductPublished = 'conduct_published';
+    case ConductUnpublished = 'conduct_unpublished';
 
     public function label(): string
     {
@@ -44,6 +52,14 @@ enum ActivityAction: string
             self::TimetableImported => 'Nhập thời khóa biểu từ tệp',
             self::TimetableCopied => 'Sao chép thời khóa biểu giữa học kỳ',
             self::ClassChanged => 'Thay đổi lớp và phân công',
+            self::SubjectAnnouncementSent => 'Gửi thông báo môn học',
+            self::SubjectCommentSaved => 'Lưu nhận xét môn học',
+            self::PeriodAttendanceSaved => 'Lưu điểm danh theo tiết',
+            self::AttendanceSaved => 'Lưu chuyên cần',
+            self::HomeroomCommentSaved => 'Lưu nhận xét chủ nhiệm',
+            self::ConductSaved => 'Lưu đánh giá rèn luyện',
+            self::ConductPublished => 'Công bố đánh giá rèn luyện',
+            self::ConductUnpublished => 'Hủy công bố đánh giá rèn luyện',
         };
     }
 }

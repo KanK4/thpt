@@ -6,6 +6,7 @@ use App\Enums\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\ActivityDetails;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -37,6 +38,7 @@ final class ActivityController extends Controller
 
         return view('admin.activity.index', [
             'logs' => $logs,
+            'details' => new ActivityDetails($school->id, $logs->getCollection()),
             'filters' => $filters,
             'actions' => ActivityAction::cases(),
             'users' => User::query()->where('school_id', $school->id)

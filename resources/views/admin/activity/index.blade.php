@@ -57,10 +57,15 @@
           <div>
             <b>{{ \App\Enums\ActivityAction::tryFrom($log->action)?->label() ?? $log->action }}</b>
             <span>{{ $log->user?->full_name ?: ($log->user?->username ?? 'Hệ thống') }}</span>
-            @if ($log->details)
+            @php($lines = $details->lines($log->details))
+            @if ($lines)
               <details>
                 <summary>Chi tiết</summary>
-                <code>{{ json_encode($log->details, JSON_UNESCAPED_UNICODE) }}</code>
+                <dl class="adm-log-detail">
+                  @foreach ($lines as $label => $value)
+                    <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
+                  @endforeach
+                </dl>
               </details>
             @endif
           </div>

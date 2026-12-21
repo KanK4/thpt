@@ -97,4 +97,23 @@ class AdminActivityTest extends TestCase
     {
         $this->actingAs($this->gv1->user)->get(route('admin.activity.index'))->assertForbidden();
     }
+
+    public function test_filters_by_user_and_date_range(): void
+    {
+        $other = User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]);
+        foreach ([[$this->admin->id, '2026-10-10 08:00', 'dong-dung'], [$this->admin->id, '2026-09-01 08:00', 'dong-qua-cu'], [$other->id, '2026-10-10 09:00', 'dong-nguoi-khac']] as [$user, $at, $mark]) {
+            ActivityLog::query()->forceCreate(['school_id' => $this->school->id, 'user_id' => $user, 'action' => 'class.changed', 'details' => ['reason' => $mark], 'created_at' => $at]);
+        }
+
+        $this->actingAs($this->admin)->get(route('admin.activity.index', ['user' => $this->admin->id, 'from' => '2026-10-10', 'to' => '2026-10-10']))
+            ->assertOk()->assertSee('dong-dung')->assertDontSee('dong-qua-cu')->assertDontSee('dong-nguoi-khac');
+    }
+
+    public function test_details_are_readable_and_every_action_has_a_name(): void
+    {
+        ActivityLog::query()->create(['school_id' => $this->school->id, 'user_id' => $this->admin->id, 'action' => 'conduct_published', 'details' => ['class_id' => $this->a1->id, 'day' => 2, 'subject_id' => $this->toan->id]]);
+
+        $this->actingAs($this->admin)->get(route('admin.activity.index', ['action' => 'conduct_published']))
+            ->assertOk()->assertSee('Công bố đánh giá rèn luyện')->assertSeeInOrder(['Lớp', '12A1', 'Thứ Ba', 'Toán'])->assertDontSee('class_id');
+    }
 }
