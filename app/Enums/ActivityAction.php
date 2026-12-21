@@ -19,6 +19,10 @@ enum ActivityAction: string
     case UserActivated = 'user.activated';
     case UserDeactivated = 'user.deactivated';
     case AnnouncementSent = 'admin.announcement_sent';
+    case TimetableSlotSet = 'timetable.slot_set';
+    case TimetableSlotCleared = 'timetable.slot_cleared';
+    case TimetableImported = 'timetable.imported';
+    case TimetableCopied = 'timetable.copied';
 
     public function label(): string
     {
@@ -34,6 +38,10 @@ enum ActivityAction: string
             self::UserActivated => 'Mở lại tài khoản',
             self::UserDeactivated => 'Tạm khóa tài khoản',
             self::AnnouncementSent => 'Gửi thông báo',
+            self::TimetableSlotSet => 'Xếp tiết thời khóa biểu',
+            self::TimetableSlotCleared => 'Bỏ tiết thời khóa biểu',
+            self::TimetableImported => 'Nhập thời khóa biểu từ tệp',
+            self::TimetableCopied => 'Sao chép thời khóa biểu giữa học kỳ',
         };
     }
 }

@@ -24,6 +24,7 @@
     rowsEditor();
     csvDownload();
     composeForm();
+    autoSubmit();
   });
 
   // Thanh bên (Việc 3): ngăn kéo trên điện thoại/iPad, nút thu gọn trên máy tính (nhớ lựa chọn)
@@ -185,6 +186,16 @@
 
     // Số lượng từng lớp hiện ngay trong danh sách chọn lớp theo nhóm đang chọn
     refresh();
+  }
+
+
+  // Việc 5: ô chọn có data-autosubmit tự gửi form khi đổi; cuộn tới khung sửa tiết nếu có
+  function autoSubmit() {
+    $$('[data-autosubmit]').forEach(function (el) {
+      el.addEventListener('change', function () { if (el.form) el.form.submit(); });
+    });
+    var edit = $('#sua');
+    if (edit) edit.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   // Thông báo: nút đóng, thông báo thành công tự mờ sau 8 giây

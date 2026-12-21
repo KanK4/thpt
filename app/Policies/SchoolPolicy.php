@@ -33,6 +33,12 @@ class SchoolPolicy
         return $this->isSchoolAdmin($user, $school);
     }
 
+    /** Xếp, sửa, nhập, sao chép thời khóa biểu lớp và giáo viên. */
+    public function manageTimetable(User $user, School $school): bool
+    {
+        return $this->isSchoolAdmin($user, $school);
+    }
+
     private function isSchoolAdmin(User $user, School $school): bool
     {
         return match ($user->role) {

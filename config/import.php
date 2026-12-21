@@ -19,4 +19,12 @@ return [
         'temp_ttl_hours' => 24,
     ],
 
+    'timetable' => [
+        // Số dòng dữ liệu tối đa mỗi tệp thời khóa biểu (12 lớp x 35 tiết khoảng 420 dòng)
+        'max_rows' => 3000,
+        'max_file_kb' => 1024,
+        // Bản xem trước chờ xác nhận được giữ trong bộ nhớ đệm bấy nhiêu phút
+        'preview_ttl_minutes' => 30,
+    ],
+
 ];

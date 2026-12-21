@@ -4,6 +4,8 @@ use App\Enums\Role;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParentController;
+use App\Http\Controllers\Admin\TimetableClassController;
+use App\Http\Controllers\Admin\TimetableImportController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
@@ -40,5 +42,22 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
     Route::prefix('thong-bao')->name('admin.announcements.')->controller(AnnouncementController::class)->group(function () {
         Route::get('/', 'create')->name('create');
         Route::post('/', 'store')->middleware('throttle:10,1')->name('store');
+    });
+
+    // Thời khóa biểu lớp: lưới tuần, xếp tiết, sao chép giữa học kỳ, xuất và nhập CSV (Việc 5).
+    Route::prefix('thoi-khoa-bieu/lop')->name('admin.timetable.classes.')->group(function () {
+        Route::controller(TimetableClassController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/tiet', 'save')->middleware('throttle:120,1')->name('save');
+            Route::delete('/tiet', 'clear')->middleware('throttle:120,1')->name('clear');
+            Route::post('/sao-chep', 'copy')->middleware('throttle:10,1')->name('copy');
+            Route::get('/xuat', 'export')->name('export');
+        });
+        Route::controller(TimetableImportController::class)->prefix('nhap')->group(function () {
+            Route::get('/', 'create')->name('import');
+            Route::post('/', 'preview')->middleware('throttle:20,1')->name('import.preview');
+            Route::post('/xac-nhan', 'confirm')->middleware('throttle:10,1')->name('import.confirm');
+            Route::get('/mau', 'template')->name('import.template');
+        });
     });
 });
