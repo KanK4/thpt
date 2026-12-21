@@ -369,3 +369,7 @@ a.adm-stat:hover{box-shadow:0 14px 34px rgba(20,30,70,.12)}
 .adm-log-detail dt::after{content:":"}
 .adm-log-detail dd{margin:0;min-width:0;overflow-wrap:anywhere}
 @media(max-width:575.98px){.adm-log li{grid-template-columns:minmax(0,1fr);gap:.15rem}}
+
+/* ---------- Việc 9: năm học và học kỳ ---------- */
+.adm-year-term{flex:0 0 6rem;align-self:center}
+@media(max-width:575.98px){.adm-year-term{flex-basis:100%}}

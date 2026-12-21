@@ -24,6 +24,9 @@ enum ActivityAction: string
     case TimetableImported = 'timetable.imported';
     case TimetableCopied = 'timetable.copied';
     case ClassChanged = 'class.changed';
+    case YearCreated = 'year.created';
+    case YearSetCurrent = 'year.set_current';
+    case SemesterDatesChanged = 'semester.dates_changed';
     case SubjectAnnouncementSent = 'subject_announcement_sent';
     case SubjectCommentSaved = 'subject_comment_saved';
     case PeriodAttendanceSaved = 'period_attendance_saved';
@@ -52,6 +55,9 @@ enum ActivityAction: string
             self::TimetableImported => 'Nhập thời khóa biểu từ tệp',
             self::TimetableCopied => 'Sao chép thời khóa biểu giữa học kỳ',
             self::ClassChanged => 'Thay đổi lớp và phân công',
+            self::YearCreated => 'Tạo năm học',
+            self::YearSetCurrent => 'Đổi năm học hiện tại',
+            self::SemesterDatesChanged => 'Sửa ngày học kỳ',
             self::SubjectAnnouncementSent => 'Gửi thông báo môn học',
             self::SubjectCommentSaved => 'Lưu nhận xét môn học',
             self::PeriodAttendanceSaved => 'Lưu điểm danh theo tiết',

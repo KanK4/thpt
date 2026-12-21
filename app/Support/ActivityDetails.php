@@ -27,7 +27,7 @@ final class ActivityDetails
         'excused' => 'Vắng có phép', 'unexcused' => 'Vắng không phép', 'late' => 'Đi muộn',
         'username' => 'Tài khoản', 'role' => 'Vai trò', 'reason' => 'Lý do', 'was_locked_at' => 'Đã khóa lúc',
         'drafts_remaining' => 'Điểm còn ở dạng nháp', 'created' => 'Tạo lớp', 'assignments' => 'Phân công môn',
-        'to' => 'Chuyển đến lớp', 'students' => 'Số học sinh', 'enabled' => 'Trạng thái',
+        'to' => 'Chuyển đến lớp', 'students' => 'Số học sinh', 'enabled' => 'Trạng thái', 'year' => 'Năm học',
     ];
 
     /** Mã nội bộ, người đọc không cần. */

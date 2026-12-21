@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ClassController;
@@ -78,4 +79,12 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
 
     // Nhật ký hoạt động (Việc 8).
     Route::get('nhat-ky', ActivityController::class)->name('admin.activity.index');
+
+    // Năm học và học kỳ (Việc 9).
+    Route::prefix('nam-hoc')->name('admin.years.')->controller(AcademicYearController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:10,1')->name('store');
+        Route::post('/{year}/hien-tai', 'setCurrent')->middleware('throttle:10,1')->name('current')->whereNumber('year');
+        Route::post('/hoc-ky/{semester}', 'updateSemester')->middleware('throttle:30,1')->name('semester')->whereNumber('semester');
+    });
 });
