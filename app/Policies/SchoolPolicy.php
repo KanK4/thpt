@@ -39,6 +39,11 @@ class SchoolPolicy
         return $this->isSchoolAdmin($user, $school);
     }
 
+    public function viewActivity(User $user, School $school): bool
+    {
+        return $this->isSchoolAdmin($user, $school);
+    }
+
     public function manageTimetable(User $user, School $school): bool
     {
         return $this->isSchoolAdmin($user, $school);

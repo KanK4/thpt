@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Role;
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ClassController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -74,4 +75,7 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
         Route::post('/{class}/phan-cong', 'assignments')->middleware('throttle:60,1')->name('assignments')->whereNumber('class');
         Route::post('/{class}/chuyen-lop', 'transfer')->middleware('throttle:30,1')->name('transfer')->whereNumber('class');
     });
+
+    // Nhật ký hoạt động (Việc 8).
+    Route::get('nhat-ky', ActivityController::class)->name('admin.activity.index');
 });

@@ -356,3 +356,12 @@ a.adm-stat:hover{box-shadow:0 14px 34px rgba(20,30,70,.12)}
 .adm-cls-row[hidden]{display:none}
 .adm-cls-row small{margin-left:auto;color:var(--muted)}
 .adm-cls-row:has(input:checked){background:var(--soft)}
+
+/* ---------- Việc 8: nhật ký hoạt động ---------- */
+.adm-log{list-style:none;margin:0;padding:0}
+.adm-log li{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:1rem;padding:.8rem 1.1rem;border-bottom:1px solid var(--line)}
+.adm-log time{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.85rem}
+.adm-log b{display:block}
+.adm-log summary{color:var(--primary);cursor:pointer;font-size:.85rem}
+.adm-log code{display:block;margin-top:.35rem;padding:.5rem .7rem;border-radius:14px;background:var(--soft);color:inherit;overflow-wrap:anywhere}
+@media(max-width:575.98px){.adm-log li{grid-template-columns:minmax(0,1fr);gap:.15rem}}
