@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ParentController;
 use App\Http\Controllers\Admin\TimetableClassController;
 use App\Http\Controllers\Admin\TimetableImportController;
 use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\TimetableTeacherController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
 
@@ -60,4 +61,7 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
             Route::get('/mau', 'template')->name('import.template');
         });
     });
+
+    // Thời khóa biểu giáo viên: tổng hợp từ thời khóa biểu lớp (Việc 6).
+    Route::get('thoi-khoa-bieu/giao-vien', TimetableTeacherController::class)->name('admin.timetable.teachers.index');
 });

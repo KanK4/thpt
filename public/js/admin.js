@@ -485,3 +485,18 @@
     });
   }
 })();
+
+/* Việc 6: in lịch, bấm tên lớp để làm nổi các tiết của lớp đó. */
+(function () {
+  var chips = document.querySelectorAll('.adm-tt-chip');
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-print]')) { window.print(); return; }
+    var chip = e.target.closest('.adm-tt-chip');
+    if (!chip) { return; }
+    var on = chip.getAttribute('aria-pressed') !== 'true';
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', String(on && c === chip)); });
+    document.querySelectorAll('.adm-tt-cell[data-lop]').forEach(function (cell) {
+      cell.classList.toggle('is-dim', on && cell.dataset.lop !== chip.dataset.lop);
+    });
+  });
+})();
