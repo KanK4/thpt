@@ -53,3 +53,16 @@
   .tkb .tkb-scroll{overflow:visible}
   .tkb .adm-tt thead th{top:var(--adm-top-h,72px)}
 }
+/* Trang giáo viên */
+.tkb .adm-tt thead th small{display:block;font-size:.72rem;font-weight:500;color:var(--muted)}
+.tkb-blank{height:100%;min-height:68px;border:1.5px dashed var(--line);border-radius:14px;opacity:.7}
+.tkb--teacher .adm-tt-cell{padding-right:.6rem}
+.tkb--teacher .tkb-days{padding:.75rem .75rem 0;margin:0}
+@media print{
+  .tkb .tkb-days{display:none}
+  .tkb .tkb-scroll{overflow:visible}
+  .tkb .adm-tt{min-width:0}
+  .tkb .adm-tt thead{display:table-header-group}
+  .tkb .adm-tt thead th{position:static}
+  .tkb.has-day [data-col]{display:table-cell}
+}

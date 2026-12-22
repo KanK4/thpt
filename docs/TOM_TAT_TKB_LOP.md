@@ -17,3 +17,7 @@
 - Mỗi ô có nút sửa, xóa (máy tính: rê chuột mới hiện); ô trống bấm để thêm.
 - Bỏ thanh cuộn lồng, hàng trống thấp hơn, bỏ tô nền cột hôm nay.
 - Lỗi trùng lịch hiện ngay trong khung sửa.
+
+## Thời khóa biểu giáo viên
+- File sửa: `resources/views/admin/timetable/teachers.blade.php`, `public/css/admin-timetable.css`.
+- Đổi cấu trúc: thay banner bằng tiêu đề gọn, bỏ nút Nhập từ CSV, chia sáng/chiều (buổi không có tiết thu còn một dòng), đếm số tiết mỗi ngày, điện thoại xem từng ngày.
