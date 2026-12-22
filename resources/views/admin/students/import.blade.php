@@ -2,7 +2,12 @@
 
 @section('title', 'Nhập danh sách học sinh')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-import.css') }}">
+@endpush
+
 @section('content')
+<div class="adm-imp">
 @php
     $step = ($result ?? null) ? 3 : (($report ?? null) ? 2 : 1);
     $steps = [1 => 'Tải tệp lên', 2 => 'Kiểm tra tệp', 3 => 'Nhận mật khẩu'];
@@ -81,6 +86,7 @@
     </div>
   </section>
 @else
+  @unless ($report ?? null)
   <div class="ds-banner adm-banner mb-3">
     <div class="adm-banner-main">
       <span class="adm-banner-ico" aria-hidden="true"><svg class="i"><use href="#a-users"/></svg></span>
@@ -135,8 +141,10 @@
     </div>
   </div>
 
+  @endunless
+
   @if ($report ?? null)
-    <section class="adm-card mb-3 adm-reveal">
+    <section class="adm-card mb-3 imp-sum">
       <div class="adm-card-head"><h2>Kết quả kiểm tra</h2></div>
       <div class="adm-card-body">
         <div class="d-flex flex-wrap gap-2 mb-3">
@@ -145,22 +153,27 @@
           <span class="ds-badge {{ $report->invalidCount() > 0 ? 'ds-badge--bad' : '' }}">Có lỗi: {{ $report->invalidCount() }}</span>
         </div>
         @if ($report->isValid())
-          <p class="mb-3">Tệp hợp lệ. Bấm nút dưới để ghi {{ $report->total() }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
+          <p>Tệp hợp lệ. Bấm xác nhận để ghi {{ $report->total() }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
+        @elseif ($report->total() === 0)
+          <p>Tệp không có dòng dữ liệu nào.</p>
+        @else
+          <p>Hãy sửa các dòng lỗi trong tệp rồi tải lên lại.</p>
+        @endif
+      </div>
+      <div class="imp-actions">
+        <a class="ds-btn ds-btn--outline" href="{{ url('quan-tri/hoc-sinh/nhap-danh-sach') }}">← Quay lại</a>
+        @if ($report->isValid())
           <form method="POST" action="{{ route('admin.students.import.confirm') }}"
                 data-confirm="Hệ thống sẽ tạo {{ $report->total() }} học sinh cùng tài khoản học sinh và phụ huynh. Việc này ghi vào dữ liệu thật của trường."
                 data-confirm-title="Xác nhận nhập danh sách" data-confirm-ok="Nhập {{ $report->total() }} học sinh">
             @csrf
             <button class="ds-btn ds-btn--primary" type="submit">Xác nhận nhập {{ $report->total() }} học sinh</button>
           </form>
-        @elseif ($report->total() === 0)
-          <p class="mb-0">Tệp không có dòng dữ liệu nào.</p>
-        @else
-          <p class="mb-0">Hãy sửa các dòng lỗi trong tệp rồi tải lên lại.</p>
         @endif
       </div>
     </section>
 
-    <section class="adm-card adm-reveal">
+    <section class="adm-card imp-rows">
       <div class="adm-card-head">
         <h2>Từng dòng của tệp</h2>
         @if ($report->invalidCount() > 0)
@@ -171,8 +184,8 @@
           </div>
         @endif
       </div>
-      <div class="adm-tablewrap" id="import-rows">
-        <table class="adm-table">
+      <div class="adm-tablewrap {{ $report->total() > 8 ? 'is-long' : '' }}" id="import-rows">
+        <table class="adm-table adm-table--cards">
           <caption class="visually-hidden">Từng dòng của tệp vừa tải lên</caption>
           <thead>
             <tr>
@@ -193,17 +206,17 @@
             @foreach ($report->rows as $row)
               @php $rowErrors = $report->errorsFor($row->line); @endphp
               <tr data-state="{{ $rowErrors === [] ? 'ok' : 'bad' }}" @class(['is-bad' => $rowErrors !== []])>
-                <td>{{ $row->line }}</td>
-                <td>{{ $row->studentCode }}</td>
-                <td>{{ $row->fullName }}</td>
-                <td>{{ $row->dateOfBirth ? \Illuminate\Support\Carbon::parse($row->dateOfBirth)->format('d/m/Y') : '' }}</td>
-                <td>{{ $row->gender }}</td>
-                <td>{{ $row->phone }}</td>
-                <td>{{ $row->className }}</td>
-                <td>{{ $row->parentName }}</td>
-                <td>{{ $row->parentPhone }}</td>
-                <td>{{ $row->address }}</td>
-                <td>
+                <td data-label="Dòng">{{ $row->line }}</td>
+                <td data-label="Mã">{{ $row->studentCode }}</td>
+                <td data-label="Họ tên">{{ $row->fullName }}</td>
+                <td data-label="Ngày sinh">{{ $row->dateOfBirth ? \Illuminate\Support\Carbon::parse($row->dateOfBirth)->format('d/m/Y') : '' }}</td>
+                <td data-label="Giới tính">{{ $row->gender }}</td>
+                <td data-label="Điện thoại">{{ $row->phone }}</td>
+                <td data-label="Lớp">{{ $row->className }}</td>
+                <td data-label="Phụ huynh">{{ $row->parentName }}</td>
+                <td data-label="SĐT phụ huynh">{{ $row->parentPhone }}</td>
+                <td data-label="Địa chỉ">{{ $row->address }}</td>
+                <td data-label="Trạng thái">
                   @if ($rowErrors === [])
                     <span class="ds-badge ds-badge--ok">Hợp lệ</span>
                   @else
@@ -223,4 +236,5 @@
     </section>
   @endif
 @endif
+</div>
 @endsection

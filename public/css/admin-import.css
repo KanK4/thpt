@@ -1,0 +1,45 @@
+/* Nhập danh sách học sinh: thu gọn để bước 1 vừa một màn hình. */
+main:has(.adm-imp){padding-top:12px;padding-bottom:12px}
+.adm-imp .adm-steps{margin-bottom:.75rem}
+.adm-imp .adm-steps .tch-step{min-height:0;padding:.35rem .5rem}
+.adm-imp .ds-banner{padding:.75rem 1.25rem}
+.adm-imp .ds-banner h1{font-size:1.25rem}
+.adm-imp .ds-banner p{font-size:.875rem;margin-top:.15rem}
+.adm-imp .adm-banner-ico{width:40px;height:40px;border-radius:12px}
+.adm-imp .adm-banner-ico .i{width:20px;height:20px}
+.adm-imp .row{margin-bottom:0!important}
+.adm-imp .adm-card-head{padding:.6rem 1rem}
+.adm-imp .adm-card-body{padding:.85rem 1rem;gap:.6rem!important}
+.adm-imp .adm-card-body p{line-height:1.4}
+.adm-imp .adm-card-body .mb-2{margin-bottom:.3rem!important}
+.adm-imp .adm-cols{gap:.3rem}
+.adm-imp .adm-cols li{padding:.1rem .5rem}
+.adm-imp .adm-drop{padding:1rem;min-height:9rem}
+@media (min-width:992px){
+  /* Vùng thả tệp giãn theo chiều cao thẻ bên cạnh, không để trống đáy. */
+  .adm-imp form .adm-card-body{height:100%;box-sizing:border-box;grid-template-rows:1fr auto}
+  .adm-imp form:has([name="_token"]) .adm-drop{height:100%;box-sizing:border-box}
+}
+@media (min-width:992px) and (max-height:620px){
+  .adm-imp .ds-banner p{display:none}
+}
+.adm-imp .ds-alert+.adm-card,.adm-imp .row+.adm-card{margin-top:.75rem}
+
+/* Bước 2: chỉ còn kết quả và bảng. */
+.imp-sum .adm-card-body{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem!important}
+.imp-sum .adm-card-body>*{margin:0!important}
+.imp-sum .adm-card-body>p{flex:1 1 18rem}
+.imp-rows .adm-table th,.imp-rows .adm-table td{padding:.55rem .6rem}
+@media (min-width:768px){
+  .imp-rows .adm-tablewrap{overflow-y:hidden}
+  .imp-rows .adm-tablewrap.is-long{max-height:max(14rem,calc(100dvh - 22rem));overflow-y:auto}
+  .imp-rows thead th{position:sticky;top:0;z-index:1;background:var(--chip)}
+}
+
+.imp-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding:.75rem 1rem;border-top:1px solid var(--line)}
+.imp-actions form{margin:0 0 0 auto}
+@media (max-width:575.98px){
+  .imp-actions{flex-direction:column-reverse;align-items:stretch}
+  .imp-actions form{margin:0}
+  .imp-actions .ds-btn{width:100%;justify-content:center}
+}
