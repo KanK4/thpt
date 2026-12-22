@@ -25,15 +25,42 @@ main:has(.adm-imp){padding-top:12px;padding-bottom:12px}
 }
 .adm-imp .ds-alert+.adm-card,.adm-imp .row+.adm-card{margin-top:.75rem}
 
-/* Bước 2: chỉ còn kết quả và bảng. */
-.imp-sum .adm-card-body{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem!important}
-.imp-sum .adm-card-body>*{margin:0!important}
-.imp-sum .adm-card-body>p{flex:1 1 18rem}
-.imp-rows .adm-table th,.imp-rows .adm-table td{padding:.55rem .6rem}
-@media (min-width:768px){
-  .imp-rows .adm-tablewrap{overflow-y:hidden}
-  .imp-rows .adm-tablewrap.is-long{max-height:max(14rem,calc(100dvh - 22rem));overflow-y:auto}
-  .imp-rows thead th{position:sticky;top:0;z-index:1;background:var(--chip)}
+/* Bước 2 và 3: thẻ theo từng học sinh, không cần cuộn ngang trên điện thoại, iPad. */
+.imp-verdict{display:grid;gap:.6rem;padding:1rem 1.25rem;border-left:5px solid var(--red)}
+.imp-verdict.is-ok{border-left-color:var(--ok)}
+.imp-verdict h2{margin:0;font-size:1.15rem;font-weight:700}
+.imp-verdict p{margin:0}
+.imp-meter{height:8px;border-radius:99px;overflow:hidden;background:var(--red-bg)}
+.imp-meter i{display:block;height:100%;background:var(--ok);transform-origin:left;animation:imp-fill .7s ease-out}
+@keyframes imp-fill{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.imp-meter i{animation:none}}
+.imp-list,.imp-acc{list-style:none;margin:0;padding:0}
+.imp-item{padding:.85rem 1.25rem;border-bottom:1px solid var(--line)}
+.imp-item:last-child{border-bottom:0}
+.imp-item[hidden]{display:none}
+.imp-list .imp-item{border-left:4px solid var(--ok)}
+.imp-list .imp-item.is-bad{border-left-color:var(--red)}
+.imp-who{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;min-width:0}
+.imp-line{font-size:.8rem;font-weight:700;color:var(--muted);padding:.1rem .5rem;border-radius:8px;background:var(--chip)}
+.imp-list .imp-who .ds-badge{margin-left:auto}
+.imp-meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:.5rem 1rem;margin:.6rem 0 0}
+.imp-meta dt,.imp-login dt{font-size:.78rem;font-weight:600;color:var(--muted)}
+.imp-meta dd,.imp-login dd{margin:0;overflow-wrap:anywhere}
+.imp-list .adm-errs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.2rem 2rem;margin-top:.7rem;padding:.55rem .75rem .55rem 1.75rem;border-radius:10px;background:var(--red-bg)}
+.imp-none{display:none;margin:0;padding:1.5rem;text-align:center}
+.imp-list:not(:has(>li:not([hidden])))+.imp-none{display:block}
+.imp-acc .imp-item{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.2fr));gap:.75rem 1rem;align-items:center}
+.imp-acc .imp-who{flex-direction:column;align-items:flex-start}
+.imp-login{display:grid;gap:.3rem;margin:0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:12px}
+.imp-login .adm-pw{display:flex;justify-content:space-between}
+.imp-login code{font-size:1rem}
+.imp-login .adm-copy{width:40px;height:40px;flex:none}
+@media (max-width:991.98px){.imp-acc .imp-item{grid-template-columns:repeat(2,minmax(0,1fr))}.imp-acc .imp-who{grid-column:1/-1}}
+@media (max-width:575.98px){
+  .imp-acc .imp-item{grid-template-columns:minmax(0,1fr)}
+  .imp-item{padding:.75rem}
+  .imp-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adm-imp .adm-banner-actions,.adm-imp .adm-banner-actions .ds-btn{width:100%;justify-content:center}
 }
 
 .imp-actions{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding:.75rem 1rem;border-top:1px solid var(--line)}

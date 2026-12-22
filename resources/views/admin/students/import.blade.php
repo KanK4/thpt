@@ -55,35 +55,23 @@
       <h2>Tài khoản vừa tạo <span class="ds-badge">{{ count($result) }} học sinh</span></h2>
       <button type="button" class="ds-btn ds-btn--soft ds-btn--sm" data-pw-toggle aria-pressed="false" hidden>Ẩn mật khẩu</button>
     </div>
-    <div class="adm-tablewrap">
-      <table class="adm-table adm-table--cards">
-        <caption class="visually-hidden">Tài khoản vừa tạo</caption>
-        <thead>
-          <tr>
-            <th scope="col">Mã</th>
-            <th scope="col">Họ tên</th>
-            <th scope="col">Lớp</th>
-            <th scope="col">Tài khoản học sinh</th>
-            <th scope="col">Mật khẩu học sinh</th>
-            <th scope="col">Tài khoản phụ huynh</th>
-            <th scope="col">Mật khẩu phụ huynh</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach ($result as $item)
-            <tr>
-              <td data-label="Mã">{{ $item['student_code'] }}</td>
-              <td data-label="Họ tên"><strong>{{ $item['full_name'] }}</strong></td>
-              <td data-label="Lớp">{{ $item['class_name'] }}</td>
-              <td data-label="Tài khoản học sinh">{{ $item['student_username'] }}</td>
-              <td data-label="Mật khẩu học sinh"><span class="adm-pw"><code>{{ $item['student_password'] }}</code><button type="button" class="adm-copy" data-copy="{{ $item['student_password'] }}" aria-label="Sao chép mật khẩu của {{ $item['full_name'] }}">⧉</button></span></td>
-              <td data-label="Tài khoản phụ huynh">{{ $item['parent_username'] }}</td>
-              <td data-label="Mật khẩu phụ huynh"><span class="adm-pw"><code>{{ $item['parent_password'] }}</code><button type="button" class="adm-copy" data-copy="{{ $item['parent_password'] }}" aria-label="Sao chép mật khẩu phụ huynh của {{ $item['full_name'] }}">⧉</button></span></td>
-            </tr>
+    <ul class="imp-acc">
+      @foreach ($result as $item)
+        <li class="imp-item">
+          <div class="imp-who">
+            <strong>{{ $item['full_name'] }}</strong>
+            <span class="adm-muted">{{ $item['student_code'] }}, lớp {{ $item['class_name'] }}</span>
+          </div>
+          @foreach (['student' => 'Học sinh', 'parent' => 'Phụ huynh'] as $key => $role)
+            <dl class="imp-login">
+              <dt>{{ $role }}</dt>
+              <dd>{{ $item[$key.'_username'] }}</dd>
+              <dd><span class="adm-pw"><code>{{ $item[$key.'_password'] }}</code><button type="button" class="adm-copy" data-copy="{{ $item[$key.'_password'] }}" aria-label="Sao chép mật khẩu {{ mb_strtolower($role) }} của {{ $item['full_name'] }}">⧉</button></span></dd>
+            </dl>
           @endforeach
-        </tbody>
-      </table>
-    </div>
+        </li>
+      @endforeach
+    </ul>
   </section>
 @else
   @unless ($report ?? null)
@@ -145,20 +133,22 @@
 
   @if ($report ?? null)
     <section class="adm-card mb-3 imp-sum">
-      <div class="adm-card-head"><h2>Kết quả kiểm tra</h2></div>
-      <div class="adm-card-body">
-        <div class="d-flex flex-wrap gap-2 mb-3">
-          <span class="ds-badge">Tổng số dòng: {{ $report->total() }}</span>
-          <span class="ds-badge ds-badge--ok">Hợp lệ: {{ $report->validCount() }}</span>
-          <span class="ds-badge {{ $report->invalidCount() > 0 ? 'ds-badge--bad' : '' }}">Có lỗi: {{ $report->invalidCount() }}</span>
-        </div>
+      @php $total = $report->total(); $pct = $total ? round($report->validCount() * 100 / $total) : 0; @endphp
+      <div class="imp-verdict {{ $report->isValid() ? 'is-ok' : 'is-bad' }}">
+        <h2>Kết quả kiểm tra</h2>
         @if ($report->isValid())
-          <p>Tệp hợp lệ. Bấm xác nhận để ghi {{ $report->total() }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
-        @elseif ($report->total() === 0)
+          <p>Tệp hợp lệ. Bấm xác nhận để ghi {{ $total }} học sinh vào hệ thống (tất cả hoặc không gì cả).</p>
+        @elseif ($total === 0)
           <p>Tệp không có dòng dữ liệu nào.</p>
         @else
           <p>Hãy sửa các dòng lỗi trong tệp rồi tải lên lại.</p>
         @endif
+        <div class="imp-meter" aria-hidden="true"><i style="width:{{ $pct }}%"></i></div>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="ds-badge">Tổng số dòng: {{ $total }}</span>
+          <span class="ds-badge ds-badge--ok">Hợp lệ: {{ $report->validCount() }}</span>
+          <span class="ds-badge {{ $report->invalidCount() > 0 ? 'ds-badge--bad' : '' }}">Có lỗi: {{ $report->invalidCount() }}</span>
+        </div>
       </div>
       <div class="imp-actions">
         <a class="ds-btn ds-btn--outline" href="{{ url('quan-tri/hoc-sinh/nhap-danh-sach') }}">← Quay lại</a>
@@ -184,54 +174,39 @@
           </div>
         @endif
       </div>
-      <div class="adm-tablewrap {{ $report->total() > 8 ? 'is-long' : '' }}" id="import-rows">
-        <table class="adm-table adm-table--cards">
-          <caption class="visually-hidden">Từng dòng của tệp vừa tải lên</caption>
-          <thead>
-            <tr>
-              <th scope="col">Dòng</th>
-              <th scope="col">Mã</th>
-              <th scope="col">Họ tên</th>
-              <th scope="col">Ngày sinh</th>
-              <th scope="col">Giới tính</th>
-              <th scope="col">Điện thoại</th>
-              <th scope="col">Lớp</th>
-              <th scope="col">Phụ huynh</th>
-              <th scope="col">SĐT phụ huynh</th>
-              <th scope="col">Địa chỉ</th>
-              <th scope="col">Trạng thái</th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach ($report->rows as $row)
-              @php $rowErrors = $report->errorsFor($row->line); @endphp
-              <tr data-state="{{ $rowErrors === [] ? 'ok' : 'bad' }}" @class(['is-bad' => $rowErrors !== []])>
-                <td data-label="Dòng">{{ $row->line }}</td>
-                <td data-label="Mã">{{ $row->studentCode }}</td>
-                <td data-label="Họ tên">{{ $row->fullName }}</td>
-                <td data-label="Ngày sinh">{{ $row->dateOfBirth ? \Illuminate\Support\Carbon::parse($row->dateOfBirth)->format('d/m/Y') : '' }}</td>
-                <td data-label="Giới tính">{{ $row->gender }}</td>
-                <td data-label="Điện thoại">{{ $row->phone }}</td>
-                <td data-label="Lớp">{{ $row->className }}</td>
-                <td data-label="Phụ huynh">{{ $row->parentName }}</td>
-                <td data-label="SĐT phụ huynh">{{ $row->parentPhone }}</td>
-                <td data-label="Địa chỉ">{{ $row->address }}</td>
-                <td data-label="Trạng thái">
-                  @if ($rowErrors === [])
-                    <span class="ds-badge ds-badge--ok">Hợp lệ</span>
-                  @else
-                    <span class="ds-badge ds-badge--bad"><svg class="i" aria-hidden="true"><use href="#warn"/></svg><strong>Lỗi:</strong></span>
-                    <ul class="adm-errs">
-                      @foreach ($rowErrors as $message)
-                        <li>{{ $message }}</li>
-                      @endforeach
-                    </ul>
+      <div id="import-rows">
+        <ol class="imp-list">
+          @foreach ($report->rows as $row)
+            @php $rowErrors = $report->errorsFor($row->line); @endphp
+            <li data-state="{{ $rowErrors === [] ? 'ok' : 'bad' }}" @class(['imp-item', 'is-bad' => $rowErrors !== []])>
+              <div class="imp-who">
+                <span class="imp-line">Dòng {{ $row->line }}</span>
+                <strong>{{ $row->fullName ?: '(chưa có tên)' }}</strong>
+                <span class="adm-muted">{{ $row->studentCode }}@if ($row->className), lớp {{ $row->className }}@endif</span>
+                <span class="ds-badge {{ $rowErrors === [] ? 'ds-badge--ok' : 'ds-badge--bad' }}">{{ $rowErrors === [] ? 'Hợp lệ' : count($rowErrors).' lỗi' }}</span>
+              </div>
+              <dl class="imp-meta">
+                @foreach ([
+                  'Ngày sinh' => $row->dateOfBirth ? \Illuminate\Support\Carbon::parse($row->dateOfBirth)->format('d/m/Y') : '',
+                  'Giới tính' => $row->gender, 'Điện thoại' => $row->phone, 'Phụ huynh' => $row->parentName,
+                  'SĐT phụ huynh' => $row->parentPhone, 'Địa chỉ' => $row->address,
+                ] as $label => $value)
+                  @if (filled($value))
+                    <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
                   @endif
-                </td>
-              </tr>
-            @endforeach
-          </tbody>
-        </table>
+                @endforeach
+              </dl>
+              @if ($rowErrors !== [])
+                <ul class="adm-errs">
+                  @foreach ($rowErrors as $message)
+                    <li>{{ $message }}</li>
+                  @endforeach
+                </ul>
+              @endif
+            </li>
+          @endforeach
+        </ol>
+        <p class="imp-none adm-muted">Không có dòng nào thuộc nhóm này.</p>
       </div>
     </section>
   @endif

@@ -13,3 +13,8 @@
 - Trang danh sách: thêm khối nhập Excel/CSV; khối thêm tay thu gọn; bỏ ô sửa trong bảng, chuyển sang trang riêng admin/teachers/edit.
 - Cơ sở dữ liệu: bảng teachers thêm date_of_birth, gender, address (cần php artisan migrate).
 - File mới: TeacherImportController, teachers/edit.blade.php, migration 2026_12_22_000002.
+
+## Nhập học sinh: bước 2, bước 3 (sửa cấu trúc)
+- admin/students/import: bảng "Từng dòng của tệp" đổi thành danh sách thẻ, lỗi nằm dưới từng học sinh.
+- Bảng "Tài khoản vừa tạo" đổi thành thẻ: học sinh và 2 ô tài khoản (học sinh, phụ huynh).
+- Thẻ "Kết quả kiểm tra": thêm thanh tỉ lệ dòng hợp lệ.
