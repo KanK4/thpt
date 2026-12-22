@@ -14,6 +14,8 @@
             ['admin.students.import.create', 'admin.students.import.*', 'Nhập học sinh', 'a-upload'],
             ['admin.timetable.classes.index', 'admin.timetable.classes.*', 'Thời khóa biểu lớp', 'a-sem'],
             ['admin.timetable.teachers.index', 'admin.timetable.teachers.*', 'Thời khóa biểu giáo viên', 'a-clock'],
+            ['admin.changes.index', 'admin.changes.*', 'Nghỉ, dạy thay, đổi phòng', 'a-clock'],
+            ['admin.promotion.index', 'admin.promotion.*', 'Lên lớp', 'a-upload'],
         ],
         'Danh mục' => [
             ['admin.catalog.index', 'admin.catalog.*', 'Môn học, tiết, phòng', 'a-grid'],

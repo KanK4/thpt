@@ -3,6 +3,7 @@
 @section('title', 'Sửa học sinh')
 
 @section('content')
+@include('admin.partials.credentials')
 @php $isActive = $student->status === \App\Enums\StudentStatus::Active; @endphp
 
 <div class="ds-banner adm-banner mb-3">
@@ -99,4 +100,7 @@
     </section>
   </div>
 </div>
+<form method="POST" action="{{ route('admin.students.manage.reset', $student) }}" class="mt-3">
+  @csrf <button class="ds-btn ds-btn--outline">Cấp lại mật khẩu học sinh</button>
+</form>
 @endsection

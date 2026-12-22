@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use App\Enums\ActivityAction;
+use App\Models\ActivityLog;
+use App\Models\Room;
+use App\Models\Semester;
+use App\Models\Teacher;
+use App\Models\TimetableChange;
+use App\Models\TimetableEntry;
+use App\Models\SchoolClass;
+use Illuminate\Support\Carbon;
+
+class TimetableChangeController extends Controller
+{
+    public function index(Request $request)
+    {
+        $school = $request->user()->school_id;
+        $date = Carbon::parse($request->validate(['ngay' => 'nullable|date'])['ngay'] ?? today());
+        $classId = (int) $request->query('lop');
+
+        return view('admin.timetable-changes', [
+            'date' => $date, 'classId' => $classId,
+            'classes' => SchoolClass::query()->where('school_id', $school)->whereHas('academicYear', fn ($q) => $q->where('is_current', true))->orderBy('name')->get(),
+            'entries' => $this->entries($school, $date)->where('class_id', $classId)->with(['period', 'subject', 'teacher'])->get()->sortBy('period.number'),
+            'teachers' => Teacher::query()->where('school_id', $school)->orderBy('full_name')->get(),
+            'rooms' => Room::query()->where('school_id', $school)->orderBy('name')->get(),
+            'changes' => TimetableChange::query()->where('school_id', $school)->whereDate('change_date', '>=', today())
+                ->with(['entry.schoolClass', 'entry.period', 'entry.subject', 'newTeacher', 'newRoom'])->orderBy('change_date')->get(),
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $school = $request->user()->school_id;
+        $data = $request->validate([
+            'date' => 'required|date|after_or_equal:today', 'entry' => 'required|integer',
+            'type' => 'required|in:cancelled,substitute,room_changed',
+            'teacher' => 'nullable|required_if:type,substitute|integer',
+            'room' => 'nullable|required_if:type,room_changed|integer', 'note' => 'nullable|string|max:255',
+        ], ['required' => 'Hãy điền đủ thông tin.', 'required_if' => 'Hãy chọn giáo viên hoặc phòng mới.', 'after_or_equal' => 'Không sửa lịch của ngày đã qua.']);
+        $date = Carbon::parse($data['date']);
+        $entry = $this->entries($school, $date)->findOrFail($data['entry']);
+        $teacher = $data['type'] === 'substitute' ? Teacher::query()->where('school_id', $school)->findOrFail($data['teacher'])->id : null;
+        $room = $data['type'] === 'room_changed' ? Room::query()->where('school_id', $school)->findOrFail($data['room'])->id : null;
+
+        // Kiểm tra trùng: giáo viên hoặc phòng đã bận ở cùng tiết trong ngày đó
+        $same = $this->entries($school, $date)->where('period_id', $entry->period_id)->whereKeyNot($entry->id)->with(['changes' => fn ($q) => $q->whereDate('change_date', $date)])->get();
+        foreach ($same as $other) {
+            $change = $other->getRelation('changes')->first();
+            if ($change?->type->value === 'cancelled') {
+                continue;
+            }
+            if ($teacher && ($change?->new_teacher_id ?? $other->teacher_id) === $teacher) {
+                throw ValidationException::withMessages(['teacher' => 'Giáo viên này đang dạy lớp khác ở tiết đó.']);
+            }
+            if ($room && ($change?->new_room_id ?? $other->room_id) === $room) {
+                throw ValidationException::withMessages(['room' => 'Phòng này đã có lớp ở tiết đó.']);
+            }
+        }
+
+        $item = TimetableChange::query()->where('timetable_entry_id', $entry->id)->whereDate('change_date', $date)->first() ?? new TimetableChange;
+        $item->fill(['school_id' => $school, 'timetable_entry_id' => $entry->id, 'change_date' => $date->toDateString(),
+            'type' => $data['type'], 'new_teacher_id' => $teacher, 'new_room_id' => $room,
+            'note' => $data['note'] ?? null, 'created_by' => $request->user()->id])->save();
+        $this->log($request, ActivityAction::TimetableSlotSet, 'timetable_change', $item->id, ['date' => $data['date'], 'type' => $data['type']]);
+
+        return redirect()->route('admin.changes.index', ['ngay' => $data['date'], 'lop' => $entry->class_id])->with('status', 'Đã lưu thay đổi lịch.');
+    }
+
+    public function destroy(Request $request, int $change)
+    {
+        $item = TimetableChange::query()->where('school_id', $request->user()->school_id)->findOrFail($change);
+        $item->delete();
+        $this->log($request, ActivityAction::TimetableSlotCleared, 'timetable_change', $change, []);
+
+        return back()->with('status', 'Đã hủy thay đổi.');
+    }
+
+    private function entries(int $school, Carbon $date)
+    {
+        $semester = Semester::query()->where('school_id', $school)->whereDate('start_date', '<=', $date)->whereDate('end_date', '>=', $date)->first();
+
+        return TimetableEntry::query()->where('semester_id', $semester?->id ?? 0)->where('day_of_week', $date->dayOfWeekIso);
+    }
+
+    private function log(Request $r, ActivityAction $a, string $type, int $id, array $d): void
+    {
+        ActivityLog::query()->create(['school_id' => $r->user()->school_id, 'user_id' => $r->user()->id,
+            'action' => $a->value, 'subject_type' => $type, 'subject_id' => $id, 'ip_address' => $r->ip(), 'details' => $d]);
+    }
+}

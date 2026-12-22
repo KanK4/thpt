@@ -106,6 +106,18 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
         Route::post('/phong/{room}/xoa', 'destroyRoom')->middleware('throttle:30,1')->name('rooms.destroy')->whereNumber('room');
     });
 
+    // Cấp lại mật khẩu học sinh, lên lớp, thay đổi lịch theo ngày (Việc 14).
+    Route::post('hoc-sinh/{student}/dat-lai-mat-khau', \App\Http\Controllers\Admin\StudentPasswordController::class)->middleware('throttle:20,1')->name('admin.students.manage.reset')->whereNumber('student');
+    Route::controller(\App\Http\Controllers\Admin\PromotionController::class)->prefix('len-lop')->name('admin.promotion.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+    });
+    Route::controller(\App\Http\Controllers\Admin\TimetableChangeController::class)->prefix('thay-doi-lich')->name('admin.changes.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:60,1')->name('store');
+        Route::delete('/{change}', 'destroy')->middleware('throttle:60,1')->name('destroy')->whereNumber('change');
+    });
+
     // Nhật ký hoạt động (Việc 8).
     Route::get('nhat-ky', ActivityController::class)->name('admin.activity.index');
 
