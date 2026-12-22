@@ -2,6 +2,11 @@
 
 @section('title', 'Sửa học sinh')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-people.css') }}">
+<script src="{{ asset('js/admin-people.js') }}" defer></script>
+@endpush
+
 @section('content')
 @include('admin.partials.credentials')
 @php $isActive = $student->status === \App\Enums\StudentStatus::Active; @endphp
@@ -19,9 +24,9 @@
 
 <div class="row g-3">
   <div class="col-lg-7">
-    <section class="adm-card adm-reveal h-100">
+    <section class="adm-card adm-edit h-100">
       <div class="adm-card-head"><h2>Học sinh và phụ huynh</h2><span class="adm-muted small">Mã học sinh không đổi được.</span></div>
-      <form class="adm-card-body row g-3" method="POST" action="{{ route('admin.students.manage.update', $student) }}">
+      <form class="adm-card-body row g-3" data-dirty method="POST" action="{{ route('admin.students.manage.update', $student) }}">
         @csrf
         <div class="col-12">
           <label class="form-label" for="st-name">Họ tên</label>
@@ -51,7 +56,7 @@
             <input class="form-control @error($field) is-invalid @enderror" id="st-{{ $field }}" name="{{ $field }}" value="{{ old($field, $value) }}" maxlength="{{ $max }}" @disabled($field === 'parent_name' && ! $student->parentUser)>
           </div>
         @endforeach
-        <div class="col-12"><button class="ds-btn ds-btn--primary" type="submit">Lưu thay đổi</button></div>
+        <div class="col-12"><div class="adm-savebar"><span class="adm-dirty" role="status"></span><button class="ds-btn ds-btn--primary" type="submit">Lưu thay đổi</button></div></div>
       </form>
     </section>
   </div>
@@ -61,10 +66,19 @@
       <div class="adm-card-head"><h2>Tài khoản</h2></div>
       <div class="adm-card-body d-grid gap-3">
         @foreach (['Học sinh' => $student->user, 'Phụ huynh' => $student->parentUser] as $label => $account)
-          <div>
+          <div class="adm-acc">
+            <div>
             <strong>{{ $label }}: {{ $account?->username ?? 'chưa có' }}</strong>
             @if ($account)
               <div class="small text-secondary">{{ $account->is_active ? 'Hoạt động' : 'Đang khóa' }} · {{ $account->last_login_at ? 'đăng nhập gần nhất '.\Illuminate\Support\Carbon::parse($account->last_login_at)->format('H:i d/m/Y') : 'chưa đăng nhập' }}</div>
+            @endif
+            </div>
+            @if ($label === 'Phụ huynh' && $account)
+              <form method="POST" action="{{ route('admin.parents.toggle', $student) }}"
+                    data-confirm="{{ $account->is_active ? 'Tạm khóa' : 'Mở lại' }} tài khoản {{ $account->username }}?" data-confirm-title="Tài khoản phụ huynh" data-confirm-ok="Đồng ý">
+                @csrf
+                <button class="ds-btn ds-btn--sm {{ $account->is_active ? 'ds-btn--danger' : 'ds-btn--soft' }}" type="submit">{{ $account->is_active ? 'Tạm khóa' : 'Mở lại' }}</button>
+              </form>
             @endif
           </div>
         @endforeach

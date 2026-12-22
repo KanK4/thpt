@@ -73,6 +73,9 @@ final class AccountService
                     'teacher_code' => $code,
                     'full_name' => $name,
                     'phone' => ($row['phone'] ?? '') !== '' ? trim((string) $row['phone']) : null,
+                    'date_of_birth' => $row['date_of_birth'] ?? null,
+                    'gender' => $row['gender'] ?? null,
+                    'address' => $row['address'] ?? null,
                 ]);
 
                 $credentials[] = ['label' => 'Giáo viên', 'full_name' => $name, 'username' => $user->username, 'password' => $password];

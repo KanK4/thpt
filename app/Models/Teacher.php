@@ -11,7 +11,9 @@ class Teacher extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['school_id', 'user_id', 'teacher_code', 'full_name', 'phone'];
+    protected $fillable = ['school_id', 'user_id', 'teacher_code', 'full_name', 'phone', 'date_of_birth', 'gender', 'address'];
+
+    protected $casts = ['date_of_birth' => 'date'];
 
     public function school(): BelongsTo
     {

@@ -2,6 +2,11 @@
 
 @section('title', 'Học sinh')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-people.css') }}">
+<script src="{{ asset('js/admin-people.js') }}" defer></script>
+@endpush
+
 @section('content')
 <div class="ds-banner adm-banner mb-3">
   <div class="adm-banner-main">
@@ -34,13 +39,14 @@
   </div>
 </div>
 
-<section id="them" class="adm-card mb-3 adm-reveal">
-  <div class="adm-card-head"><h2>Thêm một học sinh</h2><span class="adm-muted small">Tự tạo tài khoản HS + mã và PH + mã.</span></div>
+<details id="them" class="adm-card adm-add mb-3" @if ($errors->any() || $classes->isEmpty()) open @endif>
+  <summary class="adm-card-head"><h2>Thêm một học sinh</h2><span class="adm-muted small">Tự tạo tài khoản HS + mã và PH + mã.</span></summary>
   @if ($classes->isEmpty())
     <p class="adm-card-body mb-0 text-secondary">Năm học hiện tại chưa có lớp nào. <a href="{{ route('admin.classes.index') }}">Tạo lớp trước</a>.</p>
   @else
     <form class="adm-card-body row g-3" method="POST" action="{{ route('admin.students.manage.store') }}">
       @csrf
+      <div class="col-12"><h3 class="adm-group">Học sinh</h3></div>
       <div class="col-sm-6 col-lg-3">
         <label class="form-label" for="st-code">Mã học sinh</label>
         <input class="form-control @error('student_code') is-invalid @enderror" id="st-code" name="student_code" value="{{ old('student_code') }}" maxlength="30" autocomplete="off" required>
@@ -75,6 +81,7 @@
         <label class="form-label" for="st-phone">Số điện thoại</label>
         <input class="form-control @error('phone') is-invalid @enderror" id="st-phone" name="phone" value="{{ old('phone') }}" maxlength="20" inputmode="tel" placeholder="Không bắt buộc" autocomplete="off">
       </div>
+      <div class="col-12 border-top pt-3"><h3 class="adm-group">Phụ huynh và liên hệ</h3></div>
       <div class="col-sm-6 col-lg-3">
         <label class="form-label" for="st-parent_name">Họ tên phụ huynh</label>
         <input class="form-control @error('parent_name') is-invalid @enderror" id="st-parent_name" name="parent_name" value="{{ old('parent_name') }}" maxlength="150" autocomplete="off">
@@ -92,7 +99,7 @@
       </div>
     </form>
   @endif
-</section>
+</details>
 
 <section class="adm-card adm-reveal">
   <div class="adm-card-head">
@@ -137,9 +144,9 @@
         </thead>
         <tbody>
           @foreach ($students as $student)
-            <tr>
+            <tr data-href="{{ route('admin.students.manage.edit', $student) }}">
               <td data-label="Mã">{{ $student->student_code }}</td>
-              <td data-label="Họ tên"><strong>{{ $student->full_name }}</strong></td>
+              <td data-label="Họ tên"><span><strong data-avatar>{{ $student->full_name }}</strong></span></td>
               <td data-label="Lớp">{{ $student->classStudents->first()?->schoolClass?->name ?? '—' }}</td>
               <td data-label="Ngày sinh">{{ $student->date_of_birth->format('d/m/Y') }}</td>
               <td data-label="Giới tính">{{ $student->gender ?: '—' }}</td>

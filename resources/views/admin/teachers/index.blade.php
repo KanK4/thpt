@@ -2,6 +2,11 @@
 
 @section('title', 'Giáo viên')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-people.css') }}">
+<script src="{{ asset('js/admin-people.js') }}" defer></script>
+@endpush
+
 @section('content')
 @php
     $oldRows = old('teachers');
@@ -37,8 +42,21 @@
   </div>
 </div>
 
-<section id="them" class="adm-card mb-3 adm-reveal">
-  <div class="adm-card-head"><h2>Thêm giáo viên</h2><span class="adm-muted small">Để trống dòng không dùng. Tối đa 100 dòng.</span></div>
+<details id="nhap" class="adm-card adm-add mb-3" @error('file') open @enderror>
+  <summary class="adm-card-head"><h2>Nhập từ Excel, CSV</h2><span class="adm-muted small">Tối đa 100 giáo viên mỗi tệp.</span></summary>
+  <form class="adm-card-body row g-3 align-items-center" method="POST" action="{{ route('admin.teachers.import') }}" enctype="multipart/form-data">
+    @csrf
+    <div class="col-md-6"><input class="form-control" type="file" name="file" accept=".xlsx,.csv" required aria-label="Tệp danh sách giáo viên"></div>
+    <div class="col-md-6 d-flex flex-wrap gap-2">
+      <button class="ds-btn ds-btn--primary" type="submit">Nhập danh sách</button>
+      <a class="ds-btn ds-btn--outline" href="{{ route('admin.teachers.template') }}">Tải mẫu Excel</a>
+    </div>
+    <p class="col-12 adm-muted small mb-0">Cột: Mã giáo viên, Họ tên, Ngày sinh (ngày/tháng/năm), Giới tính, Số điện thoại, Địa chỉ. Có một dòng sai thì không tạo dòng nào.</p>
+  </form>
+</details>
+
+<details id="them" class="adm-card adm-add mb-3" @if ($errors->has('teachers*') || is_array($oldRows)) open @endif>
+  <summary class="adm-card-head"><h2>Thêm giáo viên</h2><span class="adm-muted small">Để trống dòng không dùng. Tối đa 100 dòng.</span></summary>
   <form class="adm-card-body d-grid gap-3" method="POST" action="{{ route('admin.teachers.store') }}">
     @csrf
     <div class="adm-formrows" data-rows-host data-next="{{ $nextIndex }}">
@@ -69,7 +87,7 @@
       <button class="ds-btn ds-btn--primary" type="submit">Tạo tài khoản giáo viên</button>
     </div>
   </form>
-</section>
+</details>
 
 <section class="adm-card adm-reveal">
   <div class="adm-card-head">
@@ -95,9 +113,9 @@
         <tbody>
           @foreach ($teachers as $teacher)
             @php $user = $teacher->user; @endphp
-            <tr>
+            <tr data-href="{{ route('admin.teachers.edit', $teacher) }}">
               <td data-label="Mã">{{ $teacher->teacher_code }}</td>
-              <td data-label="Họ tên"><strong>{{ $teacher->full_name }}</strong></td>
+              <td data-label="Họ tên"><span><strong data-avatar>{{ $teacher->full_name }}</strong></span></td>
               <td data-label="Tên đăng nhập">{{ $user?->username ?? '—' }}</td>
               <td data-label="Điện thoại">{{ $teacher->phone ?: '—' }}</td>
               <td data-label="Phân công">{{ $teacher->teaching_assignments_count }} lớp-môn</td>
@@ -111,33 +129,7 @@
                 @endif
               </td>
               <td data-label="Đăng nhập gần nhất">{{ $user?->last_login_at?->format('H:i d/m/Y') ?? 'Chưa đăng nhập' }}</td>
-              <td data-label="Thao tác">
-                <details class="mb-2">
-                  <summary class="ds-btn ds-btn--soft ds-btn--sm">Sửa</summary>
-                  <form method="POST" action="{{ route('admin.teachers.update', $teacher) }}" class="d-grid gap-2 mt-2">
-                    @csrf
-                    <input class="form-control form-control-sm" name="full_name" value="{{ $teacher->full_name }}" maxlength="150" required aria-label="Họ tên">
-                    <input class="form-control form-control-sm" name="phone" value="{{ $teacher->phone }}" maxlength="20" inputmode="tel" placeholder="Điện thoại" aria-label="Điện thoại">
-                    <button class="ds-btn ds-btn--primary ds-btn--sm" type="submit">Lưu</button>
-                  </form>
-                </details>
-                @if ($user !== null)
-                  <div class="adm-rowact">
-                    <form method="POST" action="{{ route('admin.teachers.reset', $teacher) }}"
-                          data-confirm="Cấp mật khẩu mới cho {{ $teacher->full_name }}? Mật khẩu cũ mất hiệu lực và tài khoản bị đăng xuất khỏi mọi thiết bị."
-                          data-confirm-title="Cấp lại mật khẩu" data-confirm-ok="Cấp lại">
-                      @csrf
-                      <button class="ds-btn ds-btn--outline ds-btn--sm" type="submit" aria-label="Cấp lại mật khẩu cho {{ $teacher->full_name }}">Cấp lại mật khẩu</button>
-                    </form>
-                    <form method="POST" action="{{ route('admin.teachers.toggle', $teacher) }}"
-                          data-confirm="{{ $user->is_active ? 'Tạm khóa tài khoản của '.$teacher->full_name.'? Giáo viên sẽ không đăng nhập được cho tới khi mở lại.' : 'Mở lại tài khoản của '.$teacher->full_name.'?' }}"
-                          data-confirm-title="{{ $user->is_active ? 'Tạm khóa tài khoản' : 'Mở lại tài khoản' }}" data-confirm-ok="{{ $user->is_active ? 'Tạm khóa' : 'Mở lại' }}" @if ($user->is_active) data-confirm-danger="1" @endif>
-                      @csrf
-                      <button class="ds-btn {{ $user->is_active ? 'ds-btn--danger' : 'ds-btn--soft' }} ds-btn--sm" type="submit" aria-label="{{ $user->is_active ? 'Tạm khóa' : 'Mở lại' }} tài khoản {{ $teacher->full_name }}">{{ $user->is_active ? 'Tạm khóa' : 'Mở lại' }}</button>
-                    </form>
-                  </div>
-                @endif
-              </td>
+              <td data-label="Thao tác"><a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('admin.teachers.edit', $teacher) }}" aria-label="Xem và sửa {{ $teacher->full_name }}">Xem và sửa</a></td>
             </tr>
           @endforeach
         </tbody>

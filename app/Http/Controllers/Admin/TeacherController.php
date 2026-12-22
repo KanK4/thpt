@@ -44,6 +44,13 @@ final class TeacherController extends Controller
         ]);
     }
 
+    public function edit(Request $request, Teacher $teacher): View
+    {
+        abort_unless($teacher->school_id === $request->user()->school_id, 404);
+
+        return view('admin.teachers.edit', ['teacher' => $teacher->load('user')->loadCount('teachingAssignments')]);
+    }
+
     public function store(StoreTeachersRequest $request): RedirectResponse
     {
         $credentials = $this->accounts->createTeachers($request->user(), $request->user()->school, $request->validated('teachers'));
@@ -69,6 +76,9 @@ final class TeacherController extends Controller
         $data = $request->validate([
             'full_name' => ['required', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:20'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'gender' => ['nullable', 'in:Nam,Nữ'],
+            'address' => ['nullable', 'string', 'max:255'],
         ], ['full_name.required' => 'Hãy nhập họ tên.']);
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($request, $teacher, $data) {

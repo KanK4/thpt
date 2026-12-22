@@ -1,0 +1,39 @@
+/* Học sinh + Phụ huynh: banner gọn, khối thêm thu gọn, bảng, thanh lưu */
+.ds-banner.adm-banner{padding:1.25rem 1.5rem}
+.adm-banner h1{font-size:clamp(1.35rem,2.6vw,1.9rem);margin-bottom:.15rem;overflow-wrap:anywhere}
+.adm-banner p{margin:0;max-width:62ch}
+.adm-page .form-control,.adm-page .form-select{background-color:var(--surface);border-radius:12px;min-height:44px}
+.adm-page .form-control:disabled{background-color:var(--chip)}
+
+details.adm-add>summary{cursor:pointer;list-style:none;min-height:60px}
+details.adm-add>summary::-webkit-details-marker{display:none}
+details.adm-add>summary h2::before{content:"+";display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--primary);color:var(--on-primary);transition:transform .25s}
+details.adm-add[open]>summary h2::before{transform:rotate(45deg)}
+details.adm-add:not([open])>summary{border-bottom:0}
+details.adm-add[open]>.adm-card-body{animation:adm-open .25s ease}
+@keyframes adm-open{from{opacity:0;transform:translateY(-6px)}}
+.adm-group{margin:0;font-size:.95rem;font-weight:700}
+
+.adm-table td{vertical-align:middle}
+.adm-table tr[data-href]{cursor:pointer}
+.adm-table tbody tr:hover{background:var(--chip)}
+.adm-av{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:.65rem;border-radius:50%;background:var(--chip);border:1px solid var(--line);color:var(--primary);font-size:.85rem;font-weight:700;vertical-align:middle}
+
+.adm-acc{display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.75rem .9rem;border:1px solid var(--line);border-radius:14px}
+.adm-savebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:flex-end;gap:.75rem;margin:0 -.5rem -.5rem;padding:.75rem .5rem calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line)}
+.adm-dirty{margin-right:auto;font-size:.86rem;color:var(--muted)}
+/* overflow:hidden của thẻ làm sticky không chạy */
+.adm-card.adm-edit{overflow:visible}
+
+@media(max-width:991.98px){.adm-table th,.adm-table td{padding:.6rem .5rem}}
+@media(max-width:767.98px){
+  .ds-banner.adm-banner{padding:1rem}
+  .adm-banner p{font-size:.9rem}
+  .adm-banner-actions{width:100%}
+  .adm-banner-actions>*{flex:1}
+  .adm-stats{gap:.5rem}
+  .adm-stat{flex-direction:column;text-align:center;gap:.35rem;padding:.7rem .4rem}
+  .adm-table--cards tr{margin:.6rem;width:auto!important;border:1px solid var(--line);border-radius:14px}
+  .adm-av{width:28px;height:28px;margin-right:.45rem}
+  .adm-savebar .ds-btn{flex:1}
+}

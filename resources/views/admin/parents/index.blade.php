@@ -2,6 +2,11 @@
 
 @section('title', 'Phụ huynh')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-people.css') }}">
+<script src="{{ asset('js/admin-people.js') }}" defer></script>
+@endpush
+
 @section('content')
 <div class="ds-banner adm-banner mb-3">
   <div class="adm-banner-main">
@@ -30,8 +35,8 @@
   </div>
 </div>
 
-<section id="them" class="adm-card mb-3 adm-reveal">
-  <div class="adm-card-head"><h2>Tạo tài khoản phụ huynh</h2><span class="adm-muted small">Chỉ tạo được cho học sinh chưa có phụ huynh.</span></div>
+<details id="them" class="adm-card adm-add mb-3" @if ($missing > 0 || $errors->any() || $prefill) open @endif>
+  <summary class="adm-card-head"><h2>Tạo tài khoản phụ huynh</h2><span class="adm-muted small">Chỉ tạo được cho học sinh chưa có phụ huynh.</span></summary>
   <form class="adm-card-body" method="POST" action="{{ route('admin.parents.store') }}">
     @csrf
     <div class="row g-3 align-items-end">
@@ -46,7 +51,7 @@
       <div class="col-md-3 d-grid"><button class="ds-btn ds-btn--primary" type="submit">Tạo tài khoản</button></div>
     </div>
   </form>
-</section>
+</details>
 
 <section class="adm-card adm-reveal">
   <div class="adm-card-head">
@@ -75,7 +80,7 @@
             @php $parent = $student->parentUser; @endphp
             <tr>
               <td data-label="Mã HS">{{ $student->student_code }}</td>
-              <td data-label="Học sinh"><strong>{{ $student->full_name }}</strong></td>
+              <td data-label="Học sinh"><span><strong data-avatar>{{ $student->full_name }}</strong></span></td>
               <td data-label="Tài khoản phụ huynh">{{ $parent?->username ?? '—' }}</td>
               <td data-label="Trạng thái">
                 @if ($parent === null)

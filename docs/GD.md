@@ -10,6 +10,8 @@
 - sửa docs thì chỉ cần nói sửa phần nào rồi không cần nói chi tiết ra như đề xuất nào
 - nếu bạn thấy ok không cần phải sửa giao diện này thì bảo mình ok mình gửi ảnh giao diện khác
 
+- tất cả các file .md .txt đều ở bên docs cho dễ quản lý
+
 Các Lệnh sau khi có file
 php artisan serve 
 php artisan test 
