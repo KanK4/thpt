@@ -18,6 +18,7 @@ Thẻ 1 đến 10b XONG (đăng nhập, phân quyền, nhập và công bố đi
 ### GVCN: XONG toàn bộ phần riêng (A đến G, test ok). Chi tiết ở docs\GVCN.md.
 
 ### Việc kế tiếp
+- Phần học sinh: làm lần lượt theo docs\HOC_SINH.md (bắt đầu từ A1).
 - Phần CHUNG cho giáo viên (thống kê môn + lọc dưới 5,0, thông báo, xuất CSV, AI nhận xét môn): thiết kế đã chốt ở docs\GIAO_VIEN_CHUNG.md, bắt đầu từ bước H1. Chạy docs\tao-code-gv-chung.ps1 rồi gửi docs\GV_CHUNG_CODE.txt xong
 - Làm giao diện từng trang theo docs\GIAO_DIEN.txt (Thông báo, 3 trang giáo viên, 3 trang quản trị, chung). Hỏi người dùng trước, ghi đề xuất, được duyệt mới viết code.
 - Nghiệm thu tay Thẻ 11 (score-sheet.js, chế độ tối, ba vai trò ở máy tính và điện thoại).

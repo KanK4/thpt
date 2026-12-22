@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Enums\ActivityAction;
 use App\Enums\Role;
 use App\Enums\ScoreStatus;
+use App\Enums\StudentStatus;
 use App\Models\AcademicYear;
 use App\Models\ActivityLog;
 use App\Models\Score;
@@ -25,8 +26,10 @@ final class AdminOverviewService
     /** @return array<string, mixed> */
     public function build(int $schoolId): array
     {
-        $students = Student::query()->where('school_id', $schoolId)->count();
-        $missingParents = Student::query()->where('school_id', $schoolId)->whereNull('parent_user_id')->count();
+        // Học sinh đã nghỉ học không tính vào sĩ số và danh sách "chưa có phụ huynh".
+        $enrolled = Student::query()->where('school_id', $schoolId)->where('status', StudentStatus::Active->value);
+        $students = (clone $enrolled)->count();
+        $missingParents = (clone $enrolled)->whereNull('parent_user_id')->count();
         $teachers = Teacher::query()->where('school_id', $schoolId)->count();
 
         $year = AcademicYear::query()->where('school_id', $schoolId)->where('is_current', true)->first();

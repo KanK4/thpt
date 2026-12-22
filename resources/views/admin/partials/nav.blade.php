@@ -19,6 +19,7 @@
             ['admin.years.index', 'admin.years.*', 'Năm học và học kỳ', 'a-sem'],
         ],
         'Tài khoản' => [
+            ['admin.students.manage.index', 'admin.students.manage.*', 'Học sinh', 'a-users'],
             ['admin.teachers.index', 'admin.teachers.*', 'Giáo viên', 'cap'],
             ['admin.parents.index', 'admin.parents.*', 'Phụ huynh', 'a-users'],
         ],

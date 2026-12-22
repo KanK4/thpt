@@ -13,6 +13,10 @@ enum ActivityAction: string
     case AiEnabled = 'ai.enabled';
     case AiDisabled = 'ai.disabled';
     case StudentsImported = 'students.imported';
+    case StudentCreated = 'student.created';
+    case StudentUpdated = 'student.updated';
+    case StudentWithdrawn = 'student.withdrawn';
+    case StudentRestored = 'student.restored';
     case TeachersCreated = 'teachers.created';
     case ParentCreated = 'parent.created';
     case PasswordReset = 'user.password_reset';
@@ -44,6 +48,10 @@ enum ActivityAction: string
             self::AiEnabled => 'Bật Trợ lý AI',
             self::AiDisabled => 'Tắt Trợ lý AI',
             self::StudentsImported => 'Nhập danh sách học sinh',
+            self::StudentCreated => 'Thêm học sinh',
+            self::StudentUpdated => 'Sửa thông tin học sinh',
+            self::StudentWithdrawn => 'Cho học sinh nghỉ học',
+            self::StudentRestored => 'Cho học sinh đi học lại',
             self::TeachersCreated => 'Thêm giáo viên',
             self::ParentCreated => 'Thêm tài khoản phụ huynh',
             self::PasswordReset => 'Cấp lại mật khẩu',

@@ -77,6 +77,40 @@ final class StudentImportService
         });
     }
 
+    /**
+     * Thêm MỘT học sinh từ biểu mẫu (Việc 10): cùng cách kiểm tra và tạo tài khoản như nhập từ tệp.
+     * Lỗi trả về ở khóa "student_code" để hiện đúng thông báo, không ghi gì nếu có lỗi.
+     *
+     * @return array{student_code: string, full_name: string, class_name: string, student_username: string, student_password: string, parent_username: string, parent_password: string}
+     */
+    public function addOne(User $actor, School $school, StudentImportRow $row): array
+    {
+        return DB::transaction(function () use ($actor, $school, $row): array {
+            $school = School::query()->lockForUpdate()->findOrFail($school->id);
+
+            Gate::forUser($actor)->authorize('importStudents', $school);
+
+            $report = ($this->validator ?? new StudentImportValidator())->validate($school->id, [$row]);
+
+            if (! $report->isValid()) {
+                throw ValidationException::withMessages(['student_code' => $report->errorsFor($row->line)]);
+            }
+
+            $created = $this->createOne($school, $report, $row);
+
+            ActivityLog::query()->create([
+                'school_id' => $school->id,
+                'user_id' => $actor->id,
+                'action' => ActivityAction::StudentCreated->value,
+                'subject_type' => 'student',
+                'subject_id' => Student::query()->where('school_id', $school->id)->where('student_code', $row->studentCode)->value('id'),
+                'details' => ['username' => $created['student_username']],
+            ]);
+
+            return $created;
+        });
+    }
+
     /** @return array{student_code: string, full_name: string, class_name: string, student_username: string, student_password: string, parent_username: string, parent_password: string} */
     private function createOne(School $school, StudentImportReport $report, StudentImportRow $row): array
     {

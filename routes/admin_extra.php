@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ClassController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParentController;
+use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\TimetableClassController;
 use App\Http\Controllers\Admin\TimetableImportController;
 use App\Http\Controllers\Admin\TeacherController;
@@ -40,6 +41,17 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
         Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
         Route::post('/{student}/dat-lai-mat-khau', 'resetPassword')->middleware('throttle:20,1')->name('reset')->whereNumber('student');
         Route::post('/{student}/trang-thai', 'toggle')->middleware('throttle:30,1')->name('toggle')->whereNumber('student');
+    });
+
+    // Học sinh lẻ: danh sách, thêm một, sửa, cho nghỉ học / đi học lại, xuất CSV (Việc 10).
+    Route::prefix('hoc-sinh')->name('admin.students.manage.')->controller(StudentController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+        Route::get('/xuat', 'export')->middleware('throttle:20,1')->name('export');
+        Route::get('/{student}/sua', 'edit')->name('edit')->whereNumber('student');
+        Route::post('/{student}', 'update')->middleware('throttle:30,1')->name('update')->whereNumber('student');
+        Route::post('/{student}/nghi-hoc', 'withdraw')->middleware('throttle:30,1')->name('withdraw')->whereNumber('student');
+        Route::post('/{student}/hoc-lai', 'restore')->middleware('throttle:30,1')->name('restore')->whereNumber('student');
     });
 
     // Gửi thông báo: cả trường, theo vai trò hoặc theo lớp (Việc 4).
