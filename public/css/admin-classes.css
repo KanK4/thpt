@@ -1,0 +1,23 @@
+/* Trang Lớp và phân công. Nạp sau admin.css. */
+.cl-grades{display:grid;gap:.75rem}
+.cl-grade{display:grid;grid-template-columns:5rem 1fr;gap:.75rem;align-items:center}
+.cl-grade h2{font-size:1rem;margin:0;color:var(--muted)}
+.cl-chips{display:grid;gap:.6rem;grid-template-columns:repeat(4,minmax(0,1fr))}
+.cl-chips .adm-cls small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-tabs{display:flex;gap:.25rem;overflow-x:auto;margin-bottom:1rem;border-bottom:1px solid var(--line)}
+.cl-tabs[hidden],[data-panel][hidden],.cl-all[hidden]{display:none}
+.cl-tabs button{flex:none;min-height:48px;padding:0 1rem;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.cl-tabs button[aria-pressed="true"]{color:var(--primary);border-bottom-color:var(--primary)}
+.cl-all{display:flex;align-items:center;gap:.5rem;min-height:44px;margin-bottom:.5rem}
+.cl-subjects{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))}
+.cl-subject{display:flex;flex-direction:column;justify-content:space-between;gap:.35rem;padding:.75rem;border:1.5px solid var(--line);border-radius:14px;transition:border-color .2s,background .2s}
+.cl-subject.is-changed{border-color:var(--primary);background:var(--soft)}
+.cl-save{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:1rem;margin-top:1rem;padding:.75rem 0 calc(.75rem + env(safe-area-inset-bottom,0px));background:var(--surface)}
+.cl-save span{margin-right:auto;color:var(--muted)}
+[data-panel] .ds-btn{white-space:nowrap}
+/* sticky cần thẻ không cắt nội dung */
+[data-panel="day"]{overflow:visible}
+@media (max-width:767.98px){
+  .cl-grade{grid-template-columns:1fr;gap:.35rem}
+  .cl-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

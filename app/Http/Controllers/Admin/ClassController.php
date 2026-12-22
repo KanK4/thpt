@@ -38,6 +38,9 @@ final class ClassController extends Controller
             'class' => $class,
             'teachers' => Teacher::query()->where('school_id', $school->id)->orderBy('full_name')->get(),
             'subjects' => Subject::query()->where('school_id', $school->id)->orderBy('name')->get(),
+            // Môn của giáo viên suy ra từ các phân công đã có trong trường.
+            'taught' => TeachingAssignment::query()->where('school_id', $school->id)->get(['teacher_id', 'subject_id'])
+                ->groupBy('teacher_id')->map(fn ($rows) => $rows->pluck('subject_id')->unique()->all()),
             'assigned' => $class ? $class->teachingAssignments()->pluck('teacher_id', 'subject_id') : collect(),
             'students' => $class
                 ? $class->classStudents()->whereNull('left_at')->with('student:id,student_code,full_name')->get()->sortBy('student.student_code')

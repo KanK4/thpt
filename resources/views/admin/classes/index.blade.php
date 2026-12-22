@@ -2,6 +2,11 @@
 
 @section('title', 'Lớp và phân công')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-classes.css') }}">
+<script src="{{ asset('js/admin-classes.js') }}" defer></script>
+@endpush
+
 @section('content')
 <div class="ds-banner adm-banner mb-3">
   <div class="adm-banner-main">
@@ -18,13 +23,20 @@
 @endif
 
 @if ($year)
-  <nav class="adm-cls-list mb-3" aria-label="Danh sách lớp">
-    @foreach ($classes as $c)
-      <a class="adm-cls {{ $class?->id === $c->id ? 'is-active' : '' }}" href="{{ route('admin.classes.index', ['lop' => $c->id]) }}">
-        <b>{{ $c->name }}</b>
-        <small>{{ $c->size }} học sinh</small>
-        <small>{{ $c->homeroomTeacher?->full_name ?? 'Chưa có chủ nhiệm' }}</small>
-      </a>
+  <nav class="cl-grades mb-3" aria-label="Danh sách lớp">
+    @foreach ($classes->groupBy('grade_level') as $grade => $group)
+      <div class="cl-grade">
+        <h2>Khối {{ $grade }}</h2>
+        <div class="cl-chips">
+          @foreach ($group as $c)
+            <a class="adm-cls {{ $class?->id === $c->id ? 'is-active' : '' }}" @if ($class?->id === $c->id) aria-current="page" @endif href="{{ route('admin.classes.index', ['lop' => $c->id]) }}">
+              <b>{{ $c->name }}</b>
+              <small>{{ $c->size }} học sinh</small>
+              <small>{{ $c->homeroomTeacher?->full_name ?? 'Chưa có chủ nhiệm' }}</small>
+            </a>
+          @endforeach
+        </div>
+      </div>
     @endforeach
   </nav>
 
@@ -48,7 +60,12 @@
 @endif
 
 @if ($class)
-  <section class="adm-card mb-3">
+  <div class="cl-tabs" data-tabs hidden aria-label="Nội dung lớp {{ $class->name }}">
+    <button type="button" data-tab="day">Giáo viên dạy môn</button>
+    <button type="button" data-tab="lop">Chủ nhiệm, tên lớp</button>
+    <button type="button" data-tab="hs">Học sinh ({{ $students->count() }})</button>
+  </div>
+  <section class="adm-card mb-3" data-panel="lop">
     <div class="adm-card-head"><h2>Tên lớp</h2></div>
     <div class="adm-card-body d-flex flex-wrap gap-2">
       <form method="POST" action="{{ route('admin.classes.rename', $class->id) }}" class="d-flex gap-2">
@@ -62,7 +79,7 @@
       </form>
     </div>
   </section>
-  <section class="adm-card mb-3">
+  <section class="adm-card mb-3" data-panel="lop">
     <div class="adm-card-head"><h2>Chủ nhiệm lớp {{ $class->name }}</h2></div>
     <form method="POST" action="{{ route('admin.classes.homeroom', $class->id) }}" class="adm-card-body adm-tt-filter">
       @csrf
@@ -77,26 +94,41 @@
     </form>
   </section>
 
-  <section class="adm-card mb-3">
-    <div class="adm-card-head"><h2>Giáo viên dạy môn</h2></div>
-    <form method="POST" action="{{ route('admin.classes.assignments', $class->id) }}" class="adm-card-body">
+  <section class="adm-card mb-3" data-panel="day">
+    <div class="adm-card-head"><h2>Giáo viên dạy môn lớp {{ $class->name }}</h2></div>
+    <form method="POST" action="{{ route('admin.classes.assignments', $class->id) }}" class="adm-card-body" data-assign>
       @csrf
-      <div class="adm-cls-grid">
+      <label class="cl-all" data-all-wrap hidden><input type="checkbox" data-all-teachers> Hiện cả giáo viên môn khác</label>
+      <div class="cl-subjects">
         @foreach ($subjects as $s)
-          <div>
+          @php
+            $mine = $teachers->filter(fn ($t) => in_array($s->id, $taught->get($t->id, [])));
+            $fresh = $teachers->reject(fn ($t) => $taught->has($t->id));
+            $others = $teachers->diff($mine)->diff($fresh);
+          @endphp
+          <div class="cl-subject">
             <label class="ds-label" for="s{{ $s->id }}">{{ $s->name }}</label>
             <select class="form-select" id="s{{ $s->id }}" name="teachers[{{ $s->id }}]">
               <option value="">Chưa phân công</option>
-              @foreach ($teachers as $t) <option value="{{ $t->id }}" @selected($assigned->get($s->id) === $t->id)>{{ $t->full_name }}</option> @endforeach
+              @foreach (['Giáo viên môn này' => $mine, 'Chưa dạy môn nào' => $fresh, 'Giáo viên môn khác' => $others] as $label => $list)
+                @if ($list->isNotEmpty())
+                  <optgroup label="{{ $label }}" @if ($label === 'Giáo viên môn khác') data-other @endif>
+                    @foreach ($list as $t) <option value="{{ $t->id }}" @selected($assigned->get($s->id) === $t->id)>{{ $t->full_name }}</option> @endforeach
+                  </optgroup>
+                @endif
+              @endforeach
             </select>
           </div>
         @endforeach
       </div>
-      <button class="ds-btn ds-btn--primary mt-3" type="submit">Lưu phân công</button>
+      <div class="cl-save">
+        <span data-changed aria-live="polite"></span>
+        <button class="ds-btn ds-btn--primary" type="submit">Lưu phân công</button>
+      </div>
     </form>
   </section>
 
-  <section class="adm-card">
+  <section class="adm-card" data-panel="hs">
     <div class="adm-card-head"><h2>Học sinh ({{ $students->count() }})</h2></div>
     <form method="POST" action="{{ route('admin.classes.transfer', $class->id) }}" class="adm-card-body" data-transfer data-confirm="Chuyển các học sinh đã chọn sang lớp khác?" data-confirm-title="Chuyển lớp" data-confirm-ok="Chuyển">
       @csrf
