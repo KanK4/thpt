@@ -126,6 +126,35 @@ final class ClassController extends Controller
         return $this->back($class, 'Đã lưu phân công giảng dạy.');
     }
 
+    public function rename(Request $request, int $class): RedirectResponse
+    {
+        $class = $this->find($request, $class);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:20', Rule::unique('classes', 'name')->where('academic_year_id', $class->academic_year_id)->ignore($class->id)],
+        ], ['name.unique' => 'Năm học này đã có lớp trùng tên.']);
+        $old = $class->name;
+        $class->update($data);
+        $this->log($request, $class, ['renamed_from' => $old, 'to' => $class->name]);
+
+        return $this->back($class, 'Đã đổi tên lớp thành '.$class->name.'.');
+    }
+
+    /** Chỉ xóa lớp chưa có dữ liệu, vì CSDL sẽ xóa dây chuyền mọi thứ gắn với lớp. */
+    public function destroy(Request $request, int $class): RedirectResponse
+    {
+        $class = $this->find($request, $class);
+        $tables = ['class_students', 'teaching_assignments', 'timetable_entries', 'homeworks', 'attendance_days', 'attendances', 'period_attendance_sessions', 'period_attendances'];
+        foreach ($tables as $table) {
+            if (\Illuminate\Support\Facades\DB::table($table)->where('class_id', $class->id)->exists()) {
+                return back()->withErrors(['class' => 'Lớp đã có học sinh, phân công hoặc dữ liệu khác nên không xóa được.']);
+            }
+        }
+        $this->log($request, $class, ['deleted' => $class->name]);
+        $class->delete();
+
+        return redirect()->route('admin.classes.index')->with('status', 'Đã xóa lớp '.$class->name.'.');
+    }
+
     public function transfer(Request $request, int $class): RedirectResponse
     {
         $class = $this->find($request, $class);

@@ -33,6 +33,7 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
         Route::post('/{teacher}/dat-lai-mat-khau', 'resetPassword')->middleware('throttle:20,1')->name('reset')->whereNumber('teacher');
+        Route::post('/{teacher}/sua', 'update')->middleware('throttle:30,1')->name('update')->whereNumber('teacher');
         Route::post('/{teacher}/trang-thai', 'toggle')->middleware('throttle:30,1')->name('toggle')->whereNumber('teacher');
     });
 
@@ -86,6 +87,8 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
     Route::prefix('lop')->name('admin.classes.')->controller(ClassController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+        Route::post('/{class}/doi-ten', 'rename')->middleware('throttle:30,1')->name('rename')->whereNumber('class');
+        Route::delete('/{class}', 'destroy')->middleware('throttle:30,1')->name('destroy')->whereNumber('class');
         Route::post('/{class}/chu-nhiem', 'homeroom')->middleware('throttle:60,1')->name('homeroom')->whereNumber('class');
         Route::post('/{class}/phan-cong', 'assignments')->middleware('throttle:60,1')->name('assignments')->whereNumber('class');
         Route::post('/{class}/chuyen-lop', 'transfer')->middleware('throttle:30,1')->name('transfer')->whereNumber('class');

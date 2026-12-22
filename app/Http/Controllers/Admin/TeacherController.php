@@ -62,6 +62,28 @@ final class TeacherController extends Controller
             ->with('credentials', [$this->accounts->resetPassword($request->user(), $user)]);
     }
 
+    /** Sửa họ tên và số điện thoại; mã giáo viên giữ nguyên vì gắn với tên đăng nhập. */
+    public function update(Request $request, Teacher $teacher): RedirectResponse
+    {
+        abort_unless($teacher->school_id === $request->user()->school_id, 404);
+        $data = $request->validate([
+            'full_name' => ['required', 'string', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ], ['full_name.required' => 'Hãy nhập họ tên.']);
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($request, $teacher, $data) {
+            $teacher->update($data);
+            $teacher->user?->forceFill(['full_name' => $data['full_name']])->save();
+            \App\Models\ActivityLog::query()->create([
+                'school_id' => $teacher->school_id, 'user_id' => $request->user()->id,
+                'action' => \App\Enums\ActivityAction::TeacherUpdated->value, 'subject_type' => 'teacher',
+                'subject_id' => $teacher->id, 'ip_address' => $request->ip(), 'details' => ['code' => $teacher->teacher_code],
+            ]);
+        });
+
+        return back()->with('status', 'Đã lưu thông tin giáo viên '.$teacher->full_name.'.');
+    }
+
     public function toggle(Request $request, Teacher $teacher): RedirectResponse
     {
         $user = $this->accountOf($request, $teacher);

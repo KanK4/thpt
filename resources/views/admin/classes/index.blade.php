@@ -49,6 +49,20 @@
 
 @if ($class)
   <section class="adm-card mb-3">
+    <div class="adm-card-head"><h2>Tên lớp</h2></div>
+    <div class="adm-card-body d-flex flex-wrap gap-2">
+      <form method="POST" action="{{ route('admin.classes.rename', $class->id) }}" class="d-flex gap-2">
+        @csrf
+        <input class="form-control" name="name" value="{{ $class->name }}" maxlength="20" required aria-label="Tên lớp">
+        <button class="ds-btn ds-btn--outline" type="submit">Đổi tên</button>
+      </form>
+      <form method="POST" action="{{ route('admin.classes.destroy', $class->id) }}" data-confirm="Xóa lớp {{ $class->name }}?" data-confirm-title="Xóa lớp" data-confirm-ok="Xóa" data-confirm-danger="1">
+        @csrf @method('DELETE')
+        <button class="ds-btn ds-btn--danger" type="submit">Xóa lớp</button>
+      </form>
+    </div>
+  </section>
+  <section class="adm-card mb-3">
     <div class="adm-card-head"><h2>Chủ nhiệm lớp {{ $class->name }}</h2></div>
     <form method="POST" action="{{ route('admin.classes.homeroom', $class->id) }}" class="adm-card-body adm-tt-filter">
       @csrf

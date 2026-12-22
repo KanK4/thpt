@@ -112,6 +112,15 @@
               </td>
               <td data-label="Đăng nhập gần nhất">{{ $user?->last_login_at?->format('H:i d/m/Y') ?? 'Chưa đăng nhập' }}</td>
               <td data-label="Thao tác">
+                <details class="mb-2">
+                  <summary class="ds-btn ds-btn--soft ds-btn--sm">Sửa</summary>
+                  <form method="POST" action="{{ route('admin.teachers.update', $teacher) }}" class="d-grid gap-2 mt-2">
+                    @csrf
+                    <input class="form-control form-control-sm" name="full_name" value="{{ $teacher->full_name }}" maxlength="150" required aria-label="Họ tên">
+                    <input class="form-control form-control-sm" name="phone" value="{{ $teacher->phone }}" maxlength="20" inputmode="tel" placeholder="Điện thoại" aria-label="Điện thoại">
+                    <button class="ds-btn ds-btn--primary ds-btn--sm" type="submit">Lưu</button>
+                  </form>
+                </details>
                 @if ($user !== null)
                   <div class="adm-rowact">
                     <form method="POST" action="{{ route('admin.teachers.reset', $teacher) }}"
