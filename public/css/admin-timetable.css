@@ -1,0 +1,55 @@
+/* Giao diện trang Thời khóa biểu lớp. Chỉ áp dụng trong .tkb và khung sửa tiết. */
+.tkb-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:1rem}
+.tkb-head h1{font-size:clamp(1.4rem,2.6vw,1.85rem);margin:0 0 .2rem}
+.tkb-head p{margin:0;color:var(--muted);max-width:60ch}
+.tkb-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.tkb-subjects{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.75rem}
+.tkb-chip{min-height:36px;padding:.2rem .75rem;border-radius:99px;border:1.5px solid hsl(var(--h) 60% 75%);background:hsl(var(--h) 80% 60% / .12);color:inherit;font-size:.82rem;font-weight:600}
+.tkb-chip b{margin-left:.3rem;opacity:.7}
+.tkb-chip[aria-pressed="true"]{background:hsl(var(--h) 60% 35%);border-color:transparent;color:#fff}
+.tkb-scroll{overflow:auto;max-height:calc(100dvh - var(--adm-top-h,72px) - 2rem);border-radius:inherit}
+.tkb .adm-tt{border-spacing:6px 6px;min-width:720px}
+.tkb .adm-tt thead th{position:sticky;top:0;z-index:2;background:var(--surface);text-transform:none;letter-spacing:0;font-size:.9rem}
+.tkb .adm-tt thead th.adm-tt-corner{left:0;z-index:3}
+.tkb .adm-tt thead th.is-today{color:var(--primary);box-shadow:inset 0 -3px 0 var(--primary)}
+.tkb-session th{padding:.35rem .25rem 0;font-size:.85rem;color:var(--muted)}
+.tkb-session span{position:sticky;left:.5rem}
+.tkb .adm-tt-cell.is-dim{opacity:.18}
+.tkb-days{display:none}
+.tkb-copy{margin-bottom:1rem}
+.tkb-copy summary{cursor:pointer;padding:1rem 1.25rem;font-weight:700}
+.tkb-drawer{position:fixed;z-index:1045;top:0;right:0;bottom:0;width:min(420px,100%);margin:0;overflow-y:auto;border-radius:20px 0 0 20px;background:var(--surface);box-shadow:0 0 0 100vmax rgba(10,18,45,.4);padding-bottom:env(safe-area-inset-bottom,0px);animation:tkb-in .22s ease-out}
+.tkb-drawer .adm-tt-form{grid-template-columns:minmax(0,1fr)}
+.tkb-drawer h2{font-size:1.05rem}
+.tkb-drawer .ds-btn[type="submit"]{width:100%;justify-content:center;min-height:44px}
+@keyframes tkb-in{from{transform:translateX(40px);opacity:0}}
+@media(max-width:767.98px){
+  .tkb-actions,.tkb-actions .ds-btn{width:100%;justify-content:center}
+  .tkb-days{display:flex;gap:.35rem;overflow-x:auto;margin-bottom:.75rem}
+  .tkb-days button{flex:1 0 auto;min-height:44px;padding:0 .8rem;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:inherit;font-weight:600}
+  .tkb-days button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+  .tkb.has-day .adm-tt{min-width:0}
+  .tkb.has-day thead{display:none}
+  .tkb.has-day [data-col]:not(.is-shown){display:none}
+  .tkb.has-day .tkb-scroll{max-height:none}
+  .tkb-drawer{top:auto;left:0;width:100%;max-height:85dvh;border-radius:20px 20px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.tkb-drawer{animation:none}}
+.tkb .tkb-board{overflow:visible}
+.tkb .tkb-scroll{max-height:none}
+.tkb td{position:relative}
+.tkb .adm-tt-cell{padding-right:2.4rem}
+.tkb-tools{position:absolute;top:6px;right:6px;display:flex;flex-direction:column;gap:4px}
+.tkb-tools form{margin:0}
+.tkb-tools a,.tkb-tools button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--primary);font-size:.85rem;line-height:1;text-decoration:none}
+.tkb-tools button{color:#c62f3b}
+.tkb-tools a:hover{background:var(--primary);color:#fff}
+.tkb-tools button:hover{background:#c62f3b;color:#fff}
+@media(hover:hover){.tkb-tools{opacity:0;transition:opacity .15s}.tkb td:hover .tkb-tools,.tkb td:focus-within .tkb-tools{opacity:1}}
+.tkb td:has(.is-dim) .tkb-tools{visibility:hidden}
+.tkb .tkb-free td,.tkb .tkb-free .adm-tt-empty{height:48px;min-height:48px}
+/* Màn rộng: cuộn theo cả trang, dòng thứ dính dưới thanh trên cùng */
+@media(min-width:1200px){
+  .tkb .tkb-scroll{overflow:visible}
+  .tkb .adm-tt thead th{top:var(--adm-top-h,72px)}
+}

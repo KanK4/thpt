@@ -2,24 +2,28 @@
 
 @section('title', 'Thời khóa biểu lớp')
 
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/admin-timetable.css') }}">
+<script src="{{ asset('js/admin-timetable.js') }}" defer></script>
+@endpush
+
 @section('content')
 @php
     $q = fn (array $extra = []) => array_filter(['hk' => $semester?->id, 'lop' => $class?->id] + $extra);
 @endphp
 
-<div class="ds-banner adm-banner mb-3">
-  <div class="adm-banner-main">
-    <span class="adm-banner-ico" aria-hidden="true"><svg class="i"><use href="#a-sem"/></svg></span>
-    <div>
-      <h1>Thời khóa biểu lớp</h1>
-      <p>Bấm vào một ô trong lưới để xếp hoặc đổi môn, giáo viên, phòng. Hệ thống tự chặn trùng giáo viên và trùng phòng.</p>
-    </div>
+<div class="tkb">
+<div class="tkb-head">
+  <div>
+    <h1>Thời khóa biểu lớp {{ $class?->name }}</h1>
+    <p>Bấm vào một ô để xếp hoặc đổi tiết. Hệ thống tự chặn trùng giáo viên, trùng phòng.</p>
   </div>
-  <div class="adm-banner-actions">
+  <div class="tkb-actions">
+    <a class="ds-btn ds-btn--soft" href="{{ route('admin.timetable.classes.import.template.xlsx') }}">Tải mẫu Excel</a>
+    <a class="ds-btn ds-btn--primary" href="{{ route('admin.timetable.classes.import') }}">Nhập từ Excel/CSV</a>
     @if ($semester)
       <a class="ds-btn ds-btn--soft" href="{{ route('admin.timetable.classes.export', ['hk' => $semester->id]) }}">Xuất CSV</a>
     @endif
-    <a class="ds-btn ds-btn--soft" href="{{ route('admin.timetable.classes.import') }}">Nhập từ CSV</a>
   </div>
 </div>
 
@@ -59,12 +63,13 @@
           $pickedAssignment = old('assignment_id', $entry ? $assignments->first(fn ($a) => $a->subject_id === $entry->subject_id && $a->teacher_id === $entry->teacher_id)?->id : null);
           $pickedRoom = old('room_id', $entry?->room_id);
       @endphp
-      <section class="adm-card adm-reveal mb-3 adm-tt-edit" id="sua" aria-labelledby="edit-h">
+      <section class="adm-card tkb-drawer" id="sua" aria-labelledby="edit-h">
         <div class="adm-card-head">
           <h2 id="edit-h">{{ $entry ? 'Sửa' : 'Xếp' }} tiết {{ $period->number }} · {{ $dayNames[$slot['day']] }} · lớp {{ $class->name }}</h2>
           <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('admin.timetable.classes.index', $q()) }}">Đóng</a>
         </div>
         <div class="adm-card-body">
+          @error('slot')<div class="alert alert-danger" role="alert">{{ $message }}</div>@enderror
           @if ($assignments->isEmpty())
             <p class="adm-muted mb-0">Lớp này chưa có phân công giảng dạy nên chưa chọn được môn. Hãy phân công giáo viên dạy môn cho lớp trước.</p>
           @else
@@ -93,7 +98,7 @@
                 </select>
               </div>
               <div class="adm-tt-form-actions">
-                <button class="ds-btn ds-btn--primary" type="submit">Lưu tiết</button>
+                <button class="ds-btn ds-btn--primary" type="submit">{{ $entry ? 'Lưu thay đổi' : 'Thêm tiết' }}</button>
               </div>
             </form>
             @if ($entry)
@@ -103,7 +108,7 @@
                 <input type="hidden" name="lop" value="{{ $class->id }}">
                 <input type="hidden" name="tiet" value="{{ $period->id }}">
                 <input type="hidden" name="thu" value="{{ $slot['day'] }}">
-                <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit">Bỏ tiết này</button>
+                <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit">Xóa tiết này</button>
               </form>
             @endif
           @endif
@@ -111,19 +116,40 @@
       </section>
     @endif
 
-    <section class="adm-card adm-reveal mb-3" aria-label="Thời khóa biểu lớp {{ $class->name }}">
-      <div class="adm-tablewrap">
-        <table class="adm-tt" role="grid">
+    @php
+        $today = now()->dayOfWeekIso;
+        $current = null;
+    @endphp
+    <div class="tkb-subjects" aria-label="Lọc theo môn">
+      @foreach ($entries->groupBy('subject_id') as $id => $group)
+        <button type="button" class="tkb-chip" data-subject="{{ $id }}" aria-pressed="false" style="--h: {{ ($id * 47) % 360 }}">{{ $group->first()->subject?->name }} <b>{{ $group->count() }}</b></button>
+      @endforeach
+    </div>
+
+    <div class="tkb-days" role="group" aria-label="Chọn ngày">
+      @foreach ($days as $d)
+        <button type="button" data-day="{{ $d }}" @if($d === $today) data-today @endif>{{ $dayNames[$d] }}</button>
+      @endforeach
+    </div>
+
+    <section class="adm-card tkb-board mb-3" aria-label="Thời khóa biểu lớp {{ $class->name }}">
+      <div class="tkb-scroll">
+        <table class="adm-tt">
           <caption class="visually-hidden">Thời khóa biểu lớp {{ $class->name }}, học kỳ {{ $semester->number }}</caption>
           <thead>
             <tr>
               <th scope="col" class="adm-tt-corner">Tiết</th>
-              @foreach ($days as $d)<th scope="col">{{ $dayNames[$d] }}</th>@endforeach
+              @foreach ($days as $d)<th scope="col" data-col="{{ $d }}" @class(['is-today' => $d === $today])>{{ $dayNames[$d] }}</th>@endforeach
             </tr>
           </thead>
           <tbody>
             @foreach ($periods as $p)
-              <tr>
+              @php $session = substr((string) $p->start_time, 0, 5) < '12:00' ? 'Buổi sáng' : 'Buổi chiều'; @endphp
+              @if ($session !== $current)
+                @php $current = $session; @endphp
+                <tr class="tkb-session"><th colspan="{{ count($days) + 1 }}" scope="colgroup"><span>{{ $session }}</span></th></tr>
+              @endif
+              <tr @class(['tkb-free' => collect($days)->every(fn ($d) => ! $entries->get($d.'-'.$p->id))])>
                 <th scope="row" class="adm-tt-period"><b>{{ $p->number }}</b><small>{{ substr((string) $p->start_time, 0, 5) }}</small></th>
                 @foreach ($days as $d)
                   @php
@@ -131,13 +157,24 @@
                       $href = route('admin.timetable.classes.index', $q(['thu' => $d, 'tiet' => $p->id])).'#sua';
                       $active = $slot && $slot['day'] === $d && $slot['period']->id === $p->id;
                   @endphp
-                  <td>
+                  <td data-col="{{ $d }}" @class(['is-today' => $d === $today])>
                     @if ($e)
-                      <a class="adm-tt-cell {{ $active ? 'is-active' : '' }}" href="{{ $href }}" style="--h: {{ ($e->subject_id * 47) % 360 }}" title="Sửa tiết này">
+                      <a class="adm-tt-cell {{ $active ? 'is-active' : '' }}" href="{{ $href }}" data-subject="{{ $e->subject_id }}" style="--h: {{ ($e->subject_id * 47) % 360 }}" title="Sửa tiết này">
                         <b>{{ $e->subject?->name }}</b>
                         <small>{{ $e->teacher?->full_name }}</small>
                         @if ($e->room)<em>{{ $e->room->name }}</em>@endif
                       </a>
+                      <div class="tkb-tools">
+                        <a href="{{ $href }}" aria-label="Sửa tiết {{ $p->number }} {{ $dayNames[$d] }}" title="Sửa">✎</a>
+                        <form method="POST" action="{{ route('admin.timetable.classes.clear') }}" data-confirm="Xóa tiết {{ $e->subject?->name }} ({{ $dayNames[$d] }}, tiết {{ $p->number }})?" data-confirm-title="Xóa tiết" data-confirm-ok="Xóa" data-confirm-danger="1">
+                          @csrf @method('DELETE')
+                          <input type="hidden" name="hk" value="{{ $semester->id }}">
+                          <input type="hidden" name="lop" value="{{ $class->id }}">
+                          <input type="hidden" name="tiet" value="{{ $p->id }}">
+                          <input type="hidden" name="thu" value="{{ $d }}">
+                          <button type="submit" aria-label="Xóa tiết {{ $p->number }} {{ $dayNames[$d] }}" title="Xóa">✕</button>
+                        </form>
+                      </div>
                     @else
                       <a class="adm-tt-empty {{ $active ? 'is-active' : '' }}" href="{{ $href }}" aria-label="Xếp tiết {{ $p->number }} {{ $dayNames[$d] }}"><svg class="i" aria-hidden="true"><use href="#a-plus"/></svg></a>
                     @endif
@@ -151,8 +188,8 @@
     </section>
 
     @if ($semesters->count() > 1)
-      <section class="adm-card adm-reveal" aria-labelledby="copy-h">
-        <div class="adm-card-head"><h2 id="copy-h">Sao chép sang học kỳ khác</h2></div>
+      <details class="adm-card tkb-copy">
+        <summary>Sao chép sang học kỳ khác</summary>
         <div class="adm-card-body">
           <p class="adm-muted small">Chỉ chép những lớp chưa có tiết nào ở học kỳ đích; lớp đã có thời khóa biểu được giữ nguyên.</p>
           <form method="POST" action="{{ route('admin.timetable.classes.copy') }}" class="adm-tt-copy" data-confirm="Sao chép thời khóa biểu?" data-confirm-title="Sao chép" data-confirm-ok="Sao chép">
@@ -180,8 +217,9 @@
             <button class="ds-btn ds-btn--primary" type="submit">Sao chép</button>
           </form>
         </div>
-      </section>
+      </details>
     @endif
   @endif
 @endif
+</div>
 @endsection
