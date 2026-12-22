@@ -206,6 +206,7 @@ final class TeacherScoreController extends Controller
             ->where('class_id', $assignment->class_id)
             ->where('student_id', $studentId)
             ->where('academic_year_id', $academicYearId)
+            ->whereNull('left_at')
             ->exists();
 
         abort_unless($inClass, 404);

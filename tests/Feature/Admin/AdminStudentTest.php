@@ -188,4 +188,23 @@ class AdminStudentTest extends TestCase
         $filtered = $this->actingAs($this->admin)->get(route('admin.students.manage.export', ['lop' => $this->class->id]))->streamedContent();
         $this->assertStringNotContainsString('S200', $filtered);
     }
+
+    public function test_hoc_sinh_nghi_hoc_khong_con_trong_bang_nhap_diem(): void
+    {
+        $student = $this->addStudent();
+        $subject = \App\Models\Subject::create(['school_id' => $this->school->id, 'code' => 'TOAN', 'name' => 'Toan', 'type' => 'score']);
+        $teacherUser = User::factory()->passwordChanged()->teacher()->create(['school_id' => $this->school->id]);
+        $teacher = \App\Models\Teacher::create(['school_id' => $this->school->id, 'user_id' => $teacherUser->id, 'teacher_code' => 'T1', 'full_name' => 'GV Toan']);
+        \App\Models\TeachingAssignment::create(['school_id' => $this->school->id, 'class_id' => $this->class->id, 'subject_id' => $subject->id, 'teacher_id' => $teacher->id]);
+        $semester = \App\Models\Semester::create(['school_id' => $this->school->id, 'academic_year_id' => $this->year->id, 'number' => 1, 'start_date' => '2026-09-01', 'end_date' => '2027-01-15']);
+        $assignment = \App\Models\TeachingAssignment::query()->firstOrFail();
+
+        $url = route('teacher.scores.show', ['assignment' => $assignment, 'semester' => $semester->id]);
+        $this->actingAs($teacherUser)->get($url)->assertOk()->assertSee('Le Van C');
+
+        $this->actingAs($this->admin)->post(route('admin.students.manage.withdraw', $student), ['status' => 'dropped']);
+
+        $this->actingAs($this->admin)->get(route('admin.students.manage.index'))->assertOk(); // dùng hết thông báo flash
+        $this->actingAs($teacherUser)->get($url)->assertOk()->assertDontSee('Le Van C');
+    }
 }

@@ -40,7 +40,9 @@ final class ScoreSheetService
                 ClassStudent::query()
                     ->select('student_id')
                     ->where('class_id', $class->id)
-                    ->where('academic_year_id', $semester->academic_year_id),
+                    ->where('academic_year_id', $semester->academic_year_id)
+                    // Học sinh đã nghỉ học (rời lớp) không còn trong bảng nhập điểm; điểm cũ vẫn được giữ.
+                    ->whereNull('left_at'),
             )
             ->orderBy('student_code')
             ->get();
