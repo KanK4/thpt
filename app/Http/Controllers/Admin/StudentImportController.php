@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UploadStudentImportRequest;
 use App\Models\User;
+use App\Services\Imports\ImportTemplateBuilder;
+use App\Services\Imports\SpreadsheetCsvConverter;
 use App\Services\Imports\StudentImportParser;
 use App\Services\Imports\StudentImportService;
 use App\Services\Imports\StudentImportValidator;
@@ -51,13 +53,22 @@ final class StudentImportController extends Controller
         $user = $request->user();
         Gate::authorize('importStudents', $user->school);
 
+        // Tệp Excel (.xlsx) được đổi sang CSV UTF-8; từ đây mọi bước dùng chung một đường CSV.
+        $content = app(SpreadsheetCsvConverter::class)->contentOf($request->file('file'), (int) config('import.students.max_rows'));
+
         // Đọc thử trước khi lưu: tệp hỏng (thiếu cột, quá dòng, sai mã hóa) ném ValidationException khóa "file".
-        $this->parser->parse($request->file('file')->getRealPath());
+        $probe = tempnam(sys_get_temp_dir(), 'hs');
+        try {
+            file_put_contents($probe, $content);
+            $this->parser->parse($probe);
+        } finally {
+            @unlink($probe);
+        }
 
         $this->discard($request);
 
         $token = (string) Str::uuid();
-        Storage::disk('local')->putFileAs(self::DIR, $request->file('file'), basename($this->fileName($user, $token)));
+        Storage::disk('local')->put(self::DIR.'/'.basename($this->fileName($user, $token)), $content);
         $request->session()->put(self::SESSION_KEY, $token);
 
         return redirect()->route('admin.students.import.preview');
@@ -170,6 +181,19 @@ final class StudentImportController extends Controller
         }
 
         return $this->csv('tai-khoan-hoc-sinh-'.now()->format('Ymd-His').'.csv', $rows);
+    }
+
+    /** Tệp Excel mẫu có sẵn ô chọn lớp và giới tính, kiểm độ dài khi nhập. */
+    public function templateXlsx(Request $request, ImportTemplateBuilder $builder): StreamedResponse
+    {
+        Gate::authorize('importStudents', $request->user()->school);
+        $book = $builder->students($request->user()->school);
+
+        return response()->streamDownload(
+            fn () => $builder->write($book),
+            'mau-danh-sach-hoc-sinh.xlsx',
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+        );
     }
 
     public function template(Request $request): StreamedResponse

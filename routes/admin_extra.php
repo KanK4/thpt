@@ -74,6 +74,7 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
             Route::post('/', 'preview')->middleware('throttle:20,1')->name('import.preview');
             Route::post('/xac-nhan', 'confirm')->middleware('throttle:10,1')->name('import.confirm');
             Route::get('/mau', 'template')->name('import.template');
+            Route::get('/mau-excel', 'templateXlsx')->name('import.template.xlsx');
         });
     });
 

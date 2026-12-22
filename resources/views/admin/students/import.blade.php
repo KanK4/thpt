@@ -86,11 +86,12 @@
       <span class="adm-banner-ico" aria-hidden="true"><svg class="i"><use href="#a-users"/></svg></span>
       <div>
         <h1>Nhập danh sách học sinh</h1>
-        <p>Tải lên tệp CSV, kiểm tra từng dòng rồi mới ghi vào hệ thống.</p>
+        <p>Tải mẫu Excel về, điền học sinh vào rồi tải lên. Hệ thống kiểm tra từng dòng và cho xem trước rồi mới ghi.</p>
       </div>
     </div>
     <div class="adm-banner-actions">
-      <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.template') }}">Tải tệp CSV mẫu</a>
+      <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.template.xlsx') }}">Tải mẫu Excel</a>
+      <a class="ds-btn ds-btn--soft" href="{{ route('admin.students.import.template') }}">Tải mẫu CSV</a>
     </div>
   </div>
 
@@ -101,10 +102,10 @@
         <div class="adm-card-body d-grid gap-3">
           <label class="adm-drop" for="file">
             <span class="adm-drop-ico" aria-hidden="true"><svg class="i"><use href="#a-upload"/></svg></span>
-            <strong>Tệp CSV</strong>
-            <span class="adm-drop-hint adm-muted">Kéo thả tệp vào đây hoặc bấm để chọn (.csv, .txt)</span>
+            <strong>Tệp Excel hoặc CSV</strong>
+            <span class="adm-drop-hint adm-muted">Kéo thả tệp vào đây hoặc bấm để chọn (.xlsx, .csv, .txt)</span>
             <span class="adm-file-name"></span>
-            <input type="file" id="file" name="file" accept=".csv,.txt" required>
+            <input type="file" id="file" name="file" accept=".xlsx,.csv,.txt" required>
           </label>
           <button class="ds-btn ds-btn--primary" type="submit">Tải lên và kiểm tra</button>
         </div>

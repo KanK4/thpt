@@ -19,7 +19,7 @@ class UploadStudentImportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:'.(int) config('import.students.max_file_kb')],
+            'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:'.(int) config('import.students.max_file_kb')],
         ];
     }
 
@@ -29,7 +29,7 @@ class UploadStudentImportRequest extends FormRequest
         return [
             'file.required' => 'Chưa chọn tệp.',
             'file.file' => 'Tệp tải lên không hợp lệ.',
-            'file.mimes' => 'Chỉ nhận tệp CSV (.csv hoặc .txt).',
+            'file.mimes' => 'Chỉ nhận tệp Excel (.xlsx) hoặc CSV (.csv, .txt).',
             'file.max' => 'Tệp quá lớn (tối đa :max KB).',
             'file.uploaded' => 'Không tải được tệp lên (có thể tệp quá lớn).',
         ];

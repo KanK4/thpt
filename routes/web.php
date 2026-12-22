@@ -477,6 +477,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/ket-qua', 'result')->name('result');
             Route::get('/ket-qua/tai-csv', 'download')->name('download');
             Route::get('/mau', 'template')->name('template');
+            Route::get('/mau-excel', 'templateXlsx')->name('template.xlsx');
         });
 });
 require __DIR__.'/teacher_extra.php';

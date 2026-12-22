@@ -8,11 +8,12 @@
     <span class="adm-banner-ico" aria-hidden="true"><svg class="i"><use href="#a-upload"/></svg></span>
     <div>
       <h1>Nhập thời khóa biểu lớp</h1>
-      <p>Tải tệp CSV, kiểm tra từng dòng rồi mới ghi. Lớp nào có trong tệp sẽ được thay toàn bộ thời khóa biểu của học kỳ đã chọn.</p>
+      <p>Tải mẫu Excel về, điền thời khóa biểu rồi tải lên. Hệ thống kiểm tra từng dòng rồi mới ghi. Lớp nào có trong tệp sẽ được thay toàn bộ thời khóa biểu của học kỳ đã chọn.</p>
     </div>
   </div>
   <div class="adm-banner-actions">
-    <a class="ds-btn ds-btn--soft" href="{{ route('admin.timetable.classes.import.template') }}">Tải tệp CSV mẫu</a>
+    <a class="ds-btn ds-btn--soft" href="{{ route('admin.timetable.classes.import.template.xlsx') }}">Tải mẫu Excel</a>
+    <a class="ds-btn ds-btn--soft" href="{{ route('admin.timetable.classes.import.template') }}">Tải mẫu CSV</a>
     <a class="ds-btn ds-btn--soft" href="{{ route('admin.timetable.classes.index') }}">Về lưới</a>
   </div>
 </div>
@@ -76,10 +77,10 @@
         </div>
         <label class="adm-drop" for="file">
           <span class="adm-drop-ico" aria-hidden="true"><svg class="i"><use href="#a-upload"/></svg></span>
-          <strong>Tệp CSV</strong>
-          <span class="adm-drop-hint adm-muted">Kéo thả tệp vào đây hoặc bấm để chọn (.csv, .txt, tối đa {{ $maxKb }} KB)</span>
+          <strong>Tệp Excel hoặc CSV</strong>
+          <span class="adm-drop-hint adm-muted">Kéo thả tệp vào đây hoặc bấm để chọn (.xlsx, .csv, .txt, tối đa {{ $maxKb }} KB)</span>
           <span class="adm-file-name"></span>
-          <input type="file" id="file" name="file" accept=".csv,.txt" required>
+          <input type="file" id="file" name="file" accept=".xlsx,.csv,.txt" required>
         </label>
         <button class="ds-btn ds-btn--primary" type="submit">Tải lên và kiểm tra</button>
       </div>

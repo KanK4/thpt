@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Semester;
+use App\Services\Imports\ImportTemplateBuilder;
+use App\Services\Imports\SpreadsheetCsvConverter;
 use App\Services\Scores\SemesterResolver;
 use App\Services\Timetable\TimetableCsvImporter;
 use Illuminate\Http\RedirectResponse;
@@ -46,15 +48,15 @@ final class TimetableImportController extends Controller
         $maxKb = (int) config('import.timetable.max_file_kb', 1024);
         $data = $request->validate([
             'hk' => ['required', 'integer'],
-            'file' => ['required', 'file', 'mimes:csv,txt', 'max:'.$maxKb],
+            'file' => ['required', 'file', 'mimes:csv,txt,xlsx', 'max:'.$maxKb],
         ], [
-            'file.required' => 'Hãy chọn tệp CSV.',
-            'file.mimes' => 'Chỉ nhận tệp .csv hoặc .txt.',
+            'file.required' => 'Hãy chọn tệp Excel hoặc CSV.',
+            'file.mimes' => 'Chỉ nhận tệp .xlsx, .csv hoặc .txt.',
             'file.max' => "Tệp tối đa {$maxKb} KB.",
         ]);
 
         $semester = Semester::query()->where('school_id', $school->id)->findOrFail($data['hk']);
-        $content = (string) file_get_contents($request->file('file')->getRealPath());
+        $content = app(SpreadsheetCsvConverter::class)->contentOf($request->file('file'), (int) config('import.timetable.max_rows', 3000));
 
         if (! mb_check_encoding($content, 'UTF-8')) {
             return back()->withErrors(['file' => 'Tệp phải lưu dạng UTF-8 (trong Excel chọn "CSV UTF-8").']);
@@ -91,6 +93,19 @@ final class TimetableImportController extends Controller
 
         return redirect()->route('admin.timetable.classes.index', ['hk' => $semester->id])
             ->with('status', "Đã nhập {$count} tiết vào học kỳ {$semester->number}.");
+    }
+
+    /** Tệp Excel mẫu có ô chọn lớp, thứ, tiết, môn, giáo viên, phòng lấy từ dữ liệu thật của trường. */
+    public function templateXlsx(Request $request, ImportTemplateBuilder $builder): StreamedResponse
+    {
+        Gate::authorize('manageTimetable', $request->user()->school);
+        $book = $builder->timetable($request->user()->school);
+
+        return response()->streamDownload(
+            fn () => $builder->write($book),
+            'mau-thoi-khoa-bieu-lop.xlsx',
+            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+        );
     }
 
     public function template(Request $request): StreamedResponse
