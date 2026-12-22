@@ -37,8 +37,9 @@
     var desktop = matchMedia('(min-width: 1100px)');
 
     var current = $('.adm-nav [aria-current="page"]');
-    if (current && side) {
-      side.scrollTop = Math.max(0, current.offsetTop - side.clientHeight / 2);
+    var nav = $('.adm-nav', side);
+    if (current && nav) {
+      nav.scrollTop = Math.max(0, current.offsetTop - nav.clientHeight / 2);
     }
 
     function setOpen(open) {

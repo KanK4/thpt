@@ -20,6 +20,10 @@ final class StudentImportParser
         'date_of_birth' => ['ngay_sinh', 'date_of_birth', 'dob'],
         'gender' => ['gioi_tinh', 'gender'],
         'phone' => ['so_dien_thoai', 'dien_thoai', 'sdt', 'phone'],
+        'parent_name' => ['phu_huynh', 'ho_ten_phu_huynh', 'ten_phu_huynh'],
+        // Cột "SĐT" thứ hai (sau số điện thoại học sinh) được hiểu là của phụ huynh.
+        'parent_phone' => ['sdt_phu_huynh', 'so_dien_thoai_phu_huynh', 'dien_thoai_phu_huynh', 'sdt_ph', 'sdt'],
+        'address' => ['dia_chi', 'address'],
         'class' => ['lop', 'ten_lop', 'class', 'class_name'],
     ];
 
@@ -123,6 +127,7 @@ final class StudentImportParser
             foreach (self::COLUMNS as $canonical => $aliases) {
                 if (! isset($map[$canonical]) && in_array($key, $aliases, true)) {
                     $map[$canonical] = $index;
+                    break;
                 }
             }
         }
@@ -192,6 +197,21 @@ final class StudentImportParser
             $errors[] = 'Tên lớp tối đa 20 ký tự.';
         }
 
+        $parentName = (string) preg_replace('/\s+/u', ' ', $this->cell($cells, $map, 'parent_name'));
+        if (mb_strlen($parentName) > 150) {
+            $errors[] = 'Họ tên phụ huynh tối đa 150 ký tự.';
+        }
+
+        $parentPhone = $this->cell($cells, $map, 'parent_phone');
+        if ($parentPhone !== '' && ! preg_match('/^[0-9+ .\-]{8,20}$/', $parentPhone)) {
+            $errors[] = 'Số điện thoại phụ huynh không hợp lệ.';
+        }
+
+        $address = $this->cell($cells, $map, 'address');
+        if (mb_strlen($address) > 255) {
+            $errors[] = 'Địa chỉ tối đa 255 ký tự.';
+        }
+
         return new StudentImportRow(
             $line,
             $code,
@@ -201,6 +221,9 @@ final class StudentImportParser
             $phone === '' ? null : $phone,
             $class,
             $errors,
+            $parentName ?: null,
+            $parentPhone ?: null,
+            $address ?: null,
         );
     }
 

@@ -17,7 +17,20 @@ class StudentPasswordController extends Controller
     {
         abort_unless($student->school_id === $request->user()->school_id && $student->user !== null, 404);
 
-        return back()->with('status', 'Đã cấp lại mật khẩu cho '.$student->full_name.'.')
-            ->with('credentials', [$accounts->resetPassword($request->user(), $student->user)]);
+        // who: hs (mặc định), ph hoặc ca-hai
+        $who = $request->input('who', 'hs');
+        $targets = array_filter(match ($who) {
+            'ph' => [$student->parentUser],
+            'ca-hai' => [$student->user, $student->parentUser],
+            default => [$student->user],
+        });
+        abort_if($targets === [], 404);
+
+        $credentials = DB::transaction(fn () => array_values(array_map(
+            fn ($user) => $accounts->resetPassword($request->user(), $user), $targets,
+        )));
+
+        return back()->with('status', 'Đã cấp lại mật khẩu cho tài khoản của '.$student->full_name.'.')
+            ->with('credentials', $credentials);
     }
 }

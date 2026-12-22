@@ -18,6 +18,7 @@
     }
 @endphp
 
+<div class="adm-dash">
 <div class="adm-hello">
   <div>
     <h1>{{ $greet }}, {{ auth()->user()->full_name }}</h1>
@@ -25,7 +26,7 @@
   </div>
 </div>
 
-<div class="adm-stats mb-3">
+<div class="adm-stats">
   <a class="adm-stat adm-reveal" href="{{ route('admin.students.import.create') }}">
     <span class="adm-stat-ico" aria-hidden="true"><svg class="i"><use href="#a-users"/></svg></span>
     <span><span class="adm-stat-num" data-count="{{ $d['students'] }}">{{ $d['students'] }}</span><span class="adm-stat-lbl">Học sinh</span></span>
@@ -44,7 +45,8 @@
   </div>
 </div>
 
-<div class="adm-grid adm-grid--2 mb-3">
+<div class="adm-grid adm-grid--2 adm-dash-body">
+<div class="adm-dash-col">
   <section class="adm-card adm-reveal" aria-labelledby="todo-h">
     <div class="adm-card-head"><h2 id="todo-h">Việc cần chú ý</h2></div>
     @if ($todos === [])
@@ -62,6 +64,21 @@
     @endif
   </section>
 
+  <section class="adm-card adm-reveal" aria-labelledby="quick-h">
+    <div class="adm-card-head"><h2 id="quick-h">Lối tắt</h2></div>
+    <div class="adm-quick">
+      <a href="{{ route('admin.students.import.create') }}"><svg class="i" aria-hidden="true"><use href="#a-upload"/></svg>Nhập học sinh</a>
+      <a href="{{ route('admin.teachers.index') }}#them"><svg class="i" aria-hidden="true"><use href="#a-plus"/></svg>Thêm giáo viên</a>
+      <a href="{{ route('admin.parents.index') }}"><svg class="i" aria-hidden="true"><use href="#a-users"/></svg>Phụ huynh</a>
+      <a href="{{ route('admin.semesters.index') }}"><svg class="i" aria-hidden="true"><use href="#a-lock"/></svg>Khóa điểm</a>
+      <a href="{{ route('admin.ai.index') }}"><svg class="i" aria-hidden="true"><use href="#ai"/></svg>Trợ lý AI</a>
+      @if (\Illuminate\Support\Facades\Route::has('admin.announcements.create'))
+        <a href="{{ route('admin.announcements.create') }}"><svg class="i" aria-hidden="true"><use href="#a-bell"/></svg>Gửi thông báo</a>
+      @endif
+    </div>
+  </section>
+</div>
+<div class="adm-dash-col">
   <section class="adm-card adm-reveal" aria-labelledby="sys-h">
     <div class="adm-card-head"><h2 id="sys-h">Hệ thống</h2></div>
     <ul class="adm-todo">
@@ -77,24 +94,8 @@
       </li>
     </ul>
   </section>
-</div>
 
-<div class="adm-grid adm-grid--2">
-  <section class="adm-card adm-reveal" aria-labelledby="quick-h">
-    <div class="adm-card-head"><h2 id="quick-h">Lối tắt</h2></div>
-    <div class="adm-quick">
-      <a href="{{ route('admin.students.import.create') }}"><svg class="i" aria-hidden="true"><use href="#a-upload"/></svg>Nhập học sinh</a>
-      <a href="{{ route('admin.teachers.index') }}#them"><svg class="i" aria-hidden="true"><use href="#a-plus"/></svg>Thêm giáo viên</a>
-      <a href="{{ route('admin.parents.index') }}"><svg class="i" aria-hidden="true"><use href="#a-users"/></svg>Phụ huynh</a>
-      <a href="{{ route('admin.semesters.index') }}"><svg class="i" aria-hidden="true"><use href="#a-lock"/></svg>Khóa điểm</a>
-      <a href="{{ route('admin.ai.index') }}"><svg class="i" aria-hidden="true"><use href="#ai"/></svg>Trợ lý AI</a>
-      @if (\Illuminate\Support\Facades\Route::has('admin.announcements.create'))
-        <a href="{{ route('admin.announcements.create') }}"><svg class="i" aria-hidden="true"><use href="#a-bell"/></svg>Gửi thông báo</a>
-      @endif
-    </div>
-  </section>
-
-  <section class="adm-card adm-reveal" aria-labelledby="feed-h">
+  <section class="adm-card adm-card--feed adm-reveal" aria-labelledby="feed-h">
     <div class="adm-card-head"><h2 id="feed-h">Hoạt động gần đây</h2></div>
     @if ($d['recent'] === [])
       <p class="adm-empty">Chưa có hoạt động nào được ghi lại.</p>
@@ -106,5 +107,7 @@
       </ol>
     @endif
   </section>
+</div>
+</div>
 </div>
 @endsection

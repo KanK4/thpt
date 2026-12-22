@@ -201,9 +201,9 @@ final class StudentImportController extends Controller
         Gate::authorize('importStudents', $request->user()->school);
 
         return $this->csv('mau-danh-sach-hoc-sinh.csv', [
-            ['ma_hoc_sinh', 'ho_ten', 'ngay_sinh', 'gioi_tinh', 'so_dien_thoai', 'lop'],
-            ['001', 'Nguyễn Văn A', '15/03/2008', 'Nam', '0912345678', '12A1'],
-            ['002', 'Trần Thị B', '01/07/2008', 'Nữ', '', '12A1'],
+            ['ma_hoc_sinh', 'ho_ten', 'ngay_sinh', 'gioi_tinh', 'so_dien_thoai', 'lop', 'phu_huynh', 'sdt_phu_huynh', 'dia_chi'],
+            ['001', 'Nguyễn Văn A', '15/03/2008', 'Nam', '0912345678', '12A1', 'Nguyễn Văn C', '0987654321', 'Việt Trì, Phú Thọ'],
+            ['002', 'Trần Thị B', '01/07/2008', 'Nữ', '', '12A1', '', '', ''],
         ]);
     }
 

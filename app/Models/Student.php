@@ -23,6 +23,8 @@ class Student extends Model
         'gender',
         'phone',
         'avatar_path',
+        'parent_phone',
+        'address',
         'status',
     ];
 

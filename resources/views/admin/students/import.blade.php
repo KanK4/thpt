@@ -122,7 +122,7 @@
               <li class="is-req">ma_hoc_sinh</li><li class="is-req">ho_ten</li><li class="is-req">ngay_sinh</li><li class="is-req">lop</li>
             </ul>
             <p class="adm-muted small mt-2 mb-2">Cột tùy chọn:</p>
-            <ul class="adm-cols"><li>gioi_tinh</li><li>so_dien_thoai</li></ul>
+            <ul class="adm-cols"><li>gioi_tinh</li><li>so_dien_thoai</li><li>phu_huynh</li><li>sdt_phu_huynh</li><li>dia_chi</li></ul>
           </div>
           <p class="text-secondary small mb-0">
             Ngày sinh theo dd/mm/yyyy hoặc yyyy-mm-dd; giới tính ghi Nam hoặc Nữ. Chỉ tạo học sinh mới, xếp vào lớp của năm học hiện tại.
@@ -183,6 +183,9 @@
               <th scope="col">Giới tính</th>
               <th scope="col">Điện thoại</th>
               <th scope="col">Lớp</th>
+              <th scope="col">Phụ huynh</th>
+              <th scope="col">SĐT phụ huynh</th>
+              <th scope="col">Địa chỉ</th>
               <th scope="col">Trạng thái</th>
             </tr>
           </thead>
@@ -197,6 +200,9 @@
                 <td>{{ $row->gender }}</td>
                 <td>{{ $row->phone }}</td>
                 <td>{{ $row->className }}</td>
+                <td>{{ $row->parentName }}</td>
+                <td>{{ $row->parentPhone }}</td>
+                <td>{{ $row->address }}</td>
                 <td>
                   @if ($rowErrors === [])
                     <span class="ds-badge ds-badge--ok">Hợp lệ</span>

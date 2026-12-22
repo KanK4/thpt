@@ -31,6 +31,9 @@ class StudentRequest extends FormRequest
             'date_of_birth' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
             'gender' => ['nullable', 'in:Nam,Nữ'],
             'phone' => ['nullable', 'string', 'regex:/^[0-9+ .\-]{8,20}$/'],
+            'parent_name' => ['nullable', 'string', 'max:150'],
+            'parent_phone' => ['nullable', 'string', 'regex:/^[0-9+ .\-]{8,20}$/'],
+            'address' => ['nullable', 'string', 'max:255'],
         ];
 
         if ($this->routeIs('admin.students.manage.store')) {
@@ -54,6 +57,7 @@ class StudentRequest extends FormRequest
             'date_of_birth.before_or_equal' => 'Ngày sinh không được ở tương lai.',
             'gender.in' => 'Giới tính phải là Nam hoặc Nữ.',
             'phone.regex' => 'Số điện thoại không hợp lệ.',
+            'parent_phone.regex' => 'Số điện thoại phụ huynh không hợp lệ.',
             'class_id.required' => 'Chưa chọn lớp.',
         ];
     }

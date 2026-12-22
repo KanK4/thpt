@@ -45,10 +45,13 @@ final class ImportTemplateBuilder
                 ['key' => 'gioi_tinh', 'title' => 'Giới tính', 'width' => 12, 'list' => 'Nam,Nữ', 'hint' => 'Chọn Nam hoặc Nữ, hoặc để trống.'],
                 ['key' => 'so_dien_thoai', 'title' => 'Số điện thoại', 'width' => 18, 'length' => [0, 20], 'hint' => 'Không bắt buộc. Chỉ gồm số, dấu + . - và cách.'],
                 ['key' => 'lop', 'title' => 'Lớp', 'width' => 12, 'range' => 'lop', 'hint' => 'Chọn lớp trong danh sách. Chỉ có các lớp của năm học hiện tại'.($year ? " ({$year->name})." : '.')],
+                ['key' => 'phu_huynh', 'title' => 'Phụ huynh', 'width' => 28, 'length' => [0, 150], 'hint' => 'Họ tên phụ huynh. Không bắt buộc.'],
+                ['key' => 'sdt_phu_huynh', 'title' => 'SĐT phụ huynh', 'width' => 18, 'length' => [0, 20], 'hint' => 'Không bắt buộc.'],
+                ['key' => 'dia_chi', 'title' => 'Địa chỉ', 'width' => 40, 'length' => [0, 255], 'hint' => 'Không bắt buộc.'],
             ],
             [
-                ['VD001', 'Nguyễn Văn A', '15/03/2008', 'Nam', '0912345678', $class],
-                ['VD002', 'Trần Thị B', '01/07/2008', 'Nữ', '', $class],
+                ['VD001', 'Nguyễn Văn A', '15/03/2008', 'Nam', '0912345678', $class, 'Nguyễn Văn C', '0987654321', 'Việt Trì, Phú Thọ'],
+                ['VD002', 'Trần Thị B', '01/07/2008', 'Nữ', '', $class, '', '', ''],
             ],
             ['lop' => $classes],
             [

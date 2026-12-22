@@ -75,6 +75,18 @@
         <label class="form-label" for="st-phone">Số điện thoại</label>
         <input class="form-control @error('phone') is-invalid @enderror" id="st-phone" name="phone" value="{{ old('phone') }}" maxlength="20" inputmode="tel" placeholder="Không bắt buộc" autocomplete="off">
       </div>
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="st-parent_name">Họ tên phụ huynh</label>
+        <input class="form-control @error('parent_name') is-invalid @enderror" id="st-parent_name" name="parent_name" value="{{ old('parent_name') }}" maxlength="150" autocomplete="off">
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="st-parent_phone">SĐT phụ huynh</label>
+        <input class="form-control @error('parent_phone') is-invalid @enderror" id="st-parent_phone" name="parent_phone" value="{{ old('parent_phone') }}" maxlength="20" autocomplete="off">
+      </div>
+      <div class="col-sm-6 col-lg-6">
+        <label class="form-label" for="st-address">Địa chỉ</label>
+        <input class="form-control @error('address') is-invalid @enderror" id="st-address" name="address" value="{{ old('address') }}" maxlength="255" autocomplete="off">
+      </div>
       <div class="col-sm-6 col-lg-3 d-flex align-items-end">
         <button class="ds-btn ds-btn--primary w-100" type="submit">Thêm học sinh</button>
       </div>

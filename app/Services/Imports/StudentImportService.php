@@ -132,7 +132,7 @@ final class StudentImportService
             'username' => 'PH'.$row->studentCode,
             'password' => $parentPassword,
             'role' => Role::Guardian,
-            'full_name' => mb_substr('Phụ huynh '.$row->fullName, 0, 150),
+            'full_name' => $row->parentName ?? mb_substr('Phụ huynh '.$row->fullName, 0, 150),
             'must_change_password' => false,
             'is_active' => true,
         ]);
@@ -146,6 +146,8 @@ final class StudentImportService
             'date_of_birth' => $row->dateOfBirth,
             'gender' => $row->gender,
             'phone' => $row->phone,
+            'parent_phone' => $row->parentPhone,
+            'address' => $row->address,
             'status' => StudentStatus::Active,
         ]);
 

@@ -23,6 +23,9 @@ final readonly class StudentImportRow
         public ?string $phone,
         public string $className,
         public array $errors = [],
+        public ?string $parentName = null,
+        public ?string $parentPhone = null,
+        public ?string $address = null,
     ) {}
 
     public function isValid(): bool

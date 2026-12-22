@@ -29,8 +29,16 @@ final class StudentAdminService
             [$school, $student] = $this->lock($actor, $student);
 
             $oldName = $student->full_name;
+            $parentName = trim((string) ($data['parent_name'] ?? ''));
+            unset($data['parent_name']);
             $student->fill($data);
             $changed = count($student->getDirty());
+
+            $parent = $student->parentUser;
+            if ($parent !== null && $parentName !== '' && $parentName !== $parent->full_name) {
+                $parent->forceFill(['full_name' => $parentName])->save();
+                $changed++;
+            }
 
             if ($changed === 0) {
                 return false;

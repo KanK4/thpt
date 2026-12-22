@@ -20,7 +20,7 @@
 <div class="row g-3">
   <div class="col-lg-7">
     <section class="adm-card adm-reveal h-100">
-      <div class="adm-card-head"><h2>Thông tin</h2><span class="adm-muted small">Mã học sinh không đổi được.</span></div>
+      <div class="adm-card-head"><h2>Học sinh và phụ huynh</h2><span class="adm-muted small">Mã học sinh không đổi được.</span></div>
       <form class="adm-card-body row g-3" method="POST" action="{{ route('admin.students.manage.update', $student) }}">
         @csrf
         <div class="col-12">
@@ -44,12 +44,40 @@
           <label class="form-label" for="st-phone">Số điện thoại</label>
           <input class="form-control @error('phone') is-invalid @enderror" id="st-phone" name="phone" value="{{ old('phone', $student->phone) }}" maxlength="20" inputmode="tel">
         </div>
+        <div class="col-12 border-top pt-3"><h3 class="h6 fw-bold mb-0">Phụ huynh</h3></div>
+        @foreach ([['parent_name', 'Họ tên phụ huynh', $student->parentUser?->full_name, 150, 'col-sm-7'], ['parent_phone', 'SĐT phụ huynh', $student->parent_phone, 20, 'col-sm-5'], ['address', 'Địa chỉ', $student->address, 255, 'col-12']] as [$field, $label, $value, $max, $col])
+          <div class="{{ $col }}">
+            <label class="form-label" for="st-{{ $field }}">{{ $label }}</label>
+            <input class="form-control @error($field) is-invalid @enderror" id="st-{{ $field }}" name="{{ $field }}" value="{{ old($field, $value) }}" maxlength="{{ $max }}" @disabled($field === 'parent_name' && ! $student->parentUser)>
+          </div>
+        @endforeach
         <div class="col-12"><button class="ds-btn ds-btn--primary" type="submit">Lưu thay đổi</button></div>
       </form>
     </section>
   </div>
 
   <div class="col-lg-5 d-grid gap-3 align-content-start">
+    <section class="adm-card adm-reveal">
+      <div class="adm-card-head"><h2>Tài khoản</h2></div>
+      <div class="adm-card-body d-grid gap-3">
+        @foreach (['Học sinh' => $student->user, 'Phụ huynh' => $student->parentUser] as $label => $account)
+          <div>
+            <strong>{{ $label }}: {{ $account?->username ?? 'chưa có' }}</strong>
+            @if ($account)
+              <div class="small text-secondary">{{ $account->is_active ? 'Hoạt động' : 'Đang khóa' }} · {{ $account->last_login_at ? 'đăng nhập gần nhất '.\Illuminate\Support\Carbon::parse($account->last_login_at)->format('H:i d/m/Y') : 'chưa đăng nhập' }}</div>
+            @endif
+          </div>
+        @endforeach
+        <form method="POST" action="{{ route('admin.students.manage.reset', $student) }}" class="d-flex flex-wrap gap-2"
+              data-confirm="Cấp lại mật khẩu? Mật khẩu cũ của tài khoản được chọn sẽ không dùng được nữa." data-confirm-title="Cấp lại mật khẩu">
+          @csrf <input type="hidden" name="who" value="hs">
+          @foreach (['ca-hai' => 'Cấp lại cả hai', 'hs' => 'Chỉ học sinh', 'ph' => 'Chỉ phụ huynh'] as $who => $text)
+            <button class="ds-btn ds-btn--sm {{ $who === 'ca-hai' ? 'ds-btn--primary' : 'ds-btn--outline' }}" type="submit" onclick="this.form.elements.who.value='{{ $who }}'">{{ $text }}</button>
+          @endforeach
+        </form>
+      </div>
+    </section>
+
     <section class="adm-card adm-reveal">
       <div class="adm-card-head"><h2>Lớp đã học</h2><a class="small" href="{{ route('admin.classes.index') }}">Chuyển lớp</a></div>
       <ul class="adm-card-body list-unstyled mb-0 d-grid gap-2">
@@ -100,7 +128,4 @@
     </section>
   </div>
 </div>
-<form method="POST" action="{{ route('admin.students.manage.reset', $student) }}" class="mt-3">
-  @csrf <button class="ds-btn ds-btn--outline">Cấp lại mật khẩu học sinh</button>
-</form>
 @endsection

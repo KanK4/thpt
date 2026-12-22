@@ -59,14 +59,15 @@ final class StudentController extends Controller
 
         $created = $import->addOne($request->user(), $request->user()->school, new StudentImportRow(
             1, $data['student_code'], $data['full_name'], $data['date_of_birth'],
-            $data['gender'] ?? null, $data['phone'] ?? null, $class->name,
+            $data['gender'] ?? null, $data['phone'] ?? null, $class->name, [],
+            $data['parent_name'] ?? null, $data['parent_phone'] ?? null, $data['address'] ?? null,
         ));
 
         return redirect()->route('admin.students.manage.index')
             ->with('status', "Đã thêm học sinh {$created['full_name']} vào lớp {$created['class_name']}.")
             ->with('credentials', [
                 ['label' => 'Học sinh', 'full_name' => $created['full_name'], 'username' => $created['student_username'], 'password' => $created['student_password']],
-                ['label' => 'Phụ huynh', 'full_name' => 'Phụ huynh '.$created['full_name'], 'username' => $created['parent_username'], 'password' => $created['parent_password']],
+                ['label' => 'Phụ huynh', 'full_name' => $data['parent_name'] ?? 'Phụ huynh '.$created['full_name'], 'username' => $created['parent_username'], 'password' => $created['parent_password']],
             ]);
     }
 
