@@ -373,3 +373,36 @@ a.adm-stat:hover{box-shadow:0 14px 34px rgba(20,30,70,.12)}
 /* ---------- Việc 9: năm học và học kỳ ---------- */
 .adm-year-term{flex:0 0 6rem;align-self:center}
 @media(max-width:575.98px){.adm-year-term{flex-basis:100%}}
+
+/* ---------- Việc 13: danh mục môn học, tiết, phòng ---------- */
+.adm-cat{display:grid;gap:.5rem;padding:1rem 1.25rem 1.25rem}
+.adm-cat-row{display:grid;gap:.5rem;align-items:center}
+.adm-cat-row--subject{grid-template-columns:5rem minmax(9rem,2.4fr) minmax(10rem,1.2fr) 6.2rem repeat(3,minmax(4.8rem,.8fr)) auto}
+.adm-cat-row--period{grid-template-columns:5.5rem repeat(2,minmax(0,12rem)) auto;justify-content:start}
+.adm-cat-row--room{grid-template-columns:minmax(0,18rem) minmax(0,10rem) auto;justify-content:start}
+.adm-cat-row--head{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.adm-cat-row--new{padding-top:.75rem;margin-top:.25rem;border-top:1.5px dashed var(--line)}
+.adm-cat-code{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.adm-cat-check{display:flex;align-items:center;gap:.4rem;margin:0;min-height:44px;font-size:.9rem;cursor:pointer}
+.adm-cat-check input{width:1.15rem;height:1.15rem;accent-color:var(--primary)}
+.adm-cat-lbl{display:grid;gap:.2rem;margin:0;font-size:.74rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted)}
+.adm-cat-lbl .form-control{text-transform:none;letter-spacing:0;font-weight:400;font-size:1rem;color:var(--text)}
+.adm-cat-act{display:flex;gap:.4rem;justify-content:flex-end}
+.adm-cat form[id]{display:none}
+a.adm-stat{color:inherit;text-decoration:none}
+a.adm-stat:hover{border-color:var(--primary)}
+@media(max-width:991.98px){
+  .adm-cat-row--head{display:none}
+  .adm-cat-row--subject{grid-template-columns:repeat(3,minmax(0,1fr));padding:.75rem;border:1px solid var(--line);border-radius:14px;background:var(--chip)}
+  .adm-cat-row--subject>.adm-cat-code{grid-column:1/-1}
+  .adm-cat-row--subject>input[name=name],.adm-cat-row--subject>select{grid-column:1/-1}
+  .adm-cat-row--subject>.adm-cat-check{grid-column:1/-1}
+  .adm-cat-row--subject>.adm-cat-act{grid-column:1/-1}
+  .adm-cat-row--period,.adm-cat-row--room{padding:.75rem;border:1px solid var(--line);border-radius:14px;background:var(--chip)}
+}
+@media(max-width:575.98px){
+  .adm-cat{padding:.75rem}
+  .adm-cat-row--period{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .adm-cat-row--period>.adm-cat-act,.adm-cat-row--room>.adm-cat-act{grid-column:1/-1}
+  .adm-cat-row--room{grid-template-columns:minmax(0,1fr)}
+}

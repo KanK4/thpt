@@ -15,6 +15,9 @@
             ['admin.timetable.classes.index', 'admin.timetable.classes.*', 'Thời khóa biểu lớp', 'a-sem'],
             ['admin.timetable.teachers.index', 'admin.timetable.teachers.*', 'Thời khóa biểu giáo viên', 'a-clock'],
         ],
+        'Danh mục' => [
+            ['admin.catalog.index', 'admin.catalog.*', 'Môn học, tiết, phòng', 'a-grid'],
+        ],
         'Năm học' => [
             ['admin.years.index', 'admin.years.*', 'Năm học và học kỳ', 'a-sem'],
         ],

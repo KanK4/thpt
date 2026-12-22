@@ -39,6 +39,12 @@ class SchoolPolicy
         return $this->isSchoolAdmin($user, $school);
     }
 
+    /** Môn học, tiết học, phòng học của trường. */
+    public function manageCatalog(User $user, School $school): bool
+    {
+        return $this->isSchoolAdmin($user, $school);
+    }
+
     public function manageYears(User $user, School $school): bool
     {
         return $this->isSchoolAdmin($user, $school);

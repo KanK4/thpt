@@ -29,7 +29,7 @@ final class ActivityDetails
         'username' => 'Tài khoản', 'role' => 'Vai trò', 'reason' => 'Lý do', 'was_locked_at' => 'Đã khóa lúc',
         'drafts_remaining' => 'Điểm còn ở dạng nháp', 'created' => 'Tạo lớp', 'assignments' => 'Phân công môn',
         'to' => 'Chuyển đến lớp', 'students' => 'Số học sinh', 'enabled' => 'Trạng thái', 'year' => 'Năm học',
-        'status' => 'Tình trạng', 'changed' => 'Số thông tin đã sửa',
+        'what' => 'Mục', 'name' => 'Tên', 'status' => 'Tình trạng', 'changed' => 'Số thông tin đã sửa',
     ];
 
     /** Mã nội bộ, người đọc không cần. */
@@ -102,6 +102,7 @@ final class ActivityDetails
             $key === 'was_locked_at' => Carbon::parse($value)->timezone(config('app.timezone'))->format('H:i d/m/Y'),
             $key === 'audience' => self::AUDIENCES[$value] ?? (string) $value,
             $key === 'role' => Role::tryFrom($value)?->label() ?? (string) $value,
+            $key === 'what' => ['subject' => 'Môn học', 'subject_deleted' => 'Xóa môn học', 'period' => 'Tiết học', 'period_deleted' => 'Xóa tiết học', 'room' => 'Phòng học', 'room_deleted' => 'Xóa phòng học', 'preset' => 'Nạp bộ mẫu THPT'][$value] ?? (string) $value,
             $key === 'status' => StudentStatus::tryFrom((string) $value)?->label() ?? (string) $value,
             $key === 'enabled' => $value ? 'Bật' : 'Tắt',
             $key === 'assignments' => 'Đã cập nhật',

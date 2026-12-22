@@ -13,6 +13,7 @@ enum ActivityAction: string
     case AiEnabled = 'ai.enabled';
     case AiDisabled = 'ai.disabled';
     case StudentsImported = 'students.imported';
+    case CatalogChanged = 'catalog.changed';
     case StudentCreated = 'student.created';
     case StudentUpdated = 'student.updated';
     case StudentWithdrawn = 'student.withdrawn';
@@ -48,6 +49,7 @@ enum ActivityAction: string
             self::AiEnabled => 'Bật Trợ lý AI',
             self::AiDisabled => 'Tắt Trợ lý AI',
             self::StudentsImported => 'Nhập danh sách học sinh',
+            self::CatalogChanged => 'Sửa danh mục môn, tiết, phòng',
             self::StudentCreated => 'Thêm học sinh',
             self::StudentUpdated => 'Sửa thông tin học sinh',
             self::StudentWithdrawn => 'Cho học sinh nghỉ học',

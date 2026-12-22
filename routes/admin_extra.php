@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\ClassController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ParentController;
@@ -88,6 +89,21 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
         Route::post('/{class}/chu-nhiem', 'homeroom')->middleware('throttle:60,1')->name('homeroom')->whereNumber('class');
         Route::post('/{class}/phan-cong', 'assignments')->middleware('throttle:60,1')->name('assignments')->whereNumber('class');
         Route::post('/{class}/chuyen-lop', 'transfer')->middleware('throttle:30,1')->name('transfer')->whereNumber('class');
+    });
+
+    // Danh mục: môn học, tiết học, phòng học (Việc 13).
+    Route::prefix('danh-muc')->name('admin.catalog.')->controller(CatalogController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/mau', 'preset')->middleware('throttle:10,1')->name('preset');
+        Route::post('/mon', 'storeSubject')->middleware('throttle:60,1')->name('subjects.store');
+        Route::post('/mon/{subject}', 'updateSubject')->middleware('throttle:60,1')->name('subjects.update')->whereNumber('subject');
+        Route::post('/mon/{subject}/xoa', 'destroySubject')->middleware('throttle:30,1')->name('subjects.destroy')->whereNumber('subject');
+        Route::post('/tiet', 'storePeriod')->middleware('throttle:60,1')->name('periods.store');
+        Route::post('/tiet/{period}', 'updatePeriod')->middleware('throttle:60,1')->name('periods.update')->whereNumber('period');
+        Route::post('/tiet/{period}/xoa', 'destroyPeriod')->middleware('throttle:30,1')->name('periods.destroy')->whereNumber('period');
+        Route::post('/phong', 'storeRoom')->middleware('throttle:60,1')->name('rooms.store');
+        Route::post('/phong/{room}', 'updateRoom')->middleware('throttle:60,1')->name('rooms.update')->whereNumber('room');
+        Route::post('/phong/{room}/xoa', 'destroyRoom')->middleware('throttle:30,1')->name('rooms.destroy')->whereNumber('room');
     });
 
     // Nhật ký hoạt động (Việc 8).
