@@ -95,7 +95,7 @@
     </div>
   </form>
 
-  <aside class="adm-preview adm-reveal" aria-label="Xem trước thông báo">
+  <aside class="adm-preview adm-reveal" aria-label="Xem trước và thông báo đã gửi">
     <p class="adm-nav-title" style="margin-top:0">Xem trước</p>
     <div class="adm-pv-card">
       <span class="ds-badge">Thông báo chung</span>
@@ -103,35 +103,25 @@
       <p id="pv-body">Nội dung sẽ hiện ở đây khi bạn soạn.</p>
       <small id="pv-to"></small>
     </div>
+    <section class="adm-card adm-sent" aria-labelledby="sent-h">
+      <div class="adm-card-head"><h2 id="sent-h">Đã gửi gần đây</h2></div>
+      @if ($sent === [])
+        <p class="adm-empty">Chưa gửi thông báo nào.</p>
+      @else
+        <ul class="adm-sent-list" tabindex="0" aria-labelledby="sent-h">
+          @foreach ($sent as $row)
+            @php $a = $row['announcement']; $pct = $a->recipients_count > 0 ? round($a->read_count * 100 / $a->recipients_count) : 0; @endphp
+            <li>
+              <strong>{{ $a->title }}</strong>
+              <small class="adm-muted">{{ $a->created_at?->format('H:i d/m/Y') }}, gửi tới {{ Svc::audienceLabel($row['audience']) }}@if ($a->schoolClass) {{ $a->schoolClass->name }}@endif</small>
+              <div class="adm-readbar"><span style="width:{{ $pct }}%"></span></div>
+              <small class="adm-muted">Đã đọc {{ $a->read_count }}/{{ number_format($a->recipients_count, 0, ',', '.') }} ({{ $pct }}%)</small>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+    </section>
   </aside>
 </div>
 
-<section class="adm-card adm-reveal mt-3" aria-labelledby="sent-h">
-  <div class="adm-card-head"><h2 id="sent-h">Đã gửi gần đây</h2></div>
-  @if ($sent === [])
-    <p class="adm-empty">Chưa gửi thông báo nào.</p>
-  @else
-    <div class="adm-tablewrap">
-      <table class="adm-table adm-table--cards">
-        <caption class="visually-hidden">Các thông báo quản trị đã gửi</caption>
-        <thead><tr><th scope="col">Thời gian</th><th scope="col">Tiêu đề</th><th scope="col">Gửi tới</th><th scope="col">Người nhận</th><th scope="col">Đã đọc</th></tr></thead>
-        <tbody>
-          @foreach ($sent as $row)
-            @php $a = $row['announcement']; $pct = $a->recipients_count > 0 ? round($a->read_count * 100 / $a->recipients_count) : 0; @endphp
-            <tr>
-              <td data-label="Thời gian">{{ $a->created_at?->format('H:i d/m/Y') }}</td>
-              <td data-label="Tiêu đề"><strong>{{ $a->title }}</strong></td>
-              <td data-label="Gửi tới">{{ Svc::audienceLabel($row['audience']) }}@if ($a->schoolClass) · {{ $a->schoolClass->name }}@endif</td>
-              <td data-label="Người nhận">{{ number_format($a->recipients_count, 0, ',', '.') }}</td>
-              <td data-label="Đã đọc">
-                <div class="adm-readbar"><span style="width:{{ $pct }}%"></span></div>
-                <small class="adm-muted">{{ $a->read_count }}/{{ $a->recipients_count }} ({{ $pct }}%)</small>
-              </td>
-            </tr>
-          @endforeach
-        </tbody>
-      </table>
-    </div>
-  @endif
-</section>
 @endsection
