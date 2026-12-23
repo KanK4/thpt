@@ -18,3 +18,10 @@
 - admin/students/import: bảng "Từng dòng của tệp" đổi thành danh sách thẻ, lỗi nằm dưới từng học sinh.
 - Bảng "Tài khoản vừa tạo" đổi thành thẻ: học sinh và 2 ô tài khoản (học sinh, phụ huynh).
 - Thẻ "Kết quả kiểm tra": thêm thanh tỉ lệ dòng hợp lệ.
+
+## Nghỉ tiết, dạy thay, đổi phòng (sửa cấu trúc)
+- Màn rộng chia 2 cột: bên trái là form, bên phải là "Thay đổi sắp tới".
+- Ô chọn tiết đổi thành thẻ tiết; loại thay đổi đổi thành 3 nút chọn.
+- Ô giáo viên / phòng chỉ hiện đúng loại; chọn ngày hoặc lớp là tự tải tiết.
+- Bảng thay đổi đổi thành danh sách nhóm theo ngày, có hỏi lại khi bấm Hủy.
+- File: views/admin/timetable-changes.blade.php, public/css/admin-changes.css, public/js/admin-changes.js.
