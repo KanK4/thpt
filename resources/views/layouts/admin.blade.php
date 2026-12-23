@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>@yield('title', 'Quản trị') · THPT ABC</title>
+<title>@yield('title', 'Quản trị') · {{ $tenTruong ?? 'THPT ABC' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,14 +28,14 @@
   <aside class="adm-side" id="adm-side" aria-label="Thanh điều hướng quản trị">
     <div class="adm-side-top">
       <a class="adm-brand" href="{{ route('admin.dashboard') }}">
-        <span class="adm-brand-mark" aria-hidden="true">
+        <span class="adm-brand-mark" aria-hidden="true">@if (! empty($logoTruong))<img src="{{ $logoTruong }}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;background:#fff">@else
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
             <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z" fill="currentColor"/>
             <path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor" opacity="0.85"/>
           </svg>
-        </span>
+        @endif</span>
         <span class="adm-brand-text">
-          <span class="adm-brand-title">THPT ABC</span>
+          <span class="adm-brand-title">{{ $tenTruong ?? 'THPT ABC' }}</span>
           <span class="adm-brand-sub">Quản trị</span>
         </span>
       </a>
@@ -56,7 +56,7 @@
       <button type="button" class="adm-iconbtn adm-burger" data-nav-open aria-controls="adm-side" aria-expanded="false" aria-label="Mở menu">
         <svg class="i" aria-hidden="true"><use href="#a-menu"/></svg>
       </button>
-      <a class="adm-top-brand" href="{{ route('admin.dashboard') }}">THPT ABC</a>
+      <a class="adm-top-brand" href="{{ route('admin.dashboard') }}">{{ $tenTruong ?? 'THPT ABC' }}</a>
       <p class="adm-crumb">@yield('title', 'Quản trị')</p>
       <div class="adm-tools">
         @include('partials.theme-toggle')

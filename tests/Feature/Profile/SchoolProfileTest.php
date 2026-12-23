@@ -1,0 +1,52 @@
+<?php
+
+namespace Tests\Feature\Profile;
+
+use App\Models\School;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class SchoolProfileTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_admin_doi_ten_va_anh_truong(): void
+    {
+        Storage::fake('local');
+        $school = School::factory()->create();
+        $admin = User::factory()->admin()->create(['school_id' => $school->id]);
+
+        $this->actingAs($admin)->put('/truong', ['school_name' => 'THPT Việt Trì'])->assertRedirect('/truong');
+        $this->actingAs($admin)->post('/truong/anh', ['school_logo' => UploadedFile::fake()->image('logo.png', 600, 300)])
+            ->assertRedirect('/truong');
+
+        $this->assertSame('THPT Việt Trì', $school->fresh()->name);
+        Storage::disk('local')->assertExists($school->fresh()->logo_path);
+        $this->actingAs($admin->fresh())->get('/truong')->assertOk()->assertSee('THPT Việt Trì')->assertSee('Chọn ảnh trường');
+        $this->actingAs($admin->fresh())->get('/ca-nhan')->assertOk()->assertDontSee('Chọn ảnh trường');
+    }
+
+    public function test_admin_xoa_anh_truong(): void
+    {
+        Storage::fake('local');
+        $school = School::factory()->create();
+        $admin = User::factory()->admin()->create(['school_id' => $school->id]);
+        $this->actingAs($admin)->post('/truong/anh', ['school_logo' => UploadedFile::fake()->image('logo.png')]);
+        $path = $school->fresh()->logo_path;
+
+        $this->actingAs($admin->fresh())->delete('/truong/anh')->assertRedirect('/truong');
+
+        $this->assertNull($school->fresh()->logo_path);
+        Storage::disk('local')->assertMissing($path);
+    }
+
+    public function test_giao_vien_khong_doi_duoc(): void
+    {
+        $teacher = User::factory()->teacher()->create(['school_id' => School::factory()->create()->id]);
+
+        $this->actingAs($teacher)->put('/truong', ['school_name' => 'X'])->assertForbidden();
+    }
+}

@@ -32,6 +32,7 @@
             ['admin.announcements.create', 'admin.announcements.*', 'Gửi thông báo', 'a-bell'],
         ],
         'Hệ thống' => [
+            ['admin.school.edit', 'admin.school.*', 'Thông tin trường', 'cap'],
             ['admin.ai.index', 'admin.ai.*', 'Trợ lý AI', 'ai'],
             ['admin.activity.index', 'admin.activity.*', 'Nhật ký hoạt động', 'a-log'],
         ],

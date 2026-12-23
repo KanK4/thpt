@@ -9,7 +9,7 @@
 <main id="main" class="lg">
   <div class="lg-card">
     <section class="lg-side" aria-label="Giới thiệu">
-      <div class="lg-brand"><span class="lg-logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span>THPT ABC · Cổng học tập</div>
+      <div class="lg-brand"><span class="lg-logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span>{{ $tenTruong ?? 'THPT ABC' }} · Cổng học tập</div>
       <div class="lg-intro" aria-live="polite">
         <p class="lg-title" data-title>Góc học sinh</p>
         <p class="lg-desc" data-desc>Xem điểm, theo dõi tiến bộ và đặt mục tiêu cho học kỳ của bạn.</p>

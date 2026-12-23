@@ -454,3 +454,8 @@ a.adm-stat:hover{border-color:var(--primary)}
 .adm-sent-list li{display:grid;gap:.25rem;padding:.8rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .adm-sent-list li:last-child{border-bottom:0}
 @media(min-width:1200px){.adm-sent-list{max-height:max(14rem,calc(100vh - var(--adm-top-h) - 23rem));overflow-y:auto;scrollbar-width:thin}}
+
+/* ten-truong: tên dài không làm vỡ menu */
+.adm-brand-text{min-width:0}
+.adm-brand-title,.adm-top-brand{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-top-brand{min-width:0}

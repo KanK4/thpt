@@ -65,15 +65,17 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:20,1')
         ->name('profile.avatar.destroy');
 
-    // Trang Thông báo của mọi vai trò (chỉ cần đăng nhập).
-    Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
+    // Trang Thông báo: học sinh, phụ huynh, giáo viên. Admin chỉ gửi, không có hộp nhận.
+    Route::middleware(EnsureRole::allow(Role::Student, Role::Guardian, Role::Teacher))->group(function () {
+        Route::get('/thong-bao', NotificationController::class)->name('notifications.index');
         Route::post('/thong-bao/da-doc-tat-ca', NotificationReadAllController::class)
-        ->middleware('throttle:20,1')
-        ->name('notifications.read-all');
-    Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
-        ->middleware('throttle:60,1')
-        ->name('notifications.read')
-        ->whereNumber('announcement');
+            ->middleware('throttle:20,1')
+            ->name('notifications.read-all');
+        Route::post('/thong-bao/{announcement}/da-doc', NotificationReadController::class)
+            ->middleware('throttle:60,1')
+            ->name('notifications.read')
+            ->whereNumber('announcement');
+    });
 
     // Phân quyền hai lớp: vai trò (EnsureRole) rồi quyền trên từng hồ sơ (can:view,student)
     Route::get('/hoc-sinh/{student}/tong-quan', StudentDashboardController::class)
@@ -482,3 +484,5 @@ Route::middleware('auth')->group(function () {
 });
 require __DIR__.'/teacher_extra.php';
 require __DIR__.'/admin_extra.php';
+
+require __DIR__.'/school.php';

@@ -13,7 +13,7 @@
 - tất cả các file .md .txt đều ở bên docs cho dễ quản lý
 
 Các Lệnh sau khi có file
-php artisan serve 
+php artisan serve  
 php artisan test 
 git add -A
 git commit -m ""

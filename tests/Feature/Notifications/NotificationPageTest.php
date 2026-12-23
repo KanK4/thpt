@@ -89,13 +89,11 @@ class NotificationPageTest extends TestCase
             ->assertSee('Chưa có thông báo nào.');
     }
 
-    public function test_admin_thay_trang_thong_bao_tren_layout_quan_tri(): void
+    public function test_admin_khong_co_trang_thong_bao(): void
     {
         $this->actingAs($this->user('admin', 'Quan Tri Vien'))
             ->get(route('notifications.index'))
-            ->assertOk()
-            ->assertSee('Menu quản trị')
-            ->assertSee('Chưa có thông báo nào.');
+            ->assertForbidden();
     }
 
     public function test_tai_khoan_hoc_sinh_khong_co_ho_so_bi_403(): void
@@ -135,14 +133,14 @@ class NotificationPageTest extends TestCase
         );
     }
 
-    public function test_menu_ten_cua_giao_vien_va_admin_co_muc_thong_bao(): void
+    public function test_menu_ten_chi_giao_vien_co_muc_thong_bao(): void
     {
-        foreach ([$this->user('teacher', 'Le Van Binh'), $this->user('admin', 'Quan Tri Vien')] as $user) {
-            $this->actingAs($user)
-                ->get(route('profile.show'))
-                ->assertOk()
-                ->assertSee('<a href="'.route('notifications.index').'">Thông báo</a>', false);
-        }
+        $link = '<a href="'.route('notifications.index').'">Thông báo</a>';
+
+        $this->actingAs($this->user('teacher', 'Le Van Binh'))
+            ->get(route('profile.show'))->assertOk()->assertSee($link, false);
+        $this->actingAs($this->user('admin', 'Quan Tri Vien'))
+            ->get(route('profile.show'))->assertOk()->assertDontSee($link, false);
     }
 
     /** @param list<int> $userIds */

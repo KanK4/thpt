@@ -51,7 +51,7 @@ class PeopleSeeder extends Seeder
         $shared = Hash::make('Demo@12345');
         $now = now();
 
-        $this->makeUser($school, 'admin', 'Quản trị trường THPT ABC', Role::Admin, Hash::make('Admin@12345'));
+        $this->makeUser($school, 'admin', 'Quản trị viên', Role::Admin, Hash::make('Admin@12345'));
 
         // ----- 30 giáo viên, mỗi người dạy 1 môn (12 môn chia vòng tròn) -----
         $subjects = Subject::orderBy('id')->get();

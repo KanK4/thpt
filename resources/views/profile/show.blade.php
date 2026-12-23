@@ -25,6 +25,10 @@
     $passwordErrors = collect($errors->getMessages())->except('avatar')->flatten()->values()->all();
 @endphp
 
+@if ($layout === 'layouts.admin')
+  {{-- Admin có giao diện riêng; học sinh, phụ huynh, giáo viên giữ nguyên phần bên dưới. --}}
+  @include('profile._admin')
+@else
 @if ($plain)
   <div class="head">
     <div>
@@ -179,5 +183,6 @@
     <script src="{{ asset('js/password-toggle.js') }}"></script>
     <script src="{{ asset('js/avatar-picker.js') }}"></script>
   @endpush
+@endif
 @endif
 @endsection

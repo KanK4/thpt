@@ -52,7 +52,7 @@ class AvatarChipTest extends TestCase
                 'avatar' => UploadedFile::fake()->image('anh.jpg', 500, 500),
             ]);
 
-            $content = $this->get(route('notifications.index'))->assertOk()->getContent();
+            $content = $this->get(route('profile.show'))->assertOk()->getContent();
 
             $this->assertSame(1, substr_count($content, 'class="tch-user-avatar has-img"'), $role);
             $this->assertStringContainsString('src="'.$user->fresh()->avatarUrl().'"', $content, $role);

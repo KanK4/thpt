@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>@yield('title', 'Cổng học tập') · THPT ABC</title>
+<title>@yield('title', 'Cổng học tập') · {{ $tenTruong ?? 'THPT ABC' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@
 <a class="skip" href="#main">Bỏ qua menu, đến nội dung chính</a>
 <div class="app">
 <nav class="side" aria-label="Menu chính">
-  <div class="brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span><div><b>THPT ABC</b><small>Cổng học tập</small></div></div>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span><div><b>{{ $tenTruong ?? 'THPT ABC' }}</b><small>Cổng học tập</small></div></div>
   <ul>
     @foreach ($menu as [$label, $icon, $route])
       @continue($route === 'student.ai' && ! $isOwner)
@@ -68,7 +68,7 @@
 
 <div class="col">
 <header class="tb">
-  <span class="tb-brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;border-radius:10px"><svg class="i" style="width:18px;height:18px"><use href="#cap"/></svg></span>THPT ABC</span>
+  <span class="tb-brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;border-radius:10px"><svg class="i" style="width:18px;height:18px"><use href="#cap"/></svg></span>{{ $tenTruong ?? 'THPT ABC' }}</span>
   @include('partials.theme-toggle')
   <a class="bell" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.index')) aria-current="page" @endif aria-label="Thông báo, {{ $d['notifications'] }} chưa đọc"><svg class="i" aria-hidden="true"><use href="#bell"/></svg>@if ($d['notifications'] > 0)<span class="n" aria-hidden="true">{{ $d['notifications'] }}</span>@endif</a>
   <details class="me-menu">

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>@yield('title', 'Giáo viên') · THPT ABC</title>
+<title>@yield('title', 'Giáo viên') · {{ $tenTruong ?? 'THPT ABC' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,7 +26,7 @@
           </svg>
         </span>
         <span class="tch-brand-text">
-          <span class="tch-brand-title">THPT ABC</span>
+          <span class="tch-brand-title">{{ $tenTruong ?? 'THPT ABC' }}</span>
           <span class="tch-brand-sub">Cổng giáo viên</span>
         </span>
       </a>
