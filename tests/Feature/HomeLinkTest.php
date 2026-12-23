@@ -33,24 +33,22 @@ class HomeLinkTest extends TestCase
         ]);
     }
 
-    public function test_hoc_sinh_thay_nut_den_tong_quan_cua_minh(): void
+    public function test_hoc_sinh_vao_thang_tong_quan_cua_minh(): void
     {
         $user = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
         $student = $this->profile('HS001', $user);
 
         $this->actingAs($user)->get(route('home'))
-            ->assertOk()
-            ->assertSee(route('student.dashboard', $student));
+            ->assertRedirect(route('student.dashboard', $student));
     }
 
-    public function test_phu_huynh_thay_nut_den_tong_quan_cua_con(): void
+    public function test_phu_huynh_vao_thang_tong_quan_cua_con(): void
     {
         $guardian = User::factory()->passwordChanged()->guardian()->create(['school_id' => $this->school->id]);
         $child = $this->profile('HS001', User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]), $guardian);
 
         $this->actingAs($guardian)->get(route('home'))
-            ->assertOk()
-            ->assertSee(route('student.dashboard', $child));
+            ->assertRedirect(route('student.dashboard', $child));
     }
 
     public function test_hoc_sinh_chua_co_ho_so_khong_co_nut(): void
@@ -62,12 +60,11 @@ class HomeLinkTest extends TestCase
             ->assertDontSee('Xem trang Tổng quan');
     }
 
-    public function test_quan_tri_khong_co_nut_tong_quan(): void
+    public function test_quan_tri_vao_thang_tong_quan_quan_tri(): void
     {
         $admin = User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]);
 
         $this->actingAs($admin)->get(route('home'))
-            ->assertOk()
-            ->assertDontSee('Xem trang Tổng quan');
+            ->assertRedirect(route('admin.dashboard'));
     }
 }

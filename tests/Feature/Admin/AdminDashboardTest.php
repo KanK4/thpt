@@ -69,6 +69,6 @@ class AdminDashboardTest extends TestCase
 
     public function test_trang_chu_cua_quan_tri_co_loi_tat_toi_tong_quan(): void
     {
-        $this->actingAs($this->admin)->get(route('home'))->assertOk()->assertSee(route('admin.dashboard'), false);
+        $this->actingAs($this->admin)->get(route('home'))->assertRedirect(route('admin.dashboard'));
     }
 }

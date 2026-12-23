@@ -188,7 +188,7 @@ class AdminSemesterLockTest extends TestCase
     public function test_trang_chu_chi_hien_nut_khoa_diem_cho_admin(): void
     {
         $this->actingAs($this->admin)
-            ->get(route('home'))
+            ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee(route('admin.semesters.index'), false);
 

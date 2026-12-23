@@ -3,35 +3,65 @@
 @section('title', 'Đăng nhập')
 
 @section('content')
-<main id="main" class="auth">
-  <div class="auth-card">
-    <div class="auth-brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span>THPT ABC · Cổng học tập</div>
-    <h1>Đăng nhập</h1>
-    <p class="muted">Dùng tên đăng nhập do nhà trường cấp.</p>
+{{-- Trang đăng nhập: CSS và JS riêng (login.css, login.js) --}}
+<link rel="stylesheet" href="{{ asset('css/login.css') }}">
 
-    <form method="POST" action="{{ route('login') }}" novalidate>
-      @csrf
-      @if ($errors->any())
-        <div class="form-error" role="alert" id="login-error">
-          <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
-          <span>{{ $errors->first() }}</span>
+<main id="main" class="lg">
+  <div class="lg-card">
+    <section class="lg-side" aria-label="Giới thiệu">
+      <div class="lg-brand"><span class="lg-logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span>THPT ABC · Cổng học tập</div>
+      <div class="lg-intro" aria-live="polite">
+        <p class="lg-title" data-title>Góc học sinh</p>
+        <p class="lg-desc" data-desc>Xem điểm, theo dõi tiến bộ và đặt mục tiêu cho học kỳ của bạn.</p>
+      </div>
+      <svg class="lg-chart" viewBox="0 0 480 170" aria-hidden="true" focusable="false">
+        <path class="lg-area" d="M8 150 88 122 168 134 248 88 328 98 408 54 472 30V170H8Z"/>
+        <path class="lg-line" pathLength="1" d="M8 150 88 122 168 134 248 88 328 98 408 54 472 30"/>
+        <circle class="lg-dot" cx="472" cy="30" r="7"/>
+      </svg>
+    </section>
+
+    <section class="lg-main">
+      <h1>Đăng nhập</h1>
+      <form method="POST" action="{{ route('login') }}" novalidate>
+        @csrf
+        <fieldset class="lg-tabs">
+          <legend class="sr">Bạn là</legend>
+          <span class="lg-pill" aria-hidden="true"></span>
+          @foreach (['hs' => 'Học sinh', 'ph' => 'Phụ huynh', 'gv' => 'Giáo viên', 'qt' => 'Quản trị'] as $key => $label)
+            <label><input type="radio" name="vai_tro" value="{{ $key }}" @checked($key === 'hs')><span>{{ $label }}</span></label>
+          @endforeach
+        </fieldset>
+
+        @if ($errors->any())
+          <div class="form-error" role="alert" id="login-error">
+            <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
+            <span>{{ $errors->first() }}</span>
+          </div>
+        @endif
+
+        <div class="lg-field">
+          <label for="username">Tên đăng nhập</label>
+          <input id="username" name="username" type="text" value="{{ old('username') }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus
+            aria-describedby="username-hint{{ $errors->any() ? ' login-error' : '' }}" @if ($errors->any()) aria-invalid="true" @endif>
+          <small id="username-hint" data-hint>HS kèm mã học sinh của bạn.</small>
         </div>
-      @endif
 
-      <label for="username">Tên đăng nhập</label>
-      <input id="username" name="username" type="text" value="{{ old('username') }}" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus @if ($errors->any()) aria-invalid="true" aria-describedby="login-error" @endif>
+        <div class="lg-field">
+          @include('partials.password-field', [
+            'id' => 'password',
+            'label' => 'Mật khẩu',
+            'autocomplete' => 'current-password',
+            'describedby' => $errors->any() ? 'login-error' : null,
+          ])
+          <small class="lg-caps" data-caps hidden>Phím Caps Lock đang bật.</small>
+        </div>
 
-      @include('partials.password-field', [
-        'id' => 'password',
-        'label' => 'Mật khẩu',
-        'autocomplete' => 'current-password',
-        'describedby' => $errors->any() ? 'login-error' : null,
-      ])
-
-      <button class="btn-primary" type="submit">Đăng nhập</button>
-    </form>
-
-    <p class="note">Quên mật khẩu? Vui lòng liên hệ giáo viên chủ nhiệm hoặc nhà trường để được đặt lại.</p>
+        <button class="lg-submit" type="submit">Đăng nhập</button>
+      </form>
+      <p class="lg-note">Quên mật khẩu? Vui lòng liên hệ giáo viên chủ nhiệm hoặc nhà trường để được đặt lại.</p>
+    </section>
   </div>
 </main>
+<script src="{{ asset('js/login.js') }}" defer></script>
 @endsection

@@ -1,0 +1,43 @@
+/* Trang Lên lớp. Chỉ áp dụng trong .prm */
+.prm{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.prm .form-select,.prm .form-control,.prm .ds-btn{min-height:44px}
+.prm-route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.75rem;align-items:end;padding:1.25rem}
+.prm-route>*{margin:0;min-width:0}
+.prm-route label{display:block;margin-bottom:.35rem;font-weight:700;font-size:.9rem}
+.prm-arrow{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft);color:var(--primary)}
+.prm-warn{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:1rem 1.25rem;border-radius:14px;background:var(--amber-bg);color:var(--amber)}
+.prm-warn p{flex:1 1 260px;margin:0}
+.prm-empty{margin:0;padding:2.5rem 1rem;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.prm .prm-list{overflow:visible}
+.prm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.prm-toolbar h2{flex:1 1 200px;margin:0;font-size:1.05rem;font-weight:700}
+.prm-toolbar .form-control{flex:0 1 260px}
+.prm-bulk{display:flex;flex-wrap:wrap;gap:.4rem}
+.prm-bulk [aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+.prm-toolbar p{flex-basis:100%;margin:0;color:var(--muted);font-size:.9rem}
+.prm-students{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:.5rem;margin:0;padding:1rem;list-style:none}
+.prm-students li[hidden]{display:none}
+.prm-students label{display:flex;align-items:center;gap:.7rem;height:100%;min-height:56px;margin:0;padding:.5rem .75rem;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:background-color .15s,border-color .15s}
+.prm-students label:hover{border-color:var(--primary)}
+.prm-students input{flex:none;width:20px;height:20px;accent-color:var(--primary)}
+.prm-name{flex:1;min-width:0;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.prm-name small{display:block;font-weight:500;color:var(--muted)}
+.prm-students label:has(input:not(:checked)){border-style:dashed;border-color:var(--amber);background:var(--amber-bg)}
+.prm-students input:not(:checked)~.prm-state::after{content:"Ở lại";color:var(--amber);font-size:.78rem;font-weight:700}
+.prm-none{margin:0;padding:0 1rem 1rem;color:var(--muted);text-align:center}
+.prm-bar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding:.8rem 1.25rem calc(.8rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card);background:var(--surface);box-shadow:0 -8px 20px rgba(20,30,70,.08)}
+.prm-bar p{margin:0}
+.prm-bar strong{font-size:1.25rem}
+@media(max-width:767.98px){
+  .prm-route{grid-template-columns:minmax(0,1fr)}
+  .prm-arrow{justify-self:center;transform:rotate(90deg)}
+  .prm-toolbar .form-control{flex:1 1 100%}
+}
+@media(max-width:575.98px){
+  .prm-bulk{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .prm-bulk [hidden]{display:none}
+  .prm-bulk [data-stay]{grid-column:1/-1}
+  .prm-bar .ds-btn{width:100%;justify-content:center}
+}
+.prm-bulk[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.prm-students label{transition:none}}

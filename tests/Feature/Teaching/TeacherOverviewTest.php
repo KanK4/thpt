@@ -206,15 +206,12 @@ class TeacherOverviewTest extends TestCase
             ->assertSee(e(route('teacher.subject.stats', ['assignment' => $this->assignment, 'semester' => $this->semester->id])), false);
     }
 
-    public function test_quan_tri_van_thay_trang_chu_cu(): void
+    public function test_quan_tri_duoc_chuyen_toi_tong_quan_quan_tri(): void
     {
         $admin = User::factory()->passwordChanged()->admin()->create(['school_id' => $this->school->id]);
 
         $this->actingAs($admin)
             ->get(route('home'))
-            ->assertOk()
-            ->assertViewIs('home')
-            ->assertSee('Khóa điểm học kỳ')
-            ->assertDontSee('Tiết dạy hôm nay');
+            ->assertRedirect(route('admin.dashboard'));
     }
 }

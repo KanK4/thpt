@@ -25,3 +25,9 @@
 - Ô giáo viên / phòng chỉ hiện đúng loại; chọn ngày hoặc lớp là tự tải tiết.
 - Bảng thay đổi đổi thành danh sách nhóm theo ngày, có hỏi lại khi bấm Hủy.
 - File: views/admin/timetable-changes.blade.php, public/css/admin-changes.css, public/js/admin-changes.js.
+
+## Lên lớp (sửa cấu trúc)
+- Lớp hiện tại và lớp đích nằm chung một hàng phía trên; danh sách học sinh đổi thành lưới thẻ.
+- Thêm tìm kiếm, chọn/bỏ chọn tất cả, lọc em ở lại, thanh đếm dính đáy và hộp xác nhận.
+- Chưa có lớp đích thì hiện cảnh báo kèm nút đi tạo, và khóa nút Xác nhận.
+- File: views/admin/promotion.blade.php, public/css/admin-promotion.css, public/js/admin-promotion.js.
