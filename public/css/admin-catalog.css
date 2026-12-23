@@ -1,0 +1,61 @@
+/* Trang Môn học, tiết, phòng */
+.cat .cat-banner{padding:1.1rem 1.4rem}
+.cat .cat-banner h1{font-size:1.45rem}
+
+.cat-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.cat-tabs .adm-stat{transition:border-color .2s,box-shadow .2s}
+.cat-tabs .adm-stat[aria-current]{border-color:var(--primary);box-shadow:inset 0 -4px 0 var(--primary)}
+
+.cat-panel{container-type:inline-size;scroll-margin-top:5rem}
+.cat-panel.is-off{display:none}
+.cat-tools{display:flex;flex-wrap:wrap;gap:.6rem;padding:.9rem 1.25rem 0;align-items:center}
+.cat-tools input{flex:1 1 14rem;max-width:24rem}
+.cat-tools a{margin-left:auto}
+.cat .is-hidden{display:none!important}
+.cat-empty{margin:0;padding:1rem;text-align:center;color:var(--muted)}
+.cat h3{font-size:.95rem;font-weight:700;margin:0}
+.cat-add-title{margin-top:.75rem!important}
+
+/* Dòng đang sửa chưa lưu */
+.cat .adm-cat-row{border-radius:12px;transition:background-color .2s,box-shadow .2s}
+.cat .adm-cat-row.is-dirty{background:var(--chip);box-shadow:0 0 0 2px var(--primary)}
+.cat .is-dirty [type=submit].ds-btn--soft{background:var(--primary);color:#fff}
+
+/* Tiết học: sáng | chiều */
+.cat-sessions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;align-items:start}
+.cat-session{display:grid;gap:.45rem}
+.cat-session h3 span{font-weight:400;color:var(--muted);margin-left:.4rem}
+.cat .cat-session .adm-cat-row--period{grid-template-columns:4rem repeat(2,minmax(0,1fr)) auto;padding:.25rem;border:0}
+.cat .cat-period-head{font-size:.8rem;color:var(--muted)}
+.cat .cat-period-head span:last-child{width:6.8rem}
+.cat .cat-session .adm-cat-lbl{font-size:0;gap:0;min-width:0}
+.cat-duration{grid-column:2/4;color:var(--muted);margin-top:-.25rem}
+.cat-duration.is-bad{color:#d92d20;font-weight:700}
+
+/* Phòng học: lưới thẻ */
+.cat-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.75rem}
+.cat .cat-rooms .adm-cat-row--room{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);padding:.75rem;border:1px solid var(--line)}
+.cat .cat-rooms .adm-cat-act{grid-column:1/-1}
+
+/* iPad: môn học chuyển thành thẻ theo bề rộng khung */
+@container (max-width:920px){
+  .cat .adm-cat-row--head.adm-cat-row--subject{display:none}
+  .cat .adm-cat-row--subject{grid-template-columns:repeat(3,minmax(0,1fr));padding:.75rem;border:1px solid var(--line)}
+  .cat .adm-cat-row--subject>:is(.adm-cat-code,[name=name],.adm-cat-act){grid-column:1/-1}
+  .cat .adm-cat-row--subject>select{grid-column:span 2}
+  .cat .adm-cat-row--subject>.adm-cat-check{grid-column:span 1}
+}
+@container (max-width:900px){.cat-sessions{grid-template-columns:minmax(0,1fr)}}
+
+/* Điện thoại */
+@media(max-width:575.98px){
+  .cat-tabs{gap:.4rem}
+  .cat-tabs .adm-stat{flex-direction:column;text-align:center;padding:.6rem .25rem;gap:.2rem}
+  .cat-tabs .adm-stat-ico{display:none}
+  .cat-tools,.cat .adm-cat{padding-left:.75rem;padding-right:.75rem}
+  .cat .cat-session .adm-cat-row--period{grid-template-columns:3.2rem repeat(2,minmax(0,1fr))}
+  .cat .cat-session .adm-cat-act{grid-column:1/-1}
+  .cat .cat-period-head span:last-child{display:none}
+  .cat input[type=time]{padding-left:.4rem;padding-right:.2rem}
+}
+@media(prefers-reduced-motion:reduce){.cat *{transition:none!important}}
