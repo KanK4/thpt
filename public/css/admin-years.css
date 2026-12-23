@@ -1,0 +1,29 @@
+/* Trang Năm học và học kỳ */
+.yr .yr-banner{padding:1.1rem 1.4rem}
+.yr .yr-banner h1{font-size:1.45rem}
+.yr-new summary{padding:1rem 1.25rem;font-weight:700;cursor:pointer;color:var(--primary)}
+.yr-new[open] summary{border-bottom:1px solid var(--line)}
+.yr .yr-new .adm-card-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.9rem;align-items:start}
+.yr .yr-new button{align-self:end;justify-self:start;min-height:44px}
+.yr-current{border-color:var(--primary)}
+
+.yr-line{position:relative;height:1.9rem;border-radius:8px;background:var(--chip)}
+.yr-seg{position:absolute;top:0;bottom:0;display:grid;place-items:center;border-radius:8px;font-size:.8rem;font-weight:700;color:#fff;background:#2b4fd8}
+.yr-seg--2{background:#0f766e}
+.yr-today{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:#f59e0b;box-shadow:0 0 0 2px var(--surface)}
+.yr-ends{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.25rem .75rem;margin:.4rem 0 1rem}
+
+.yr-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:.9rem}
+.yr-term{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;align-content:start;padding:.9rem;border:1px solid var(--line);border-radius:14px;transition:box-shadow .2s}
+.yr-term-title{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.yr-term-title small{margin-left:auto}
+.yr-term button{grid-column:1/-1;justify-self:end;min-height:40px}
+.yr-term.is-dirty{box-shadow:0 0 0 2px var(--primary)}
+.yr-term.is-dirty button{background:var(--primary);color:#fff}
+.yr-read{display:block;margin-top:.2rem;color:var(--muted);font-size:.8rem}
+.yr .is-bad{color:#d92d20!important;font-weight:700}
+
+@media(max-width:479.98px){
+  .yr-term{grid-template-columns:minmax(0,1fr)}
+  .yr-term button{justify-self:stretch}
+}
