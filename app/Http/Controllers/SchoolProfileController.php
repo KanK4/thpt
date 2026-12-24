@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\SchoolBrand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -91,14 +92,14 @@ final class SchoolProfileController extends Controller
         return redirect()->route('admin.school.edit')->with('status', 'Đã xóa ảnh trường.');
     }
 
-    public function logo(Request $request): Response
+    public function logo(): Response
     {
-        $path = $request->user()->school?->logo_path;
+        $path = SchoolBrand::school()?->logo_path;
         abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path, null, [
             'Content-Type' => 'image/png',
-            'Cache-Control' => 'private, max-age=86400',
+            'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }

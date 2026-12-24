@@ -5,7 +5,7 @@
 @section('content')
 <main id="main" class="auth">
   <div class="auth-card">
-    <div class="auth-brand"><span class="logo" aria-hidden="true"><svg class="i"><use href="#cap"/></svg></span>{{ $tenTruong ?? 'THPT ABC' }} · Cổng học tập</div>
+    <div class="auth-brand"><span class="logo" aria-hidden="true">@if (! empty($logoTruong))<img src="{{ $logoTruong }}" alt="" class="school-logo">@else <svg class="i"><use href="#cap"/></svg> @endif</span>{{ $tenTruong ?? 'THPT ABC' }} · Cổng học tập</div>
     <h1>Xin chào, {{ $user->full_name }}</h1>
     <p class="muted">Vai trò: {{ $user->role->label() }}. Tài khoản chưa được gắn hồ sơ, vui lòng liên hệ nhà trường.</p>
 

@@ -91,3 +91,6 @@ a{color:inherit;text-decoration:none}
 .theme-toggle .sun{display:none}
 .theme-toggle[aria-pressed="true"] .sun{display:block}
 .theme-toggle[aria-pressed="true"] .moon{display:none}
+
+/* Ảnh trường trong các ô logo: hiện trọn ảnh, không cắt */
+.school-logo{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}

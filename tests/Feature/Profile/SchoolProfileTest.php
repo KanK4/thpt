@@ -49,4 +49,15 @@ class SchoolProfileTest extends TestCase
 
         $this->actingAs($teacher)->put('/truong', ['school_name' => 'X'])->assertForbidden();
     }
+
+    public function test_ten_va_anh_truong_hien_o_trang_dang_nhap(): void
+    {
+        Storage::fake('local');
+        $school = School::factory()->create(['name' => 'Trường THPT Việt Trì']);
+        Storage::disk('local')->put('school-logos/logo.png', 'png');
+        $school->forceFill(['logo_path' => 'school-logos/logo.png'])->save();
+
+        $this->get('/login')->assertOk()->assertSee('THPT Việt Trì')->assertSee('class="school-logo"', false);
+        $this->get('/truong/anh')->assertOk();
+    }
 }
