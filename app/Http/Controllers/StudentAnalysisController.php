@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use App\Services\Dashboard\DashboardService;
+use App\Services\Dashboard\SubjectChartService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -15,10 +16,13 @@ class StudentAnalysisController extends Controller
      * Dùng lại DashboardService (khóa alerts, semester, years, terms) nên không tính điểm ở đây.
      * Kỳ hiển thị: ?semester=ID (ngoài danh sách kỳ có điểm thì dùng kỳ mặc định).
      */
-    public function __invoke(Request $request, Student $student, DashboardService $dashboard): View
+    public function __invoke(Request $request, Student $student, DashboardService $dashboard, SubjectChartService $charts): View
     {
+        $d = $dashboard->build($student, $request->integer('semester') ?: null);
+
         return view('student.analysis', [
-            'd' => $dashboard->build($student, $request->integer('semester') ?: null),
+            'd' => $d,
+            'charts' => $charts->build($student, $d['semester']['id'] ?? null),
             'student' => $student,
         ]);
     }

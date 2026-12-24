@@ -34,7 +34,7 @@
 <div class="head">
   <div>
     <h1>Phân tích học tập</h1>
-    <p class="muted">Những môn cần quan tâm trong học kỳ đang xem</p>
+    <p class="muted">Môn mạnh, môn yếu, xu hướng và những môn cần quan tâm</p>
     @if ($d['semester'])
       <p class="muted">
         Đang xem: {{ $d['semester']['label'] }}
@@ -96,6 +96,8 @@
     </div>
   </section>
 @endif
+
+@include('student.partials.subject-charts')
 
 <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
 @endsection

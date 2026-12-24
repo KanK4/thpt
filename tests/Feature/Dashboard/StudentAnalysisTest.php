@@ -250,4 +250,19 @@ class StudentAnalysisTest extends TestCase
             $content,
         );
     }
+
+    public function test_bieu_do_so_sanh_va_xu_huong_tung_mon(): void
+    {
+        $second = $this->semesterNumber(2);
+        $this->fillMath($this->semester, '6');
+        $this->fillMath($second, '8');
+
+        $this->actingAs($this->guardianUser)
+            ->get($this->url())
+            ->assertOk()
+            ->assertSee('So sánh các môn')
+            ->assertSee('Xu hướng từng môn')
+            ->assertSee('Tăng 2,0')
+            ->assertDontSee('Cần cải thiện'); // chỉ có một môn thì không xếp mạnh, yếu
+    }
 }

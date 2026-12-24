@@ -625,3 +625,26 @@ main:has(> .nt){max-width:none}
 .rs-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2)}
 .rs-text{white-space:pre-line;overflow-wrap:anywhere}
 .rs-by{font-size:.875rem}
+
+/* Trang Phân tích: biểu đồ môn học */
+.ch-block{margin-bottom:var(--s4)}
+.ch-block>h2{margin:0 0 var(--s1);font-size:var(--fs-lg)}
+.ch-bars,.ch-points{list-style:none;margin:0;padding:0}
+.ch-bars{margin-top:var(--s3);display:grid;gap:var(--s3)}
+.ch-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s1) var(--s3)}
+.ch-name small{margin-left:var(--s1);color:var(--muted)}
+.ch-track{grid-column:1/-1;grid-row:2;height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.ch-fill{display:block;height:100%;border-radius:99px;background:var(--muted)}
+.ch--strong .ch-fill{background:var(--primary)}
+.ch--weak .ch-fill{background:repeating-linear-gradient(45deg,var(--text) 0 4px,transparent 4px 7px)}
+.ch--weak small{font-weight:600}
+.ch-val{grid-column:2;grid-row:1}
+@media(min-width:700px){.ch-bars li{grid-template-columns:15rem minmax(0,1fr) 3.5rem}.ch-track{grid-column:2;grid-row:1}.ch-val{grid-column:3;text-align:right}}
+.ch-grid{display:grid;gap:var(--s4);margin-top:var(--s3);grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}
+.ch-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
+.ch-top h3{margin:0;font-size:1rem}
+.ch-svg{display:block;width:100%;height:auto;margin:var(--s2) 0}
+.ch-svg polyline{fill:none;stroke:var(--primary);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.ch-svg circle{fill:var(--surface);stroke:var(--primary);stroke-width:2.5}
+.ch-points{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s1) var(--s3)}
+.ch-points small{color:var(--muted);display:block}

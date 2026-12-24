@@ -1,4 +1,4 @@
-/* Bộ lọc tự gửi, đếm số, xếp môn, sắp xếp bảng so sánh lớp. */
+/* Bộ lọc tự gửi, đếm số, sắp xếp bảng so sánh lớp. */
 (function () {
   document.querySelectorAll('[data-autosubmit]').forEach(function (el) {
     el.addEventListener('change', function () { el.form.submit(); });
@@ -31,35 +31,4 @@
       });
     });
   });
-
-  // Đổi cách xếp môn
-  var seg = document.querySelector('[data-subsort]');
-  var list = document.querySelector('.an-subjects');
-  if (seg && list) {
-    seg.hidden = false;
-    seg.addEventListener('click', function (e) {
-      var btn = e.target.closest('button');
-      if (!btn) return;
-      var key = btn.dataset.key;
-      seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
-      Array.prototype.slice.call(list.children).sort(function (a, b) {
-        return key === 'avg' ? a.dataset.avg - b.dataset.avg : b.dataset.below - a.dataset.below;
-      }).forEach(function (row) { list.appendChild(row); });
-    });
-  }
-
-  // Ô chọn sắp xếp trên điện thoại
-  var mob = document.querySelector('[data-mobsort]');
-  var table = document.querySelector('[data-sortable]');
-  if (mob && table) {
-    mob.closest('label').hidden = false;
-    mob.addEventListener('change', function () {
-      var v = mob.value.split(':'), i = +v[0], dir = v[1] === 'asc' ? 1 : -1;
-      var body = table.tBodies[0];
-      Array.prototype.slice.call(body.rows).sort(function (a, b) {
-        return dir * a.cells[i].dataset.v.localeCompare(b.cells[i].dataset.v, 'vi', { numeric: true });
-      }).forEach(function (row) { body.appendChild(row); });
-      Array.prototype.forEach.call(table.tHead.rows[0].cells, function (h) { h.removeAttribute('aria-sort'); });
-    });
-  }
 })();
