@@ -21,6 +21,7 @@
         ['Tổng quan', 'home', 'student.dashboard'],
         ['Thời khóa biểu', 'cal', 'student.timetable'],
         ['Điểm học tập', 'book', 'student.scores'],
+        ['Kết quả & nhận xét', 'trophy', 'student.results'],
         ['Phân tích', 'chart', 'student.analysis'],
         ['Lịch bài tập & kiểm tra', 'task', 'student.homework'],
         ['Mục tiêu', 'target', 'student.goals'],
