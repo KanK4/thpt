@@ -31,15 +31,18 @@ TEXT;
         private readonly AiSettings $settings,
     ) {}
 
-    /** @param list<string> $facts các dòng số liệu tổng hợp */
-    public function summarize(int $schoolId, array $facts): string
+    /**
+     * @param list<string> $facts các dòng số liệu tổng hợp
+     * @param string|null $systemPrompt null: chỉ dẫn mặc định cho giáo viên và quản trị
+     */
+    public function summarize(int $schoolId, array $facts, ?string $systemPrompt = null): string
     {
         if (! $this->settings->isEnabled($schoolId)) {
             throw ValidationException::withMessages(['ai' => 'Trợ lý AI đang tắt.']);
         }
 
         try {
-            return $this->client->generate(self::SYSTEM_PROMPT, [
+            return $this->client->generate($systemPrompt ?? self::SYSTEM_PROMPT, [
                 new AiChatMessage(MessageRole::User, "Số liệu:\n".implode("\n", $facts)),
             ]);
         } catch (AiException $e) {

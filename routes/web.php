@@ -99,6 +99,15 @@ Route::middleware('auth')->group(function () {
         ])
         ->name('student.results');
 
+    // AI gợi ý kế hoạch học tập / tóm tắt cho phụ huynh.
+    Route::post('/hoc-sinh/{student}/phan-tich/goi-y-ai', \App\Http\Controllers\StudentPlanController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian),
+            'can:view,student',
+            'throttle:6,1',
+        ])
+        ->name('student.analysis.plan');
+
     Route::get('/hoc-sinh/{student}/thoi-khoa-bieu', StudentTimetableController::class)
         ->middleware([
             EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),

@@ -27,6 +27,7 @@ return [
     'limits' => [
         'message_max_chars' => 1000,   // độ dài tối đa một tin của học sinh
         'history_messages' => 10,      // số tin gần nhất gửi kèm cho mô hình
+        'daily_plans' => 5,            // số lần mỗi người tạo gợi ý trên trang Phân tích mỗi ngày
         'daily_messages' => 30,        // số tin tối đa mỗi học sinh mỗi ngày
         'throttle_per_minute' => 6,    // số yêu cầu tối đa mỗi phút
     ],

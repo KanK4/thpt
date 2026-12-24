@@ -52,6 +52,10 @@
   @endif
 </div>
 
+@if ($d['has_data'] && auth()->user()->hasRole(\App\Enums\Role::Student, \App\Enums\Role::Guardian))
+  @include('student.partials.ai-plan')
+@endif
+
 @if (! $d['has_data'])
   <section class="ds-card tt-empty" aria-labelledby="h-insights">
     <svg class="i" aria-hidden="true"><use href="#chart"/></svg>

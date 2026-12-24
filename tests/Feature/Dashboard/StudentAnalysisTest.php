@@ -8,6 +8,9 @@ use App\Enums\SubjectType;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
 use App\Models\School;
+use App\Models\Setting;
+use App\Services\Ai\AiClient;
+use App\Services\Ai\FakeAiClient;
 use App\Models\SchoolClass;
 use App\Models\Score;
 use App\Models\Semester;
@@ -264,5 +267,59 @@ class StudentAnalysisTest extends TestCase
             ->assertSee('Xu hướng từng môn')
             ->assertSee('Tăng 2,0')
             ->assertDontSee('Cần cải thiện'); // chỉ có một môn thì không xếp mạnh, yếu
+    }
+
+    private function enableAi(): FakeAiClient
+    {
+        $fake = new FakeAiClient('Ke hoach tu AI');
+        $this->app->instance(AiClient::class, $fake);
+        Setting::create(['school_id' => $this->school->id, 'setting_key' => config('ai.enabled_key'), 'setting_value' => '1']);
+
+        return $fake;
+    }
+
+    public function test_ai_goi_y_khac_nhau_cho_hoc_sinh_va_phu_huynh_va_khong_gui_ten(): void
+    {
+        $this->fillMath($this->semester, '6');
+        $fake = $this->enableAi();
+
+        foreach ([$this->studentUser, $this->guardianUser] as $user) {
+            $this->actingAs($user)->followingRedirects()
+                ->post(route('student.analysis.plan', $this->student), ['semester' => $this->semester->id])
+                ->assertOk()
+                ->assertSee('Ke hoach tu AI');
+        }
+
+        $this->assertStringContainsString('cố vấn học tập', $fake->calls[0]['system']);
+        $this->assertStringContainsString('cho phụ huynh', $fake->calls[1]['system']);
+        $sent = $fake->calls[0]['messages'][0]->content;
+        $this->assertStringContainsString('Mon TOAN', $sent);
+        foreach (['Hoc sinh HS001', 'HS001', '12A2'] as $secret) {
+            $this->assertStringNotContainsString($secret, $sent);
+        }
+    }
+
+    public function test_ai_gioi_han_so_lan_moi_ngay(): void
+    {
+        $this->fillMath($this->semester, '6');
+        $fake = $this->enableAi();
+        config(['ai.limits.daily_plans' => 1]);
+        $url = route('student.analysis.plan', $this->student);
+
+        $this->actingAs($this->studentUser)->post($url)->assertSessionHas('ai_summary');
+        $this->actingAs($this->studentUser)->post($url)->assertSessionHasErrors('ai');
+        $this->assertCount(1, $fake->calls);
+    }
+
+    public function test_ai_tat_thi_khong_goi_va_nguoi_khac_khong_dung_duoc(): void
+    {
+        $this->fillMath($this->semester, '6');
+        $url = route('student.analysis.plan', $this->student);
+
+        $this->actingAs($this->studentUser)->get($this->url())->assertSee('Trợ lý AI đang tắt');
+        $this->actingAs($this->studentUser)->post($url)->assertSessionHasErrors('ai');
+
+        $other = User::factory()->passwordChanged()->student()->create(['school_id' => $this->school->id]);
+        $this->actingAs($other)->post($url)->assertForbidden();
     }
 }
