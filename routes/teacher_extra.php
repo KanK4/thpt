@@ -2,6 +2,7 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\TeacherHomeroomContactController;
+use App\Http\Controllers\TeacherHomeroomSummaryController;
 use App\Http\Controllers\TeacherProgressController;
 use App\Http\Controllers\TeacherSubjectHistoryController;
 use App\Http\Middleware\EnsureRole;
@@ -29,6 +30,12 @@ Route::middleware('auth')->group(function () {
                 ->name('teacher.subject.history')
                 ->whereNumber('assignment');
         });
+
+    // AI tóm tắt lớp chủ nhiệm.
+    Route::middleware([EnsureRole::allow(Role::Teacher), 'can:manageHomeroom,schoolClass', 'throttle:6,1'])
+        ->post('giao-vien/lop-chu-nhiem/{schoolClass}/tom-tat-ai', TeacherHomeroomSummaryController::class)
+        ->name('teacher.homeroom.summary')
+        ->whereNumber('schoolClass');
 
     // Danh sách liên lạc phụ huynh của lớp chủ nhiệm (xem và tải CSV): cùng hai lớp quyền như các trang GVCN khác. Chỉ đọc.
     Route::middleware(EnsureRole::allow(Role::Teacher))

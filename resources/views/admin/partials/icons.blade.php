@@ -1,5 +1,6 @@
 {{-- Biểu tượng riêng của khu quản trị (không đụng tới partials/icons.blade.php dùng chung) --}}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="a-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></symbol>
 <symbol id="a-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="a-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></symbol>
 <symbol id="a-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>

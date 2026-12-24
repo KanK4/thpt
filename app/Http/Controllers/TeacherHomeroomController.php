@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\SchoolClass;
 use App\Models\Semester;
+use App\Services\Ai\AiSettings;
 use App\Services\Attendance\PeriodAttendanceService;
 use App\Services\Homeroom\AttendanceService;
 use App\Services\Homeroom\ClassAlertService;
@@ -73,6 +74,7 @@ final class TeacherHomeroomController extends Controller
             // Ma trận điểm cả lớp (học sinh x môn) cho học kỳ đang xem, hiện ngay ở tổng quan.
             'matrix' => $this->matrix->build($schoolClass, [$semester], false),
             'comparison' => $comparison,
+            'aiEnabled' => app(AiSettings::class)->isEnabled($schoolClass->school_id),
             'attendance' => $this->attendance->summary($schoolClass, today()),
             'absences' => $this->frequentAbsences($schoolClass, $semester),
             'absenceMinDays' => $this->minDays(),

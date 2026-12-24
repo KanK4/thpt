@@ -85,6 +85,12 @@
   </div>
 </div>
 
+@include('partials.ai-summary', [
+    'action' => route('teacher.homeroom.summary', $class),
+    'enabled' => $aiEnabled,
+    'fields' => ['semester' => $semester->id],
+])
+
 @php
     $mxSubjects = $matrix['subjects'];
     $mxComments = $matrix['comment_subjects'];

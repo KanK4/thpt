@@ -7,6 +7,7 @@
     $groups = [
         'Tổng quan' => [
             ['admin.dashboard', 'admin.dashboard', 'Tổng quan', 'a-home'],
+            ['admin.analysis.index', 'admin.analysis.*', 'Phân tích học tập', 'a-chart'],
         ],
         'Học vụ' => [
             ['admin.semesters.index', 'admin.semesters.*', 'Khóa điểm học kỳ', 'a-lock'],

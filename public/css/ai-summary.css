@@ -1,0 +1,9 @@
+/* Khối AI tóm tắt: dùng ở trang phân tích (quản trị) và lớp chủ nhiệm (giáo viên) */
+.ai-sum{margin-bottom:1rem;padding:1.25rem;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:var(--r-card);box-shadow:var(--shadow)}
+.ai-sum-head{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between}
+.ai-sum-head h2{margin:0;font-size:1.05rem;font-weight:700}
+.ai-sum-head p{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}
+.ai-sum .btn{min-height:44px}
+.ai-sum-error{margin:.75rem 0 0;color:var(--red);font-weight:600}
+.ai-sum-text{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line);white-space:pre-line;overflow-wrap:anywhere;animation:ds-up .4s ease both}
+@media(max-width:575px){.ai-sum-head form,.ai-sum-head .btn{width:100%}}

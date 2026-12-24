@@ -3,6 +3,7 @@
 use App\Enums\Role;
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\ActivityController;
+use App\Http\Controllers\Admin\AnalysisController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\ClassController;
@@ -27,6 +28,12 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')->group(function () {
     // Tổng quan quản trị (Việc 3).
     Route::get('/', DashboardController::class)->name('admin.dashboard');
+
+    // Phân tích học tập toàn trường và AI tóm tắt.
+    Route::prefix('phan-tich')->name('admin.analysis.')->controller(AnalysisController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/tom-tat', 'summary')->middleware('throttle:6,1')->name('summary');
+    });
 
     // Giáo viên: danh sách, thêm (một hoặc nhiều), cấp lại mật khẩu, tạm khóa / mở lại.
     Route::prefix('giao-vien')->name('admin.teachers.')->controller(TeacherController::class)->group(function () {
