@@ -105,9 +105,6 @@
   document.addEventListener('themechange', draw);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 
-  // Tooltip hiện title cho menu thu gọn (tablet)
-  document.querySelectorAll('.side a').forEach(a => { a.title = a.textContent.trim(); });
-
   // Dropdown tự viết (select-only combobox)
   document.querySelectorAll('[data-dd]').forEach(d => {
     const b = d.querySelector('.dd-btn'), m = d.querySelector('.dd-menu'), o = [...m.children], v = b.firstElementChild;

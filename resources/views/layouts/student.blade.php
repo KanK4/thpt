@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,26 +10,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
+<link rel="stylesheet" href="{{ asset('css/shell.css') }}">
 <link rel="stylesheet" href="{{ asset('css/student.css') }}">
 <script src="{{ asset('js/ui.js') }}"></script>
+<script src="{{ asset('js/shell.js') }}" defer></script>
 </head>
 <body>
 @php
-    // Mục menu: [tên hiển thị, icon, tên route (null = chưa làm)]
-    // Route 'student.dashboard' cần hồ sơ học sinh ($student do controller truyền vào view).
-    $menu = [
-        ['Tổng quan', 'home', 'student.dashboard'],
-        ['Thời khóa biểu', 'cal', 'student.timetable'],
-        ['Điểm học tập', 'book', 'student.scores'],
-        ['Kết quả & nhận xét', 'trophy', 'student.results'],
-        ['Chuyên cần', 'check', 'student.attendance'],
-        ['Đơn xin nghỉ', 'mail', 'student.leave'],
-        ['Phân tích', 'chart', 'student.analysis'],
-        ['Lịch bài tập & kiểm tra', 'task', 'student.homework'],
-        ['Mục tiêu', 'target', 'student.goals'],
-        ['Tổ hợp xét tuyển', 'cap', 'student.combinations'],
-        ['Trợ lý AI', 'ai', 'student.ai'],
-        ['Cá nhân', 'user', 'profile.show'],
+    // Menu chia nhóm giống khu quản trị: [tên hiển thị, icon, tên route].
+    // Route của học sinh cần hồ sơ ($student do controller truyền vào view).
+    $groups = [
+        'Tổng quan' => [
+            ['Tổng quan', 'home', 'student.dashboard'],
+            ['Phân tích', 'chart', 'student.analysis'],
+        ],
+        'Học tập' => [
+            ['Điểm học tập', 'book', 'student.scores'],
+            ['Kết quả & nhận xét', 'trophy', 'student.results'],
+            ['Mục tiêu', 'target', 'student.goals'],
+            ['Tổ hợp xét tuyển', 'cap', 'student.combinations'],
+            ['Trợ lý AI', 'ai', 'student.ai'],
+        ],
+        'Lịch' => [
+            ['Thời khóa biểu', 'cal', 'student.timetable'],
+            ['Lịch bài tập & kiểm tra', 'task', 'student.homework'],
+        ],
+        'Nhà trường' => [
+            ['Chuyên cần', 'check', 'student.attendance'],
+            ['Đơn xin nghỉ', 'mail', 'student.leave'],
+        ],
+        'Tài khoản' => [
+            ['Cá nhân', 'user', 'profile.show'],
+        ],
     ];
 
     // Khối người dùng: luôn là NGƯỜI ĐĂNG NHẬP. $d['student'] là học sinh đang xem (có thể là con của phụ huynh).
@@ -48,31 +60,53 @@
         : 'Hồ sơ: '.$user->full_name.', đang xem '.$viewed['name'];
 @endphp
 @include('partials.icons')
+@include('admin.partials.icons')
 
 <a class="skip" href="#main">Bỏ qua menu, đến nội dung chính</a>
-<div class="app">
-<nav class="side" aria-label="Menu chính">
-  <div class="brand"><span class="logo" aria-hidden="true">@if (! empty($logoTruong))<img src="{{ $logoTruong }}" alt="" class="school-logo">@else <svg class="i"><use href="#cap"/></svg> @endif</span><div><b>{{ $tenTruong ?? 'THPT ABC' }}</b><small>Cổng học tập</small></div></div>
-  <ul>
-    @foreach ($menu as [$label, $icon, $route])
-      @continue($route === 'student.ai' && ! $isOwner)
-      @php
-          $url = $route === null ? '#' : ($route === 'profile.show' ? route($route) : route($route, $student));
-      @endphp
-      <li><a href="{{ $url }}" @if ($route && request()->routeIs($route)) aria-current="page" @endif><svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span class="lbl">{{ $label }}</span></a></li>
-    @endforeach
-    <li class="out">
-      <form method="POST" action="{{ route('logout') }}">
-        @csrf
-        <button type="submit"><svg class="i" aria-hidden="true"><use href="#out"/></svg><span class="lbl">Đăng xuất</span></button>
-      </form>
-    </li>
-  </ul>
-</nav>
 
-<div class="col">
-<header class="tb">
-  <span class="tb-brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;border-radius:10px">@if (! empty($logoTruong))<img src="{{ $logoTruong }}" alt="" class="school-logo">@else <svg class="i" style="width:18px;height:18px"><use href="#cap"/></svg> @endif</span>{{ $tenTruong ?? 'THPT ABC' }}</span>
+<div class="adm-shell" id="adm-shell">
+  <script>try{if(localStorage.getItem('adm.side.collapsed')==='1'&&innerWidth>=1100)document.getElementById('adm-shell').classList.add('is-collapsed')}catch(e){}</script>
+  <div class="adm-scrim" data-nav-close hidden></div>
+
+  <aside class="adm-side" id="adm-side" aria-label="Thanh điều hướng">
+    <div class="adm-side-top">
+      <a class="adm-brand" href="{{ route('student.dashboard', $student) }}">
+        <span class="adm-brand-mark" aria-hidden="true">@if (! empty($logoTruong))<img src="{{ $logoTruong }}" alt="" class="school-logo">@else<svg class="i"><use href="#cap"/></svg>@endif</span>
+        <span class="adm-brand-text">
+          <span class="adm-brand-title">{{ $tenTruong ?? 'THPT ABC' }}</span>
+          <span class="adm-brand-sub">Cổng học tập</span>
+        </span>
+      </a>
+      <button type="button" class="adm-iconbtn adm-side-close" data-nav-close aria-label="Đóng menu">
+        <svg class="i" aria-hidden="true"><use href="#a-close"/></svg>
+      </button>
+    </div>
+
+    <nav class="adm-nav" aria-label="Menu chính">
+      @foreach ($groups as $title => $items)
+        <p class="adm-nav-title">{{ $title }}</p>
+        @foreach ($items as [$label, $icon, $route])
+          @continue($route === 'student.ai' && ! $isOwner)
+          <a class="adm-nav-link" title="{{ $label }}" href="{{ $route === 'profile.show' ? route($route) : route($route, $student) }}" @if (request()->routeIs($route)) aria-current="page" @endif>
+            <svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span>{{ $label }}</span>
+          </a>
+        @endforeach
+      @endforeach
+    </nav>
+
+    <button type="button" class="adm-collapse" id="adm-collapse" aria-pressed="false">
+      <svg class="i" aria-hidden="true"><use href="#a-chev"/></svg><span>Thu gọn menu</span>
+    </button>
+  </aside>
+
+<div class="adm-main">
+<header class="adm-header">
+  <button type="button" class="adm-iconbtn adm-burger" data-nav-open aria-controls="adm-side" aria-expanded="false" aria-label="Mở menu">
+    <svg class="i" aria-hidden="true"><use href="#a-menu"/></svg>
+  </button>
+  <a class="adm-top-brand" href="{{ route('student.dashboard', $student) }}">{{ $tenTruong ?? 'THPT ABC' }}</a>
+  <p class="adm-crumb">@yield('title', 'Cổng học tập')</p>
+  <div class="adm-tools">
   @include('partials.theme-toggle')
   <a class="bell" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.index')) aria-current="page" @endif aria-label="Thông báo, {{ $d['notifications'] }} chưa đọc"><svg class="i" aria-hidden="true"><use href="#bell"/></svg>@if ($d['notifications'] > 0)<span class="n" aria-hidden="true">{{ $d['notifications'] }}</span>@endif</a>
   <details class="me-menu">
@@ -88,6 +122,7 @@
       </li>
     </ul>
   </details>
+  </div>
 </header>
 
 <main id="main">

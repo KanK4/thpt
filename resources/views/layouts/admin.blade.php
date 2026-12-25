@@ -12,8 +12,10 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
+<link rel="stylesheet" href="{{ asset('css/shell.css') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 <script src="{{ asset('js/ui.js') }}"></script>
+<script src="{{ asset('js/shell.js') }}" defer></script>
 <script src="{{ asset('js/admin.js') }}" defer></script>
 @stack('head')
 </head>
