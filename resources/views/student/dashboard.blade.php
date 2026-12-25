@@ -25,19 +25,41 @@
     }, $rows);
 @endphp
 
-<div class="head">
-  <div>
-    <h1>Tổng quan</h1>
-    <p class="muted">Theo dõi tình hình học tập của bạn · {{ $d['date'] }}</p>
+@php
+    // Bản giao diện mới: chỉ số đầu tiên (ĐTB) đưa lên vòng điểm ở banner, các chỉ số còn lại nằm thành thẻ bên dưới.
+    $main = $d['kpis'][0] ?? null;
+    $rest = array_slice($d['kpis'], 1);
+    $nameParts = preg_split('/\s+/u', trim($d['student']['name']));
+    $isOwner = auth()->user()->hasRole(\App\Enums\Role::Student);
+@endphp
+<link rel="stylesheet" href="{{ asset('css/student-dashboard.css') }}">
+<div class="dx">
+<div class="head hero">
+  <div class="hero-text">
+    <h1 @if ($isOwner) data-greet="{{ end($nameParts) }}" @endif>{{ $isOwner ? 'Chào '.end($nameParts) : 'Kết quả của '.$d['student']['name'] }}</h1>
+    <p>Theo dõi tình hình học tập của bạn · {{ $d['date'] }}</p>
     @if ($d['semester'])
-      <p class="muted">
+      <p>
         Đang xem: {{ $d['semester']['label'] }}
         @if ($d['semester']['provisional'])
           <span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn tạm tính</span>
         @endif
       </p>
     @endif
+    <p class="hero-next" data-next hidden></p>
   </div>
+  @if ($main)
+    <div class="hero-score">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="val" cx="60" cy="60" r="52" pathLength="100" style="--p:{{ $main['value'] === null ? 0 : min(100, (float) $main['value'] * 10) }}"/></svg>
+        <p class="v" data-count>{{ $vn($main['value']) }}</p>
+      </div>
+      <div>
+        <p class="hero-label">{{ $main['label'] }}@if ($main['provisional']) *<span class="sr"> (tạm tính)</span>@endif</p>
+        <p class="hero-change">{{ $main['change'] }}</p>
+      </div>
+    </div>
+  @endif
   @if ($d['years'] !== [])
     <div class="filters">
       @include('student.partials.filter-dropdown', ['title' => 'Năm học', 'items' => $toItems($d['years'])])
@@ -48,13 +70,13 @@
 
 <div class="grid dash">
   <section class="full kpis" aria-label="Chỉ số chính">
-    @foreach ($d['kpis'] as $k)
+    @foreach ($rest as $k)
       <article class="ds-card kpi">
         <div class="kpi-top">
           <span class="tile {{ $k['tile'] }}" aria-hidden="true"><svg class="i"><use href="#{{ $k['icon'] }}"/></svg></span>
           <div class="kpi-main">
             <p class="l" title="{{ $k['label'] }}@if ($k['subject']) · {{ $k['subject'] }}@endif">{{ $k['label'] }}@if ($k['subject']) <span class="kpi-sub">· {{ $k['subject'] }}</span>@endif</p>
-            <p class="v">{{ $vn($k['value']) }}@if ($k['provisional'])<span class="kpi-star" aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif</p>
+            <p class="v" data-count>{{ $vn($k['value']) }}@if ($k['provisional'])<span class="kpi-star" aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif</p>
           </div>
         </div>
         <span class="d ds-badge {{ $k['dir'] === 'up' ? 'ds-badge--ok' : ($k['dir'] === 'down' ? 'ds-badge--warn' : '') }}" title="{{ $k['change'] }}">@if ($k['dir'])<svg class="i" @if ($k['dir'] === 'down') style="transform:rotate(180deg)" @endif aria-hidden="true"><use href="#arr"/></svg>@endif<span class="kpi-note">{{ $k['change'] }}</span></span>
@@ -101,7 +123,7 @@
     @else
       <ul class="today-list">
         @foreach ($d['today'] as $lesson)
-          <li class="lesson-row">
+          <li class="lesson-row" data-start="{{ $lesson['start'] }}" data-end="{{ $lesson['end'] }}" data-subject="{{ $lesson['subject'] }}" data-status="{{ $lesson['status'] }}">
             <div class="lesson-time" aria-hidden="true">
               <b>Tiết {{ $lesson['period'] }}</b>
               <small>{{ $lesson['start'] }}–{{ $lesson['end'] }}</small>
@@ -255,6 +277,7 @@
   </section>
   @include('student.partials.attendance-card')
   @include('student.partials.homeroom-comment-card')
+</div>
 </div>
 @endsection
 

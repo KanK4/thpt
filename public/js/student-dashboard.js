@@ -105,6 +105,9 @@
   document.addEventListener('themechange', draw);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 
+  // Tooltip hiện title cho menu thu gọn (tablet)
+  document.querySelectorAll('.side a').forEach(a => { a.title = a.textContent.trim(); });
+
   // Dropdown tự viết (select-only combobox)
   document.querySelectorAll('[data-dd]').forEach(d => {
     const b = d.querySelector('.dd-btn'), m = d.querySelector('.dd-menu'), o = [...m.children], v = b.firstElementChild;
@@ -174,4 +177,99 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && document.activeElement.classList.contains('tip')) document.activeElement.blur();
   });
+})();
+/* Hiệu ứng trang Tổng quan: lời chào, tiết đang học, số chạy, thanh tiến độ, ánh sáng theo chuột. */
+(function () {
+  'use strict';
+  const root = document.querySelector('.dx');
+  if (!root) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const h1 = root.querySelector('[data-greet]');
+  if (h1) {
+    const h = new Date().getHours();
+    h1.textContent = 'Chào buổi ' + (h < 11 ? 'sáng' : h < 13 ? 'trưa' : h < 18 ? 'chiều' : 'tối') + ', ' + h1.dataset.greet;
+  }
+
+  // Đánh dấu tiết đang học / đã qua theo giờ trên máy, cập nhật mỗi 30 giây
+  const rows = [...root.querySelectorAll('.lesson-row[data-start]')];
+  const note = root.querySelector('[data-next]');
+  const mins = t => { const [h, m] = t.split(':'); return h * 60 + +m; };
+  const tick = () => {
+    const d = new Date(), n = d.getHours() * 60 + d.getMinutes();
+    let now, next;
+    rows.forEach(r => {
+      const off = r.dataset.status === 'cancelled';
+      const live = !off && n >= mins(r.dataset.start) && n < mins(r.dataset.end);
+      r.classList.toggle('now', live);
+      r.classList.toggle('done', n >= mins(r.dataset.end));
+      if (live) now = r;
+      else if (!off && !next && mins(r.dataset.start) > n) next = r;
+    });
+    const r = now || next;
+    note.hidden = !r;
+    if (r) note.textContent = now
+      ? 'Đang học ' + r.dataset.subject + ', còn ' + (mins(r.dataset.end) - n) + ' phút'
+      : 'Tiết tiếp theo: ' + r.dataset.subject + ' lúc ' + r.dataset.start;
+  };
+  if (rows.length && note) { tick(); setInterval(tick, 30000); }
+
+  if (calm) return;
+
+  // Số chạy từ 0 đến giá trị thật (giữ dấu phẩy và số chữ số thập phân)
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const node = el.firstChild;
+    const raw = node && node.textContent.trim();
+    if (!raw || !/^\d+(,\d+)?$/.test(raw)) return;
+    const end = parseFloat(raw.replace(',', '.')), dec = (raw.split(',')[1] || '').length;
+    let start;
+    const step = t => {
+      start = start || t;
+      const k = Math.min(1, (t - start) / 1100);
+      node.textContent = k === 1 ? raw : (end * (1 - Math.pow(1 - k, 3))).toFixed(dec).replace('.', ',');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+
+  // Thanh tiến độ chạy khi thẻ cuộn vào màn hình
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target); }
+    }), { threshold: .2 });
+    root.querySelectorAll('.grid > section').forEach(s => { s.classList.add('wait'); io.observe(s); });
+  }
+
+  const hero = root.querySelector('.hero');
+  hero.addEventListener('pointermove', e => {
+    const b = hero.getBoundingClientRect();
+    hero.style.setProperty('--mx', (e.clientX - b.left) + 'px');
+    hero.style.setProperty('--my', (e.clientY - b.top) + 'px');
+  });
+})();
+
+/* Nút thu gọn menu bên trái (nhớ lựa chọn trên trình duyệt này) */
+(function () {
+  'use strict';
+  const app = document.querySelector('.app'), side = document.querySelector('.side');
+  if (!app || !side) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'side-toggle';
+  b.innerHTML = '<svg class="i" aria-hidden="true"><use href="#go"/></svg>';
+  const set = on => {
+    app.classList.toggle('mini-side', on);
+    b.setAttribute('aria-expanded', !on);
+    b.setAttribute('aria-label', on ? 'Mở rộng menu' : 'Thu gọn menu');
+  };
+  let saved = false;
+  try { saved = localStorage.getItem('menuMini') === '1'; } catch (e) {}
+  set(saved);
+  b.onclick = () => {
+    const on = !app.classList.contains('mini-side');
+    set(on);
+    try { localStorage.setItem('menuMini', on ? '1' : '0'); } catch (e) {}
+    setTimeout(() => dispatchEvent(new Event('resize')), 300);
+  };
+  side.insertBefore(b, side.querySelector('ul'));
 })();

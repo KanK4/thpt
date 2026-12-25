@@ -1,0 +1,76 @@
+/* Trang Tổng quan học sinh. Mọi quy tắc nằm trong .dx nên không ảnh hưởng trang khác. */
+.dx .hero{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text score" "filters score";gap:16px 32px;align-items:center;padding:28px 32px;border-radius:28px;color:#fff;
+  background:radial-gradient(420px circle at var(--mx,85%) var(--my,0%),rgba(255,255,255,.2),transparent 60%),var(--grad)}
+.dx .hero-text{grid-area:text}
+.dx .hero h1{color:#fff;font-size:clamp(1.6rem,3.6vw,2.4rem)}
+.dx .hero p{margin:4px 0 0}
+.dx .hero .hero-next{display:inline-block;margin-top:12px;padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.16);font-weight:600}
+.dx .hero [hidden]{display:none}
+.dx .filters{grid-area:filters;align-self:end}
+.dx .filters .fdd{color:var(--text)}
+.dx .hero-score{grid-area:score;display:grid;justify-items:center;gap:8px;text-align:center;max-width:240px}
+.dx .ring{position:relative;width:160px;height:160px}
+.dx .ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:10}
+.dx .ring circle{stroke:rgba(255,255,255,.2)}
+.dx .ring .val{stroke:#fff;stroke-linecap:round;stroke-dasharray:var(--p) 100;animation:dx-ring 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes dx-ring{from{stroke-dasharray:0 100}}
+.dx .ring .v{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:2.75rem;font-weight:700;font-variant-numeric:tabular-nums}
+.dx .hero-label{font-weight:700}
+.dx .hero-change{font-size:.875rem;opacity:.92}
+.dx .kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.dx .kpi .l{text-transform:none;letter-spacing:0;font-size:.875rem}
+.dx .kpi .v{font-variant-numeric:tabular-nums}
+.dx .lesson-row.now{border-color:var(--primary);background:var(--soft);box-shadow:0 0 0 1px var(--primary)}
+.dx .lesson-row.done{opacity:.6}
+.dx .lesson-row.now .lesson-time{background:var(--primary);color:var(--on-primary)}
+.dx .lesson-row.now .lesson-time small{color:inherit}
+.dx .ds-progress span,.dx .mini i{transform-origin:left;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.dx .wait .ds-progress span,.dx .wait .mini i{transform:scaleX(0)}
+@media(min-width:1100px){.dx .grid>[aria-labelledby="h-conduct"],.dx .grid>[aria-labelledby="h-attendance"],.dx .grid>[aria-labelledby="h-hr-comment"]{grid-column:span 1}}
+@media(max-width:699px){
+  .dx .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "score" "filters";padding:20px 16px;border-radius:22px}
+  .dx .hero-score{grid-template-columns:auto 1fr;justify-items:start;align-items:center;text-align:left;max-width:none;gap:16px}
+  .dx .ring{width:112px;height:112px}
+  .dx .ring .v{font-size:1.875rem}
+  .dx .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dx .kpis>.kpi{padding:14px}
+  .dx .kpis>.kpi:last-of-type:nth-of-type(odd){grid-column:1/-1}
+  .dx .kpi .tile{display:none}
+  .dx .kpi .l,.dx .kpi .kpi-note{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){.dx .ring .val{animation:none}}
+@media(min-width:700px){.dx .filters{flex-direction:row;flex-wrap:wrap}}
+@media(min-width:700px) and (max-width:1099px){
+  .dx .kpi .l{white-space:normal}
+  .dx .kpi .tile{display:none}
+  .dx .grid>[aria-labelledby="h-goal"]{grid-column:span 2}
+}
+/* Tận dụng hết bề ngang và nút thu gọn menu (PC) */
+main:has(.dx){max-width:none}
+.side-toggle{display:none;align-self:flex-end;margin-bottom:8px;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;place-items:center}
+.side-toggle .i{transform:rotate(180deg);transition:transform .25s}
+@media(min-width:1024px){
+  .side-toggle{display:grid}
+  .app{transition:grid-template-columns .25s}
+  .app.mini-side{grid-template-columns:78px minmax(0,1fr)}
+  .mini-side .side{padding:20px 10px}
+  .mini-side .side .lbl,.mini-side .brand>div{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .mini-side .side a,.mini-side .side .out button,.mini-side .brand{justify-content:center;margin-left:0;margin-right:0}
+  .mini-side .side-toggle{align-self:center}
+  .mini-side .side-toggle .i{transform:none}
+}
+/* Sửa: hàng thẻ chỉ số luôn lấp đầy bề ngang dù có 1, 2 hay 3 thẻ và có dòng ghi chú */
+.dx .kpis{display:flex;flex-wrap:wrap}
+.dx .kpis>.kpi{flex:1 1 260px;min-width:0}
+.dx .kpis>.kpi-foot{flex:0 0 100%}
+.dx .kpi .l,.dx .kpi .kpi-note{white-space:normal}
+@media(max-width:699px){.dx .kpis>.kpi{flex-basis:140px}}
+/* Banner gọn lại để màn laptop thấy được nhiều nội dung hơn */
+@media(min-width:700px){
+  .dx .hero{padding:18px 28px;gap:10px 28px}
+  .dx .hero h1{font-size:1.875rem}
+  .dx .hero-score{grid-template-columns:auto auto;align-items:center;text-align:left;max-width:380px;gap:16px}
+  .dx .ring{width:116px;height:116px}
+  .dx .ring .v{font-size:2rem}
+}
+@media(min-width:700px) and (max-width:899px){.dx .hero-score{grid-template-columns:auto;text-align:center;justify-items:center}}
