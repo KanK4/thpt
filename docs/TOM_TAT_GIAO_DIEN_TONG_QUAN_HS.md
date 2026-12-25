@@ -1,18 +1,15 @@
 # Sửa giao diện Tổng quan học sinh
 
-## Đã sửa cấu trúc
-- `resources/views/student/dashboard.blade.php`: phần đầu trang (tiêu đề "Tổng quan" + bộ lọc) thay bằng banner chào, vòng Điểm trung bình, bộ lọc.
-- Thẻ Điểm trung bình chuyển lên banner; hàng bên dưới chỉ còn các chỉ số khác.
-- Cả trang được bọc trong `div.dx`.
-- PC rộng: Rèn luyện, Chuyên cần, Nhận xét GVCN nằm 3 cột.
+## Đã sửa cấu trúc (resources/views/student/dashboard.blade.php)
+- Môn cao nhất / thấp nhất chuyển từ hàng thẻ riêng vào banner.
+- Cần quan tâm, Mục tiêu học kỳ, Điểm tổ hợp gom vào khối `div.trio`: 3 ô cao bằng nhau, mỗi trang 3 hàng.
+- Mục tiêu chưa đủ 3 thì có ô "+ Thêm mục tiêu" (chỉ học sinh thấy).
+- Biểu đồ: bỏ thư viện Chart.js, tự vẽ bằng SVG trong JS.
 
 ## File
-- Mới: `public/css/student-dashboard.css`
-- Sửa: `public/js/student-dashboard.js` (thêm ở cuối file)
+- resources/views/student/dashboard.blade.php
+- public/css/student-dashboard.css (viết lại)
+- public/js/student-dashboard.js (biểu đồ, chuyển trang có trượt và vuốt; bỏ đoạn nút thu gọn menu cũ không còn dùng)
 
 ## Hiệu ứng
-Lời chào theo buổi, đếm số, vòng điểm chạy, đánh dấu tiết đang học và tiết đã qua, thanh tiến độ chạy khi cuộn tới, ánh sáng theo chuột trên banner.
-
-## Thêm
-- Nút thu gọn menu trên PC (chỉ ở trang Tổng quan).
-- Trang Tổng quan dùng hết bề ngang, không còn khoảng trắng bên phải.
+Đường biểu đồ tự vẽ, trượt khi chuyển trang, vuốt ngang trên màn cảm ứng, rê chuột làm nổi hàng; giữ đếm số, vòng điểm, thanh tiến độ.

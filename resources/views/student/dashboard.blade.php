@@ -60,6 +60,17 @@
       </div>
     </div>
   @endif
+  @if ($rest !== [])
+    <ul class="hero-kpis" aria-label="Chỉ số chính">
+      @foreach ($rest as $k)
+        <li>
+          <span class="hk-label">{{ $k['label'] }}@if ($k['subject']) · {{ $k['subject'] }}@endif</span>
+          <b data-count>{{ $vn($k['value']) }}@if ($k['provisional'])<span aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif</b>
+          <small>{{ $k['change'] }}</small>
+        </li>
+      @endforeach
+    </ul>
+  @endif
   @if ($d['years'] !== [])
     <div class="filters">
       @include('student.partials.filter-dropdown', ['title' => 'Năm học', 'items' => $toItems($d['years'])])
@@ -69,24 +80,6 @@
 </div>
 
 <div class="grid dash">
-  <section class="full kpis" aria-label="Chỉ số chính">
-    @foreach ($rest as $k)
-      <article class="ds-card kpi">
-        <div class="kpi-top">
-          <span class="tile {{ $k['tile'] }}" aria-hidden="true"><svg class="i"><use href="#{{ $k['icon'] }}"/></svg></span>
-          <div class="kpi-main">
-            <p class="l" title="{{ $k['label'] }}@if ($k['subject']) · {{ $k['subject'] }}@endif">{{ $k['label'] }}@if ($k['subject']) <span class="kpi-sub">· {{ $k['subject'] }}</span>@endif</p>
-            <p class="v" data-count>{{ $vn($k['value']) }}@if ($k['provisional'])<span class="kpi-star" aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif</p>
-          </div>
-        </div>
-        <span class="d ds-badge {{ $k['dir'] === 'up' ? 'ds-badge--ok' : ($k['dir'] === 'down' ? 'ds-badge--warn' : '') }}" title="{{ $k['change'] }}">@if ($k['dir'])<svg class="i" @if ($k['dir'] === 'down') style="transform:rotate(180deg)" @endif aria-hidden="true"><use href="#arr"/></svg>@endif<span class="kpi-note">{{ $k['change'] }}</span></span>
-      </article>
-    @endforeach
-    @if ($anyProvisional)
-      <p class="note kpi-foot">* Có môn tạm tính (chưa đủ điểm).</p>
-    @endif
-  </section>
-
   <section class="ds-card wide eq" aria-labelledby="h-trend">
     <div class="row">
       <div><h2 id="h-trend">Xu hướng học tập</h2><p class="muted">Điểm trung bình qua các học kỳ</p></div>
@@ -95,7 +88,7 @@
       @endif
     </div>
     @if ($hasTrend)
-      <div class="chart"><canvas id="trend" role="img" aria-label="Biểu đồ đường ĐTB qua {{ count($trend['values']) }} học kỳ: {{ implode('; ', array_map(fn ($v) => $vn(number_format($v, 1, '.', '')), $trend['values'])) }}."></canvas></div>
+      <div class="chart" id="trend" role="img" aria-label="Biểu đồ đường ĐTB qua {{ count($trend['values']) }} học kỳ: {{ implode('; ', array_map(fn ($v) => $vn(number_format($v, 1, '.', '')), $trend['values'])) }}."></div>
       @if ($trend['has_provisional'])
         <p class="note">* Học kỳ chưa đủ điểm là điểm tạm tính.</p>
       @endif
@@ -147,22 +140,20 @@
     @endif
   </section>
 
-  <section class="ds-card eq" aria-labelledby="h-alert">
-    <h2 id="h-alert">Cần quan tâm</h2>
+  <div class="full trio">
+  <section class="ds-card box" aria-labelledby="h-alert">
+    <header class="box-head"><h2 id="h-alert">Cần quan tâm</h2><p>{{ count($d['alerts']) > 0 ? count($d['alerts']).' mục cần xem lại' : 'Cảnh báo trong học kỳ' }}</p></header>
     @if (! $d['has_data'])
-      <p class="muted">Chưa có dữ liệu</p>
+      <p class="box-empty">Chưa có dữ liệu</p>
     @elseif ($d['alerts'] === [])
-      <p class="muted">Chưa có môn nào cần quan tâm.</p>
+      <p class="box-empty">Chưa có môn nào cần quan tâm.</p>
     @else
       <div class="pager" data-pager data-per="3">
-        <div class="stack" data-pager-body>
+        <div class="slots" data-pager-body>
           @foreach ($d['alerts'] as $alert)
-            <div class="note-row" data-pager-item>
-              <span class="note-ic note-ic--{{ $alert['level'] }}"><svg class="i" aria-hidden="true"><use href="#{{ $alertIcon[$alert['level']] }}"/></svg></span>
-              <div>
-                <span class="ds-badge {{ $badgeClass[$alert['level']] }}">{{ $alert['label'] }}</span>
-                <p>{{ $alert['message'] }}</p>
-              </div>
+            <div class="slot slot--{{ $alert['level'] }}" data-pager-item>
+              <span class="ds-badge {{ $badgeClass[$alert['level']] }}"><svg class="i" aria-hidden="true"><use href="#{{ $alertIcon[$alert['level']] }}"/></svg>{{ $alert['label'] }}</span>
+              <p title="{{ $alert['message'] }}">{{ $alert['message'] }}</p>
             </div>
           @endforeach
         </div>
@@ -171,69 +162,63 @@
     @endif
   </section>
 
-  <section class="ds-card eq" aria-labelledby="h-goal">
-    <h2 id="h-goal">Mục tiêu học kỳ</h2>
+  <section class="ds-card box" aria-labelledby="h-goal">
+    <header class="box-head"><h2 id="h-goal">Mục tiêu học kỳ</h2><p>Tiến độ so với điểm bạn đặt</p></header>
     @if (! $d['has_data'])
-      <p class="muted">Chưa có dữ liệu</p>
+      <p class="box-empty">Chưa có dữ liệu</p>
     @elseif ($d['goals'] === [])
-      <p class="muted">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
+      <p class="box-empty">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
     @else
       <div class="pager" data-pager data-per="3">
-        <ul class="list" data-pager-body>
+        <ul class="slots" data-pager-body>
           @foreach ($d['goals'] as $g)
-            <li data-pager-item>
-              <div class="row"><b>{{ $g['label'] }}</b><span class="ds-badge">{{ $vn($g['current']) }} / {{ $vn($g['target']) }}</span></div>
+            <li class="slot" data-pager-item>
+              <div class="slot-row"><b>{{ $g['label'] }}</b><span class="slot-num">{{ $vn($g['current']) }} / {{ $vn($g['target']) }}</span></div>
               <div class="ds-progress" role="progressbar" aria-label="Tiến độ mục tiêu {{ $g['label'] }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $g['percent'] }}"><span style="width:{{ $g['percent'] }}%"></span></div>
               <small>
-                @if ($g['reached'])
-                  Đã đạt mục tiêu
-                @elseif ($g['current'] === null)
-                  Chưa có điểm đã công bố
-                @else
-                  Còn thiếu {{ $g['remaining'] }} điểm
-                @endif
+                @if ($g['reached']) Đã đạt mục tiêu @elseif ($g['current'] === null) Chưa có điểm đã công bố @else Còn thiếu {{ $g['remaining'] }} điểm @endif
                 @if ($g['provisional']) · tạm tính @endif
               </small>
             </li>
           @endforeach
+          @if ($isOwner && count($d['goals']) % 3 !== 0)
+            @for ($i = count($d['goals']) % 3; $i < 3; $i++)
+              <li class="slot slot--add" data-pager-fill><a href="{{ route('student.goals', $student) }}">+ Thêm mục tiêu</a></li>
+            @endfor
+          @endif
         </ul>
         @include('student.partials.pager-nav', ['what' => 'mục tiêu'])
       </div>
     @endif
   </section>
 
-  <section class="ds-card eq dash-last" aria-labelledby="h-combo">
-    <h2 id="h-combo">Điểm tổ hợp tham khảo</h2>
+  <section class="ds-card box dash-last" aria-labelledby="h-combo">
+    <header class="box-head"><h2 id="h-combo">Điểm tổ hợp tham khảo</h2><p>Chỉ để tham khảo, không phải điểm xét tuyển</p></header>
     @if ($d['combinations'] === [])
-      <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
+      <p class="box-empty">Bạn chưa chọn tổ hợp nào.</p>
     @else
       <div class="pager" data-pager data-per="1">
         <div data-pager-body>
           @foreach ($d['combinations'] as $c)
-            <div class="grp combo-card" data-pager-item>
-              <p class="muted combo-code">{{ $c['code'] }} · {{ $c['name'] }} · {{ $c['source_label'] }}</p>
-              @if ($c['total'] !== null)
-                <p class="combo-score">
-                  <span class="sr">{{ $vn($c['total']) }} / {{ $vn($c['max']) }}</span>
-                  <span class="combo-score-vis" aria-hidden="true"><b>{{ $vn($c['total']) }}</b><small>/ {{ $vn($c['max']) }}</small></span>
-                </p>
-              @else
-                <p class="combo-score combo-score--none"><b>Chưa đủ điểm</b></p>
-              @endif
-              @if ($c['parts'] !== [])
+            <div class="slots" data-pager-item>
+              <div class="slot slot--total">
+                <p class="combo-code"><b>{{ $c['code'] }}</b> {{ $c['name'] }}<br>{{ $c['source_label'] }}@if ($c['provisional']) · tạm tính @endif</p>
+                @if ($c['total'] !== null)
+                  <p class="combo-total"><span class="sr">{{ $vn($c['total']) }} / {{ $vn($c['max']) }}</span><span aria-hidden="true"><b>{{ $vn($c['total']) }}</b>/{{ $vn($c['max']) }}</span></p>
+                @else
+                  <p class="combo-total">Chưa đủ điểm</p>
+                @endif
+              </div>
+              <div class="slot slot--parts">
                 <ul class="parts">
                   @foreach ($c['parts'] as $p)
                     <li data-score="{{ $p['average'] }}"><span class="pname">{{ $p['name'] }}</span><span class="mini"><i style="width:{{ (int) str_replace('.', '', $p['average']) }}%"></i></span><b>{{ $vn($p['average']) }}</b></li>
                   @endforeach
                 </ul>
-              @endif
-              @if ($c['missing'] !== [])
-                <p class="note">Thiếu điểm: {{ implode(', ', $c['missing']) }}.</p>
-              @endif
-              <p class="note">
-                @if ($c['provisional']) Có môn dùng điểm tạm tính. @endif
-                Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.
-              </p>
+                @if ($c['missing'] !== [])
+                  <small>Thiếu điểm: {{ implode(', ', $c['missing']) }}.</small>
+                @endif
+              </div>
             </div>
           @endforeach
         </div>
@@ -241,6 +226,7 @@
       </div>
     @endif
   </section>
+  </div>
 
   <section class="ds-card full" aria-labelledby="h-conduct">
     <div class="row">
@@ -286,7 +272,6 @@
 <script>
   window.DASH = @json(['trend' => $trend]);
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 @endif
 <script src="{{ asset('js/student-dashboard.js') }}"></script>
 @endpush

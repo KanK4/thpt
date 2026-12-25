@@ -3,107 +3,36 @@
 
   // Dữ liệu do Blade truyền vào qua window.DASH (xem student/dashboard.blade.php)
   const D = window.DASH || {};
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const vn = v => String(v).replace('.', ',');
-  let chart;
+  const box = document.getElementById('trend');
+  let drawn = false;
 
-  // Vẽ số điểm ngay trên từng điểm của đường biểu đồ
-  const valueLabels = {
-    id: 'valueLabels',
-    afterDatasetsDraw(c) {
-      const x = c.ctx;
-      x.save();
-      x.font = '600 13px "Be Vietnam Pro", sans-serif';
-      x.fillStyle = css('--text');
-      x.textAlign = 'center';
-      c.getDatasetMeta(0).data.forEach((p, i) => x.fillText(vn(c.data.datasets[0].data[i].toFixed(1)), p.x, p.y - 14));
-      x.restore();
-    }
-  };
-
-  // Đổi màu #rrggbb sang rgba để làm vùng tô gradient
-  const hexA = (hex, a) => {
-    const m = /^#([0-9a-f]{6})$/i.exec(hex);
-    if (!m) return hex;
-    const n = parseInt(m[1], 16);
-    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
-  };
-
+  // Biểu đồ SVG tự vẽ (không cần thư viện ngoài), màu lấy từ CSS nên tự đổi theo giao diện sáng/tối
   function draw() {
     const t = D.trend;
-    const canvas = document.getElementById('trend');
-    if (!window.Chart || !t || !canvas || !t.values.length) return;
-    if (chart) chart.destroy();
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    Chart.defaults.font.family = '"Be Vietnam Pro", system-ui, sans-serif';
-
-    const datasets = [
-      {
-        label: 'ĐTB',
-        data: t.values,
-        borderColor: css('--primary'),
-        backgroundColor: ctx => {
-          const a = ctx.chart.chartArea;
-          if (!a) return css('--soft');
-          const g = ctx.chart.ctx.createLinearGradient(0, a.top, 0, a.bottom);
-          g.addColorStop(0, hexA(css('--primary'), .32));
-          g.addColorStop(1, hexA(css('--primary'), 0));
-          return g;
-        },
-        fill: true,
-        tension: .4,
-        borderWidth: 4,
-        pointRadius: 5,
-        pointHoverRadius: 8,
-        pointBackgroundColor: css('--surface'),
-        pointBorderColor: css('--primary'),
-        pointBorderWidth: 3
-      }
-    ];
-    // Chưa có mục tiêu thật (goal = null) thì không vẽ đường mục tiêu.
-    if (typeof t.goal === 'number') {
-      datasets.push({ label: 'Mục tiêu ' + vn(t.goal.toFixed(1)), data: t.values.map(() => t.goal), borderColor: css('--muted'), borderDash: [6, 6], borderWidth: 2, pointRadius: 0, fill: false });
-    }
-    // Trục dọc co theo khoảng điểm thật (gồm cả đường mục tiêu) để đường biểu đồ được phóng to.
+    if (!box || !t || !t.values.length || !box.clientWidth) return;
+    const W = box.clientWidth, H = box.clientHeight, L = 34, R = 18, T = 30, B = 44;
     const all = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
-    const lo = Math.min.apply(null, all);
-    const hi = Math.max.apply(null, all);
-    const pad = Math.max(0.3, (hi - lo) * 0.3);
-    let yMin = lo - pad;
-    let yMax = hi + pad;
-    if (yMax - yMin < 1) { // dữ liệu gần như phẳng: vẫn giữ khoảng nhìn tối thiểu 1 điểm
-      const mid = (yMin + yMax) / 2;
-      yMin = mid - 0.5;
-      yMax = mid + 0.5;
-    }
-    const span = yMax - yMin;
-    const step = span <= 1.6 ? 0.2 : (span <= 4 ? 0.5 : 1);
-    yMin = Math.max(0, Math.floor(yMin / step) * step);
-    yMax = Math.min(10, Math.ceil(yMax / step) * step);
-
-    chart = new Chart(canvas, {
-      type: 'line',
-      plugins: [valueLabels],
-      data: { labels: t.labels, datasets: datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: calm ? false : { duration: 900 },
-        layout: { padding: { top: 16, left: 8, right: 24, bottom: 4 } },
-        scales: {
-          y: { min: yMin, max: yMax, ticks: { color: css('--muted'), stepSize: step, callback: v => vn(+v.toFixed(1)) }, grid: { color: css('--line') }, border: { display: false } },
-          x: { offset: true, ticks: { color: css('--muted') }, grid: { display: false }, border: { display: false } }
-        },
-        plugins: {
-          legend: { display: false }, // chú giải là HTML ở góc thẻ
-          tooltip: { callbacks: { label: c => (c.datasetIndex === 0 ? 'ĐTB' : 'Mục tiêu') + ': ' + vn(c.parsed.y.toFixed(1)) } }
-        }
-      }
+    const lo = Math.max(0, Math.floor(Math.min(...all) - .5)), hi = Math.min(10, Math.ceil(Math.max(...all) + .5));
+    const x = i => L + (W - L - R) * (i + .5) / t.values.length;
+    const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+    let s = '';
+    for (let v = lo; v <= hi; v++) s += `<line class="c-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    const pts = t.values.map((v, i) => x(i) + ',' + y(v));
+    const line = 'M' + pts.join('L');
+    s += `<path class="c-area" d="${line}L${x(t.values.length - 1)},${H - B}L${x(0)},${H - B}Z"/>`;
+    if (typeof t.goal === 'number') s += `<line class="c-goal" x1="${L}" x2="${W - R}" y1="${y(t.goal)}" y2="${y(t.goal)}"/>`;
+    s += `<path class="c-line" pathLength="1" d="${line}"/>`;
+    t.values.forEach((v, i) => {
+      s += `<g class="c-pt"><circle cx="${x(i)}" cy="${y(v)}" r="6"/><text class="c-val" x="${x(i)}" y="${y(v) - 14}">${vn(v.toFixed(1))}</text>` +
+        [].concat(t.labels[i]).map((l, k) => `<text x="${x(i)}" y="${H - B + 20 + k * 16}" text-anchor="middle">${String(l).replace(/[<&]/g, '')}</text>`).join('') + '</g>';
     });
+    box.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true" class="${drawn ? '' : 'go'}">${s}</svg>`;
+    drawn = true;
   }
   draw();
-  document.addEventListener('themechange', draw);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  let wait;
+  if (box && 'ResizeObserver' in window) new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(draw, 120); }).observe(box);
 
   // Tooltip hiện title cho menu thu gọn (tablet)
   document.querySelectorAll('.side a').forEach(a => { a.title = a.textContent.trim(); });
@@ -139,11 +68,11 @@
   });
 
   // Chia trang trong thẻ: JS lỗi hoặc tắt thì nút ẩn và hiện tất cả mục
-  const fits = [...document.querySelectorAll('[data-pager]')].map(root => {
+  document.querySelectorAll('[data-pager]').forEach(root => {
     const items = [...root.querySelectorAll('[data-pager-item]')];
     const per = parseInt(root.dataset.per, 10) || 1;
     const pages = Math.ceil(items.length / per);
-    if (pages < 2) return null;
+    if (pages < 2) return;
     const body = root.querySelector('[data-pager-body]');
     const nav = root.querySelector('[data-pager-nav]');
     const label = nav.querySelector('[data-pager-label]');
@@ -152,26 +81,27 @@
     const show = n => {
       p = (n + pages) % pages;
       items.forEach((e, i) => { e.hidden = Math.floor(i / per) !== p; });
+      root.querySelectorAll('[data-pager-fill]').forEach(e => { e.hidden = p !== pages - 1; });
       label.textContent = (p + 1) + '/' + pages;
     };
-    // Đo trang cao nhất để các trang không làm thẻ nhảy chiều cao
-    const fit = () => {
-      const cur = p;
-      body.style.minHeight = '';
-      let h = 0;
-      for (let i = 0; i < pages; i++) { show(i); h = Math.max(h, body.offsetHeight); }
-      body.style.minHeight = h + 'px';
-      show(cur);
+    const go = d => {
+      show(p + d);
+      if (body.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        body.animate([{ opacity: 0, transform: `translateX(${d * 24}px)` }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'ease-out' });
+      }
     };
     nav.hidden = false;
-    prev.onclick = () => show(p - 1);
-    next.onclick = () => show(p + 1);
+    prev.onclick = () => go(-1);
+    next.onclick = () => go(1);
+    // Vuốt ngang trên điện thoại/iPad để chuyển trang
+    let sx = null;
+    body.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+    body.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - sx;
+      if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
     show(0);
-    fit();
-    return fit;
-  }).filter(Boolean);
-  addEventListener('resize', () => fits.forEach(f => f()));
-  addEventListener('load', () => fits.forEach(f => f()));
+  });
 
   // Esc đóng tooltip (WCAG 1.4.13)
   document.addEventListener('keydown', e => {
@@ -237,7 +167,7 @@
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting) { e.target.classList.remove('wait'); io.unobserve(e.target); }
     }), { threshold: .2 });
-    root.querySelectorAll('.grid > section').forEach(s => { s.classList.add('wait'); io.observe(s); });
+    root.querySelectorAll('.grid section').forEach(s => { s.classList.add('wait'); io.observe(s); });
   }
 
   const hero = root.querySelector('.hero');
@@ -248,28 +178,3 @@
   });
 })();
 
-/* Nút thu gọn menu bên trái (nhớ lựa chọn trên trình duyệt này) */
-(function () {
-  'use strict';
-  const app = document.querySelector('.app'), side = document.querySelector('.side');
-  if (!app || !side) return;
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'side-toggle';
-  b.innerHTML = '<svg class="i" aria-hidden="true"><use href="#go"/></svg>';
-  const set = on => {
-    app.classList.toggle('mini-side', on);
-    b.setAttribute('aria-expanded', !on);
-    b.setAttribute('aria-label', on ? 'Mở rộng menu' : 'Thu gọn menu');
-  };
-  let saved = false;
-  try { saved = localStorage.getItem('menuMini') === '1'; } catch (e) {}
-  set(saved);
-  b.onclick = () => {
-    const on = !app.classList.contains('mini-side');
-    set(on);
-    try { localStorage.setItem('menuMini', on ? '1' : '0'); } catch (e) {}
-    setTimeout(() => dispatchEvent(new Event('resize')), 300);
-  };
-  side.insertBefore(b, side.querySelector('ul'));
-})();
