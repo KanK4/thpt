@@ -16,7 +16,7 @@
 .pt-radar{width:100%;max-width:460px;justify-self:center;align-self:center;overflow:visible}
 .pt-radar .ring{fill:none;stroke:var(--line)}
 .pt-radar .pass{fill:none;stroke:var(--red);stroke-dasharray:4 4;opacity:.6}
-.pt-radar .shape{fill:var(--soft);stroke:var(--primary);stroke-width:2.5;stroke-linejoin:round;transform-origin:180px 150px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.pt-radar .shape{fill:var(--soft);stroke:var(--primary);stroke-width:2.5;stroke-linejoin:round;transform-origin:200px 150px;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
 .pt-radar text{font-size:12px;fill:var(--muted)}
 .pt-radar circle{fill:var(--primary);stroke:var(--surface);stroke-width:2;cursor:pointer;transition:r .2s}
 .pt-radar circle.on{r:9}
@@ -48,3 +48,14 @@
 @media(min-width:1000px){.pt-compare.has-radar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:600px){.pt .an-sum{align-items:flex-start}.pt-radar text{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.pt *{transition:none!important}}
+
+/* Xu hướng: số cột theo số môn để hàng cuối không lẻ (10 môn: 2 cột hoặc 5-5) */
+.pt .ch-grid{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr)}
+.pt .ch-grid>*{min-width:0}
+.pt .ch-top h3{min-width:0}
+@media(min-width:700px){.pt .ch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1200px){
+  .pt .ch-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .pt .ch-grid:has(>:nth-child(8):last-child),.pt .ch-grid:has(>:nth-child(12):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pt .ch-grid:has(>:nth-child(9):last-child),.pt .ch-grid:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}

@@ -24,6 +24,14 @@
     }, { threshold: 0.15 }).observe(el);
   }
 
+  // Rút gọn tên môn quá dài.
+  all('.ch-name, .ch-top h3').forEach(function (el) {
+    var t = el.firstChild;
+    t.textContent = t.textContent.normalize('NFC')
+      .replace(/giáo dục kinh tế (và|&) pháp luật/i, 'Giáo dục KT&PL')
+      .replace(/giáo dục quốc phòng (và|&) an ninh/i, 'Giáo dục QP&AN');
+  });
+
   // So sánh các môn: vẽ biểu đồ mạng nhện từ chính danh sách điểm.
   var box = root.querySelector('[aria-labelledby="h-compare"]');
   if (box) {
@@ -42,7 +50,7 @@
 
     if (rows.length >= 3) { // ít hơn 3 môn thì không thành hình
       var chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      chart.setAttribute('viewBox', '0 0 360 300');
+      chart.setAttribute('viewBox', '-20 0 400 300');
       chart.setAttribute('class', 'pt-radar');
       chart.setAttribute('aria-hidden', 'true');
       var at = function (i, r) {
@@ -60,7 +68,7 @@
         var p = at(i, score(i) * 11), l = at(i, 128);
         var dot = svg('circle', { cx: p[0], cy: p[1], r: 5 }, chart);
         var text = svg('text', { x: l[0], y: l[1] + 4, 'text-anchor': Math.abs(l[0] - 180) < 20 ? 'middle' : l[0] > 180 ? 'start' : 'end' }, chart);
-        text.textContent = row.querySelector('.ch-name').firstChild.textContent.trim();
+        text.textContent = row.querySelector('.ch-name').firstChild.textContent.trim().replace('Giáo dục ', 'GD ');
         dot.addEventListener('click', function () { pick(i); });
         marks.push([dot, text]);
       });
