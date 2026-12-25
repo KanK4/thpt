@@ -31,6 +31,10 @@
         : null;
 @endphp
 
+{{-- ĐÃ SỬA CẤU TRÚC: bọc cả trang trong .pt, thêm CSS/JS riêng cho trang này. --}}
+<link rel="stylesheet" href="{{ asset('css/student-analysis.css') }}">
+<script src="{{ asset('js/student-analysis.js') }}" defer></script>
+<div class="pt">
 <div class="head">
   <div>
     <h1>Phân tích học tập</h1>
@@ -104,4 +108,5 @@
 @include('student.partials.subject-charts')
 
 <p class="note">Chỉ dựa trên điểm đã công bố. Ngưỡng cảnh báo là giá trị tạm, chờ giáo viên xác nhận.</p>
+</div>
 @endsection
