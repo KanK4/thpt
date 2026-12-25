@@ -1,0 +1,223 @@
+diff --git a/public/css/student-combinations.css b/public/css/student-combinations.css
+new file mode 100644
+index 0000000..b37806f
+--- /dev/null
++++ b/public/css/student-combinations.css
+@@ -0,0 +1,23 @@
++.cb-stack{display:flex;gap:3px;width:100%;height:12px;border-radius:9px;background:var(--chip);overflow:hidden}
++.cb-stack i{display:block;background:var(--primary);animation:cb-grow 1s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
++.cb-stack i:nth-child(2){background:#0d9488}
++.cb-stack i:nth-child(3){background:#d97706}
++@keyframes cb-grow{from{transform:scaleX(0)}}
++.cb-parts{list-style:none;width:100%;margin:0;padding:0}
++.cb-parts li{display:flex;align-items:center;gap:var(--s2);padding:4px 0}
++.cb-parts li::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--primary)}
++.cb-parts li:nth-child(2)::before{background:#0d9488}
++.cb-parts li:nth-child(3)::before{background:#d97706}
++.cb-parts li.cb-miss{color:var(--muted)}
++.cb-parts li.cb-miss::before{background:var(--chip-h)}
++.cb-parts b{margin-left:auto}
++.gl-card form{margin-top:auto}
++.gl-form select{margin-bottom:0}
++.cb-seg{border:0;padding:0;margin:0 0 var(--s4);display:flex;gap:var(--s2)}
++.cb-seg legend{font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--s2)}
++.cb-seg label{flex:1;position:relative;cursor:pointer}
++.cb-seg input{position:absolute;opacity:0}
++.cb-seg span{display:grid;place-items:center;min-height:48px;padding:4px;text-align:center;border-radius:var(--r-sm);background:var(--chip);font-weight:600;font-size:var(--fs-sm);transition:background .2s,color .2s}
++.cb-seg input:checked+span{background:var(--primary);color:var(--on-primary)}
++.cb-seg input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
++@media(prefers-reduced-motion:reduce){.cb-stack i{animation:none}}
+diff --git a/public/js/student-goals.js b/public/js/student-goals.js
+index b274de6..eb80922 100644
+--- a/public/js/student-goals.js
++++ b/public/js/student-goals.js
+@@ -45,8 +45,9 @@
+     if (b.dataset.sure) return;
+     e.preventDefault();
+     b.dataset.sure = 1;
++    const label = b.textContent;
+     b.textContent = 'Bấm lần nữa để xóa';
+-    setTimeout(() => { delete b.dataset.sure; b.textContent = 'Xóa'; }, 3000);
++    setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 3000);
+   }));
+ 
+   // Pháo giấy sau khi lưu mục tiêu
+diff --git a/resources/views/student/combinations.blade.php b/resources/views/student/combinations.blade.php
+index dc8cfeb..a4d09bd 100644
+--- a/resources/views/student/combinations.blade.php
++++ b/resources/views/student/combinations.blade.php
+@@ -2,9 +2,17 @@
+ 
+ @section('title', 'Tổ hợp xét tuyển')
+ 
++@push('scripts')
++<script src="{{ asset('js/student-goals.js') }}" defer></script>
++@endpush
++
+ @section('content')
++<link rel="stylesheet" href="{{ asset('css/student-goals.css') }}">
++<link rel="stylesheet" href="{{ asset('css/student-combinations.css') }}">
+ @php
+     $vn = fn (?string $n): string => $n === null ? '—' : str_replace('.', ',', $n);
++    // Tổ hợp đủ điểm và có tổng cao nhất.
++    $best = $results->filter(fn ($r) => $r['total'] !== null)->sortByDesc(fn ($r) => (float) $r['total'])->first();
+ @endphp
+ 
+ <div class="head">
+@@ -33,66 +41,70 @@
+   </div>
+ @endif
+ 
+-<section class="sec" aria-labelledby="h-choices">
+-  <div class="sec-head">
+-    <h2 id="h-choices">Tổ hợp đã chọn</h2>
+-    <span class="ds-badge">{{ $choices->count() }}/{{ $max }} tổ hợp</span>
+-  </div>
+-  @if ($choices->isEmpty())
+-    <div class="ds-card tt-empty">
+-      <svg class="i" aria-hidden="true"><use href="#cap"/></svg>
+-      <p class="muted">Bạn chưa chọn tổ hợp nào.</p>
++@if ($best)
++  <section class="gl-hero" aria-label="Tổ hợp có điểm cao nhất">
++    <div class="gl-ring">
++      <svg viewBox="0 0 120 120" aria-hidden="true">
++        <circle cx="60" cy="60" r="52"/>
++        <circle class="gl-arc" cx="60" cy="60" r="52" pathLength="100" style="--p:{{ round($best['total'] / $best['max'] * 100) }}"/>
++      </svg>
++      <p><b data-count="{{ $best['total'] }}">{{ $vn($best['total']) }}</b><small>/ {{ $vn($best['max']) }}</small></p>
++    </div>
++    <div class="gl-hero-text">
++      <h2>Điểm cao nhất trong các tổ hợp đã chọn</h2>
++      <p class="gl-big">{{ $best['code'] }} · {{ $best['name'] }}</p>
++      <p>{{ $best['source_label'] }}{{ $best['provisional'] ? ', có điểm tạm tính' : '' }}</p>
+     </div>
+-  @else
+-    <div class="combos">
+-      @foreach ($choices as $choice)
+-        @php($r = $results->get($choice->combination_id))
+-        <article class="ds-card combo">
+-          <div class="combo-top">
+-            <h3>{{ $choice->combination->code }}</h3>
+-            <span class="ds-badge">{{ $choice->score_source->label() }}</span>
+-          </div>
+-          <p class="combo-name muted" title="{{ $choice->combination->name }}">{{ $choice->combination->name }}</p>
++  </section>
++@endif
+ 
+-          <div class="combo-body">
+-            @if ($r !== null)
+-              @if ($r['total'] !== null)
+-                <p class="combo-total">
+-                  <span class="sr">{{ $vn($r['total']) }} / {{ $vn($r['max']) }}</span>
+-                  <span class="combo-total-vis" aria-hidden="true"><b>{{ $vn($r['total']) }}</b><small>/ {{ $vn($r['max']) }}</small></span>
+-                </p>
++<div class="gl-layout {{ $canManage ? '' : 'gl-layout--one' }}">
++  <section aria-labelledby="h-choices">
++    <h2 id="h-choices">Tổ hợp đã chọn ({{ $choices->count() }}/{{ $max }})</h2>
++    @if ($choices->isEmpty())
++      <p class="gl-empty">Bạn chưa chọn tổ hợp nào.</p>
++    @else
++      <ul class="gl-grid">
++        @foreach ($choices as $choice)
++          @php $r = $results->get($choice->combination_id); @endphp
++          <li class="gl-card">
++            <div class="gl-card-top">
++              <h3>{{ $choice->combination->code }}</h3>
++              @if ($r && $r['total'] !== null)
++                <b class="gl-num" data-count="{{ $r['total'] }}">{{ $vn($r['total']) }}</b>
+               @else
+-                <p class="combo-total combo-total--none"><b>Chưa đủ điểm</b></p>
+-                @if ($r['missing'] !== [])
+-                  <p class="note">Thiếu điểm: {{ implode(', ', $r['missing']) }}.</p>
+-                @endif
+-              @endif
+-              @if ($r['provisional'])
+-                <div class="badges"><span class="ds-badge ds-badge--warn"><svg class="i" aria-hidden="true"><use href="#info"/></svg>Có môn dùng điểm tạm tính.</span></div>
++                <span class="ds-badge ds-badge--warn">Chưa đủ điểm</span>
+               @endif
++            </div>
++            <p class="gl-note">{{ $choice->combination->name }}<br>{{ $choice->score_source->label() }}{{ $r && $r['provisional'] ? ', có điểm tạm tính' : '' }}</p>
++            @if ($r)
++              <div class="cb-stack" aria-hidden="true">
++                @foreach ($r['parts'] as $part)<i style="width:{{ $part['average'] / $r['max'] * 100 }}%"></i>@endforeach
++              </div>
++              <ul class="cb-parts">
++                @foreach ($r['parts'] as $part)<li><span>{{ $part['name'] }}</span><b>{{ $vn($part['average']) }}</b></li>@endforeach
++                @foreach ($r['missing'] as $name)<li class="cb-miss"><span>{{ $name }}</span><b>—</b></li>@endforeach
++              </ul>
+             @endif
+-          </div>
+-
+-          @if ($canManage)
+-            <form method="POST" action="{{ route('student.combinations.destroy', [$student, $choice]) }}">
+-              @csrf
+-              @method('DELETE')
+-              <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" aria-label="Bỏ tổ hợp {{ $choice->combination->code }}">Bỏ tổ hợp</button>
+-            </form>
+-          @endif
+-        </article>
+-      @endforeach
+-    </div>
+-    <p class="note">Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
+-  @endif
+-</section>
++            @if ($canManage)
++              <form method="POST" action="{{ route('student.combinations.destroy', [$student, $choice]) }}">
++                @csrf
++                @method('DELETE')
++                <button class="ds-btn ds-btn--danger ds-btn--sm" type="submit" aria-label="Bỏ tổ hợp {{ $choice->combination->code }}">Bỏ tổ hợp</button>
++              </form>
++            @endif
++          </li>
++        @endforeach
++      </ul>
++      <p class="note">Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
++    @endif
++  </section>
+ 
+-@if ($canManage)
+-  <section class="ds-card" aria-labelledby="h-form">
+-    <h2 id="h-form">Chọn tổ hợp hoặc đổi nguồn điểm</h2>
+-    <form method="POST" action="{{ route('student.combinations.store', $student) }}">
+-      @csrf
+-      <div class="combo-form">
++  @if ($canManage)
++    <section class="ds-card gl-form" aria-labelledby="h-form">
++      <h2 id="h-form">Chọn tổ hợp hoặc đổi nguồn điểm</h2>
++      <form method="POST" action="{{ route('student.combinations.store', $student) }}">
++        @csrf
+         <div class="field">
+           <label for="combination_id">Tổ hợp</label>
+           <select id="combination_id" name="combination_id" required>
+@@ -101,18 +113,16 @@
+             @endforeach
+           </select>
+         </div>
+-        <div class="field">
+-          <label for="score_source">Nguồn điểm</label>
+-          <select id="score_source" name="score_source" required>
+-            @foreach ($sources as $source)
+-              <option value="{{ $source->value }}" @selected(old('score_source') === $source->value)>{{ $source->label() }}</option>
+-            @endforeach
+-          </select>
+-        </div>
++        <fieldset class="cb-seg">
++          <legend>Nguồn điểm</legend>
++          @foreach ($sources as $source)
++            <label><input type="radio" name="score_source" value="{{ $source->value }}" required @checked(old('score_source', $sources[0]->value) === $source->value)><span>{{ $source->label() }}</span></label>
++          @endforeach
++        </fieldset>
+         <button class="ds-btn ds-btn--primary" type="submit">Lưu tổ hợp</button>
+-      </div>
+-    </form>
+-    <p class="note">Chọn lại tổ hợp đã có thì chỉ đổi nguồn điểm. Nguồn "Cả năm" cần đủ điểm cả hai học kỳ.</p>
+-  </section>
+-@endif
+-@endsection
+\ No newline at end of file
++      </form>
++      <p class="note">Chọn lại tổ hợp đã có thì chỉ đổi nguồn điểm. Nguồn "Cả năm" cần đủ điểm cả hai học kỳ.</p>
++    </section>
++  @endif
++</div>
++@endsection

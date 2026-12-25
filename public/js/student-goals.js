@@ -45,8 +45,9 @@
     if (b.dataset.sure) return;
     e.preventDefault();
     b.dataset.sure = 1;
+    const label = b.textContent;
     b.textContent = 'Bấm lần nữa để xóa';
-    setTimeout(() => { delete b.dataset.sure; b.textContent = 'Xóa'; }, 3000);
+    setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 3000);
   }));
 
   // Pháo giấy sau khi lưu mục tiêu
