@@ -2,12 +2,19 @@
 
 @section('title', 'Mục tiêu')
 
+@push('scripts')
+<script src="{{ asset('js/student-goals.js') }}" defer></script>
+@endpush
+
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/student-goals.css') }}">
 @php
     $vn = fn (string $n): string => str_replace('.', ',', number_format((float) $n, 1, '.', ''));
     $link = fn (int $semesterId): string => route('student.goals', ['student' => $student, 'semester' => $semesterId]);
     $ended = $semester !== null && $semester->end_date->lt(today());
 
+    // Tiến độ chỉ có cho học kỳ đang chạy (từ DashboardService); kỳ khác chỉ hiện con số mục tiêu.
+    $progress = collect($d['goals'])->keyBy('goal_id');
     $general = $goals->first(fn ($goal) => $goal->subject_id === null);
     $subjectGoals = $goals->filter(fn ($goal) => $goal->subject_id !== null)->values();
 
@@ -64,48 +71,53 @@
     <p class="muted">Trường chưa có học kỳ nào.</p>
   </section>
 @else
-  <section class="ds-card" aria-labelledby="h-goals">
-    <div class="goal-head">
-      <h2 id="h-goals">Mục tiêu của học kỳ {{ $semester->number }}</h2>
-      <span class="ds-badge">{{ $goals->count() }} mục tiêu</span>
+  @php $g = $general ? $progress->get($general->id) : null; @endphp
+  <section class="gl-hero" aria-label="Mục tiêu điểm trung bình chung">
+    <div class="gl-ring {{ ($g['reached'] ?? false) ? 'is-done' : '' }}">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52"/>
+        <circle class="gl-arc" cx="60" cy="60" r="52" pathLength="100" style="--p:{{ $g['percent'] ?? 0 }}"/>
+      </svg>
+      <p><b @if ($general) data-count="{{ $general->target_value }}" @endif>{{ $general ? $vn($general->target_value) : '?' }}</b><small>mục tiêu</small></p>
     </div>
-
-    @if ($goals->isEmpty())
-      <div class="tt-empty">
-        <svg class="i" aria-hidden="true"><use href="#target"/></svg>
-        <p class="muted">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
-      </div>
-    @else
-      @if ($general)
-        <article class="ds-card goal-hero">
-          <span class="tile" aria-hidden="true"><svg class="i"><use href="#target"/></svg></span>
-          <div class="goal-hero-main">
-            <p class="goal-label">Điểm trung bình chung</p>
-            <p class="goal-val"><b>{{ $vn($general->target_value) }}</b><small>/ 10</small></p>
-          </div>
-          @if ($canManage)
-            @include('student.partials.goal-delete', ['goal' => $general, 'name' => 'điểm trung bình chung'])
-          @endif
-        </article>
+    <div class="gl-hero-text">
+      <h2>Điểm trung bình chung</h2>
+      @if (! $general)
+        <p>Bạn chưa đặt mục tiêu chung cho học kỳ này.</p>
+      @elseif (($g['current'] ?? null) === null)
+        <p>Chưa có điểm công bố để so sánh.</p>
       @else
-        <div class="goal-hero goal-hero--empty">
-          <span class="tile" aria-hidden="true"><svg class="i"><use href="#target"/></svg></span>
-          <div class="goal-hero-main">
-            <p class="goal-label">Chưa đặt mục tiêu điểm trung bình chung.</p>
-            <p class="note">Hãy đặt một con số chung cho cả học kỳ ở khung bên dưới.</p>
-          </div>
-        </div>
+        <p class="gl-big">{{ $g['reached'] ? 'Bạn đã đạt mục tiêu!' : 'Còn '.$g['remaining'].' điểm nữa' }}</p>
+        <p>Hiện tại {{ $vn($g['current']) }}{{ $g['provisional'] ? ' (tạm tính)' : '' }}, đạt {{ $g['percent'] }}%</p>
       @endif
+      @if ($general && $canManage)
+        @include('student.partials.goal-delete', ['goal' => $general, 'name' => 'điểm trung bình chung'])
+      @endif
+    </div>
+  </section>
 
-      @if ($subjectGoals->isNotEmpty())
-        <ul class="goal-grid" aria-label="Mục tiêu từng môn">
+  <div class="gl-layout {{ $canManage && ! $ended ? '' : 'gl-layout--one' }}">
+    <section aria-labelledby="h-goals">
+      <h2 id="h-goals">Mục tiêu từng môn ({{ $subjectGoals->count() }})</h2>
+      @if ($subjectGoals->isEmpty())
+        <p class="gl-empty">Chưa có mục tiêu môn nào cho học kỳ này.</p>
+      @else
+        <ul class="gl-grid">
           @foreach ($subjectGoals as $goal)
-            <li class="goal-card">
-              <div class="goal-card-top">
-                <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#book"/></svg></span>
-                <b title="{{ $goal->subject?->name }}">{{ $goal->subject?->name }}</b>
+            @php $row = $progress->get($goal->id); @endphp
+            <li class="gl-card {{ ($row['reached'] ?? false) ? 'is-done' : '' }}" style="--i:{{ $loop->index }}">
+              <div class="gl-card-top">
+                <h3>{{ $goal->subject?->name }}</h3>
+                <b class="gl-num" data-count="{{ $goal->target_value }}">{{ $vn($goal->target_value) }}</b>
               </div>
-              <p class="goal-val"><b>{{ $vn($goal->target_value) }}</b><small>/ 10</small></p>
+              <div class="gl-bar" aria-hidden="true"><i style="--p:{{ $row['percent'] ?? 0 }}%"></i></div>
+              <p class="gl-note">
+                @if (($row['current'] ?? null) === null)
+                  Chưa có điểm công bố
+                @else
+                  Hiện tại {{ $vn($row['current']) }}{{ $row['provisional'] ? ' (tạm tính)' : '' }}. {{ $row['reached'] ? 'Đã đạt' : 'Còn '.$row['remaining'] }}
+                @endif
+              </p>
               @if ($canManage)
                 @include('student.partials.goal-delete', ['goal' => $goal, 'name' => $goal->subject?->name])
               @endif
@@ -113,16 +125,14 @@
           @endforeach
         </ul>
       @endif
-    @endif
-  </section>
+    </section>
 
-  @if ($canManage && ! $ended)
-    <section class="ds-card" aria-labelledby="h-form">
-      <h2 id="h-form">Đặt hoặc sửa mục tiêu</h2>
-      <form method="POST" action="{{ route('student.goals.store', $student) }}">
-        @csrf
-        <input type="hidden" name="semester_id" value="{{ $semester->id }}">
-        <div class="goal-form">
+    @if ($canManage && ! $ended)
+      <section class="ds-card gl-form" aria-labelledby="h-form">
+        <h2 id="h-form">Đặt hoặc sửa mục tiêu</h2>
+        <form method="POST" action="{{ route('student.goals.store', $student) }}">
+          @csrf
+          <input type="hidden" name="semester_id" value="{{ $semester->id }}">
           <div class="field">
             <label for="subject_id">Áp dụng cho</label>
             <select id="subject_id" name="subject_id">
@@ -135,14 +145,18 @@
           <div class="field">
             <label for="target_value">Mục tiêu (từ 1,0 đến 10,0)</label>
             <input id="target_value" name="target_value" type="text" inputmode="decimal" autocomplete="off" placeholder="Ví dụ: 8,5" value="{{ old('target_value') }}" required @if ($errors->has('target_value')) aria-invalid="true" @endif>
+            <input class="gl-range" type="range" min="1" max="10" step="0.1" value="8" aria-label="Kéo để chọn điểm" hidden>
+            <div class="gl-chips" hidden>
+              @foreach (['6,5', '8,0', '9,0'] as $v)<button type="button" data-v="{{ $v }}">{{ $v }}</button>@endforeach
+            </div>
           </div>
           <button class="ds-btn ds-btn--primary" type="submit">Lưu mục tiêu</button>
-        </div>
-      </form>
-      <p class="note">Đặt lại cho cùng một môn thì mục tiêu cũ được thay bằng mục tiêu mới.</p>
-    </section>
-  @elseif ($canManage && $ended)
-    <p class="note">Học kỳ này đã kết thúc nên không đặt mục tiêu mới được.</p>
-  @endif
+        </form>
+        <p class="note">Đặt lại cho cùng một môn sẽ thay mục tiêu cũ.</p>
+      </section>
+    @elseif ($canManage)
+      <p class="note">Học kỳ này đã kết thúc nên không đặt mục tiêu mới được.</p>
+    @endif
+  </div>
 @endif
 @endsection
