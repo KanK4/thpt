@@ -37,6 +37,19 @@ Route::middleware('auth')->group(function () {
         ->name('teacher.homeroom.summary')
         ->whereNumber('schoolClass');
 
+    // GVCN xem và duyệt đơn xin nghỉ của lớp chủ nhiệm.
+    Route::middleware([EnsureRole::allow(Role::Teacher), 'can:manageHomeroom,schoolClass'])
+        ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/don-nghi')
+        ->controller(\App\Http\Controllers\TeacherHomeroomLeaveController::class)
+        ->group(function () {
+            Route::get('/', 'index')->name('teacher.homeroom.leave')->whereNumber('schoolClass');
+            Route::post('/{leave}', 'decide')
+                ->middleware('throttle:30,1')
+                ->name('teacher.homeroom.leave.decide')
+                ->whereNumber('schoolClass')
+                ->whereNumber('leave');
+        });
+
     // Danh sách liên lạc phụ huynh của lớp chủ nhiệm (xem và tải CSV): cùng hai lớp quyền như các trang GVCN khác. Chỉ đọc.
     Route::middleware(EnsureRole::allow(Role::Teacher))
         ->prefix('giao-vien/lop-chu-nhiem/{schoolClass}/lien-lac')

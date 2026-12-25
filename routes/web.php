@@ -115,6 +115,19 @@ Route::middleware('auth')->group(function () {
         ])
         ->name('student.attendance');
 
+    // Đơn xin nghỉ: phụ huynh gửi và rút; học sinh, phụ huynh, admin xem.
+    Route::get('/hoc-sinh/{student}/don-nghi', [\App\Http\Controllers\StudentLeaveController::class, 'index'])
+        ->middleware([EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin), 'can:view,student'])
+        ->name('student.leave');
+    Route::middleware([EnsureRole::allow(Role::Guardian), 'can:view,student', 'throttle:10,1'])
+        ->prefix('/hoc-sinh/{student}/don-nghi')
+        ->group(function () {
+            Route::post('/', [\App\Http\Controllers\StudentLeaveController::class, 'store'])->name('student.leave.store');
+            Route::delete('/{leave}', [\App\Http\Controllers\StudentLeaveController::class, 'destroy'])
+                ->whereNumber('leave')
+                ->name('student.leave.destroy');
+        });
+
     Route::get('/hoc-sinh/{student}/thoi-khoa-bieu', StudentTimetableController::class)
         ->middleware([
             EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),

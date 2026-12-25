@@ -23,6 +23,7 @@
         ['Điểm học tập', 'book', 'student.scores'],
         ['Kết quả & nhận xét', 'trophy', 'student.results'],
         ['Chuyên cần', 'check', 'student.attendance'],
+        ['Đơn xin nghỉ', 'mail', 'student.leave'],
         ['Phân tích', 'chart', 'student.analysis'],
         ['Lịch bài tập & kiểm tra', 'task', 'student.homework'],
         ['Mục tiêu', 'target', 'student.goals'],

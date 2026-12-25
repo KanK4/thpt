@@ -2,10 +2,12 @@
 @php
     $hrActive = $active ?? null;
     $hrSem = isset($semester) && $semester ? ['semester' => $semester->id] : [];
+    $hrPending = \App\Models\LeaveRequest::query()->where('class_id', $class->id)->where('status', \App\Enums\LeaveStatus::Pending->value)->count();
     $hrTabs = [
         'overview' => ['&#127968;', 'Tổng quan', route('teacher.homeroom.show', ['schoolClass' => $class] + $hrSem)],
         'scores' => ['&#128202;', 'Bảng điểm đầy đủ', route('teacher.homeroom.scores', ['schoolClass' => $class] + $hrSem)],
         'attendance' => ['&#9989;', 'Điểm danh', route('teacher.homeroom.attendance', $class)],
+        'leave' => ['&#9993;', 'Đơn xin nghỉ'.($hrPending > 0 ? " ({$hrPending})" : ''), route('teacher.homeroom.leave', $class)],
         'conduct' => ['&#127793;', 'Rèn luyện', route('teacher.homeroom.conduct', ['schoolClass' => $class] + $hrSem)],
         'comments' => ['&#128221;', 'Nhận xét học bạ', route('teacher.homeroom.comments', ['schoolClass' => $class] + $hrSem)],
         'announce' => ['&#128227;', 'Gửi thông báo', route('teacher.homeroom.announce', $class)],

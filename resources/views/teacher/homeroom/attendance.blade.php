@@ -70,6 +70,10 @@
     <p class="text-secondary small mb-3">Mặc định cả lớp có mặt. Chỉ chọn trạng thái cho em nghỉ hoặc đi muộn rồi bấm "Lưu điểm danh".</p>
   @endif
 
+  @if ($leaveNames !== [])
+    <div class="alert alert-info" role="status">Có đơn xin nghỉ đã duyệt: {{ implode(', ', $leaveNames) }}.@if (! $recorded && $editable) Đã chọn sẵn "Vắng có phép", bấm "Lưu điểm danh" để ghi nhận.@endif</div>
+  @endif
+
   <section class="tch-card tch-card-flush cmt-card att-card" data-att aria-labelledby="h-att-sheet">
     <div class="tch-card-header">
       <h2 id="h-att-sheet" class="tch-card-header-title">Danh sách lớp</h2>

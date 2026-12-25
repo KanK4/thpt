@@ -659,3 +659,14 @@ main:has(> .nt){max-width:none}
 .at-types{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
 .at-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
 .at-list small{overflow-wrap:anywhere}
+
+/* Trang Đơn xin nghỉ */
+.lv-block{margin-bottom:var(--s4)}
+.lv-form{display:grid;gap:var(--s3);grid-template-columns:minmax(0,1fr);margin-top:var(--s3)}
+@media(min-width:700px){.lv-form{grid-template-columns:repeat(2,minmax(0,1fr))}.lv-wide{grid-column:1/-1}}
+.lv-form textarea{resize:vertical}
+.lv-list{list-style:none;margin:var(--s3) 0 0;padding:0}
+.lv-list li{padding:var(--s3) 0;border-top:1px solid var(--line)}
+.lv-list p{margin:var(--s1) 0}
+.lv-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
+.lv-text{white-space:pre-line;overflow-wrap:anywhere}

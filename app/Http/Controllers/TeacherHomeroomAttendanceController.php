@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceStatus;
+use App\Enums\LeaveStatus;
+use App\Models\LeaveRequest;
 use App\Models\SchoolClass;
 use App\Services\Homeroom\AttendanceService;
 use Carbon\CarbonInterface;
@@ -33,6 +36,26 @@ final class TeacherHomeroomAttendanceController extends Controller
             ? $this->service->sheet($schoolClass, $date)
             : null;
 
+        // Đơn xin nghỉ đã duyệt của ngày này: chọn sẵn "Vắng có phép" khi CHƯA điểm danh; giáo viên vẫn phải bấm lưu.
+        $onLeave = LeaveRequest::query()
+            ->where('class_id', $schoolClass->id)
+            ->where('status', LeaveStatus::Approved->value)
+            ->whereDate('from_date', '<=', $date->toDateString())
+            ->whereDate('to_date', '>=', $date->toDateString())
+            ->pluck('student_id')
+            ->flip();
+        $rows = $sheet['rows'] ?? [];
+        $leaveNames = [];
+        foreach ($rows as $i => $row) {
+            if ($onLeave->has($row['student']->id)) {
+                $leaveNames[] = $row['student']->full_name;
+                if (! $recorded && $editable) {
+                    $rows[$i]['status'] = AttendanceStatus::Excused;
+                    $rows[$i]['note'] = 'Có đơn xin nghỉ đã duyệt';
+                }
+            }
+        }
+
         return view('teacher.homeroom.attendance', [
             'class' => $schoolClass,
             'date' => $date,
@@ -41,7 +64,8 @@ final class TeacherHomeroomAttendanceController extends Controller
             'future' => $future,
             'editable' => $editable,
             'recorded' => $recorded,
-            'rows' => $sheet['rows'] ?? [],
+            'rows' => $rows,
+            'leaveNames' => $leaveNames,
             'counts' => $sheet !== null && $semester !== null ? $this->service->absenceCounts($schoolClass, $semester) : [],
             'days' => $this->recentDays($schoolClass),
             'windowDays' => (int) config('attendance.edit_window_days', 7),
