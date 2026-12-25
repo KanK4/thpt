@@ -7,6 +7,7 @@
       <h2 id="h-attendance">Chuyên cần</h2>
       <p class="muted">Do giáo viên điểm danh @if ($att['semester_label']) · {{ $att['semester_label'] }}@endif</p>
     </div>
+    <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.attendance', array_filter(['student' => $student, 'semester' => $d['semester']['id'] ?? null])) }}">Xem tất cả<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
   </div>
   @if ($att['semester_label'] === null)
     <p class="muted">Chưa có dữ liệu</p>

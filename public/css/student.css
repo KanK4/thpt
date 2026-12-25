@@ -648,3 +648,14 @@ main:has(> .nt){max-width:none}
 .ch-svg circle{fill:var(--surface);stroke:var(--primary);stroke-width:2.5}
 .ch-points{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s1) var(--s3)}
 .ch-points small{color:var(--muted);display:block}
+
+/* Trang Chuyên cần */
+.at-block{margin-bottom:var(--s4)}
+.at-months,.at-list{list-style:none;margin:var(--s3) 0 0;padding:0}
+.at-months li,.at-list li{padding:var(--s3) 0;border-top:1px solid var(--line)}
+.at-months li{display:grid;gap:var(--s1) var(--s4)}
+.at-months small{color:var(--muted);margin-right:var(--s1)}
+@media(min-width:900px){.at-months li{grid-template-columns:9rem repeat(2,minmax(0,1fr))}}
+.at-types{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.at-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2)}
+.at-list small{overflow-wrap:anywhere}

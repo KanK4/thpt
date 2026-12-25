@@ -108,6 +108,13 @@ Route::middleware('auth')->group(function () {
         ])
         ->name('student.analysis.plan');
 
+    Route::get('/hoc-sinh/{student}/chuyen-can', \App\Http\Controllers\StudentAttendanceController::class)
+        ->middleware([
+            EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
+            'can:view,student',
+        ])
+        ->name('student.attendance');
+
     Route::get('/hoc-sinh/{student}/thoi-khoa-bieu', StudentTimetableController::class)
         ->middleware([
             EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),
