@@ -1,0 +1,38 @@
+/* Trang Điểm học tập của học sinh: chỉ tác dụng trong .sd */
+.sd>*{margin-bottom:var(--s5)}
+.sd h2{margin-top:0}
+.sd-hero{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s5) var(--s6);padding:var(--s5);border-radius:var(--r-card);background:var(--grad);color:#fff}
+.sd-ring{position:relative;width:148px;height:148px;flex:none;margin:0 auto}
+.sd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sd-ring circle{fill:none;stroke:rgba(255,255,255,.22);stroke-width:11}
+.sd-ring circle+circle{stroke:#fff;stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.sd-ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.sd-ring b{font-size:2.5rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.sd-ring span{font-size:.8rem;color:#dbe3ff}
+.sd-facts{flex:1;min-width:240px;margin:0;display:grid;gap:var(--s3)}
+.sd-facts div{display:flex;justify-content:space-between;gap:var(--s3);padding-bottom:var(--s2);border-bottom:1px solid rgba(255,255,255,.2)}
+.sd-facts dt{color:#dbe3ff}
+.sd-facts dd{margin:0;font-weight:700;text-align:right}
+.sd .sd-hide{display:none}
+.sd-sort{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
+.sd-sort button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--text);font:600 var(--fs-sm) inherit;cursor:pointer}
+.sd-sort button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.sd .sc-table td.avg b{font-size:1.125rem}
+.sd .sc-table td.avg[data-level]{box-shadow:inset 0 -4px 0 var(--lv)}
+.sd [data-level=a]{--lv:var(--ok)}.sd [data-level=b]{--lv:var(--primary)}.sd [data-level=c]{--lv:var(--bar-warn)}.sd [data-level=d]{--lv:var(--red)}
+.sd .sc-table td.sd-col{background:var(--soft)}
+@media(max-width:699px){
+  .sd .sd-cards{display:block;min-width:0;border:0;background:none}
+  .sd .sd-cards thead{display:none}
+  .sd .sd-cards tbody{display:grid;gap:var(--s3)}
+  .sd .sd-cards tr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-ctl);scroll-margin-top:96px}
+  .sd .sd-cards tbody th{position:static;grid-column:1/-3;grid-row:1;align-self:center;min-width:0;padding:0;border:0;white-space:normal;background:none}
+  .sd .sd-cards td{display:block;padding:6px 2px;border:0;border-radius:var(--r-sm);background:var(--chip);white-space:normal}
+  .sd .sd-cards td::before{content:attr(data-label);display:block;font-size:.72rem;color:var(--muted)}
+  .sd .sd-cards td.avg{grid-column:-3/-1;grid-row:1;background:none}
+  .sd .sd-cards td.avg::before{content:none}
+  .sd .sd-cards .avg-wrap .ds-badge{font-size:.7rem}
+  .sd .sd-cards tr:target{outline:2px solid var(--primary)}
+  .sd-hero{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.sd *{transition:none!important}}

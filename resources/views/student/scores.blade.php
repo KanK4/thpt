@@ -43,6 +43,10 @@
     }
 @endphp
 
+{{-- ĐÃ SỬA CẤU TRÚC: bọc cả trang trong .sd, thêm CSS/JS riêng cho trang này. --}}
+<link rel="stylesheet" href="{{ asset('css/student-scores.css') }}">
+<script src="{{ asset('js/student-scores.js') }}" defer></script>
+<div class="sd">
 <div class="head">
   <div>
     <h1>Điểm học tập</h1>
@@ -140,4 +144,5 @@
     </section>
   @endif
 @endif
+</div>
 @endsection
