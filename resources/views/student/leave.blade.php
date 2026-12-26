@@ -3,6 +3,7 @@
 @section('title', 'Đơn xin nghỉ')
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
 @php
     $badge = ['pending' => 'ds-badge--warn', 'approved' => 'ds-badge--ok', 'rejected' => 'ds-badge--bad', 'cancelled' => ''];
 @endphp
@@ -68,4 +69,7 @@
     </ul>
   @endif
 </section>
+@push('scripts')
+  <script src="{{ asset('js/student-pages.js') }}" defer></script>
+@endpush
 @endsection

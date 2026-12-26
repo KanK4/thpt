@@ -3,6 +3,7 @@
 @section('title', 'Lịch bài tập & kiểm tra')
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
 @php
     $upcoming = $homework['upcoming'];
     $past = $homework['past'];
@@ -23,7 +24,7 @@
     <details class="ds-card" aria-labelledby="h-past">
       <summary><h2 id="h-past" style="display:inline">Đã qua ({{ count($days) }} ngày)</h2></summary>
   @else
-    <section class="ds-card" aria-labelledby="h-upcoming">
+    <section class="ds-card sp-hw" aria-labelledby="h-upcoming">
       <h2 id="h-upcoming">Sắp tới</h2>
       @if ($days === [])
         <p class="muted">Chưa có lịch bài tập hoặc kiểm tra sắp tới.</p>
@@ -66,4 +67,7 @@
     </section>
   @endif
 @endforeach
+@push('scripts')
+  <script src="{{ asset('js/student-pages.js') }}" defer></script>
+@endpush
 @endsection

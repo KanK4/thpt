@@ -3,6 +3,7 @@
 @section('title', 'Thời khóa biểu')
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
 @php
     $link = fn (string $date): string => route('student.timetable', ['student' => $student, 'date' => $date]);
     $cancelled = \App\Services\Timetable\TimetableLesson::CANCELLED;
@@ -179,6 +180,7 @@
 @endif
 
 @push('scripts')
+  <script src="{{ asset('js/student-pages.js') }}" defer></script>
   <script src="{{ asset('js/timetable-picker.js') }}"></script>
 @endpush
 @endsection

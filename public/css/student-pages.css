@@ -1,0 +1,29 @@
+/* Thời khóa biểu, Bài tập, Chuyên cần, Xin nghỉ */
+.sp-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.sp-chip{flex:none;min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer;transition:background .2s,transform .2s}
+.sp-chip:active{transform:scale(.95)}
+.sp-chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.sp-off{display:none!important}
+/* Màu theo môn */
+.tt-lesson[style]{padding:8px 10px;border-radius:10px;border-left:4px solid hsl(var(--h) 65% 52%);background:hsl(var(--h) 70% 52%/.11);cursor:pointer;transition:opacity .25s,transform .2s}
+.tt-lesson[style]:hover{transform:translateY(-2px)}
+.sp-dim{opacity:.22}
+.sp-now{outline:2px solid var(--primary);outline-offset:2px}
+.sp-bar{height:5px;margin-top:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.sp-bar i{display:block;height:100%;background:var(--primary);transition:width 1s}
+/* Bài tập */
+.sp-hw .list>li{border-left:4px solid var(--primary);padding-left:12px}
+.sp-left{display:inline-block;white-space:nowrap;margin-left:8px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--primary);font-size:.8125rem}
+.sp-left.hot{background:var(--amber-bg);color:var(--amber)}
+/* Chuyên cần */
+.sp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.sp-stat{padding:14px;border-radius:18px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c)}
+.sp-stat b{display:block;font-size:2rem;line-height:1.1;color:var(--c)}
+.sp-stack{grid-column:1/-1;display:flex;height:10px;border-radius:9px;overflow:hidden;background:var(--line);margin-top:6px}
+.sp-stack i{width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+/* Xin nghỉ */
+.sp-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sp-hint{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:var(--muted);font-size:.875rem}
+.sp-hint b{color:var(--primary)}
+@media(max-width:600px){.sp-stats{gap:8px}.sp-stat{padding:10px;font-size:.8125rem}}
+@media(prefers-reduced-motion:reduce){.sp-bar i,.sp-stack i,.tt-lesson,.sp-chip{transition:none!important}}

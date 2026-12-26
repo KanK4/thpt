@@ -3,6 +3,7 @@
 @section('title', 'Chuyên cần')
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
 @php
     $url = fn (int $semesterId, ?string $value): string => route('student.attendance', array_filter([
         'student' => $student, 'semester' => $semesterId, 'type' => $value,
@@ -72,4 +73,7 @@
     @endif
   </section>
 @endif
+@push('scripts')
+  <script src="{{ asset('js/student-pages.js') }}" defer></script>
+@endpush
 @endsection
