@@ -22,7 +22,7 @@ final class TeacherController extends Controller
 
         $teachers = Teacher::query()
             ->where('school_id', $schoolId)
-            ->with('user')
+            ->with(['user', 'subject'])
             ->withCount('teachingAssignments')
             ->when($q !== '', function ($query) use ($q): void {
                 $like = '%'.addcslashes($q, '%_\\').'%';

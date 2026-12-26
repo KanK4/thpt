@@ -12,7 +12,6 @@
         'Học vụ' => [
             ['admin.semesters.index', 'admin.semesters.*', 'Khóa điểm học kỳ', 'a-lock'],
             ['admin.classes.index', 'admin.classes.*', 'Lớp và phân công', 'a-users'],
-            ['admin.students.import.create', 'admin.students.import.*', 'Nhập học sinh', 'a-upload'],
             ['admin.timetable.classes.index', 'admin.timetable.classes.*', 'Thời khóa biểu lớp', 'a-sem'],
             ['admin.timetable.teachers.index', 'admin.timetable.teachers.*', 'Thời khóa biểu giáo viên', 'a-clock'],
             ['admin.changes.index', 'admin.changes.*', 'Nghỉ, dạy thay, đổi phòng', 'a-clock'],
@@ -25,9 +24,11 @@
             ['admin.years.index', 'admin.years.*', 'Năm học và học kỳ', 'a-sem'],
         ],
         'Tài khoản' => [
+            ['admin.students.import.create', 'admin.students.import.*', 'Nhập học sinh', 'a-upload'],
             ['admin.students.manage.index', 'admin.students.manage.*', 'Học sinh', 'a-users'],
-            ['admin.teachers.index', 'admin.teachers.*', 'Giáo viên', 'cap'],
             ['admin.parents.index', 'admin.parents.*', 'Phụ huynh', 'a-users'],
+            ['admin.teacher-import.create', 'admin.teacher-import.*', 'Nhập giáo viên', 'a-upload'],
+            ['admin.teachers.index', 'admin.teachers.*', 'Giáo viên', 'cap'],
         ],
         'Truyền thông' => [
             ['admin.announcements.create', 'admin.announcements.*', 'Gửi thông báo', 'a-bell'],

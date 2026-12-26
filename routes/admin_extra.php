@@ -35,13 +35,20 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
         Route::post('/tom-tat', 'summary')->middleware('throttle:6,1')->name('summary');
     });
 
+    // Nhập giáo viên từ Excel/CSV (tải lên, xem trước, xác nhận).
+    Route::prefix('giao-vien/nhap-danh-sach')->name('admin.teacher-import.')->controller(\App\Http\Controllers\Admin\TeacherImportController::class)->group(function () {
+        Route::get('/', 'create')->name('create');
+        Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
+        Route::get('/xem-truoc', 'preview')->name('preview');
+        Route::post('/xac-nhan', 'confirm')->middleware('throttle:5,1')->name('confirm');
+        Route::get('/mau-excel', 'template')->name('template');
+    });
+
     // Giáo viên: danh sách, thêm (một hoặc nhiều), cấp lại mật khẩu, tạm khóa / mở lại.
     Route::prefix('giao-vien')->name('admin.teachers.')->controller(TeacherController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
         Route::get('/{teacher}/sua', 'edit')->name('edit')->whereNumber('teacher');
-        Route::post('/nhap-tep', [\App\Http\Controllers\Admin\TeacherImportController::class, 'store'])->middleware('throttle:10,1')->name('import');
-        Route::get('/mau-excel', [\App\Http\Controllers\Admin\TeacherImportController::class, 'template'])->name('template');
         Route::post('/{teacher}/dat-lai-mat-khau', 'resetPassword')->middleware('throttle:20,1')->name('reset')->whereNumber('teacher');
         Route::post('/{teacher}/sua', 'update')->middleware('throttle:30,1')->name('update')->whereNumber('teacher');
         Route::post('/{teacher}/trang-thai', 'toggle')->middleware('throttle:30,1')->name('toggle')->whereNumber('teacher');

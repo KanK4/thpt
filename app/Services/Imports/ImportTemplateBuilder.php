@@ -70,6 +70,33 @@ final class ImportTemplateBuilder
         );
     }
 
+    public function teachers(School $school): Spreadsheet
+    {
+        $subjects = Subject::query()->where('school_id', $school->id)->orderBy('name')->pluck('name')->all();
+
+        return $this->build(
+            'GiaoVien',
+            [
+                ['key' => 'Mã giáo viên', 'title' => 'Mã giáo viên', 'width' => 16, 'hint' => 'Mã giáo viên', 'length' => [0, 255]],
+                ['key' => 'Họ tên', 'title' => 'Họ tên', 'width' => 30, 'hint' => 'Họ tên', 'length' => [0, 255]],
+                ['key' => 'Môn học', 'title' => 'Môn học', 'width' => 22, 'hint' => 'Môn học', 'range' => 'mon'],
+                ['key' => 'Ngày sinh', 'title' => 'Ngày sinh', 'width' => 16, 'hint' => 'Ngày sinh', 'length' => [0, 255]],
+                ['key' => 'Giới tính', 'title' => 'Giới tính', 'width' => 12, 'hint' => 'Giới tính', 'list' => 'Nam,Nữ'],
+                ['key' => 'Số điện thoại', 'title' => 'Số điện thoại', 'width' => 18, 'hint' => 'Số điện thoại', 'length' => [0, 255]],
+                ['key' => 'Địa chỉ', 'title' => 'Địa chỉ', 'width' => 40, 'hint' => 'Địa chỉ', 'length' => [0, 255]],
+            ],
+            [['VD001', 'Nguyễn Văn A', $subjects[0] ?? 'Toán', '05/09/1985', 'Nam', '0912345678', 'Việt Trì, Phú Thọ']],
+            ['mon' => $subjects],
+            [
+                'Cách dùng',
+                '1. Ở sheet "GiaoVien", xóa dòng ví dụ rồi nhập mỗi giáo viên một dòng, bắt đầu từ dòng 2.',
+                '2. Không đổi tên, không xóa cột ở dòng tiêu đề.',
+                '3. Bắt buộc: Mã giáo viên, Họ tên, Môn học (chọn trong danh sách). Ngày sinh ghi ngày/tháng/năm.',
+                '4. Lưu tệp .xlsx rồi tải lên ở trang Nhập giáo viên.',
+            ],
+        );
+    }
+
     public function timetable(School $school): Spreadsheet
     {
         $year = AcademicYear::query()->where('school_id', $school->id)->where('is_current', true)->first();

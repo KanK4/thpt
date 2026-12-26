@@ -22,7 +22,7 @@
       <p>Thêm giáo viên mới, cấp lại mật khẩu khi quên, tạm khóa tài khoản khi giáo viên nghỉ. Tên đăng nhập là GV + mã giáo viên.</p>
     </div>
   </div>
-  <div class="adm-banner-actions"><a class="ds-btn ds-btn--soft" href="#them">Thêm giáo viên</a></div>
+  <div class="adm-banner-actions"><a class="ds-btn ds-btn--soft" href="#them">Thêm giáo viên</a> <a class="ds-btn ds-btn--soft" href="{{ route('admin.teacher-import.create') }}">Nhập từ Excel</a></div>
 </div>
 
 @include('admin.partials.credentials')
@@ -41,19 +41,6 @@
     <span><span class="adm-stat-num" data-count="{{ $paused }}">{{ $paused }}</span><span class="adm-stat-lbl">Tạm khóa</span></span>
   </div>
 </div>
-
-<details id="nhap" class="adm-card adm-add mb-3" @error('file') open @enderror>
-  <summary class="adm-card-head"><h2>Nhập từ Excel, CSV</h2><span class="adm-muted small">Tối đa 100 giáo viên mỗi tệp.</span></summary>
-  <form class="adm-card-body row g-3 align-items-center" method="POST" action="{{ route('admin.teachers.import') }}" enctype="multipart/form-data">
-    @csrf
-    <div class="col-md-6"><input class="form-control" type="file" name="file" accept=".xlsx,.csv" required aria-label="Tệp danh sách giáo viên"></div>
-    <div class="col-md-6 d-flex flex-wrap gap-2">
-      <button class="ds-btn ds-btn--primary" type="submit">Nhập danh sách</button>
-      <a class="ds-btn ds-btn--outline" href="{{ route('admin.teachers.template') }}">Tải mẫu Excel</a>
-    </div>
-    <p class="col-12 adm-muted small mb-0">Cột: Mã giáo viên, Họ tên, Ngày sinh (ngày/tháng/năm), Giới tính, Số điện thoại, Địa chỉ. Có một dòng sai thì không tạo dòng nào.</p>
-  </form>
-</details>
 
 <details id="them" class="adm-card adm-add mb-3" @if ($errors->has('teachers*') || is_array($oldRows)) open @endif>
   <summary class="adm-card-head"><h2>Thêm giáo viên</h2><span class="adm-muted small">Để trống dòng không dùng. Tối đa 100 dòng.</span></summary>
@@ -106,7 +93,7 @@
         <caption class="visually-hidden">Danh sách giáo viên</caption>
         <thead>
           <tr>
-            <th scope="col">Mã</th><th scope="col">Họ tên</th><th scope="col">Tên đăng nhập</th>
+            <th scope="col">Mã</th><th scope="col">Họ tên</th><th scope="col">Môn học</th><th scope="col">Tên đăng nhập</th>
             <th scope="col">Điện thoại</th><th scope="col">Phân công</th><th scope="col">Trạng thái</th><th scope="col">Đăng nhập gần nhất</th><th scope="col">Thao tác</th>
           </tr>
         </thead>
@@ -116,6 +103,7 @@
             <tr data-href="{{ route('admin.teachers.edit', $teacher) }}">
               <td data-label="Mã">{{ $teacher->teacher_code }}</td>
               <td data-label="Họ tên"><span><strong data-avatar>{{ $teacher->full_name }}</strong></span></td>
+              <td data-label="Môn học">{{ $teacher->subject?->name ?? '—' }}</td>
               <td data-label="Tên đăng nhập">{{ $user?->username ?? '—' }}</td>
               <td data-label="Điện thoại">{{ $teacher->phone ?: '—' }}</td>
               <td data-label="Phân công">{{ $teacher->teaching_assignments_count }} lớp-môn</td>
