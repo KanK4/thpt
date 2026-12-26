@@ -148,5 +148,7 @@
   })();
 </script>
 @stack('scripts')
+<link rel="stylesheet" href="{{ asset('css/vi-date.css') }}">
+<script src="{{ asset('js/vi-date.js') }}" defer></script>
 </body>
 </html>
