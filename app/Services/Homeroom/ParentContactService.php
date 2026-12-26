@@ -40,12 +40,15 @@ final class ParentContactService
 
             $phone = trim((string) $student->phone);
 
+            $parentPhone = trim((string) $student->parent_phone);
+
             $rows[] = [
                 'student' => $student,
                 'parent_name' => $parent?->full_name,
                 'parent_username' => $parent?->username,
                 'parent_active' => $parent?->is_active ?? false,
                 'phone' => $phone === '' ? null : $phone,
+                'parent_phone' => $parentPhone === '' ? null : $parentPhone,
                 'last_login' => $parent?->last_login_at,
             ];
         }
@@ -72,7 +75,7 @@ final class ParentContactService
         $clean = $this->safeCell(...);
         $lines = [array_map($clean, [
             'Mã học sinh', 'Họ và tên học sinh', 'Họ tên phụ huynh', 'Tài khoản phụ huynh',
-            'SĐT liên hệ (của học sinh)', 'Đăng nhập gần nhất', 'Ghi chú',
+            'SĐT liên hệ (của học sinh)', 'Đăng nhập gần nhất', 'Ghi chú', 'SĐT phụ huynh',
         ])];
 
         foreach ($rows as $row) {
@@ -94,6 +97,7 @@ final class ParentContactService
                 (string) ($row['phone'] ?? ''),
                 $row['last_login'] === null ? '' : $row['last_login']->format('d/m/Y H:i'),
                 $note,
+                (string) ($row['parent_phone'] ?? ''),
             ]);
         }
 

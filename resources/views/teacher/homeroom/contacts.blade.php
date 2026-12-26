@@ -4,6 +4,7 @@
 
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/teacher-extra.css') }}">
+<link rel="stylesheet" href="{{ asset('css/contacts.css') }}">
 @include('teacher.homeroom._tabs', ['active' => 'contacts'])
 
 <div class="tch-sheet-header-card">
@@ -28,7 +29,7 @@
 </div>
 
 <p class="text-secondary small mb-3">
-  Hệ thống chưa lưu số điện thoại của phụ huynh nên cột SĐT là số của học sinh. Phụ huynh "chưa đăng nhập lần nào" thường chưa biết thông báo của nhà trường: hãy nhắc trực tiếp.
+  Bấm vào số điện thoại để gọi. Số phụ huynh còn trống thì nhờ quản trị bổ sung trong hồ sơ học sinh. Phụ huynh "chưa đăng nhập lần nào" thường chưa biết thông báo của nhà trường: hãy nhắc trực tiếp.
   Danh sách chỉ dành cho giáo viên chủ nhiệm, không gồm mật khẩu.
 </p>
 
@@ -43,14 +44,15 @@
       <span class="tch-meta-pill">{{ $summary['total'] }} học sinh</span>
     </div>
     <div class="table-responsive" role="region" aria-label="Danh sách liên lạc phụ huynh" tabindex="0" style="max-height: 40rem; overflow: auto;">
-      <table class="table align-middle mb-0">
+      <table class="table align-middle mb-0 ct-table">
         <caption class="visually-hidden">Liên lạc phụ huynh lớp {{ $class->name }}</caption>
         <thead>
           <tr>
             <th scope="col">Học sinh</th>
             <th scope="col">Phụ huynh</th>
             <th scope="col">Tài khoản</th>
-            <th scope="col">SĐT (của học sinh)</th>
+            <th scope="col">SĐT phụ huynh</th>
+            <th scope="col">SĐT học sinh</th>
             <th scope="col">Đăng nhập gần nhất</th>
           </tr>
         </thead>
@@ -61,16 +63,18 @@
                 <span class="score-code">{{ $row['student']->student_code }}</span>
                 <span class="fw-semibold ms-1">{{ $row['student']->full_name }}</span>
               </th>
-              <td>
+              <td data-label="Phụ huynh">
                 @if ($row['parent_name'] === null)
                   <span class="ds-badge">Chưa có tài khoản</span>
                 @else
                   {{ $row['parent_name'] }}
                 @endif
               </td>
-              <td>{{ $row['parent_username'] ?? '—' }}@if ($row['parent_username'] !== null && ! $row['parent_active']) <span class="ds-badge">Đang bị khóa</span>@endif</td>
-              <td>{{ $row['phone'] ?? '—' }}</td>
-              <td>
+              <td data-label="Tài khoản">{{ $row['parent_username'] ?? '—' }}@if ($row['parent_username'] !== null && ! $row['parent_active']) <span class="ds-badge">Đang bị khóa</span>@endif</td>
+              @foreach (['SĐT phụ huynh' => $row['parent_phone'], 'SĐT học sinh' => $row['phone']] as $label => $number)
+                <td data-label="{{ $label }}">@if ($number)<a class="ct-tel" href="tel:{{ preg_replace('/[^0-9+]/', '', $number) }}">{{ $number }}</a>@else — @endif</td>
+              @endforeach
+              <td data-label="Đăng nhập gần nhất">
                 @if ($row['parent_name'] === null)
                   —
                 @elseif ($row['last_login'] === null)

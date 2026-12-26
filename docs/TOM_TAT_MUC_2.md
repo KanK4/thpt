@@ -1,0 +1,1 @@
+- Mục 2: trang Liên lạc phụ huynh và CSV có thêm SĐT phụ huynh. Thay đổi cấu trúc: thêm cột 'SĐT phụ huynh' (CSV thêm ở cuối), dưới 992px bảng chuyển thành thẻ (public/css/contacts.css).

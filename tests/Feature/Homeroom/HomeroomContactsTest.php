@@ -171,7 +171,7 @@ class HomeroomContactsTest extends TestCase
         $lines = $service->csvRows($rows);
 
         $this->assertSame('Mã học sinh', $lines[0][0]);
-        $this->assertSame(["'=HS1", "'@Nguyen", "'+Phu huynh", "'-PH1", "'+84912345678", '', 'Phụ huynh chưa đăng nhập lần nào'], $lines[1]);
+        $this->assertSame(["'=HS1", "'@Nguyen", "'+Phu huynh", "'-PH1", "'+84912345678", '', 'Phụ huynh chưa đăng nhập lần nào', ''], $lines[1]);
     }
 
     public function test_dashboard_co_nut_lien_lac(): void
