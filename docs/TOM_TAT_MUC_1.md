@@ -1,0 +1,1 @@
+- Mục 1: thêm trang giáo viên nhập Đạt/Chưa đạt (/giao-vien/mon-day/{id}/ket-qua). Thay đổi cấu trúc: thêm nút 'Đạt / Chưa đạt' trong resources/views/teacher/scores/index.blade.php, thêm route cuối routes/teacher_extra.php.

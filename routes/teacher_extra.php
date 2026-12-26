@@ -66,3 +66,12 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber('schoolClass');
         });
 });
+
+// Môn đánh giá bằng nhận xét: nhập và công bố Đạt / Chưa đạt.
+Route::middleware(['auth', EnsureRole::allow(Role::Teacher), 'can:view,assignment'])
+    ->prefix('giao-vien/mon-day/{assignment}/ket-qua')
+    ->controller(\App\Http\Controllers\TeacherSubjectOutcomeController::class)
+    ->group(function () {
+        Route::get('/', 'show')->name('teacher.subject.outcomes')->whereNumber('assignment');
+        Route::post('/', 'store')->middleware('throttle:30,1')->name('teacher.subject.outcomes.store')->whereNumber('assignment');
+    });

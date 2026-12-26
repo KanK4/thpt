@@ -1,0 +1,17 @@
+.oc-list{list-style:none;margin:0;padding:0}
+.oc-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #e3e8f5}
+.oc-name{font-weight:600}.oc-name small{display:block;font-weight:400;color:#595959}
+.oc-pick{display:flex;gap:6px;border:0;margin:0;padding:0}
+.oc-pick input{position:absolute;opacity:0}
+.oc-pick span{display:inline-block;min-width:84px;text-align:center;padding:9px 12px;border:1px solid #c5cde6;border-radius:14px;cursor:pointer;transition:.15s}
+.oc-pick input:checked+span{background:#2c4fd9;border-color:#2c4fd9;color:#fff}
+.oc-pick .oc-pass input:checked+span{background:#1c7c46;border-color:#1c7c46}
+.oc-pick .oc-fail input:checked+span{background:#b42318;border-color:#b42318}
+.oc-pick input:focus-visible+span{outline:3px solid #8fa5ff}
+.oc-pick:disabled span{opacity:.6;cursor:default}
+.oc-actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;background:#fff;padding:12px 0}
+@media(max-width:575px){.oc-pick{width:100%}.oc-pick label{flex:1}.oc-pick span{width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){.oc-pick span{transition:none}}
+[data-theme="dark"] .oc-actions{background:#161d33}
+[data-theme="dark"] .oc-list li{border-color:#2b3554}
+[data-theme="dark"] .oc-name small{color:#b4bdd6}

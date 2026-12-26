@@ -108,6 +108,9 @@
                       <path fill="currentColor" fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/>
                     </svg>
                   </a>
+                    @if ($assignment->subject->type === \App\Enums\SubjectType::Commented)
+                      <a class="btn btn-sm btn-success tch-act" href="{{ route('teacher.subject.outcomes', $assignment) }}">Đạt / Chưa đạt</a>
+                    @endif
                     <a class="btn btn-sm btn-outline-primary tch-act" href="{{ route('teacher.subject.stats', $assignment) }}">
                       <span>Thống kê</span>
                       <span class="visually-hidden"> lớp {{ $assignment->schoolClass->name }} môn {{ $assignment->subject->name }}</span>
