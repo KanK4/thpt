@@ -72,6 +72,14 @@
                       \App\Enums\AnnouncementType::Timetable => ['cal', 'student.timetable', 'Xem thời khóa biểu'],
                       \App\Enums\AnnouncementType::General => ['bell', null, null],
                   };
+                  if ($route === null) {
+                      [$icon, $route, $action] = match (true) {
+                          str_starts_with($item->title, 'Đơn xin nghỉ') => ['mail', 'student.leave', 'Xem đơn'],
+                          str_starts_with($item->title, 'Con vắng') => ['check', 'student.attendance', 'Xem chuyên cần'],
+                          str_starts_with($item->title, 'Đã công bố rèn luyện') => ['trophy', 'student.results', 'Xem kết quả'],
+                          default => [$icon, null, null],
+                      };
+                  }
               @endphp
               <li class="inbox-item @if (! $item->isRead()) is-unread @endif">
                 <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#{{ $icon }}"/></svg></span>
@@ -107,6 +115,10 @@
     </div>
   </div>
 @else
+  <link rel="stylesheet" href="{{ asset('css/teacher-account.css') }}">
+  @push('scripts')
+    <script src="{{ asset('js/teacher-account.js') }}" defer></script>
+  @endpush
   @php $unreadTotal = app(\App\Services\Announcements\AnnouncementService::class)->unreadCount(auth()->user()); @endphp
 
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
@@ -129,7 +141,7 @@
     @else
       <ul class="list-unstyled mb-0">
         @foreach ($items as $item)
-          <li class="border-top py-3">
+          <li class="ta-note @if (! $item->isRead()) is-unread @endif">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
               <span class="@if (! $item->isRead()) fw-bold @else fw-medium @endif">{{ $item->title }}</span>
               <span class="tch-meta-pill">{{ $item->isRead() ? 'Đã đọc' : 'Chưa đọc' }}</span>
@@ -137,6 +149,9 @@
             <p class="text-secondary small mb-1">{{ $item->type->label() }} · {{ $item->createdAt->format('d/m/Y H:i') }}</p>
             @if ($item->body)
               <p class="mb-2" style="white-space: pre-line;">{{ $item->body }}</p>
+            @endif
+            @if (str_starts_with($item->title, 'Đơn xin nghỉ mới') && auth()->user()->hasRole(\App\Enums\Role::Teacher) && ($hr = app(\App\Services\Homeroom\HomeroomClassService::class)->classesFor(auth()->user())->first()))
+              <a class="btn btn-sm btn-primary mb-2" href="{{ route('teacher.homeroom.leave', $hr) }}">Đi tới duyệt đơn</a>
             @endif
             @if (! $item->isRead())
               <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">

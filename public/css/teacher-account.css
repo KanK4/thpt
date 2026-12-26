@@ -1,0 +1,13 @@
+.ta-note{padding:14px 16px;margin-top:10px;border:1px solid var(--line);border-radius:16px;transition:box-shadow .2s,transform .2s}
+.ta-note:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.ta-note.is-unread{border-left:5px solid var(--primary);background:var(--soft)}
+.ta-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.ta-bar input{flex:1;min-width:200px}
+.ta-off{display:none!important}
+.ta-profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+.ta-profile .tch-card{margin:0!important;padding:20px}
+.ta-profile input{width:100%}.ta-profile input[type=checkbox]{width:auto}
+.ta-meter{height:6px;margin-top:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.ta-meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
+.ta-msg{display:block;font-size:.875rem;font-weight:600;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.ta-note,.ta-meter i{transition:none}}

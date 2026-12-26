@@ -50,4 +50,15 @@ class LeaveRequest extends Model
 
         return $this->from_date->equalTo($this->to_date) ? $from : $from.' – '.$this->to_date->format('d/m/Y');
     }
+
+    /** Id học sinh của lớp có đơn đã duyệt bao gồm ngày này. */
+    public static function approvedStudentIds(int $classId, \Carbon\CarbonInterface $date): array
+    {
+        return self::query()
+            ->where('class_id', $classId)
+            ->where('status', \App\Enums\LeaveStatus::Approved->value)
+            ->whereDate('from_date', '<=', $date->toDateString())
+            ->whereDate('to_date', '>=', $date->toDateString())
+            ->pluck('student_id')->all();
+    }
 }

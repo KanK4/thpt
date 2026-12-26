@@ -174,7 +174,7 @@ class StudentGoalTest extends TestCase
         $this->actingAs($this->studentUser)
             ->get($this->url())
             ->assertOk()
-            ->assertSee('Bạn chưa đặt mục tiêu cho học kỳ này.');
+            ->assertSee('Bạn chưa đặt mục tiêu chung cho học kỳ này.');
     }
 
     public function test_phu_huynh_xem_duoc_nhung_khong_thay_form_va_nut_xoa(): void
@@ -330,10 +330,10 @@ class StudentGoalTest extends TestCase
 
         $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
 
-        $this->assertStringContainsString('class="ds-card goal-hero"', $content);
-        $this->assertSame(1, substr_count($content, 'class="goal-card"'));
+        $this->assertStringContainsString('class="gl-hero"', $content);
+        $this->assertSame(1, substr_count($content, '<li class="gl-card'));
         $this->assertStringContainsString('Mon TOAN', $content);
-        $this->assertStringContainsString('2 mục tiêu', $content);
+        $this->assertStringContainsString('Mục tiêu từng môn (1)', $content);
     }
 
     public function test_chua_co_muc_tieu_chung_thi_hien_khung_goi_y(): void
@@ -342,8 +342,8 @@ class StudentGoalTest extends TestCase
 
         $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
 
-        $this->assertStringContainsString('Chưa đặt mục tiêu điểm trung bình chung.', $content);
-        $this->assertStringNotContainsString('class="ds-card goal-hero"', $content);
+        $this->assertStringContainsString('chưa đặt mục tiêu chung cho học kỳ này.', $content);
+        $this->assertStringContainsString('>?</b>', $content);
     }
 
     public function test_hoc_ky_la_mot_nut_xo_xuong_khi_co_tu_hai_hoc_ky(): void

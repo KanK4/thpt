@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>@yield('title', 'Giáo viên') · {{ $tenTruong ?? 'THPT ABC' }}</title>
-@if (! empty($logoTruong))<link rel="icon" type="image/png" href="{{ $logoTruong }}">@endif
+@include('partials.favicon')
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -64,6 +64,8 @@
               <path fill="currentColor" d="M4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
             </svg>
             <span>Lớp chủ nhiệm</span>
+            @php $waiting = \App\Models\LeaveRequest::query()->where('class_id', $homeroomClass->id)->where('status', \App\Enums\LeaveStatus::Pending->value)->count(); @endphp
+            @if ($waiting > 0)<span class="badge rounded-pill text-bg-warning" title="Đơn xin nghỉ chờ duyệt">{{ $waiting }}<span class="visually-hidden"> đơn chờ duyệt</span></span>@endif
           </a>
         @endif
       </nav>

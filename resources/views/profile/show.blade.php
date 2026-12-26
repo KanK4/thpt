@@ -69,10 +69,14 @@
     </div>
   @endif
 @else
+  <link rel="stylesheet" href="{{ asset('css/teacher-account.css') }}">
+  @push('scripts')
+    <script src="{{ asset('js/teacher-account.js') }}" defer></script>
+  @endpush
   <h1 class="h4 fw-bold mb-3">Cá nhân</h1>
 @endif
 
-<div @if ($plain) class="profile-layout" @endif>
+<div class="{{ $plain ? 'profile-layout' : 'ta-profile' }}">
   <section class="{{ $card }}" aria-labelledby="h-info">
     @if ($plain)
       <h2 id="h-info" class="sr">Thông tin tài khoản</h2>

@@ -296,17 +296,17 @@ class StudentCombinationTest extends TestCase
 
         $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
 
-        $this->assertStringContainsString('2/3 tổ hợp', $content);
-        $this->assertSame(2, substr_count($content, 'class="combo-body"'));
-        $this->assertStringContainsString('class="combo-form"', $content);
+        $this->assertStringContainsString('Tổ hợp đã chọn (2/3)', $content);
+        $this->assertSame(2, substr_count($content, 'class="gl-card"'));
+        $this->assertStringContainsString('Lưu tổ hợp', $content);
     }
 
     public function test_chua_chon_to_hop_thi_hien_0_tren_3_va_khung_rong(): void
     {
         $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
 
-        $this->assertStringContainsString('0/3 tổ hợp', $content);
-        $this->assertStringContainsString('class="ds-card tt-empty"', $content);
-        $this->assertStringNotContainsString('class="combo-body"', $content);
+        $this->assertStringContainsString('Tổ hợp đã chọn (0/3)', $content);
+        $this->assertStringContainsString('class="gl-empty"', $content);
+        $this->assertStringNotContainsString('class="gl-card"', $content);
     }
 }

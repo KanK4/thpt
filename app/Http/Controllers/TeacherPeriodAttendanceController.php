@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AttendanceStatus;
+use App\Models\LeaveRequest;
 use App\Models\TeachingAssignment;
 use App\Services\Attendance\PeriodAttendanceService;
 use App\Services\Homeroom\AttendanceService;
@@ -51,6 +53,15 @@ final class TeacherPeriodAttendanceController extends Controller
 
         $rows = $canSheet ? $this->service->sheet($assignment, $date, (int) $periodNumber)['rows'] : [];
         $semester = $this->daily->semesterOn($class, $date);
+
+        // Đơn đã duyệt: chọn sẵn "Vắng có phép" khi CHƯA điểm danh; giáo viên vẫn phải bấm lưu.
+        $onLeave = array_flip(LeaveRequest::approvedStudentIds($class->id, $date));
+        foreach ($rows as $i => $row) {
+            if (isset($onLeave[$row['student']->id]) && ! $recorded && $editable) {
+                $rows[$i]['status'] = AttendanceStatus::Excused;
+                $rows[$i]['note'] = 'Có đơn xin nghỉ đã duyệt';
+            }
+        }
 
         return view('teacher.subject.attendance', [
             'assignment' => $assignment,

@@ -3,6 +3,7 @@
 @section('title', 'Liên lạc phụ huynh lớp '.$class->name)
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/teacher-extra.css') }}">
 @include('teacher.homeroom._tabs', ['active' => 'contacts'])
 
 <div class="tch-sheet-header-card">
@@ -86,3 +87,7 @@
   </section>
 @endif
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/teacher-extra.js') }}" defer></script>
+@endpush

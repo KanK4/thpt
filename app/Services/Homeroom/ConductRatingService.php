@@ -2,6 +2,7 @@
 
 namespace App\Services\Homeroom;
 
+use App\Enums\AnnouncementType;
 use App\Enums\ConductLevel;
 use App\Models\ActivityLog;
 use App\Models\ConductRating;
@@ -9,6 +10,8 @@ use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\Announcements\AnnouncementService;
+use App\Services\Announcements\ClassRecipients;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -220,6 +223,16 @@ final class ConductRatingService
                 ->update(['published_at' => now()]);
 
             $this->log($actor, $class, $semester, self::ACTION_PUBLISHED, ['count' => $pending->count()]);
+
+            app(AnnouncementService::class)->createForUsers(
+                $class->school_id,
+                $actor->id,
+                AnnouncementType::General,
+                "Đã công bố rèn luyện và nhận xét học kỳ {$semester->number}",
+                "Lớp {$class->name}: xem xếp loại rèn luyện và nhận xét trong mục Kết quả & nhận xét.",
+                $class->id,
+                ClassRecipients::ids($class->id),
+            );
 
             return $pending->count();
         });

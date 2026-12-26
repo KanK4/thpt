@@ -3,6 +3,7 @@
 @section('title', 'Lịch sử sửa điểm '.$subject->name.' lớp '.$class->name)
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/teacher-extra.css') }}">
 @php
     $rows = $data['rows'];
     $totalAll = array_sum($data['counts']);
@@ -122,3 +123,7 @@
   @endif
 @endif
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/teacher-extra.js') }}" defer></script>
+@endpush

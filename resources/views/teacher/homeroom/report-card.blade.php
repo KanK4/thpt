@@ -3,6 +3,7 @@
 @section('title', 'Phiếu điểm '.$student->full_name)
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/teacher-extra.css') }}">
 @php
     $vn = static fn (?string $number): string => $number === null ? '—' : str_replace('.', ',', $number);
     $periodLabel = $isYear ? 'Cả năm' : 'Học kỳ '.$semester->number;
@@ -127,3 +128,7 @@
   </div>
 </article>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/teacher-extra.js') }}" defer></script>
+@endpush

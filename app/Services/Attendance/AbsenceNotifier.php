@@ -3,6 +3,7 @@
 namespace App\Services\Attendance;
 
 use App\Enums\AnnouncementType;
+use App\Models\LeaveRequest;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
@@ -34,6 +35,8 @@ final class AbsenceNotifier
             ->where('school_id', $class->school_id)
             ->whereIn('id', $studentIds)
             ->whereNotNull('parent_user_id')
+            // Đã có đơn xin nghỉ được duyệt cho ngày này thì không báo "không phép".
+            ->whereNotIn('id', LeaveRequest::approvedStudentIds($class->id, $date))
             ->get();
 
         $service = $this->announcements ?? new AnnouncementService();

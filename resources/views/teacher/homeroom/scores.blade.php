@@ -3,6 +3,7 @@
 @section('title', 'Bảng điểm đầy đủ lớp '.$class->name)
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/teacher-extra.css') }}">
 @php
     $vn = static fn (?string $number): string => $number === null ? '—' : str_replace('.', ',', $number);
     $shownSubjects = $subjectId === 0 ? $subjects : array_intersect_key($subjects, [$subjectId => true]);
@@ -201,3 +202,7 @@
   </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/teacher-extra.js') }}" defer></script>
+@endpush
