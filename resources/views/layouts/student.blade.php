@@ -38,6 +38,7 @@
         'Nhà trường' => [
             ['Chuyên cần', 'check', 'student.attendance'],
             ['Đơn xin nghỉ', 'mail', 'student.leave'],
+            ['Nhắn giáo viên', 'mail', 'student.messages'],
         ],
         'Tài khoản' => [
             ['Cá nhân', 'user', 'profile.show'],
@@ -87,6 +88,7 @@
         <p class="adm-nav-title">{{ $title }}</p>
         @foreach ($items as [$label, $icon, $route])
           @continue($route === 'student.ai' && ! $isOwner)
+          @continue($route === 'student.messages' && ! auth()->user()->hasRole(\App\Enums\Role::Guardian))
           <a class="adm-nav-link" title="{{ $label }}" href="{{ $route === 'profile.show' ? route($route) : route($route, $student) }}" @if (request()->routeIs($route)) aria-current="page" @endif>
             <svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span>{{ $label }}</span>
           </a>
@@ -108,7 +110,9 @@
   <p class="adm-crumb">@yield('title', 'Cổng học tập')</p>
   <div class="adm-tools">
   @include('partials.theme-toggle')
+  @unless ($user->hasRole(\App\Enums\Role::Admin))
   <a class="bell" href="{{ route('notifications.index') }}" @if (request()->routeIs('notifications.index')) aria-current="page" @endif aria-label="Thông báo, {{ $d['notifications'] }} chưa đọc"><svg class="i" aria-hidden="true"><use href="#bell"/></svg>@if ($d['notifications'] > 0)<span class="n" aria-hidden="true">{{ $d['notifications'] }}</span>@endif</a>
+  @endunless
   <details class="me-menu">
     <summary class="me" aria-label="{{ $meLabel }}">@include('partials.avatar', ['user' => $user, 'initials' => $initials, 'class' => 'av', 'px' => 36])<div><b>{{ $user->full_name }}</b><small>{{ $meSub }}</small></div><svg class="i chev" aria-hidden="true"><use href="#chev"/></svg></summary>
     <ul class="me-list">
@@ -126,6 +130,27 @@
 </header>
 
 <main id="main">
+  @if ($user->hasRole(\App\Enums\Role::Guardian))
+    @php
+        session(['child_id' => $student->id]);
+        $kids = \App\Models\Student::query()->where('parent_user_id', $user->id)->orderBy('student_code')->get();
+    @endphp
+    @if ($kids->count() > 1)
+      <link rel="stylesheet" href="{{ asset('css/extras.css') }}">
+      <nav class="kids" aria-label="Chọn con">
+        @foreach ($kids as $kid)
+          <a href="{{ request()->route()->hasParameter('student') ? route(request()->route()->getName(), $kid) : route('student.dashboard', $kid) }}" @if ($kid->is($student)) aria-current="true" @endif>{{ $kid->full_name }}</a>
+        @endforeach
+      </nav>
+    @endif
+  @endif
+  @if ($user->hasRole(\App\Enums\Role::Admin))
+    <link rel="stylesheet" href="{{ asset('css/extras.css') }}">
+    <div class="adm-view">
+      <span>Đang xem hồ sơ <b>{{ $viewed['name'] }}</b> với quyền quản trị (chỉ xem).</span>
+      <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('admin.students.manage.index') }}">Về danh sách học sinh</a>
+    </div>
+  @endif
   @yield('content')
 </main>
 </div>

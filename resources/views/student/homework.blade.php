@@ -17,6 +17,19 @@
   </div>
 </div>
 
+<link rel="stylesheet" href="{{ asset('css/extras.css') }}">
+@php
+    $isOwner = auth()->user()->hasRole(\App\Enums\Role::Student);
+    $upIds = collect($upcoming)->flatMap(fn ($day) => $day->items)->pluck('homeworkId');
+    $upDone = $upIds->filter(fn ($id) => $done->has($id))->count();
+@endphp
+@if ($upIds->isNotEmpty())
+  <div class="hw-prog" data-hw-progress>
+    <b>{{ $upDone }}/{{ $upIds->count() }} đã làm</b>
+    <div class="ds-progress" aria-hidden="true"><span style="width:{{ $upDone * 100 / $upIds->count() }}%"></span></div>
+  </div>
+@endif
+
 @foreach ([['Sắp tới', $upcoming, false], ['Đã qua', $past, true]] as [$heading, $days, $isPast])
   @continue($isPast && $days === [])
 
@@ -42,7 +55,8 @@
     </h3>
     <ul class="list">
       @foreach ($day->items as $item)
-        <li>
+        @php $isDone = $done->has($item->homeworkId); @endphp
+        <li @class(['is-done' => $isDone])>
           <div class="row">
             <b>{{ $item->title }}</b>
             <div class="badges">
@@ -55,6 +69,15 @@
           <small>{{ $item->subjectName }} · {{ $item->teacherName }}</small>
           @if ($item->description)
             <small>{{ $item->description }}</small>
+          @endif
+          @if ($isOwner)
+            <form method="POST" action="{{ route('student.homework.done', [$student, $item->homeworkId]) }}" data-hw-toggle @if (! $isPast) data-upcoming @endif>
+              @csrf
+              <input type="hidden" name="done" value="{{ $isDone ? 0 : 1 }}">
+              <button type="submit" class="hw-done" aria-pressed="{{ $isDone ? 'true' : 'false' }}"><i aria-hidden="true"></i><span>{{ $isDone ? 'Đã làm' : 'Đánh dấu đã làm' }}</span></button>
+            </form>
+          @elseif ($isDone)
+            <small>Học sinh đã đánh dấu làm xong.</small>
           @endif
         </li>
       @endforeach
@@ -69,5 +92,6 @@
 @endforeach
 @push('scripts')
   <script src="{{ asset('js/student-pages.js') }}" defer></script>
+  <script src="{{ asset('js/extras.js') }}" defer></script>
 @endpush
 @endsection

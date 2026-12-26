@@ -20,6 +20,8 @@ enum ActivityAction: string
     case StudentRestored = 'student.restored';
     case TeachersCreated = 'teachers.created';
     case ParentCreated = 'parent.created';
+    case ParentLinked = 'parent.linked';
+    case ParentUnlinked = 'parent.unlinked';
     case PasswordReset = 'user.password_reset';
     case UserActivated = 'user.activated';
     case UserDeactivated = 'user.deactivated';
@@ -57,6 +59,8 @@ enum ActivityAction: string
             self::StudentRestored => 'Cho học sinh đi học lại',
             self::TeachersCreated => 'Thêm giáo viên',
             self::ParentCreated => 'Thêm tài khoản phụ huynh',
+            self::ParentLinked => 'Gắn học sinh vào phụ huynh',
+            self::ParentUnlinked => 'Gỡ học sinh khỏi phụ huynh',
             self::PasswordReset => 'Cấp lại mật khẩu',
             self::UserActivated => 'Mở lại tài khoản',
             self::UserDeactivated => 'Tạm khóa tài khoản',

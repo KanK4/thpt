@@ -128,8 +128,28 @@ final class ScorePublishService
                 ),
             ]);
 
+            $this->announceUnpublish($actor, $score, $semester);
+
             return $score;
         });
+    }
+
+    /** Báo cho riêng học sinh và phụ huynh của em đó (không kèm điểm, không kèm lý do nội bộ). */
+    private function announceUnpublish(User $actor, Score $score, Semester $semester): void
+    {
+        $score->loadMissing(['student', 'subject']);
+        $student = $score->student;
+        $subject = $score->subject->name;
+
+        ($this->announcements ?? new AnnouncementService())->createForUsers(
+            $student->school_id,
+            $actor->id,
+            AnnouncementType::GradesPublished,
+            "Thu hồi điểm: {$subject}",
+            "Giáo viên đã thu hồi một điểm môn {$subject} học kỳ {$semester->number} để kiểm tra lại. Điểm sẽ hiện lại khi được công bố.",
+            null,
+            array_values(array_filter([$student->user_id, $student->parent_user_id])),
+        );
     }
 
     /** Cắt khoảng trắng và kiểm độ dài lý do (dùng chung cho thu hồi công bố và mở khóa học kỳ). */

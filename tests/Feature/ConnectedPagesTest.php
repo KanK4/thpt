@@ -1,0 +1,59 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Homework;
+use App\Models\HomeworkStatus;
+use App\Models\Student;
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ConnectedPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_pages_and_homework_toggle(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $homework = Homework::query()->firstOrFail();
+        $student = Student::query()->whereHas('classStudents', fn ($q) => $q->where('class_id', $homework->class_id)->whereNull('left_at'))->firstOrFail();
+        $url = route('student.homework.done', [$student, $homework->id]);
+
+        $this->actingAs($student->user)->postJson($url, ['done' => 1])->assertOk()->assertJson(['done' => true]);
+        $this->assertNotNull(HomeworkStatus::query()->where('student_id', $student->id)->value('completed_at'));
+        $this->actingAs($student->user)->get(route('student.homework', $student))->assertOk();
+        $this->actingAs($student->user)->get(route('student.dashboard', $student))->assertOk()->assertSee('Giáo viên chủ nhiệm lớp');
+
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+        $this->actingAs($admin)->postJson($url, ['done' => 0])->assertForbidden();
+        $this->actingAs($admin)->get(route('admin.attendance.index', ['ngay' => 'sai', 'don' => 'tat-ca']))->assertOk();
+        $this->actingAs($admin)->get(route('admin.semesters.index'))->assertOk();
+        $this->actingAs($admin)->get(route('student.dashboard', $student))->assertOk()->assertSee('quyền quản trị');
+        $this->actingAs($student->user)->get(route('admin.attendance.index'))->assertForbidden();
+    }
+
+    public function test_parent_with_two_children_and_message(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        [$a, $b] = Student::query()->whereNotNull('parent_user_id')->orderBy('student_code')->limit(2)->get()->all();
+        $parent = $a->parentUser;
+        $admin = User::query()->where('role', 'admin')->firstOrFail();
+
+        $b->forceFill(['parent_user_id' => null])->save();
+        $this->actingAs($admin)->post(route('admin.parents.link'), ['link_code' => $b->student_code, 'link_parent' => $parent->username])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($parent)->get(route('student.dashboard', $b))->assertOk()->assertSee($a->full_name);
+
+        $teacher = \App\Models\SchoolClass::query()->findOrFail($a->classStudents()->whereNull('left_at')->latest('academic_year_id')->value('class_id'))->homeroomTeacher;
+        $this->actingAs($parent)->post(route('student.messages.store', $a), ['teacher' => $teacher->id, 'body' => 'Xin chào thầy cô'])
+            ->assertRedirect(route('student.messages', $a));
+        $this->actingAs($parent)->get(route('student.messages', $a))->assertOk()->assertSee('Xin chào thầy cô');
+        $this->actingAs($teacher->user)->get(route('notifications.index'))->assertOk()->assertSee('Tin nhắn phụ huynh');
+        $this->actingAs($a->user)->get(route('student.messages', $a))->assertForbidden();
+
+        $this->actingAs($admin)->post(route('admin.parents.unlink', $b))->assertRedirect();
+        $this->assertNull($b->fresh()->parent_user_id);
+    }
+}

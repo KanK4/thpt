@@ -8,6 +8,11 @@
 @endpush
 
 @section('content')
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Xem hồ sơ học tập">
+  @foreach (['student.dashboard' => 'Tổng quan học tập', 'student.scores' => 'Điểm', 'student.attendance' => 'Chuyên cần', 'student.leave' => 'Đơn xin nghỉ'] as $name => $label)
+    <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($name, $student) }}">{{ $label }}</a>
+  @endforeach
+</nav>
 @include('admin.partials.credentials')
 @php $isActive = $student->status === \App\Enums\StudentStatus::Active; @endphp
 

@@ -19,6 +19,8 @@ final class StudentHomeworkController extends Controller
             'd' => $dashboard->build($student),
             'student' => $student,
             'homework' => $homework->forStudent($student),
+            'done' => \App\Models\HomeworkStatus::query()->where('student_id', $student->id)
+                ->whereNotNull('completed_at')->pluck('homework_id')->flip(),
         ]);
     }
 }

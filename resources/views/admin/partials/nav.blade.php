@@ -10,6 +10,7 @@
             ['admin.analysis.index', 'admin.analysis.*', 'Phân tích học tập', 'a-chart'],
         ],
         'Học vụ' => [
+            ['admin.attendance.index', 'admin.attendance.*', 'Chuyên cần và đơn nghỉ', 'a-check'],
             ['admin.semesters.index', 'admin.semesters.*', 'Khóa điểm học kỳ', 'a-lock'],
             ['admin.classes.index', 'admin.classes.*', 'Lớp và phân công', 'a-users'],
             ['admin.timetable.classes.index', 'admin.timetable.classes.*', 'Thời khóa biểu lớp', 'a-sem'],

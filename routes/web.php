@@ -142,6 +142,22 @@ Route::middleware('auth')->group(function () {
         ])
         ->name('student.homework');
 
+    // Phụ huynh nhắn giáo viên của con.
+    Route::middleware([EnsureRole::allow(Role::Guardian), 'can:view,student'])
+        ->prefix('/hoc-sinh/{student}/nhan-giao-vien')
+        ->group(function () {
+            Route::get('/', [\App\Http\Controllers\GuardianMessageController::class, 'index'])->name('student.messages');
+            Route::post('/', [\App\Http\Controllers\GuardianMessageController::class, 'store'])
+                ->middleware('throttle:5,1')
+                ->name('student.messages.store');
+        });
+
+    // Đánh dấu đã làm bài: chỉ chính học sinh.
+    Route::post('/hoc-sinh/{student}/bai-tap/{homework}/xong', \App\Http\Controllers\StudentHomeworkStatusController::class)
+        ->middleware([EnsureRole::allow(Role::Student), 'can:manage,student', 'throttle:60,1'])
+        ->whereNumber('homework')
+        ->name('student.homework.done');
+
     Route::get('/hoc-sinh/{student}/diem', StudentScoreController::class)
         ->middleware([
             EnsureRole::allow(Role::Student, Role::Guardian, Role::Admin),

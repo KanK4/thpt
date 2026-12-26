@@ -153,6 +153,9 @@
             @if (str_starts_with($item->title, 'Đơn xin nghỉ mới') && auth()->user()->hasRole(\App\Enums\Role::Teacher) && ($hr = app(\App\Services\Homeroom\HomeroomClassService::class)->classesFor(auth()->user())->first()))
               <a class="btn btn-sm btn-primary mb-2" href="{{ route('teacher.homeroom.leave', $hr) }}">Đi tới duyệt đơn</a>
             @endif
+            @if ($item->type === \App\Enums\AnnouncementType::Timetable && auth()->user()->hasRole(\App\Enums\Role::Teacher))
+              <a class="btn btn-sm btn-primary mb-2" href="{{ route('teacher.schedule.index') }}">Xem lịch dạy</a>
+            @endif
             @if (! $item->isRead())
               <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
                 @csrf

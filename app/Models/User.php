@@ -59,7 +59,10 @@ class User extends Authenticatable
     /** Học sinh là con của tài khoản phụ huynh (students.parent_user_id). */
     public function child(): HasOne
     {
-        return $this->hasOne(Student::class, 'parent_user_id');
+        // Phụ huynh có nhiều con: ưu tiên con đang xem gần nhất.
+        return $this->hasOne(Student::class, 'parent_user_id')
+            ->orderByRaw('students.id = ? desc', [(int) session('child_id', 0)])
+            ->orderBy('students.student_code');
     }
 
     public function hasRole(Role ...$roles): bool

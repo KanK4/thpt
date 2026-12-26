@@ -39,6 +39,8 @@ final class ParentController extends Controller
 
         return view('admin.parents.index', [
             'students' => $students,
+            'shared' => Student::query()->where('school_id', $schoolId)->whereNotNull('parent_user_id')
+                ->groupBy('parent_user_id')->havingRaw('count(*) > 1')->pluck('parent_user_id')->flip(),
             'q' => $q,
             'filter' => $filter,
             'total' => $total,
@@ -59,6 +61,24 @@ final class ParentController extends Controller
         return redirect()->route('admin.parents.index')
             ->with('status', 'Đã tạo tài khoản phụ huynh '.$credential['username'].'.')
             ->with('credentials', [$credential]);
+    }
+
+    public function link(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'link_code' => ['required', 'string', 'max:30'],
+            'link_parent' => ['required', 'string', 'max:50'],
+        ]);
+        $this->accounts->linkParent($request->user(), $request->user()->school, $data['link_code'], $data['link_parent']);
+
+        return redirect()->route('admin.parents.index')->with('status', 'Đã gắn học sinh '.$data['link_code'].' vào tài khoản '.$data['link_parent'].'.');
+    }
+
+    public function unlink(Request $request, Student $student): RedirectResponse
+    {
+        $this->accounts->unlinkParent($request->user(), $request->user()->school, $student);
+
+        return back()->with('status', 'Đã gỡ liên kết phụ huynh của học sinh '.$student->student_code.'.');
     }
 
     public function resetPassword(Request $request, Student $student): RedirectResponse

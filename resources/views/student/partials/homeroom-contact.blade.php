@@ -1,0 +1,20 @@
+{{-- Thẻ liên hệ giáo viên chủ nhiệm (học sinh, phụ huynh, admin). --}}
+@php $gv = app(\App\Services\Students\HomeroomContactService::class)->for($student); @endphp
+@if ($gv)
+<link rel="stylesheet" href="{{ asset('css/extras.css') }}">
+<section class="ds-card gvcn full" aria-label="Giáo viên chủ nhiệm">
+  <span class="gvcn-av" aria-hidden="true">{{ $gv['name'] ? mb_strtoupper(mb_substr(\Illuminate\Support\Str::afterLast($gv['name'], ' '), 0, 1)) : '?' }}</span>
+  <div class="gvcn-who">
+    <h2>{{ $gv['name'] ?? 'Chưa phân công giáo viên chủ nhiệm' }}</h2>
+    <p>Giáo viên chủ nhiệm lớp {{ $gv['class'] }}@if ($gv['name']) · {{ $gv['phone'] ?? 'chưa có số điện thoại' }}@endif</p>
+  </div>
+  @if ($gv['phone'])
+    <div class="gvcn-act">
+      <a class="ds-btn ds-btn--primary ds-btn--sm" href="tel:{{ $gv['tel'] }}">Gọi điện</a>
+      <a class="ds-btn ds-btn--soft ds-btn--sm" href="sms:{{ $gv['tel'] }}">Nhắn tin</a>
+      <button type="button" class="ds-btn ds-btn--outline ds-btn--sm" data-copy="{{ $gv['phone'] }}" hidden>Sao chép số</button>
+    </div>
+  @endif
+</section>
+<script src="{{ asset('js/extras.js') }}" defer></script>
+@endif

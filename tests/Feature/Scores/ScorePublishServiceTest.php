@@ -548,14 +548,20 @@ class ScorePublishServiceTest extends TestCase
         $this->assertSame(0, Announcement::query()->count());
     }
 
-    public function test_thu_hoi_khong_tao_thong_bao(): void
+    public function test_thu_hoi_bao_cho_hoc_sinh_va_phu_huynh(): void
     {
         $student = $this->studentWithAccounts('HS010');
         $score = $this->scoreOf($student, $this->math, $this->semester, status: ScoreStatus::Published);
 
         $this->service->unpublish($this->teacherUser, $score, 'Nhap nham diem');
 
-        $this->assertSame(0, Announcement::query()->count());
+        $note = Announcement::query()->sole();
+        $this->assertStringStartsWith('Thu hồi điểm', $note->title);
+        $this->assertStringNotContainsString('Nhap nham', $note->body);
+        $this->assertEqualsCanonicalizing(
+            [$student->user_id, $student->parent_user_id],
+            $note->recipients()->pluck('user_id')->all(),
+        );
     }
 
     public function test_khong_co_quyen_cong_bo_thi_khong_tao_thong_bao(): void

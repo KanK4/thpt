@@ -1,0 +1,47 @@
+/* GVCN, đánh dấu bài tập, thanh quản trị, trang theo dõi của quản trị */
+.gvcn{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:16px}
+.dash .gvcn{margin-bottom:0}
+.gvcn-av{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;font-size:1.25rem}
+.gvcn-who{flex:1 1 200px;min-width:0}
+.gvcn-who h2{margin:0;font-size:1.0625rem}
+.gvcn-who p{margin:2px 0 0;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+.gvcn-act{display:flex;flex-wrap:wrap;gap:8px}
+.gvcn-act [hidden]{display:none}
+.gvcn-act>*{white-space:nowrap}
+@media(max-width:600px){.gvcn-act{width:100%}.gvcn-act>*{flex:1;justify-content:center}}
+/* Thanh quản trị khi xem hồ sơ học sinh */
+.adm-view{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:14px;background:var(--surface)}
+/* Đã làm bài */
+.hw-prog{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.hw-prog .ds-progress{flex:1}
+.hw-prog .ds-progress span{display:block;transition:width .5s}
+main .list form button.hw-done[type="submit"]{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:8px;padding:0 16px;border:1px solid var(--field-border);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.hw-done i{width:18px;height:18px;border-radius:50%;border:2px solid currentColor;transition:background .2s}
+main .list form button.hw-done[type="submit"][aria-pressed="true"]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.hw-done[aria-pressed="true"] i{background:currentColor;animation:hw-pop .35s}
+.hw-done:disabled{opacity:.6}
+li.is-done>.row>b{text-decoration:line-through;color:var(--muted)}
+@keyframes hw-pop{50%{transform:scale(1.5)}}
+/* Điểm nháp chi tiết */
+.dr{grid-column:1/-1}
+.dr summary{cursor:pointer;font-weight:600;color:var(--primary);min-height:36px}
+.dr .adm-tablewrap{margin-top:8px;max-height:360px;overflow:auto}
+/* Theo dõi chuyên cần */
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:1.25rem}
+.att-class{padding:14px;border:1px solid var(--line);border-radius:14px;border-top:4px solid var(--ok)}
+.att-class.is-missing{border-top-color:var(--bar-warn)}
+.att-class h3{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;font-size:1.05rem}
+.att-class p{margin:0;color:var(--muted);font-size:.875rem}
+@media(prefers-reduced-motion:reduce){.hw-done i{animation:none!important}.hw-prog .ds-progress span{transition:none}}
+@media(max-width:575.98px){.att-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:.75rem}.att-class{padding:10px}.att-class h3{flex-wrap:wrap}}
+/* Nhắn giáo viên, chọn con */
+.msg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.msg-form{display:grid;gap:8px}
+.msg-form label{font-weight:600}
+.msg-form select,.msg-form textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--field-border);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font:inherit}
+.msg-error{margin:0;color:var(--red)}
+.msg-item{padding:12px 0;border-top:1px solid var(--line)}
+.msg-item p{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
+.kids{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding:2px}
+.kids a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-weight:600;text-decoration:none}
+.kids a[aria-current]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}

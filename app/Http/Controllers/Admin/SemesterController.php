@@ -41,7 +41,29 @@ final class SemesterController extends Controller
             ->selectRaw('semester_id, count(*) as total')
             ->pluck('total', 'semester_id');
 
+        // Chi tiết điểm nháp theo lớp, môn, giáo viên (lớp của năm học chứa học kỳ).
+        $draftRows = Score::query()
+            ->join('semesters', 'semesters.id', '=', 'scores.semester_id')
+            ->join('class_students', fn ($j) => $j->on('class_students.student_id', '=', 'scores.student_id')
+                ->on('class_students.academic_year_id', '=', 'semesters.academic_year_id')
+                ->whereNull('class_students.left_at'))
+            ->join('classes', 'classes.id', '=', 'class_students.class_id')
+            ->join('subjects', 'subjects.id', '=', 'scores.subject_id')
+            ->leftJoin('teaching_assignments as ta', fn ($j) => $j->on('ta.class_id', '=', 'classes.id')
+                ->on('ta.subject_id', '=', 'subjects.id'))
+            ->leftJoin('teachers', 'teachers.id', '=', 'ta.teacher_id')
+            ->where('scores.status', ScoreStatus::Draft->value)
+            ->whereIn('scores.semester_id', $semesters->modelKeys())
+            ->groupBy('scores.semester_id', 'classes.id', 'classes.name', 'subjects.id', 'subjects.name', 'teachers.full_name')
+            ->orderBy('classes.name')
+            ->orderBy('subjects.name')
+            ->toBase()
+            ->selectRaw('scores.semester_id, classes.name as class_name, subjects.name as subject_name, teachers.full_name as teacher_name, count(*) as total')
+            ->get()
+            ->groupBy('semester_id');
+
         return view('admin.semesters.index', [
+            'draftRows' => $draftRows,
             'semesters' => $semesters,
             'drafts' => $drafts,
         ]);

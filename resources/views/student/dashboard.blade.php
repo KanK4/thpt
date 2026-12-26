@@ -37,7 +37,7 @@
 <div class="head hero">
   <div class="hero-text">
     <h1 @if ($isOwner) data-greet="{{ end($nameParts) }}" @endif>{{ $isOwner ? 'Chào '.end($nameParts) : 'Kết quả của '.$d['student']['name'] }}</h1>
-    <p>Theo dõi tình hình học tập của {{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'con' : 'bạn' }} · {{ $d['date'] }}</p>
+    <p>Theo dõi tình hình học tập của {{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'con' : (auth()->user()->hasRole(\App\Enums\Role::Admin) ? 'học sinh' : 'bạn') }} · {{ $d['date'] }}</p>
     @if ($d['semester'])
       <p>
         Đang xem: {{ $d['semester']['label'] }}
@@ -80,6 +80,7 @@
 </div>
 
 <div class="grid dash">
+  @include('student.partials.homeroom-contact')
   <section class="ds-card wide eq" aria-labelledby="h-trend">
     <div class="row">
       <div><h2 id="h-trend">Xu hướng học tập</h2><p class="muted">Điểm trung bình qua các học kỳ</p></div>

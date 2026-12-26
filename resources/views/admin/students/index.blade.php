@@ -155,6 +155,7 @@
               </td>
               <td data-label="Thao tác">
                 <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('admin.students.manage.edit', $student) }}" aria-label="Xem và sửa {{ $student->full_name }}">Xem và sửa</a>
+                <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route('student.dashboard', $student) }}" aria-label="Xem học tập của {{ $student->full_name }}">Học tập</a>
               </td>
             </tr>
           @endforeach

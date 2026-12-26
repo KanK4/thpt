@@ -141,6 +141,43 @@ final class AccountService
         });
     }
 
+    /** Gắn một học sinh chưa có phụ huynh vào tài khoản phụ huynh đã có (anh chị em dùng chung). */
+    public function linkParent(User $actor, School $school, string $studentCode, string $username): void
+    {
+        DB::transaction(function () use ($actor, $school, $studentCode, $username): void {
+            Gate::forUser($actor)->authorize('manageAccounts', $school);
+
+            $student = Student::query()->where('school_id', $school->id)
+                ->where('student_code', trim($studentCode))->lockForUpdate()->first();
+            $parent = User::query()->where('school_id', $school->id)
+                ->where('username', trim($username))->where('role', Role::Guardian->value)->first();
+
+            if ($student === null || $student->parent_user_id !== null) {
+                throw ValidationException::withMessages(['link_code' => 'Không có học sinh mã này, hoặc em đó đã có phụ huynh.']);
+            }
+            if ($parent === null) {
+                throw ValidationException::withMessages(['link_parent' => 'Không tìm thấy tài khoản phụ huynh này.']);
+            }
+
+            $student->forceFill(['parent_user_id' => $parent->id])->save();
+            $this->log($actor, $school, ActivityAction::ParentLinked, 'student', $student->id, ['username' => $parent->username]);
+        });
+    }
+
+    /** Gỡ liên kết, chỉ khi tài khoản còn con khác (không để tài khoản mồ côi). */
+    public function unlinkParent(User $actor, School $school, Student $student): void
+    {
+        DB::transaction(function () use ($actor, $school, $student): void {
+            Gate::forUser($actor)->authorize('manageAccounts', $school);
+
+            $parent = $student->school_id === $school->id ? $student->parentUser : null;
+            abort_if($parent === null || Student::query()->where('parent_user_id', $parent->id)->lockForUpdate()->count() < 2, 404);
+
+            $student->forceFill(['parent_user_id' => null])->save();
+            $this->log($actor, $school, ActivityAction::ParentUnlinked, 'student', $student->id, ['username' => $parent->username]);
+        });
+    }
+
     /**
      * Cấp mật khẩu ngẫu nhiên mới, mở khóa đăng nhập sai, đăng xuất mọi phiên đang mở của tài khoản đó.
      *

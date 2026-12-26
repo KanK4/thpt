@@ -206,7 +206,7 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0 });
     items.forEach(function (el, i) {
       el.style.transitionDelay = Math.min(i, 8) * 40 + 'ms';
       io.observe(el);

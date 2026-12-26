@@ -13,7 +13,7 @@
     <span class="adm-banner-ico" aria-hidden="true"><svg class="i"><use href="#a-users"/></svg></span>
     <div>
       <h1>Phụ huynh</h1>
-      <p>Mỗi học sinh có một tài khoản phụ huynh (PH + mã học sinh). Tạo tài khoản còn thiếu, cấp lại mật khẩu khi quên, tạm khóa khi cần.</p>
+      <p>Mỗi học sinh gắn một tài khoản phụ huynh (mặc định PH + mã học sinh); anh chị em có thể dùng chung. Tạo tài khoản còn thiếu, cấp lại mật khẩu khi quên, tạm khóa khi cần.</p>
     </div>
   </div>
 </div>
@@ -50,6 +50,19 @@
       </div>
       <div class="col-md-3 d-grid"><button class="ds-btn ds-btn--primary" type="submit">Tạo tài khoản</button></div>
     </div>
+  </form>
+</details>
+
+<details class="adm-card adm-add mb-3" @if ($errors->has('link_code') || $errors->has('link_parent')) open @endif>
+  <summary class="adm-card-head"><h2>Gắn thêm con vào tài khoản đã có</h2><span class="adm-muted small">Dùng khi một phụ huynh có nhiều con trong trường.</span></summary>
+  <form class="adm-card-body" method="POST" action="{{ route('admin.parents.link') }}">
+    @csrf
+    <div class="row g-3 align-items-end">
+      <div class="col-md-4"><label class="ds-label" for="link_code">Mã học sinh chưa có phụ huynh</label><input class="form-control" id="link_code" name="link_code" value="{{ old('link_code') }}" maxlength="30" required></div>
+      <div class="col-md-5"><label class="ds-label" for="link_parent">Tên đăng nhập phụ huynh</label><input class="form-control" id="link_parent" name="link_parent" value="{{ old('link_parent') }}" maxlength="50" placeholder="Ví dụ PH001" required></div>
+      <div class="col-md-3 d-grid"><button class="ds-btn ds-btn--primary" type="submit">Gắn vào tài khoản</button></div>
+    </div>
+    @foreach (['link_code', 'link_parent'] as $f) @error($f)<p class="text-danger mt-2 mb-0">{{ $message }}</p>@enderror @endforeach
   </form>
 </details>
 
@@ -97,6 +110,12 @@
                   <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('admin.parents.index', ['ma' => $student->student_code]) }}#them">Tạo tài khoản</a>
                 @else
                   <div class="adm-rowact">
+                    @if (isset($shared[$parent->id]))
+                      <form method="POST" action="{{ route('admin.parents.unlink', $student) }}" data-confirm="Gỡ {{ $student->full_name }} khỏi tài khoản {{ $parent->username }}?" data-confirm-title="Gỡ liên kết" data-confirm-ok="Gỡ">
+                        @csrf
+                        <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit">Gỡ liên kết</button>
+                      </form>
+                    @endif
                     <form method="POST" action="{{ route('admin.parents.reset', $student) }}"
                           data-confirm="Cấp mật khẩu mới cho {{ $parent->username }}? Mật khẩu cũ mất hiệu lực và tài khoản bị đăng xuất khỏi mọi thiết bị."
                           data-confirm-title="Cấp lại mật khẩu" data-confirm-ok="Cấp lại">

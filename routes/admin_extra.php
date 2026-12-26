@@ -29,6 +29,9 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
     // Tổng quan quản trị (Việc 3).
     Route::get('/', DashboardController::class)->name('admin.dashboard');
 
+    // Theo dõi chuyên cần và đơn xin nghỉ toàn trường (chỉ đọc).
+    Route::get('/chuyen-can', [\App\Http\Controllers\Admin\AttendanceOverviewController::class, 'index'])->name('admin.attendance.index');
+
     // Phân tích học tập toàn trường và AI tóm tắt.
     Route::prefix('phan-tich')->name('admin.analysis.')->controller(AnalysisController::class)->group(function () {
         Route::get('/', 'index')->name('index');
@@ -56,6 +59,8 @@ Route::middleware(['auth', EnsureRole::allow(Role::Admin)])->prefix('quan-tri')-
 
     // Phụ huynh: danh sách theo học sinh, tạo tài khoản còn thiếu, cấp lại mật khẩu, tạm khóa / mở lại.
     Route::prefix('phu-huynh')->name('admin.parents.')->controller(ParentController::class)->group(function () {
+        Route::post('/gan', 'link')->middleware('throttle:20,1')->name('link');
+        Route::post('/{student}/go', 'unlink')->middleware('throttle:20,1')->name('unlink')->whereNumber('student');
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->middleware('throttle:20,1')->name('store');
         Route::post('/{student}/dat-lai-mat-khau', 'resetPassword')->middleware('throttle:20,1')->name('reset')->whereNumber('student');

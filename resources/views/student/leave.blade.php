@@ -3,6 +3,7 @@
 @section('title', 'Đơn xin nghỉ')
 
 @section('content')
+@include('student.partials.homeroom-contact')
 <link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
 @php
     $badge = ['pending' => 'ds-badge--warn', 'approved' => 'ds-badge--ok', 'rejected' => 'ds-badge--bad', 'cancelled' => ''];

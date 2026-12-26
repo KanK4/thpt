@@ -3,6 +3,7 @@
 @section('title', 'Khóa điểm học kỳ')
 
 @section('content')
+<link rel="stylesheet" href="{{ asset('css/extras.css') }}">
 @php
     $reasonMin = \App\Services\Scores\ScorePublishService::REASON_MIN;
     $reasonMax = \App\Services\Scores\ScorePublishService::REASON_MAX;
@@ -121,6 +122,27 @@
                 </form>
               @endif
             </div>
+
+            @if (isset($draftRows[$semester->id]))
+              <details class="dr">
+                <summary>Xem lớp, môn, giáo viên chưa công bố ({{ $draftRows[$semester->id]->count() }} dòng)</summary>
+                <div class="adm-tablewrap">
+                  <table class="adm-table adm-table--cards" aria-label="Điểm nháp {{ $what }}">
+                    <thead><tr><th scope="col">Lớp</th><th scope="col">Môn</th><th scope="col">Giáo viên</th><th scope="col">Điểm nháp</th></tr></thead>
+                    <tbody>
+                      @foreach ($draftRows[$semester->id] as $row)
+                        <tr>
+                          <td data-label="Lớp">{{ $row->class_name }}</td>
+                          <td data-label="Môn">{{ $row->subject_name }}</td>
+                          <td data-label="Giáo viên">{{ $row->teacher_name ?? 'Chưa phân công' }}</td>
+                          <td data-label="Điểm nháp">{{ $row->total }}</td>
+                        </tr>
+                      @endforeach
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            @endif
           </div>
         @endforeach
       </section>
