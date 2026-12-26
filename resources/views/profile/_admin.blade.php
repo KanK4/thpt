@@ -1,7 +1,6 @@
 {{-- Trang Cá nhân của quản trị. Lỗi và thông báo "đã xong" do layouts.admin hiện sẵn. --}}
 @push('head')
   <link rel="stylesheet" href="{{ asset('css/admin-profile.css') }}">
-  <script src="{{ asset('js/password-toggle.js') }}" defer></script>
   <script src="{{ asset('js/avatar-picker.js') }}" defer></script>
   <script src="{{ asset('js/admin-profile.js') }}" defer></script>
 @endpush
@@ -49,25 +48,10 @@
     <h2 id="h-password">Đổi mật khẩu</h2>
     <p class="ap-note">Đây là tài khoản quyền cao nhất, hãy đặt mật khẩu dài và không dùng ở nơi khác.</p>
 
-    <form method="POST" action="{{ route('password.update') }}" data-ap-pass data-min="{{ $min }}">
+    <form method="POST" action="{{ route('password.update') }}">
       @csrf
       @method('PUT')
-      <div class="ap-field">
-        @include('partials.password-field', ['id' => 'current_password', 'name' => 'current_password', 'label' => 'Mật khẩu hiện tại', 'autocomplete' => 'current-password', 'invalid' => $errors->has('current_password')])
-      </div>
-      <div class="ap-field">
-        @include('partials.password-field', ['id' => 'password', 'name' => 'password', 'label' => 'Mật khẩu mới', 'autocomplete' => 'new-password', 'minlength' => $min, 'invalid' => $errors->has('password')])
-        <div class="ap-meter" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      </div>
-      <div class="ap-field">
-        @include('partials.password-field', ['id' => 'password_confirmation', 'name' => 'password_confirmation', 'label' => 'Nhập lại mật khẩu mới', 'autocomplete' => 'new-password'])
-      </div>
-
-      <ul class="ap-rules" aria-live="polite">
-        <li data-rule="length">Tối thiểu {{ $min }} ký tự</li>
-        <li data-rule="different">Khác mật khẩu hiện tại</li>
-        <li data-rule="match">Hai lần nhập trùng nhau</li>
-      </ul>
+      @include('partials.password-inputs')
 
       <button class="ds-btn ds-btn--primary ap-save" type="submit">Đổi mật khẩu</button>
     </form>

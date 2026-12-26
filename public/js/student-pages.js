@@ -137,25 +137,6 @@
     });
   }
 
-  var pw = document.getElementById('password'), again = document.getElementById('password_confirmation');
-  if (pw && again && document.querySelector('.pw-form')) {
-    var meter = el('div', 'sp-meter'), fill = el('i', ''), level = el('span', 'sp-msg'), match = el('span', 'sp-msg');
-    meter.appendChild(fill); level.setAttribute('aria-live', 'polite'); match.setAttribute('aria-live', 'polite');
-    pw.closest('.field').append(meter, level); again.closest('.field').appendChild(match);
-    var check = function () {
-      var v = pw.value, min = pw.minLength > 0 ? pw.minLength : 8;
-      var score = [v.length >= min, v.length >= 12, /[a-z]/.test(v) && /[A-Z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length;
-      var k = !v ? 0 : v.length < min || score < 3 ? 1 : score < 4 ? 2 : 3;
-      var color = ['', 'var(--red)', 'var(--bar-warn)', 'var(--ok)'][k];
-      fill.style.width = k * 33.4 + '%'; fill.style.background = color;
-      level.textContent = ['', 'Độ mạnh: yếu', 'Độ mạnh: khá', 'Độ mạnh: tốt'][k]; level.style.color = color;
-      var same = v === again.value;
-      match.textContent = !again.value ? '' : same ? 'Mật khẩu khớp' : 'Mật khẩu chưa khớp';
-      match.style.color = same ? 'var(--ok)' : 'var(--red)';
-    };
-    pw.addEventListener('input', check); again.addEventListener('input', check);
-  }
-
   var file = document.getElementById('avatar'), av = document.querySelector('.profile-head .av');
   if (file && av) file.addEventListener('change', function () {
     var f = file.files[0]; if (!f || !/^image\//.test(f.type)) return;

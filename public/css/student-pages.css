@@ -30,7 +30,4 @@
 /* Thông báo, Cá nhân */
 .sp-search{width:100%;margin:0 0 12px}
 .nt-head time.sp-ago,.sp-ago{color:var(--primary);font-weight:600}
-.sp-meter{height:6px;margin-top:8px;border-radius:9px;background:var(--line);overflow:hidden}
-.sp-meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
-.sp-msg{display:block;margin-top:6px;font-size:.875rem;font-weight:600}
 img.sp-preview{object-fit:cover;border-radius:50%;outline:3px solid var(--primary);outline-offset:2px}

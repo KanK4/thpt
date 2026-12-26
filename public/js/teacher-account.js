@@ -19,24 +19,6 @@
     only.onclick = function () { var on = only.getAttribute('aria-pressed') !== 'true'; only.setAttribute('aria-pressed', on); only.classList.toggle('active', on); filter(); };
   }
 
-  var pw = document.getElementById('password'), again = document.getElementById('password_confirmation'), old = document.getElementById('current_password');
-  if (pw && again && old) {
-    var meter = el('div', 'ta-meter'), fill = el('i'), level = el('span', 'ta-msg'), match = el('span', 'ta-msg'), show = el('label', 'd-flex gap-2 mb-3'), box = el('input');
-    meter.appendChild(fill); pw.after(meter, level); again.after(match);
-    box.type = 'checkbox'; show.append(box, document.createTextNode('Hiện mật khẩu')); again.closest('p').after(show);
-    box.onchange = function () { [old, pw, again].forEach(function (i) { i.type = box.checked ? 'text' : 'password'; }); };
-    var check = function () {
-      var v = pw.value, min = pw.minLength > 0 ? pw.minLength : 8;
-      var score = [v.length >= min, v.length >= 12, /[a-z]/.test(v) && /[A-Z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length;
-      var k = !v ? 0 : v.length < min || score < 3 ? 1 : score < 4 ? 2 : 3, color = ['', 'var(--red)', 'var(--bar-warn)', 'var(--ok)'][k];
-      fill.style.width = k * 33.4 + '%'; fill.style.background = color; level.style.color = color;
-      level.textContent = ['', 'Độ mạnh: yếu', 'Độ mạnh: khá', 'Độ mạnh: tốt'][k];
-      match.textContent = !again.value ? '' : v === again.value ? 'Mật khẩu khớp' : 'Mật khẩu chưa khớp';
-      match.style.color = v === again.value ? 'var(--ok)' : 'var(--red)';
-    };
-    pw.addEventListener('input', check); again.addEventListener('input', check);
-  }
-
   var file = document.getElementById('avatar'), preview;
   if (file) file.addEventListener('change', function () {
     var f = file.files[0]; if (!f || !/^image\//.test(f.type)) return;

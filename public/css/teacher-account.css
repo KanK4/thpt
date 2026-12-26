@@ -7,7 +7,4 @@
 .ta-profile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
 .ta-profile .tch-card{margin:0!important;padding:20px}
 .ta-profile input{width:100%}.ta-profile input[type=checkbox]{width:auto}
-.ta-meter{height:6px;margin-top:8px;border-radius:9px;background:var(--line);overflow:hidden}
-.ta-meter i{display:block;height:100%;width:0;transition:width .3s,background .3s}
-.ta-msg{display:block;font-size:.875rem;font-weight:600;margin-top:4px}
-@media(prefers-reduced-motion:reduce){.ta-note,.ta-meter i{transition:none}}
+@media(prefers-reduced-motion:reduce){.ta-note{transition:none}}
