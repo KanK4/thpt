@@ -14,3 +14,7 @@
 ## Thông báo và Cá nhân (bản học sinh / phụ huynh)
 - resources/views/notifications/index.blade.php, resources/views/profile/show.blade.php; thêm code vào student-pages.css, student-pages.js.
 - Thêm bằng JS: ô tìm thông báo, thời gian "… trước", thanh độ mạnh mật khẩu, báo khớp mật khẩu, xem trước ảnh.
+
+## Phụ huynh
+- Đổi xưng hô "bạn" thành "con" khi phụ huynh đăng nhập: student/{dashboard,combinations,goals,homework,ai}.blade.php.
+- Lý do chọn nhanh ở trang Xin nghỉ viết theo giọng phụ huynh (student-pages.js).

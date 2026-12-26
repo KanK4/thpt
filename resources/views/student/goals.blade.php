@@ -83,11 +83,11 @@
     <div class="gl-hero-text">
       <h2>Điểm trung bình chung</h2>
       @if (! $general)
-        <p>Bạn chưa đặt mục tiêu chung cho học kỳ này.</p>
+        <p>{{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'Con' : 'Bạn' }} chưa đặt mục tiêu chung cho học kỳ này.</p>
       @elseif (($g['current'] ?? null) === null)
         <p>Chưa có điểm công bố để so sánh.</p>
       @else
-        <p class="gl-big">{{ $g['reached'] ? 'Bạn đã đạt mục tiêu!' : 'Còn '.$g['remaining'].' điểm nữa' }}</p>
+        <p class="gl-big">{{ $g['reached'] ? (auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'Con' : 'Bạn').' đã đạt mục tiêu!' : 'Còn '.$g['remaining'].' điểm nữa' }}</p>
         <p>Hiện tại {{ $vn($g['current']) }}{{ $g['provisional'] ? ' (tạm tính)' : '' }}, đạt {{ $g['percent'] }}%</p>
       @endif
       @if ($general && $canManage)

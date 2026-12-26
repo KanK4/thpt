@@ -13,7 +13,7 @@
 <div class="head">
   <div>
     <h1>Lịch bài tập &amp; kiểm tra</h1>
-    <p class="muted">Giáo viên báo cho lớp {{ $d['student']['class'] ?: 'của bạn' }}</p>
+    <p class="muted">Giáo viên báo cho lớp {{ $d['student']['class'] ?: (auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'của con' : 'của bạn') }}</p>
   </div>
 </div>
 

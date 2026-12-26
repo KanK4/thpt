@@ -37,7 +37,7 @@
 <div class="head hero">
   <div class="hero-text">
     <h1 @if ($isOwner) data-greet="{{ end($nameParts) }}" @endif>{{ $isOwner ? 'Chào '.end($nameParts) : 'Kết quả của '.$d['student']['name'] }}</h1>
-    <p>Theo dõi tình hình học tập của bạn · {{ $d['date'] }}</p>
+    <p>Theo dõi tình hình học tập của {{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'con' : 'bạn' }} · {{ $d['date'] }}</p>
     @if ($d['semester'])
       <p>
         Đang xem: {{ $d['semester']['label'] }}
@@ -163,11 +163,11 @@
   </section>
 
   <section class="ds-card box" aria-labelledby="h-goal">
-    <header class="box-head"><h2 id="h-goal">Mục tiêu học kỳ</h2><p>Tiến độ so với điểm bạn đặt</p></header>
+    <header class="box-head"><h2 id="h-goal">Mục tiêu học kỳ</h2><p>Tiến độ so với điểm {{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'con' : 'bạn' }} đặt</p></header>
     @if (! $d['has_data'])
       <p class="box-empty">Chưa có dữ liệu</p>
     @elseif ($d['goals'] === [])
-      <p class="box-empty">Bạn chưa đặt mục tiêu cho học kỳ này.</p>
+      <p class="box-empty">{{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'Con' : 'Bạn' }} chưa đặt mục tiêu cho học kỳ này.</p>
     @else
       <div class="pager" data-pager data-per="3">
         <ul class="slots" data-pager-body>
@@ -195,7 +195,7 @@
   <section class="ds-card box dash-last" aria-labelledby="h-combo">
     <header class="box-head"><h2 id="h-combo">Điểm tổ hợp tham khảo</h2><p>Chỉ để tham khảo, không phải điểm xét tuyển</p></header>
     @if ($d['combinations'] === [])
-      <p class="box-empty">Bạn chưa chọn tổ hợp nào.</p>
+      <p class="box-empty">{{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'Con' : 'Bạn' }} chưa chọn tổ hợp nào.</p>
     @else
       <div class="pager" data-pager data-per="1">
         <div data-pager-body>

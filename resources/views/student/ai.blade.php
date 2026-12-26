@@ -17,7 +17,7 @@
 <div class="head">
   <div>
     <h1>Trợ lý AI</h1>
-    <p class="muted">Hỏi về điểm số, cách ôn tập và mục tiêu của bạn</p>
+    <p class="muted">Hỏi về điểm số, cách ôn tập và mục tiêu của {{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'con' : 'bạn' }}</p>
   </div>
 </div>
 
@@ -62,7 +62,7 @@
           <div class="ai-empty">
             <span class="ai-empty-ic" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
             <p class="ai-empty-title">Hãy đặt câu hỏi đầu tiên cho trợ lý.</p>
-            <p class="muted">Trợ lý trả lời dựa trên điểm số, mục tiêu và lịch học của bạn.</p>
+            <p class="muted">Trợ lý trả lời dựa trên điểm số, mục tiêu và lịch học của {{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'con' : 'bạn' }}.</p>
             <ul class="ai-suggest" data-ai-suggest hidden aria-label="Câu hỏi gợi ý">
               @foreach ($suggestions as $text)
                 <li><button class="ai-chip" type="button" data-ai-fill="{{ $text }}">{{ $text }}</button></li>

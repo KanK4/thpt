@@ -62,7 +62,7 @@
   <section aria-labelledby="h-choices">
     <h2 id="h-choices">Tổ hợp đã chọn ({{ $choices->count() }}/{{ $max }})</h2>
     @if ($choices->isEmpty())
-      <p class="gl-empty">Bạn chưa chọn tổ hợp nào.</p>
+      <p class="gl-empty">{{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'Con' : 'Bạn' }} chưa chọn tổ hợp nào.</p>
     @else
       <ul class="gl-grid">
         @foreach ($choices as $choice)

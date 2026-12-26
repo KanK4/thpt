@@ -86,7 +86,7 @@
   if (from) {
     var to = document.getElementById('lv-to'), why = document.getElementById('lv-reason');
     var quick = el('div', 'sp-quick'), hint = el('div', 'sp-hint'), dayText = el('b'), count = el('span');
-    ['Em bị ốm', 'Đi khám bệnh', 'Gia đình có việc'].forEach(function (s) {
+    ['Con bị ốm', 'Đưa con đi khám bệnh', 'Gia đình có việc'].forEach(function (s) {
       var b = el('button', 'sp-chip', s); b.type = 'button';
       b.onclick = function () { why.value = s; update(); why.focus(); }; quick.appendChild(b);
     });
