@@ -108,3 +108,59 @@
     });
   });
 })();
+
+// Thông báo và Cá nhân
+(function () {
+  'use strict';
+  function el(tag, cls) { var e = document.createElement(tag); e.className = cls; return e; }
+  function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+
+  var box = document.querySelector('.nt-scroll'), items = document.querySelectorAll('.inbox-item');
+  if (box && items.length) {
+    var find = el('input', 'ds-input sp-search'), none = el('p', 'muted sp-off');
+    find.type = 'search'; find.placeholder = 'Tìm thông báo'; find.setAttribute('aria-label', 'Tìm thông báo');
+    none.textContent = 'Không tìm thấy thông báo phù hợp.';
+    box.before(find, none);
+    find.oninput = function () {
+      var q = plain(find.value.trim()), found = 0;
+      items.forEach(function (li) { var ok = plain(li.textContent).indexOf(q) >= 0; li.classList.toggle('sp-off', !ok); found += ok; });
+      box.querySelectorAll('section').forEach(function (s) { s.classList.toggle('sp-off', !s.querySelector('.inbox-item:not(.sp-off)')); });
+      none.classList.toggle('sp-off', found > 0);
+    };
+    items.forEach(function (li) {
+      var t = li.querySelector('time'); if (!t) return;
+      var m = Math.floor((Date.now() - new Date(t.dateTime)) / 60000);
+      if (m < 0 || m >= 10080) return;
+      t.title = t.textContent;
+      t.textContent = m < 1 ? 'Vừa xong' : m < 60 ? m + ' phút trước' : m < 1440 ? Math.floor(m / 60) + ' giờ trước' : Math.floor(m / 1440) + ' ngày trước';
+      t.classList.add('sp-ago');
+    });
+  }
+
+  var pw = document.getElementById('password'), again = document.getElementById('password_confirmation');
+  if (pw && again && document.querySelector('.pw-form')) {
+    var meter = el('div', 'sp-meter'), fill = el('i', ''), level = el('span', 'sp-msg'), match = el('span', 'sp-msg');
+    meter.appendChild(fill); level.setAttribute('aria-live', 'polite'); match.setAttribute('aria-live', 'polite');
+    pw.closest('.field').append(meter, level); again.closest('.field').appendChild(match);
+    var check = function () {
+      var v = pw.value, min = pw.minLength > 0 ? pw.minLength : 8;
+      var score = [v.length >= min, v.length >= 12, /[a-z]/.test(v) && /[A-Z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v)].filter(Boolean).length;
+      var k = !v ? 0 : v.length < min || score < 3 ? 1 : score < 4 ? 2 : 3;
+      var color = ['', 'var(--red)', 'var(--bar-warn)', 'var(--ok)'][k];
+      fill.style.width = k * 33.4 + '%'; fill.style.background = color;
+      level.textContent = ['', 'Độ mạnh: yếu', 'Độ mạnh: khá', 'Độ mạnh: tốt'][k]; level.style.color = color;
+      var same = v === again.value;
+      match.textContent = !again.value ? '' : same ? 'Mật khẩu khớp' : 'Mật khẩu chưa khớp';
+      match.style.color = same ? 'var(--ok)' : 'var(--red)';
+    };
+    pw.addEventListener('input', check); again.addEventListener('input', check);
+  }
+
+  var file = document.getElementById('avatar'), av = document.querySelector('.profile-head .av');
+  if (file && av) file.addEventListener('change', function () {
+    var f = file.files[0]; if (!f || !/^image\//.test(f.type)) return;
+    var img = el('img', av.getAttribute('class') + ' sp-preview');
+    img.width = img.height = 72; img.alt = 'Ảnh xem trước, chưa tải lên'; img.src = URL.createObjectURL(f);
+    av.replaceWith(img); av = img;
+  });
+})();

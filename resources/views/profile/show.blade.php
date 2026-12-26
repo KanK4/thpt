@@ -30,6 +30,7 @@
   @include('profile._admin')
 @else
 @if ($plain)
+  <link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
   <div class="head">
     <div>
       <h1>Cá nhân</h1>
@@ -182,6 +183,7 @@
   @push('scripts')
     <script src="{{ asset('js/password-toggle.js') }}"></script>
     <script src="{{ asset('js/avatar-picker.js') }}"></script>
+    <script src="{{ asset('js/student-pages.js') }}" defer></script>
   @endpush
 @endif
 @endif

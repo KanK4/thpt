@@ -16,6 +16,10 @@
       $unreadTotal = $d['notifications'];
   @endphp
 
+  <link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
+  @push('scripts')
+    <script src="{{ asset('js/student-pages.js') }}" defer></script>
+  @endpush
   <div class="nt">
     <div class="head">
       <div>

@@ -10,3 +10,7 @@
 - Bài tập: thêm nút lọc theo loại, nhãn đếm ngược.
 - Chuyên cần: thêm 3 ô tổng và thanh tỉ lệ phía trên.
 - Xin nghỉ: thêm lý do nhanh, số ngày, đếm ký tự, bấm 2 lần để rút đơn.
+
+## Thông báo và Cá nhân (bản học sinh / phụ huynh)
+- resources/views/notifications/index.blade.php, resources/views/profile/show.blade.php; thêm code vào student-pages.css, student-pages.js.
+- Thêm bằng JS: ô tìm thông báo, thời gian "… trước", thanh độ mạnh mật khẩu, báo khớp mật khẩu, xem trước ảnh.
