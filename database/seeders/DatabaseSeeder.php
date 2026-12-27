@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             HomeworkSeeder::class,
             AnnouncementSeeder::class,
             AiSeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }
