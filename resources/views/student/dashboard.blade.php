@@ -50,22 +50,32 @@
   </div>
   <p class="hero-clock"><span class="sr">Bây giờ là </span><b data-clock>{{ now('Asia/Ho_Chi_Minh')->format('H:i') }}</b><small>Giờ Việt Nam</small></p>
   @if ($main)
+    @php
+        // Thước điểm: đặt ĐTB, môn cao nhất, môn thấp nhất và mục tiêu trên cùng một thang để so bằng mắt.
+        $num = fn ($v): ?float => $v === null ? null : (float) $v;
+        $marks = array_filter(['main' => $num($main['value']), 'high' => $num($rest[0]['value'] ?? null), 'low' => $num($rest[1]['value'] ?? null)], fn ($v) => $v !== null);
+        $goal = $num($trend['goal']);
+        $from = $marks === [] ? 0 : max(0, (int) floor(min([...array_values($marks), $goal ?? 10])) - 1);
+        $pos = fn (float $v): float => round(max(0, min(100, ($v - $from) / (10 - $from) * 100)), 2);
+    @endphp
     <div class="hero-score">
-      <div class="ring">
-        <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="val" cx="60" cy="60" r="52" pathLength="100" style="--p:{{ $main['value'] === null ? 0 : min(100, (float) $main['value'] * 10) }}"/></svg>
-        <p class="v" data-count>{{ $vn($main['value']) }}</p>
+      <p class="hero-label">{{ $main['label'] }}@if ($main['provisional']) *<span class="sr"> (tạm tính)</span>@endif</p>
+      <p class="hero-big" data-count>{{ $vn($main['value']) }}</p>
+      <p class="hero-change">{{ $main['change'] }}</p>
+    </div>
+    <div class="ruler" aria-hidden="true">
+      <div class="ruler-track">
+        @if ($goal !== null)<span class="ruler-goal" style="left:{{ $pos($goal) }}%"><small>Mục tiêu {{ $vn(number_format($goal, 1, '.', '')) }}</small></span>@endif
+        @foreach ($marks as $kind => $v)<span class="ruler-dot ruler-dot--{{ $kind }}" style="left:{{ $pos($v) }}%"></span>@endforeach
       </div>
-      <div>
-        <p class="hero-label">{{ $main['label'] }}@if ($main['provisional']) *<span class="sr"> (tạm tính)</span>@endif</p>
-        <p class="hero-change">{{ $main['change'] }}</p>
-      </div>
+      <div class="ruler-scale">@for ($n = $from; $n <= 10; $n++)<span>{{ $n }}</span>@endfor</div>
     </div>
   @endif
   @if ($rest !== [])
     <ul class="hero-kpis" aria-label="Chỉ số chính">
       @foreach ($rest as $k)
         <li>
-          <span class="hk-label">{{ $k['label'] }}@if ($k['subject']) · {{ $k['subject'] }}@endif</span>
+          <span class="hk-label"><i class="dot dot--{{ $loop->first ? 'high' : 'low' }}" aria-hidden="true"></i>{{ $k['label'] }}@if ($k['subject']) · {{ $k['subject'] }}@endif</span>
           <b data-count>{{ $vn($k['value']) }}@if ($k['provisional'])<span aria-hidden="true">*</span><span class="sr"> (tạm tính)</span>@endif</b>
           <small>{{ $k['change'] }}</small>
         </li>
@@ -81,7 +91,6 @@
 </div>
 
 <div class="grid dash">
-  @include('student.partials.homeroom-contact')
   <section class="ds-card wide eq" aria-labelledby="h-trend">
     <div class="row">
       <div><h2 id="h-trend">Xu hướng học tập</h2><p class="muted">Điểm trung bình qua các học kỳ</p></div>
@@ -108,7 +117,8 @@
     @endif
   </section>
 
-  <section class="ds-card eq" aria-labelledby="h-today">
+  <div class="col side-col">
+  <section class="ds-card" aria-labelledby="h-today">
     <div class="row">
       <h2 id="h-today">Lịch học hôm nay</h2>
       <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.timetable', $student) }}">Xem cả tuần<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
@@ -141,6 +151,8 @@
       </ul>
     @endif
   </section>
+  @include('student.partials.homeroom-contact')
+  </div>
 
   <div class="full trio">
   <section class="ds-card box" aria-labelledby="h-alert">
@@ -230,7 +242,11 @@
   </section>
   </div>
 
-  <section class="ds-card full" aria-labelledby="h-conduct">
+  <div class="wide col">
+  @include('student.partials.attendance-card')
+  </div>
+  <div class="col side-col">
+  <section class="ds-card" aria-labelledby="h-conduct">
     <div class="row">
       <div>
         <h2 id="h-conduct">Kết quả rèn luyện</h2>
@@ -263,8 +279,8 @@
       </ul>
     @endif
   </section>
-  @include('student.partials.attendance-card')
   @include('student.partials.homeroom-comment-card')
+  </div>
 </div>
 </div>
 @endsection
