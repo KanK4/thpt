@@ -1,10 +1,10 @@
 // Trang đăng nhập: đổi vai trò, nhận vai trò theo mã, báo Caps Lock, chặn bấm hai lần.
 (() => {
   const roles = {
-    hs: ['Góc học sinh', 'Xem điểm, theo dõi tiến bộ và đặt mục tiêu cho học kỳ của bạn.', 'HS kèm mã học sinh của bạn.'],
-    ph: ['Góc phụ huynh', 'Theo dõi điểm số, chuyên cần và thông báo của con.', 'PH kèm mã học sinh của con.'],
-    gv: ['Góc giáo viên', 'Nhập điểm, điểm danh và xem lịch dạy của thầy cô.', 'GV kèm mã giáo viên.'],
-    qt: ['Góc quản trị', 'Quản lý lớp học, tài khoản và thời khóa biểu của trường.', 'Tài khoản quản trị do nhà trường cấp.'],
+    hs: ['Chào em, hôm nay học gì?', 'Xem điểm, theo dõi tiến bộ và đặt mục tiêu cho học kỳ của bạn.', 'HS kèm mã học sinh của bạn.'],
+    ph: ['Con ở trường thế nào?', 'Theo dõi điểm số, chuyên cần và thông báo của con.', 'PH kèm mã học sinh của con.'],
+    gv: ['Chúc thầy cô một ngày dạy vui', 'Nhập điểm, điểm danh và xem lịch dạy của thầy cô.', 'GV kèm mã giáo viên.'],
+    qt: ['Cả trường trong một màn hình', 'Quản lý lớp học, tài khoản và thời khóa biểu của trường.', 'Tài khoản quản trị do nhà trường cấp.'],
   };
   const examples = { hs: 'HS…', ph: 'PH…', gv: 'GV…', qt: 'Tài khoản quản trị' };
   const radios = [...document.querySelectorAll('input[name="vai_tro"]')];
