@@ -19,10 +19,9 @@
 ## Có gì
 - Chuyên cần: có phép, không phép, đi muộn (cả ngày và theo tiết) trong nhiều tháng.
 - Đơn xin nghỉ: chờ duyệt, đã duyệt, không duyệt, đã rút; thêm 2 đơn chờ duyệt cho GVCN.
-- Hạnh kiểm, nhận xét chủ nhiệm, nhận xét môn; một số bạn để trống hoặc chưa chốt.
+- Hạnh kiểm, nhận xét chủ nhiệm, nhận xét môn; mọi học sinh đều đã công bố.
 - Bài tập đã làm / chưa làm; tin nhắn với GVCN.
 
 ## Cập nhật 27/12/2026
-- DemoSeeder nạp dữ liệu cho mọi lớp năm hiện tại (trước chỉ 12A1); mỗi lớp có học sinh đầu tiên (theo mã) đủ dữ liệu.
-- Thêm: mục tiêu, tổ hợp, trò chuyện AI mẫu, thông báo toàn trường, nhật ký hoạt động.
-- Vẫn trống theo đúng thiết kế: điểm cuối kỳ học kỳ 1 (chưa thi), lịch học Chủ nhật.
+- Chỉ nạp cho HS001, PH001, GV001 (lớp 12A1); cả lớp đã công bố rèn luyện và có nhận xét chủ nhiệm.
+- Thêm cho HS001: mục tiêu, tổ hợp, trò chuyện AI mẫu, thông báo từ chủ nhiệm.

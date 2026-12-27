@@ -2,17 +2,14 @@
 
 namespace Database\Seeders;
 
-use App\Enums\ActivityAction;
 use App\Enums\AnnouncementType;
 use App\Enums\AttendanceStatus;
 use App\Enums\ConductLevel;
 use App\Enums\LeaveStatus;
 use App\Enums\MessageRole;
-use App\Enums\Role;
 use App\Enums\ScoreSource;
 use App\Http\Controllers\TeacherReplyController;
 use App\Models\AcademicYear;
-use App\Models\ActivityLog;
 use App\Models\AiConversation;
 use App\Models\Announcement;
 use App\Models\Attendance;
@@ -33,15 +30,15 @@ use App\Models\Subject;
 use App\Models\SubjectComment;
 use App\Models\TeachingAssignment;
 use App\Models\TimetableEntry;
-use App\Models\User;
 use App\Services\Announcements\AnnouncementService;
+use App\Services\Homeroom\HomeroomAnnouncementService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
  * DỮ LIỆU MẪU để xem giao diện: chuyên cần, đơn xin nghỉ, hạnh kiểm, nhận xét, bài đã làm, tin nhắn.
- * Áp dụng cho mọi lớp của năm hiện tại; mỗi lớp có một HS đại diện đủ mọi trạng thái (12A1 là HS001).
+ * Chỉ áp dụng cho lớp của HS001 (12A1), để xem bằng HS001, PH001, GV001.
  * Chỉ THÊM, không xóa, không ghi đè dữ liệu đã có; chạy lại không bị trùng.
  * Chạy riêng trên CSDL đang có: php artisan db:seed --class=DemoSeeder
  */
@@ -66,43 +63,34 @@ class DemoSeeder extends Seeder
         $semesters = Semester::where('academic_year_id', $year->id)->orderBy('number')->get();
         $semester = $semesters->last(fn (Semester $s): bool => $s->start_date->lte(today())) ?? $semesters->first();
 
-        // Làm cho MỌI lớp của năm hiện tại. Mỗi lớp có một "HS đại diện" đủ mọi trạng thái (lớp 12A1 là HS001).
-        $classes = SchoolClass::with('homeroomTeacher')->where('academic_year_id', $year->id)->orderBy('name')->get();
-        $mains = [];
+        // Chỉ làm cho lớp của HS001: đủ cho HS001, PH001 và GV001 (chủ nhiệm lớp này).
+        $class = SchoolClass::with('homeroomTeacher')->findOrFail($firstClassId);
+        $student = $first;
+        $mates = Student::whereIn('id', ClassStudent::where('class_id', $class->id)->select('student_id'))
+            ->orderBy('student_code')->get();
+        $gvcn = (int) $class->homeroomTeacher->user_id;
 
-        foreach ($classes as $class) {
-            $mates = Student::whereIn('id', ClassStudent::where('class_id', $class->id)->select('student_id'))
-                ->orderBy('student_code')->get();
-            $student = $class->id === $firstClassId ? $first : $mates->first();
-            if ($student === null || $class->homeroomTeacher === null) {
-                continue;
+        // Các ngày học (thứ 2 đến thứ 7) đã qua của học kỳ, mới nhất trước.
+        $days = [];
+        $day = today()->subDay()->min($semester->end_date)->copy()->startOfDay();
+        while ($day->gte($semester->start_date->copy()->addDays(2))) {
+            if (! $day->isSunday()) {
+                $days[] = $day->copy();
             }
-            $gvcn = (int) $class->homeroomTeacher->user_id;
-
-            // Các ngày học (thứ 2 đến thứ 7) đã qua của học kỳ, mới nhất trước.
-            $days = [];
-            $day = today()->subDay()->min($semester->end_date)->copy()->startOfDay();
-            while ($day->gte($semester->start_date->copy()->addDays(2))) {
-                if (! $day->isSunday()) {
-                    $days[] = $day->copy();
-                }
-                $day->subDay();
-            }
-
-            $this->dailyAttendance($class, $student, $mates, $days, $gvcn);
-            $this->periodAttendance($class, $semester, $student, $mates, $days);
-            $this->leaveRequests($class, $student, $mates, $gvcn);
-            $this->conductAndComments($student, $mates, $gvcn);
-            $this->homeworkDone($class, $student, $mates);
-            $this->messages($class, $student);
-            $this->personal($student, $year, $semester, $gvcn);
-            $mains[] = $student;
+            $day->subDay();
         }
 
-        $this->schoolWide($first, $mains);
+        $this->dailyAttendance($class, $student, $mates, $days, $gvcn);
+        $this->periodAttendance($class, $semester, $student, $mates, $days);
+        $this->leaveRequests($class, $student, $mates, $gvcn);
+        $this->conductAndComments($student, $mates, $gvcn);
+        $this->homeworkDone($class, $student, $mates);
+        $this->messages($class, $student);
+        $this->personal($student, $year, $semester, $gvcn);
+        $this->classAnnouncement($class);
     }
 
-    /** Mục tiêu, tổ hợp, cuộc trò chuyện AI và thông báo cho HS đại diện. */
+    /** Mục tiêu, tổ hợp, cuộc trò chuyện AI và thông báo cho HS001. */
     private function personal(Student $student, AcademicYear $year, Semester $semester, int $gvcn): void
     {
         $math = Subject::where('school_id', $student->school_id)->where('code', 'TOAN')->first();
@@ -143,32 +131,15 @@ class DemoSeeder extends Seeder
         }
     }
 
-    /** Thông báo toàn trường của quản trị và vài dòng nhật ký hoạt động. */
-    private function schoolWide(Student $first, array $mains): void
+    /** Một thông báo GVCN gửi cả lớp, để trang thông báo lớp của GV001 có lịch sử. */
+    private function classAnnouncement(SchoolClass $class): void
     {
-        $admin = User::where('school_id', $first->school_id)->where('role', Role::Admin)->first();
-        if ($admin === null) {
-            return;
-        }
+        $sender = $class->homeroomTeacher->user;
+        $title = 'Họp phụ huynh cuối học kỳ 1 (mẫu)';
 
-        $title = 'Nghỉ Tết Dương lịch (mẫu)';
-        if (! Announcement::where('created_by', $admin->id)->where('title', $title)->exists()) {
-            $ids = [];
-            foreach ($mains as $student) {
-                array_push($ids, ...array_filter([$student->user_id, $student->parent_user_id]));
-            }
-            (new AnnouncementService())->createForUsers($first->school_id, $admin->id, AnnouncementType::General, $title,
-                'Toàn trường nghỉ ngày 01/01, đi học lại theo thời khóa biểu từ ngày hôm sau.', null, array_map('intval', $ids));
-            ActivityLog::create([
-                'school_id' => $first->school_id, 'user_id' => $admin->id,
-                'action' => ActivityAction::AnnouncementSent->value,
-            ]);
-        }
-
-        foreach ([ActivityAction::CatalogChanged, ActivityAction::TimetableSlotSet, ActivityAction::StudentUpdated] as $action) {
-            if (! ActivityLog::where('school_id', $first->school_id)->where('action', $action->value)->exists()) {
-                ActivityLog::create(['school_id' => $first->school_id, 'user_id' => $admin->id, 'action' => $action->value]);
-            }
+        if (! Announcement::where('created_by', $sender->id)->where('title', $title)->exists()) {
+            (new HomeroomAnnouncementService())->send($class, $sender, $title,
+                'Kính mời phụ huynh dự họp tổng kết học kỳ 1 tại phòng học của lớp.', HomeroomAnnouncementService::ALL);
         }
     }
 
@@ -304,7 +275,7 @@ class DemoSeeder extends Seeder
 
     /**
      * Hạnh kiểm, nhận xét chủ nhiệm, nhận xét môn cho mọi học kỳ đã bắt đầu.
-     * HS001 đủ hết; trong lớp cứ 5 bạn thì có bạn chưa chốt hoặc chưa đánh giá để GVCN thấy trạng thái dở dang.
+     * Mọi học sinh đều được đánh giá, công bố và có nhận xét.
      */
     private function conductAndComments(Student $main, $mates, int $gvcn): void
     {
@@ -334,20 +305,20 @@ class DemoSeeder extends Seeder
                 $key = ['student_id' => $student->id, 'semester_id' => $semester->id];
                 $isMain = $student->id === $main->id;
 
-                if ($isMain || $i % 5 !== 4) {
-                    ConductRating::firstOrCreate($key, [
-                        'school_id' => $student->school_id,
-                        'level' => $isMain ? ConductLevel::Tot : $levels[$i % 5],
-                        'note' => $isMain ? 'Gương mẫu, giúp đỡ bạn bè.' : null,
-                        'rated_by' => $gvcn,
-                        'published_at' => $isMain || $i % 5 !== 3 ? now() : null,
-                    ]);
+                $rating = ConductRating::firstOrCreate($key, [
+                    'school_id' => $student->school_id,
+                    'level' => $isMain ? ConductLevel::Tot : $levels[$i % 5],
+                    'note' => $isMain ? 'Gương mẫu, giúp đỡ bạn bè.' : null,
+                    'rated_by' => $gvcn,
+                    'published_at' => now(),
+                ]);
+                // Dữ liệu mẫu: công bố cả đánh giá còn nháp để học sinh nào đăng nhập cũng xem được.
+                if ($rating->published_at === null) {
+                    $rating->update(['published_at' => now()]);
                 }
-                if ($isMain || $i % 3 !== 2) {
-                    HomeroomComment::firstOrCreate($key, [
-                        'school_id' => $student->school_id, 'content' => $texts[$i % 3], 'written_by' => $gvcn,
-                    ]);
-                }
+                HomeroomComment::firstOrCreate($key, [
+                    'school_id' => $student->school_id, 'content' => $texts[$i % 3], 'written_by' => $gvcn,
+                ]);
             }
 
             $classId = ClassStudent::where('student_id', $main->id)->where('academic_year_id', $semester->academic_year_id)->value('class_id');
