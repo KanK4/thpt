@@ -11,6 +11,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
+<link rel="stylesheet" href="{{ asset('css/teacher-ui.css') }}">
 <script src="{{ asset('js/ui.js') }}"></script>
 </head>
 <body>
@@ -148,6 +149,7 @@
   })();
 </script>
 @stack('scripts')
+<script src="{{ asset('js/teacher-ui.js') }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/vi-date.css') }}">
 <script src="{{ asset('js/vi-date.js') }}" defer></script>
 </body>

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var fitQuery = matchMedia('(min-width: 992px) and (min-height: 560px)');
+  var fitQuery = matchMedia('(min-width: 768px) and (min-height: 560px)');
 
   document.addEventListener('DOMContentLoaded', function () {
     var scroll = document.querySelector('[data-assign-scroll]');

@@ -1,0 +1,251 @@
+/* =====================================================================
+   teacher-ui.css — lớp chỉnh giao diện Giáo viên (27/12/2026)
+   Nạp SAU teacher.css trong layouts/teacher.blade.php.
+   ===================================================================== */
+
+/* ---------- 1. Sửa tràn ngang ----------
+   Chữ ẩn (.visually-hidden, position:absolute) trong bảng từng "lọt" ra ngoài khung cuộn,
+   kéo cả trang rộng thêm trên iPad và điện thoại. */
+.tch-card .table-responsive,
+.tch-card .tch-sheet-scroll{position:relative}
+@media (max-width:1199.98px){
+  .tch-card .table-responsive:not(.tch-assign-scroll):not(.tch-hw-scroll){overflow-x:auto}
+}
+
+/* ---------- 2. Đầu trang ---------- */
+.tch-brand-title,.tch-link,.tch-brand-sub{white-space:nowrap}
+
+/* iPad và laptop nhỏ: gọn thành một hàng */
+@media (min-width:768px) and (max-width:1199.98px){
+  .tch-header .container-xxl{flex-wrap:nowrap!important;gap:.5rem!important}
+  .tch-header .container-xxl>div:first-child{gap:.6rem!important;min-width:0}
+  .tch-header nav{gap:.15rem!important}
+  .tch-brand-sub,.tch-user-name,.tch-user-role{display:none}
+  .tch-link{font-size:.82rem;padding:.45rem .55rem;gap:.3rem}
+  .tch-user-chip{padding:.32rem .55rem;min-height:2.5rem}
+}
+@media (min-width:768px) and (max-width:899.98px){
+  .tch-link svg{display:none}
+  .tch-brand-title{font-size:.95rem}
+}
+
+/* Điện thoại: hàng trên chỉ còn logo + nút; menu chuyển xuống thanh đáy */
+:root{--tch-tabbar-h:0px}
+@media (max-width:767.98px){
+  :root{--tch-tabbar-h:calc(3.9rem + env(safe-area-inset-bottom,0px))}
+  .tch-header{background:var(--surface);backdrop-filter:none}
+  .tch-header .container-xxl{flex-wrap:nowrap!important;gap:.5rem!important}
+  .tch-header .container-xxl>div:first-child{min-width:0}
+  .tch-brand{gap:.5rem;min-width:0}
+  .tch-brand-text{flex-direction:column;align-items:flex-start;gap:0;line-height:1.2}
+  .tch-brand-title{font-size:.95rem}
+  .tch-brand-sub{font-size:.72rem}
+  .tch-user-name,.tch-user-role{display:none}
+  .tch-user-chip{padding:.3rem .5rem;min-height:2.5rem}
+  .tch-header .theme-toggle,.tch-bell{width:2.5rem;height:2.5rem}
+
+  .tch-header nav{position:fixed;left:0;right:0;bottom:0;z-index:1030;display:flex!important;gap:.25rem!important;
+    height:var(--tch-tabbar-h);padding:.3rem .5rem calc(.3rem + env(safe-area-inset-bottom,0px));
+    background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(24,32,58,.08)}
+  .tch-header .tch-link{flex:1 1 0;min-width:0;position:relative;flex-direction:column;justify-content:center;gap:.15rem;
+    padding:.2rem;font-size:.7rem;border-radius:12px}
+  .tch-header .tch-link svg{width:20px;height:20px}
+  .tch-header .tch-link .badge{position:absolute;top:.15rem;left:calc(50% + .4rem);font-size:.62rem}
+  main#main{padding-bottom:calc(var(--tch-tabbar-h) + .75rem)!important}
+  .cmt-savebar,.cdt-savebar{bottom:var(--tch-tabbar-h)!important}
+}
+
+/* ---------- 3. Thanh chức năng lớp chủ nhiệm ---------- */
+@media (min-width:768px){
+  .hr-actions{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.5rem;overflow:visible}
+  .hr-actions .hr-action{flex-direction:column;justify-content:flex-start;text-align:center;gap:.35rem;
+    padding:.6rem .25rem;font-size:.8rem;line-height:1.25;min-width:0;white-space:normal}
+  .hr-actions .hr-ico{width:2rem;height:2rem;font-size:1rem}
+}
+@media (min-width:768px) and (max-width:991.98px){
+  .hr-actions{gap:.35rem}
+  .hr-actions .hr-action{font-size:.72rem;padding:.5rem .15rem;border-radius:12px}
+}
+/* Điện thoại: cuộn ngang, mờ dần ở mép còn nội dung */
+.hr-actions.tu-more-r{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.hr-actions.tu-more-l{-webkit-mask-image:linear-gradient(270deg,#000 85%,transparent);mask-image:linear-gradient(270deg,#000 85%,transparent)}
+.hr-actions.tu-more-l.tu-more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+
+/* ---------- 4. Gửi thông báo: khung thấp thì thu gọn, không đè chữ ---------- */
+.hra-grid.is-compact .hra-card{padding:.9rem 1.1rem}
+.hra-grid.is-compact .hra-head{margin-bottom:.5rem}
+.hra-grid.is-compact .hra-form{gap:.5rem}
+.hra-grid.is-compact .hra-form .form-label{margin-bottom:.2rem}
+.hra-grid.is-compact .hra-labelrow{margin-bottom:.2rem}
+.hra-grid.is-compact .hra-body textarea{min-height:3.5rem}
+.hra-grid.is-compact .hra-aud label{padding:.35rem .6rem}
+
+/* ---------- 5. Rèn luyện (khôi phục CSS bị mất ở commit "gui thong bao") ---------- */
+
+/* ===== Trang đánh giá rèn luyện ===== */
+.cdt-progress{height:.45rem;border-radius:999px;background:var(--chip);overflow:hidden;margin-top:.8rem}
+.cdt-progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--primary),var(--primary-d));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.cdt-pill{transition:transform .2s}
+.cdt-pill.is-bump{transform:scale(1.08)}
+.cdt-pill--tot strong{color:var(--ok)}.cdt-pill--kha strong{color:var(--primary)}.cdt-pill--dat strong{color:var(--amber)}.cdt-pill--chua_dat strong{color:var(--red)}
+.cdt-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.9rem 1.5rem;border-bottom:1px solid var(--line)}
+.cdt-tools .hr-search{margin:0;flex:1 1 15rem}
+.cdt-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.cdt-bulk-label{font-size:.82rem;color:var(--muted);font-weight:500}
+.cdt-bulk-btn{border:1.5px solid var(--field-border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:.84rem;padding:.3rem .9rem;border-radius:999px;cursor:pointer;transition:background .2s,transform .15s}
+.cdt-bulk-btn:hover{transform:translateY(-1px)}
+.cdt-bulk-btn--tot:hover{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.cdt-bulk-btn--kha:hover{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}
+.cdt-bulk-btn--dat:hover{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.tch-card-flush:has(.cdt-tablewrap){overflow:visible}
+.cdt-table{--bs-table-bg:transparent}
+.cdt-table thead th{position:sticky;top:calc(var(--tch-nav-h) - 2px);z-index:3;background:var(--surface);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);white-space:nowrap;box-shadow:inset 0 -1px 0 var(--line)}
+.cdt-table tbody tr{transition:background .2s}
+.cdt-table tbody tr:hover{background:color-mix(in srgb,var(--chip) 60%,transparent)}
+.cdt-table tbody tr[hidden]{display:none}
+.cdt-table td:nth-child(2){width:15rem}
+.cdt-select{font-weight:600;border-left-width:4px}
+.cdt-select[data-level="tot"]{border-left-color:var(--ok);background-color:var(--ok-bg)}
+.cdt-select[data-level="kha"]{border-left-color:var(--primary);background-color:var(--blue-bg)}
+.cdt-select[data-level="dat"]{border-left-color:var(--amber);background-color:var(--amber-bg)}
+.cdt-select[data-level="chua_dat"]{border-left-color:var(--red);background-color:var(--red-bg)}
+.cdt-lv--tot{background:var(--ok-bg);color:var(--ok)}.cdt-lv--kha{background:var(--blue-bg);color:var(--blue)}.cdt-lv--dat{background:var(--amber-bg);color:var(--amber)}.cdt-lv--chua_dat{background:var(--red-bg);color:var(--red)}.cdt-lv--none{background:var(--chip);color:var(--muted)}
+.cdt-savebar{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;position:sticky;bottom:0;z-index:4;background:var(--surface);border-radius:0 0 22px 22px}
+.cdt-dirty{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .8rem;border-radius:999px;background:var(--amber-bg);color:var(--amber);font-size:.84rem;font-weight:600}
+.cdt-dirty::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor;animation:prg-pulse 1.8s ease-in-out infinite}
+.cdt-nores td{text-align:center;color:var(--muted);padding:1rem}
+@media (max-width:575.98px){
+  .cdt-tools{padding:.8rem 1rem}
+  .cdt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .cdt-table,.cdt-table tbody{display:block}
+  .cdt-table tbody tr{display:block;padding:.75rem 1rem;border-bottom:1px solid var(--line)}
+  .cdt-table tbody th,.cdt-table tbody td{display:block;width:auto!important;padding:.25rem 0;border:0;background:transparent}
+  .cdt-table tbody td[data-label]::before{content:attr(data-label);display:block;font-size:.74rem;font-weight:600;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+  .cdt-nores td::before{content:none!important}
+  .cdt-savebar{border-radius:0 0 18px 18px}
+}
+@media (prefers-reduced-motion:reduce){.cdt-progress span,.cdt-pill,.cdt-bulk-btn{transition:none}.cdt-dirty::before{animation:none}}
+
+.tch-card-flush:has(.cdt-tablewrap)>.tch-card-header{border-radius:22px 22px 0 0}
+
+/* ---------- 6. Lịch dạy ---------- */
+@media (min-width:768px) and (max-width:991.98px){
+  .tch-sch-table{table-layout:fixed;width:100%;min-width:0!important}
+  .tch-sch-table th,.tch-sch-table td{padding:.35rem .2rem!important;min-width:0!important}
+  .tch-sch-table .tch-sch-period,.tch-sch-table .tch-sch-corner{width:4.6rem;padding-left:.5rem!important}
+  .tch-sch-table .tch-sch-dow{font-size:.74rem}
+  .tch-sch-table .tch-slot{padding:.35rem .3rem}
+  .tch-sch-table .tch-slot-btn{font-size:.68rem;padding:.2rem .15rem;width:100%}
+}
+.tu-days{display:none}
+@media (max-width:575.98px){
+  .tu-days{display:flex;gap:.35rem;overflow-x:auto;padding:.7rem .85rem;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .tu-days button{flex:1 0 auto;min-width:3.1rem;min-height:3.1rem;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);
+    color:var(--text);font:inherit;font-size:.78rem;font-weight:700;line-height:1.25;padding:.3rem .4rem;transition:background .2s,transform .15s}
+  .tu-days button small{display:block;font-weight:500;font-size:.68rem;opacity:.75}
+  .tu-days button.has-lesson::after{content:"";display:block;width:.35rem;height:.35rem;margin:.15rem auto 0;border-radius:50%;background:currentColor}
+  .tu-days button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+  .tu-days button:active{transform:scale(.95)}
+  .tch-sch-table.tu-oneday{width:100%;min-width:0!important;table-layout:fixed}
+  .tch-sch-table.tu-oneday .tu-off{display:none}
+  .tch-sch-table.tu-oneday .tch-sch-period,.tch-sch-table.tu-oneday .tch-sch-corner{width:5.6rem}
+  .tch-sch-table.tu-oneday td{animation:tu-fade .25s}
+  .tch-sch-table.tu-oneday .tch-slot-btn{width:100%}
+}
+
+/* ---------- 7. Tiến độ nhập điểm: thẻ trên điện thoại ---------- */
+@media (max-width:575.98px){
+  .prg-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .prg-table,.prg-table tbody{display:block}
+  .prg-table tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem .5rem;padding:.9rem 1rem;border-bottom:1px solid var(--line)}
+  .prg-table tbody tr>*{display:block;border:0;padding:0;background:transparent!important;text-align:left!important;min-width:0!important}
+  .prg-table tbody th{font-size:1.1rem}
+  .prg-table tbody td:nth-child(2){font-weight:600;align-self:center}
+  .prg-table tbody td:nth-child(3){align-self:center;text-align:right!important}
+  .prg-table tbody td:nth-child(3)::before{content:"Sĩ số ";color:var(--muted);font-size:.8rem}
+  .prg-table tbody td:nth-child(4),.prg-table tbody td[colspan],.prg-table tbody td:last-child{grid-column:1/-1}
+  .prg-table tbody td:nth-child(n+5):nth-child(-n+7)::before{display:block;color:var(--muted);font-size:.72rem;font-weight:600}
+  .prg-table tbody td:nth-child(5):not(:last-child)::before{content:"Đã công bố"}
+  .prg-table tbody td:nth-child(6):not(:last-child)::before{content:"Nháp"}
+  .prg-table tbody td:nth-child(7):not(:last-child)::before{content:"Còn trống"}
+  .prg-table tbody td:last-child>div{display:grid!important;grid-template-columns:1fr 1fr}
+  .prg-avg{gap:.35rem}
+  .prg-avg-bar{width:2.5rem}
+  .prg-avg>span:last-child{min-width:2.6rem}
+  #h-compare~* .table th,#h-compare~* .table td{padding-inline:.25rem;font-size:.85rem}
+}
+
+/* ---------- 8. Bảng điểm trên điện thoại ---------- */
+@media (max-width:575.98px){
+  .hr-matrix table .hr-name{white-space:normal;text-align:left;min-width:8.25rem;max-width:8.25rem;padding-inline:.6rem;font-size:.85rem}
+  .hr-matrix table .hr-name a{display:block;font-size:.74rem}
+  .hr-matrix table thead th{min-width:3.9rem}
+  .hr-matrix table td,.hr-matrix table th{padding-inline:.45rem}
+  .score-table thead th:first-child,.score-table tbody th{min-width:8rem;max-width:8rem;font-size:.85rem}
+  .score-table td{min-width:6.5rem;padding-inline:.3rem}
+  .score-table .score-cell{width:auto;min-width:5.6rem;flex-wrap:wrap;justify-content:center;gap:.15rem}
+  .score-table .score-capsule{justify-content:center;flex-wrap:wrap}
+}
+
+/* ---------- 9. Nhận xét: thanh công cụ không che màn hình điện thoại ---------- */
+@media (max-width:767.98px){
+  .cmt-toolbar{position:static}
+}
+
+/* ---------- 10. Vừa khung: trang chỉ dư một chút thì thu khoảng trống ---------- */
+html.tu-tight main#main{padding-top:.75rem!important;padding-bottom:.5rem!important}
+html.tu-tight .hr-actions{margin-bottom:.6rem}
+html.tu-tight .hr-actions .hr-action{padding-block:.4rem}
+html.tu-tight .tch-sheet-header-card{margin-bottom:.6rem;padding-block:.6rem}
+html.tu-tight .tch-card:not(.tch-card-flush){padding-block:1rem}
+html.tu-tighter main#main{padding-top:.5rem!important;padding-bottom:.25rem!important}
+html.tu-tighter .hr-actions .hr-ico{display:none}
+html.tu-tighter .mb-3{margin-bottom:.5rem!important}
+html.tu-tighter .tch-card:not(.tch-card-flush){padding-block:.75rem}
+@media (max-width:767.98px){
+  html.tu-tight main#main,html.tu-tighter main#main{padding-bottom:calc(var(--tch-tabbar-h) + .25rem)!important}
+}
+
+/* ---------- 11. Hiệu ứng ---------- */
+@keyframes tu-fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes tu-rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes tu-ripple{to{transform:scale(2.6);opacity:0}}
+/* "backwards": chạy xong không giữ transform, tránh làm hỏng phần tử dính/cố định bên trong */
+.tu-reveal{animation:tu-rise .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--tu-d,0ms)}
+.tu-wait{opacity:0}
+.tch-card:not(.tch-card-flush),.tch-home-kpi,.tch-hero-stat{transition:box-shadow .25s,border-color .25s,translate .25s}
+@media (hover:hover){
+  .tch-home-kpi:hover,.tch-hero-stat:hover{translate:0 -3px}
+  .tch-card:not(.tch-card-flush):hover{box-shadow:0 14px 32px -18px rgba(24,32,58,.35)}
+  .tch-header .tch-link svg{transition:transform .2s}
+  .tch-header .tch-link:hover svg{transform:translateY(-2px) scale(1.12)}
+  .hr-actions .hr-action .hr-ico{transition:transform .2s}
+  .hr-actions .hr-action:hover .hr-ico{transform:scale(1.15) rotate(-6deg)}
+}
+.btn,.hr-action,.tch-act,.cdt-bulk-btn{position:relative;overflow:hidden;isolation:isolate}
+.tu-ripple{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.22;pointer-events:none;transform:scale(0);animation:tu-ripple .55s ease-out forwards}
+.tu-top{position:fixed;right:1rem;bottom:calc(var(--tch-tabbar-h) + 1rem);z-index:1025;width:3rem;height:3rem;display:grid;place-items:center;
+  border:0;border-radius:50%;background:var(--primary);color:var(--on-primary);box-shadow:0 10px 22px -8px rgba(24,32,58,.5);
+  opacity:0;visibility:hidden;translate:0 12px;transition:opacity .25s,translate .25s,visibility .25s}
+.tu-top.is-on{opacity:1;visibility:visible;translate:0 0}
+/* Trang có thanh Lưu dính đáy: nâng nút lên để không che nút Lưu */
+body:has(.cmt-savebar,.cdt-savebar) .tu-top{bottom:calc(var(--tch-tabbar-h) + 5rem)}
+@media print{.tu-top,.tu-days{display:none!important}}
+@media (prefers-reduced-motion:reduce){.tu-reveal,.tu-ripple{animation:none}.tu-ripple{display:none}.tu-wait{opacity:1}}
+@media (max-width:575.98px){
+  .tch-hint{flex-wrap:wrap}
+  .tch-legend{flex-wrap:wrap;max-width:100%}
+  .tch-hint>*{min-width:0;max-width:100%}
+}
+html.tu-tighter .table>:not(caption)>*>*{padding-top:.3rem;padding-bottom:.3rem}
+html.tu-tighter .row.g-3{--bs-gutter-y:.5rem}
+html.tu-tighter .tch-card-header{padding-top:.55rem;padding-bottom:.55rem}
+html.tu-tighter p.small{margin-bottom:.35rem}
+html.tu-tighter .display-6{font-size:1.7rem}
+@media (max-width:575.98px){
+  .tch-sheet-tools .tch-search{width:100%;flex:1 1 100%}
+  .tch-sheet-tools .tch-search .form-control{flex:1 1 0;width:auto;min-width:0}
+  .hr-matrix table thead th{font-size:.78rem}
+}
+/* Khi in: hiện đủ mọi thẻ, bỏ thanh đáy */
+@media print{.tu-wait{opacity:1!important}.tu-reveal{animation:none!important}.tch-header nav{position:static!important}}

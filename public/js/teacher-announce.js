@@ -22,9 +22,23 @@
           box.classList.remove('is-fit');
           return;
         }
+        box.classList.remove('is-compact');
         var top = box.getBoundingClientRect().top + window.scrollY;
         box.style.height = Math.max(window.innerHeight - top - 24, 448) + 'px';
         box.classList.add('is-fit');
+
+        // Khung thấp: thu gọn trước; vẫn không đủ chỗ thì để trang cuộn bình thường, không đè chữ.
+        var body = box.querySelector('.hra-body');
+        if (!body) return;
+        var clipped = function () {
+          var card = body.closest('.hra-card');
+          return body.scrollHeight > body.clientHeight + 2 || card.scrollHeight > card.clientHeight + 2;
+        };
+        if (clipped()) box.classList.add('is-compact');
+        if (clipped()) {
+          box.style.height = '';
+          box.classList.remove('is-fit', 'is-compact');
+        }
       });
     }
 
