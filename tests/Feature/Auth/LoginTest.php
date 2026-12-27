@@ -122,9 +122,20 @@ class LoginTest extends TestCase
     public function test_gioi_han_toc_do_dang_nhap(): void
     {
         for ($i = 0; $i < 10; $i++) {
+            $this->post('/login', ['username' => 'nguoi-la', 'password' => 'x']);
+        }
+
+        $this->post('/login', ['username' => 'nguoi-la', 'password' => 'x'])->assertStatus(429);
+        // Người khác cùng mạng vẫn đăng nhập được
+        $this->post('/login', ['username' => 'nguoi-khac', 'password' => 'x'])->assertStatus(302);
+    }
+
+    public function test_tran_chung_cho_mot_dia_chi_ip(): void
+    {
+        for ($i = 0; $i < 60; $i++) {
             $this->post('/login', ['username' => "nguoi-la-$i", 'password' => 'x']);
         }
 
-        $this->post('/login', ['username' => 'nguoi-la-11', 'password' => 'x'])->assertStatus(429);
+        $this->post('/login', ['username' => 'nguoi-la-61', 'password' => 'x'])->assertStatus(429);
     }
 }
