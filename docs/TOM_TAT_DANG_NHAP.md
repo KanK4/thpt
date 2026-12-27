@@ -13,3 +13,8 @@
 - `public/css/login.css`: file mới.
 - `public/js/login.js`: file mới.
 - Tab vai trò chỉ đổi phần hiển thị, không ảnh hưởng việc kiểm tra tài khoản.
+
+## Giao diện riêng theo vai trò
+- `resources/views/auth/login.blade.php`: thêm `data-role`, thay biểu đồ chung bằng 4 khung `.lg-scene`.
+- `public/js/login.js`: đổi `data-role` và gợi ý ô nhập khi chọn vai trò.
+- `public/css/login.css`: thêm phần "Giao diện riêng cho từng vai trò" ở cuối file.

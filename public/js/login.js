@@ -6,6 +6,7 @@
     gv: ['Góc giáo viên', 'Nhập điểm, điểm danh và xem lịch dạy của thầy cô.', 'GV kèm mã giáo viên.'],
     qt: ['Góc quản trị', 'Quản lý lớp học, tài khoản và thời khóa biểu của trường.', 'Tài khoản quản trị do nhà trường cấp.'],
   };
+  const examples = { hs: 'HS…', ph: 'PH…', gv: 'GV…', qt: 'Tài khoản quản trị' };
   const radios = [...document.querySelectorAll('input[name="vai_tro"]')];
   const username = document.getElementById('username');
   const password = document.getElementById('password');
@@ -14,6 +15,7 @@
 
   const find = (s) => document.querySelector(s);
   let current = 'hs';
+  username.placeholder = examples.hs;
 
   const show = (key) => {
     if (!roles[key]) return;
@@ -23,11 +25,9 @@
     if (key === current) return;
     current = key;
     [find('[data-title]').textContent, find('[data-desc]').textContent, find('[data-hint]').textContent] = roles[key];
-    // Vẽ lại đường biểu đồ
-    const line = find('.lg-line');
-    line.style.animation = 'none';
-    line.getBoundingClientRect();
-    line.style.animation = '';
+    // Đổi toàn bộ giao diện theo vai trò (màu, khung bên trái, gợi ý ô nhập)
+    find('.lg').dataset.role = key;
+    username.placeholder = examples[key];
   };
 
   const detect = () => {

@@ -74,3 +74,54 @@ main.lg{grid-column:1/-1;width:100%;max-width:none;min-height:100vh;min-height:1
   .lg-chart{max-height:130px}
 }
 @media(prefers-reduced-motion:reduce){.lg *{animation:none!important;transition:none!important}}
+
+/* ===== Giao diện riêng cho từng vai trò ===== */
+@supports (color:light-dark(#000,#fff)){
+  .lg[data-role="ph"]{--primary:light-dark(#a3470c,#ffb68a);--primary-d:light-dark(#7c3305,#ffd2b5);--soft:light-dark(rgba(163,71,12,.11),rgba(255,182,138,.16))}
+  .lg[data-role="gv"]{--primary:light-dark(#17654a,#86d9b5);--primary-d:light-dark(#0e4a35,#b5efd6);--soft:light-dark(rgba(23,101,74,.11),rgba(134,217,181,.16))}
+  .lg[data-role="qt"]{--primary:light-dark(#5b3bc4,#c3b0ff);--primary-d:light-dark(#412a94,#ddd1ff);--soft:light-dark(rgba(91,59,196,.11),rgba(195,176,255,.16))}
+}
+.lg-side{transition:background-color .35s}
+.lg-scene{display:none;margin:auto 0 0;padding:0;list-style:none}
+.lg[data-role="hs"] .lg-hs,.lg[data-role="ph"] .lg-ph,.lg[data-role="gv"] .lg-gv,.lg[data-role="qt"] .lg-qt{display:grid;animation:lg-in .35s ease-out}
+@keyframes lg-in{from{opacity:0;transform:translateY(10px)}}
+.lg-scene li{display:grid;gap:2px;min-width:0}
+.lg-scene span{font-size:var(--fs-sm)}
+
+/* Phụ huynh: sổ liên lạc */
+.lg[data-role="ph"] .lg-side{background:var(--soft)}
+.lg[data-role="ph"] .lg-side::before{display:none}
+.lg-ph{gap:12px}
+.lg-ph li{padding:14px 18px;background:var(--surface);border-radius:16px;border-left:6px solid var(--primary)}
+.lg-ph span{color:var(--muted)}
+
+/* Giáo viên: bảng phấn (chữ sáng trên nền xanh ở cả hai chế độ) */
+.lg[data-role="gv"] .lg-side{background:#1f4d3c;box-shadow:inset 0 0 0 10px #8a6a45}
+.lg[data-role="gv"] .lg-side::before{display:none}
+.lg[data-role="gv"] .lg-side :is(.lg-brand,.lg-title,.lg-desc){color:#f4f7ef}
+.lg-gv{grid-template-columns:1fr 1fr;gap:12px;color:#f4f7ef}
+.lg-gv li{padding:14px;border:1.5px dashed rgba(244,247,239,.55);border-radius:8px}
+
+/* Quản trị: bảng điều khiển */
+.lg[data-role="qt"] .lg-side{background:#1d1840}
+.lg[data-role="qt"] .lg-side::before{display:none}
+.lg[data-role="qt"] .lg-side :is(.lg-brand,.lg-title,.lg-desc){color:#f3f1ff}
+.lg-qt{grid-template-columns:1fr 1fr;gap:2px;color:#f3f1ff;background:rgba(195,176,255,.3);border:1px solid rgba(195,176,255,.3);border-radius:10px;overflow:hidden}
+.lg-qt li{padding:18px 14px;background:#1d1840;align-content:start}
+.lg-qt span{color:#cbc4ee}
+
+@media(max-width:820px){
+  .lg[data-role] .lg-scene{display:none}
+  .lg[data-role="gv"] .lg-side{padding-left:28px}
+  .lg[data-role="qt"] .lg-side{padding-left:28px}
+  .lg[data-role="ph"] .lg-side{padding-left:28px}
+}
+/* iPad dọc: còn đủ chỗ thì vẫn hiện khung riêng, dạng gọn */
+@media(min-width:600px) and (max-width:820px) and (min-height:900px){
+  .lg[data-role="ph"] .lg-ph,.lg[data-role="gv"] .lg-gv,.lg[data-role="qt"] .lg-qt{display:grid}
+  .lg-card{width:min(560px,100%)}
+}
+@media(min-width:821px) and (max-height:680px){
+  .lg-scene li{padding-top:8px;padding-bottom:8px}
+  .lg-ph{gap:8px}
+}
