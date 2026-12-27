@@ -35,6 +35,18 @@
     @endif
   </section>
 
+  <section class="ds-card" aria-labelledby="h-reply">
+    <h2 id="h-reply">Giáo viên trả lời</h2>
+    @forelse ($replies as $reply)
+      <article class="msg-item msg-reply">
+        <p>{{ $reply->body }}</p>
+        <small class="muted">{{ $reply->created_at->format('H:i d/m/Y') }}</small>
+      </article>
+    @empty
+      <p class="muted">Chưa có trả lời.</p>
+    @endforelse
+  </section>
+
   <section class="ds-card" aria-labelledby="h-sent">
     <h2 id="h-sent">Tin đã gửi</h2>
     @forelse ($sent as $note)

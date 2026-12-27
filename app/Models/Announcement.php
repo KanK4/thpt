@@ -19,6 +19,7 @@ class Announcement extends Model
         'title',
         'body',
         'class_id',
+        'student_id',
     ];
 
     protected function casts(): array

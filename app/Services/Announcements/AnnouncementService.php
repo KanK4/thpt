@@ -32,6 +32,7 @@ final class AnnouncementService
         ?string $body,
         ?int $classId,
         array $userIds,
+        ?int $studentId = null,
     ): ?Announcement {
         $userIds = array_values(array_unique($userIds));
 
@@ -39,7 +40,7 @@ final class AnnouncementService
             return null;
         }
 
-        return DB::transaction(function () use ($schoolId, $createdBy, $type, $title, $body, $classId, $userIds): Announcement {
+        return DB::transaction(function () use ($schoolId, $createdBy, $type, $title, $body, $classId, $userIds, $studentId): Announcement {
             $announcement = Announcement::create([
                 'school_id' => $schoolId,
                 'created_by' => $createdBy,
@@ -47,6 +48,7 @@ final class AnnouncementService
                 'title' => $title,
                 'body' => $body,
                 'class_id' => $classId,
+                'student_id' => $studentId,
             ]);
 
             $now = now();
@@ -93,6 +95,8 @@ final class AnnouncementService
                 $recipient->announcement->body,
                 $recipient->announcement->created_at,
                 $recipient->read_at,
+                $recipient->announcement->class_id,
+                $recipient->announcement->student_id,
             ))
             ->all();
     }

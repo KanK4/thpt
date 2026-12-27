@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Role;
+use App\Models\Student;
 use App\Services\Announcements\AnnouncementService;
 use App\Services\Dashboard\DashboardService;
 use Illuminate\Http\Request;
@@ -27,14 +28,35 @@ final class NotificationController extends Controller
 
         abort_if($user->hasRole(Role::Student, Role::Guardian) && $student === null, 403);
 
+        $items = $announcements->list($user);
+
+        // Phụ huynh nhiều con: xác định mỗi thông báo thuộc con nào.
+        $childFor = [];
+        if ($user->hasRole(Role::Guardian)) {
+            $kids = Student::query()->where('parent_user_id', $user->id)->orderBy('student_code')
+                ->with(['classStudents' => fn ($q) => $q->whereNull('left_at')])->get();
+            if ($kids->count() > 1) {
+                foreach ($items as $item) {
+                    $child = $item->studentId !== null
+                        ? $kids->firstWhere('id', $item->studentId)
+                        : ($item->classId === null ? null
+                            : $kids->first(fn (Student $k) => $k->classStudents->contains('class_id', $item->classId)));
+                    if ($child !== null) {
+                        $childFor[$item->announcementId] = $child;
+                    }
+                }
+            }
+        }
+
         return view('notifications.index', [
+            'childFor' => $childFor,
             'layout' => match ($user->role) {
                 Role::Student, Role::Guardian => 'layouts.student',
                 Role::Teacher => 'layouts.teacher',
                 Role::Admin => 'layouts.admin',
             },
             'student' => $student,
-            'items' => $announcements->list($user),
+            'items' => $items,
             'd' => $student === null ? null : $dashboard->build($student),
         ]);
     }

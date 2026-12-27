@@ -15,6 +15,8 @@ final readonly class AnnouncementItem
         public ?string $body,
         public CarbonInterface $createdAt,
         public ?CarbonInterface $readAt,
+        public ?int $classId = null,
+        public ?int $studentId = null,
     ) {}
 
     public function isRead(): bool

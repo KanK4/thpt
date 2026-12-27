@@ -53,6 +53,15 @@ class ConnectedPagesTest extends TestCase
         $this->actingAs($teacher->user)->get(route('notifications.index'))->assertOk()->assertSee('Tin nhắn phụ huynh');
         $this->actingAs($a->user)->get(route('student.messages', $a))->assertForbidden();
 
+        $message = \App\Models\Announcement::query()->where('created_by', $parent->id)->latest('id')->firstOrFail();
+        $this->actingAs($teacher->user)->post(route('teacher.messages.reply', $message), ['body' => 'Cô đã nhận tin'])
+            ->assertRedirect(route('notifications.index'));
+        $this->actingAs($parent)->get(route('student.messages', $a))->assertSee('Cô đã nhận tin');
+        $this->actingAs($parent)->get(route('notifications.index'))->assertSee('Con: '.$a->full_name)
+            ->assertSee(route('student.messages', $a));
+        $other = User::query()->where('role', 'teacher')->whereKeyNot($teacher->user_id)->firstOrFail();
+        $this->actingAs($other)->post(route('teacher.messages.reply', $message), ['body' => 'Không phải tôi'])->assertNotFound();
+
         $this->actingAs($admin)->post(route('admin.parents.unlink', $b))->assertRedirect();
         $this->assertNull($b->fresh()->parent_user_id);
     }

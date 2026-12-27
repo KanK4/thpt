@@ -132,6 +132,7 @@ final class LeaveRequestService
                     .($note === '' ? '' : " Lời nhắn của giáo viên: {$note}"),
                 $class->id,
                 [(int) $parentId],
+                $leave->student_id,
             );
         }
     }

@@ -74,6 +74,7 @@
                   };
                   if ($route === null) {
                       [$icon, $route, $action] = match (true) {
+                          str_starts_with($item->title, 'Giáo viên trả lời') && auth()->user()->hasRole(\App\Enums\Role::Guardian) => ['mail', 'student.messages', 'Xem tin nhắn'],
                           str_starts_with($item->title, 'Đơn xin nghỉ') => ['mail', 'student.leave', 'Xem đơn'],
                           str_starts_with($item->title, 'Con vắng') => ['check', 'student.attendance', 'Xem chuyên cần'],
                           str_starts_with($item->title, 'Đã công bố rèn luyện') => ['trophy', 'student.results', 'Xem kết quả'],
@@ -86,6 +87,9 @@
                 <div class="nt-main">
                   <div class="nt-head">
                     <h3>{{ $item->title }}</h3>
+                    @isset($childFor[$item->announcementId])
+                      <span class="ds-badge">Con: {{ $childFor[$item->announcementId]->full_name }}</span>
+                    @endisset
                     <time datetime="{{ $item->createdAt->toIso8601String() }}">{{ $item->createdAt->format('d/m/Y H:i') }}</time>
                   </div>
                   <span class="sr">{{ $item->type->label() }}</span>
@@ -95,7 +99,7 @@
                   @if ($route || ! $item->isRead())
                     <div class="nt-actions">
                       @if ($route)
-                        <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($route, $student) }}">{{ $action }}<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+                        <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($route, $childFor[$item->announcementId] ?? $student) }}">{{ $action }}<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
                       @endif
                       @if (! $item->isRead())
                         <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
@@ -134,6 +138,11 @@
     @endif
   </div>
 
+  @if (session('status'))
+    <p class="alert alert-success" role="status">{{ session('status') }}</p>
+  @endif
+  @error('body') <p class="alert alert-danger" role="alert">{{ $message }}</p> @enderror
+
   <section class="tch-card mb-3" aria-labelledby="h-notes">
     <h2 id="h-notes" class="h5 fw-bold">Thông báo gần đây</h2>
     @if ($items === [])
@@ -155,6 +164,17 @@
             @endif
             @if ($item->type === \App\Enums\AnnouncementType::Timetable && auth()->user()->hasRole(\App\Enums\Role::Teacher))
               <a class="btn btn-sm btn-primary mb-2" href="{{ route('teacher.schedule.index') }}">Xem lịch dạy</a>
+            @endif
+            @if (str_starts_with($item->title, \App\Http\Controllers\TeacherReplyController::FROM_GUARDIAN) && auth()->user()->hasRole(\App\Enums\Role::Teacher))
+              <details class="mb-2">
+                <summary class="btn btn-sm btn-primary">Trả lời phụ huynh</summary>
+                <form method="POST" action="{{ route('teacher.messages.reply', $item->announcementId) }}" class="mt-2">
+                  @csrf
+                  <label class="form-label small fw-semibold" for="reply-{{ $item->announcementId }}">Nội dung trả lời</label>
+                  <textarea class="form-control mb-2" id="reply-{{ $item->announcementId }}" name="body" rows="3" minlength="2" maxlength="500" required></textarea>
+                  <button type="submit" class="btn btn-sm btn-primary">Gửi trả lời</button>
+                </form>
+              </details>
             @endif
             @if (! $item->isRead())
               <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">

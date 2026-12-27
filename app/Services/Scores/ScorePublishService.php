@@ -149,6 +149,7 @@ final class ScorePublishService
             "Giáo viên đã thu hồi một điểm môn {$subject} học kỳ {$semester->number} để kiểm tra lại. Điểm sẽ hiện lại khi được công bố.",
             null,
             array_values(array_filter([$student->user_id, $student->parent_user_id])),
+            $student->id,
         );
     }
 

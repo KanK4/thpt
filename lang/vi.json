@@ -1,0 +1,14 @@
+{
+  "Showing": "Đang hiện",
+  "to": "đến",
+  "of": "trên",
+  "results": "kết quả",
+  "Pagination Navigation": "Chuyển trang",
+  "Unauthorized": "Bạn chưa đăng nhập",
+  "Forbidden": "Bạn không có quyền xem trang này",
+  "Not Found": "Không tìm thấy trang",
+  "Page Expired": "Trang đã hết hạn, hãy tải lại",
+  "Too Many Requests": "Bạn thao tác quá nhanh, hãy thử lại sau",
+  "Server Error": "Máy chủ gặp lỗi",
+  "Service Unavailable": "Hệ thống đang bảo trì"
+}

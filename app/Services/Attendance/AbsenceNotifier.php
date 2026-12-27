@@ -52,6 +52,7 @@ final class AbsenceNotifier
                 "Học sinh {$student->full_name} (lớp {$class->name}) vắng không phép {$where} ngày {$day}. Phụ huynh vui lòng liên hệ giáo viên nếu cần giải thích hoặc xin phép bổ sung.",
                 $class->id,
                 [(int) $student->parent_user_id],
+                $student->id,
             );
 
             if ($created !== null) {

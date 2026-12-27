@@ -29,6 +29,10 @@ final class GuardianMessageController extends Controller
                 ->where('title', $this->title($student))
                 ->with('recipients.user:id,full_name')
                 ->latest('id')->limit(20)->get(),
+            'replies' => Announcement::query()
+                ->where('title', TeacherReplyController::FROM_TEACHER."{$student->full_name} ({$student->student_code})")
+                ->whereHas('recipients', fn ($q) => $q->where('user_id', $request->user()->id))
+                ->latest('id')->limit(20)->get(),
         ]);
     }
 
@@ -51,6 +55,7 @@ final class GuardianMessageController extends Controller
             trim($data['body'])."\n— ".$request->user()->full_name,
             null,
             [$teachers[(int) $data['teacher']]['user_id']],
+            $student->id,
         );
 
         return redirect()->route('student.messages', $student)->with('status', 'Đã gửi tin nhắn.');

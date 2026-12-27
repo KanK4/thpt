@@ -142,6 +142,11 @@ Route::middleware('auth')->group(function () {
         ])
         ->name('student.homework');
 
+    // Giáo viên trả lời phụ huynh.
+    Route::post('/giao-vien/tin-nhan/{announcement}/tra-loi', \App\Http\Controllers\TeacherReplyController::class)
+        ->middleware([EnsureRole::allow(Role::Teacher), 'throttle:20,1'])
+        ->name('teacher.messages.reply');
+
     // Phụ huynh nhắn giáo viên của con.
     Route::middleware([EnsureRole::allow(Role::Guardian), 'can:view,student'])
         ->prefix('/hoc-sinh/{student}/nhan-giao-vien')
