@@ -4,7 +4,7 @@
 
 @section('content')
 @include('student.partials.homeroom-contact')
-<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">@endpush
 @php
     $badge = ['pending' => 'ds-badge--warn', 'approved' => 'ds-badge--ok', 'rejected' => 'ds-badge--bad', 'cancelled' => ''];
 @endphp

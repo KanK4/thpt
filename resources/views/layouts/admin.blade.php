@@ -2,6 +2,8 @@
 <html lang="vi" class="no-js">
 <head>
 <meta charset="utf-8">
+{{-- Gỡ no-js trước khi vẽ, nếu để shell.js gỡ sau thì menu co từ toàn màn hình lại, trang bị giật --}}
+<script>document.documentElement.classList.remove('no-js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>@yield('title', 'Quản trị') · {{ $tenTruong ?? 'THPT ABC' }}</title>

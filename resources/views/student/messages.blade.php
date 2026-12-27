@@ -3,7 +3,7 @@
 @section('title', 'Nhắn giáo viên')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/extras.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/extras.css') }}">@endpush
 <div class="head"><div>
   <h1>Nhắn giáo viên</h1>
   <p class="muted">{{ $isStudent ? 'Em có điều gì muốn chia sẻ, hãy nhắn cho giáo viên chủ nhiệm.' : 'Tin nhắn về '.$d['student']['name'].'.' }} Trường hợp khẩn cấp hãy gọi điện cho giáo viên chủ nhiệm.</p>

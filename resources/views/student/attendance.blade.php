@@ -3,7 +3,7 @@
 @section('title', 'Chuyên cần')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">@endpush
 @php
     $url = fn (int $semesterId, ?string $value): string => route('student.attendance', array_filter([
         'student' => $student, 'semester' => $semesterId, 'type' => $value,

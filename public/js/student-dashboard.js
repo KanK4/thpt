@@ -5,13 +5,16 @@
   const D = window.DASH || {};
   const vn = v => String(v).replace('.', ',');
   const box = document.getElementById('trend');
-  let drawn = false;
+  let drawn = false, size = '';
 
   // Biểu đồ SVG tự vẽ (không cần thư viện ngoài), màu lấy từ CSS nên tự đổi theo giao diện sáng/tối
   function draw() {
     const t = D.trend;
     if (!box || !t || !t.values.length || !box.clientWidth) return;
     const W = box.clientWidth, H = box.clientHeight, L = 34, R = 18, T = 30, B = 44;
+    // Kích thước không đổi thì không vẽ lại, nếu không hiệu ứng vẽ đường bị cắt ngang
+    if (size === W + 'x' + H) return;
+    size = W + 'x' + H;
     const all = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
     const lo = Math.max(0, Math.floor(Math.min(...all) - .5)), hi = Math.min(10, Math.ceil(Math.max(...all) + .5));
     const x = i => L + (W - L - R) * (i + .5) / t.values.length;
@@ -30,7 +33,7 @@
     box.innerHTML = `<svg width="${W}" height="${H}" aria-hidden="true" class="${drawn ? '' : 'go'}">${s}</svg>`;
     drawn = true;
   }
-  draw();
+  if (!('ResizeObserver' in window)) draw(); // có ResizeObserver thì lần vẽ đầu đợi bố cục ổn định
   let wait;
   if (box && 'ResizeObserver' in window) new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(draw, 120); }).observe(box);
 
@@ -156,9 +159,11 @@
     const step = t => {
       start = start || t;
       const k = Math.min(1, (t - start) / 1100);
-      node.textContent = k === 1 ? raw : (end * (1 - Math.pow(1 - k, 3))).toFixed(dec).replace('.', ',');
+      const text = k === 1 ? raw : (end * (1 - Math.pow(1 - k, 3))).toFixed(dec).replace('.', ',');
+      if (node.textContent !== text) node.textContent = text;
       if (k < 1) requestAnimationFrame(step);
     };
+    node.textContent = (0).toFixed(dec).replace('.', ',');
     requestAnimationFrame(step);
   });
 

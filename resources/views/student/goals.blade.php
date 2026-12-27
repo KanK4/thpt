@@ -7,7 +7,7 @@
 @endpush
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/student-goals.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-goals.css') }}">@endpush
 @php
     $vn = fn (string $n): string => str_replace('.', ',', number_format((float) $n, 1, '.', ''));
     $link = fn (int $semesterId): string => route('student.goals', ['student' => $student, 'semester' => $semesterId]);

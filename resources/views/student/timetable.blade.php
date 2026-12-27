@@ -3,7 +3,7 @@
 @section('title', 'Thời khóa biểu')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">@endpush
 @php
     $link = fn (string $date): string => route('student.timetable', ['student' => $student, 'date' => $date]);
     $cancelled = \App\Services\Timetable\TimetableLesson::CANCELLED;

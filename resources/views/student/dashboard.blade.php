@@ -32,7 +32,7 @@
     $nameParts = preg_split('/\s+/u', trim($d['student']['name']));
     $isOwner = auth()->user()->hasRole(\App\Enums\Role::Student);
 @endphp
-<link rel="stylesheet" href="{{ asset('css/student-dashboard.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-dashboard.css') }}">@endpush
 <div class="dx">
 <div class="head hero">
   <div class="hero-text">

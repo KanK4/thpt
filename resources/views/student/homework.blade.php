@@ -3,7 +3,7 @@
 @section('title', 'Lịch bài tập & kiểm tra')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-pages.css') }}">@endpush
 @php
     $upcoming = $homework['upcoming'];
     $past = $homework['past'];
@@ -17,7 +17,7 @@
   </div>
 </div>
 
-<link rel="stylesheet" href="{{ asset('css/extras.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/extras.css') }}">@endpush
 @php
     $isOwner = auth()->user()->hasRole(\App\Enums\Role::Student);
     $upIds = collect($upcoming)->flatMap(fn ($day) => $day->items)->pluck('homeworkId');

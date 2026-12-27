@@ -7,8 +7,8 @@
 @endpush
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/student-goals.css') }}">
-<link rel="stylesheet" href="{{ asset('css/student-combinations.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-goals.css') }}">@endpush
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-combinations.css') }}">@endpush
 @php
     $vn = fn (?string $n): string => $n === null ? '—' : str_replace('.', ',', $n);
     // Tổ hợp đủ điểm và có tổng cao nhất.

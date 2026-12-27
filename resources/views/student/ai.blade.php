@@ -3,7 +3,7 @@
 @section('title', 'Trợ lý AI')
 
 @section('content')
-<link rel="stylesheet" href="{{ asset('css/student-ai.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-ai.css') }}">@endpush
 @php
     $limit = (int) config('ai.limits.message_max_chars');
     $suggestions = [

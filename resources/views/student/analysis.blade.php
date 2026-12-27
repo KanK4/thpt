@@ -32,7 +32,7 @@
 @endphp
 
 {{-- ĐÃ SỬA CẤU TRÚC: bọc cả trang trong .pt, thêm CSS/JS riêng cho trang này. --}}
-<link rel="stylesheet" href="{{ asset('css/student-analysis.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-analysis.css') }}">@endpush
 <script src="{{ asset('js/student-analysis.js') }}" defer></script>
 <div class="pt">
 <div class="head">

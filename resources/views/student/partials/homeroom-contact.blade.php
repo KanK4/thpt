@@ -1,7 +1,7 @@
 {{-- Thẻ liên hệ giáo viên chủ nhiệm (học sinh, phụ huynh, admin). --}}
 @php $gv = app(\App\Services\Students\HomeroomContactService::class)->for($student); @endphp
 @if ($gv)
-<link rel="stylesheet" href="{{ asset('css/extras.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/extras.css') }}">@endpush
 <section class="ds-card gvcn full" aria-label="Giáo viên chủ nhiệm">
   <span class="gvcn-av" aria-hidden="true">{{ $gv['name'] ? mb_strtoupper(mb_substr(\Illuminate\Support\Str::afterLast($gv['name'], ' '), 0, 1)) : '?' }}</span>
   <div class="gvcn-who">

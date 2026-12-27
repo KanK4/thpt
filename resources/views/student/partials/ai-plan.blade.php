@@ -1,7 +1,7 @@
 @php
     $isGuardian = auth()->user()->hasRole(\App\Enums\Role::Guardian);
 @endphp
-<link rel="stylesheet" href="{{ asset('css/ai-summary.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/ai-summary.css') }}">@endpush
 <script src="{{ asset('js/ai-summary.js') }}" defer></script>
 <section class="ai-sum" aria-labelledby="h-ai" id="ai-summary">
   <div class="ai-sum-head">

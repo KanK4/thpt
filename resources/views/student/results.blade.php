@@ -15,7 +15,7 @@
     $levels = ['Chưa đạt', 'Đạt', 'Khá', 'Tốt'];
     $result = $page['result'];
 @endphp
-<link rel="stylesheet" href="{{ asset('css/student-results.css') }}">
+@push('styles')<link rel="stylesheet" href="{{ asset('css/student-results.css') }}">@endpush
 
 <div class="rx">
 <div class="head">
