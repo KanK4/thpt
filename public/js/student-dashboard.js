@@ -118,18 +118,26 @@
   if (!root) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Luôn tính theo giờ Việt Nam: có trình duyệt báo giờ UTC (chế độ chống theo dõi), 17:55 sẽ thành "sáng"
+  const vnClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const h1 = root.querySelector('[data-greet]');
-  if (h1) {
-    const h = new Date().getHours();
-    h1.textContent = 'Chào buổi ' + (h < 11 ? 'sáng' : h < 13 ? 'trưa' : h < 18 ? 'chiều' : 'tối') + ', ' + h1.dataset.greet;
-  }
+  const clock = root.querySelector('[data-clock]');
+  const beat = () => {
+    const time = vnClock.format(new Date()), h = parseInt(time, 10);
+    if (clock && clock.textContent !== time) clock.textContent = time;
+    if (!h1) return;
+    const hello = 'Chào buổi ' + (h < 11 ? 'sáng' : h < 13 ? 'trưa' : h < 18 ? 'chiều' : 'tối') + ', ' + h1.dataset.greet;
+    if (h1.textContent !== hello) h1.textContent = hello;
+  };
+  beat();
+  setInterval(beat, 1000);
 
   // Đánh dấu tiết đang học / đã qua theo giờ trên máy, cập nhật mỗi 30 giây
   const rows = [...root.querySelectorAll('.lesson-row[data-start]')];
   const note = root.querySelector('[data-next]');
   const mins = t => { const [h, m] = t.split(':'); return h * 60 + +m; };
   const tick = () => {
-    const d = new Date(), n = d.getHours() * 60 + d.getMinutes();
+    const n = mins(vnClock.format(new Date()));
     let now, next;
     rows.forEach(r => {
       const off = r.dataset.status === 'cancelled';

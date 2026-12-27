@@ -2,30 +2,44 @@
 main:has(.dx){max-width:1440px;margin-inline:auto;width:100%}
 .dx [hidden]{display:none!important}
 .dx .grid>*{min-width:0}
-/* Banner */
-.dx .hero{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text score" "kpis score" "filters score";gap:14px 32px;align-items:center;margin-bottom:16px;padding:22px 28px;border-radius:24px;color:#fff;
-  background:radial-gradient(420px circle at var(--mx,85%) var(--my,0%),rgba(255,255,255,.2),transparent 60%),var(--grad)}
-.dx .hero-text{grid-area:text}
+/* Banner: hàng 1 lời chào + đồng hồ, hàng 2 ba ô điểm cao bằng nhau, hàng 3 bộ lọc */
+.dx .hero{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"text text clock" "score kpis kpis" "filters filters filters";gap:16px 12px;align-items:stretch;margin-bottom:16px;padding:24px;border-radius:24px;color:#fff;
+  background:radial-gradient(420px circle at var(--mx,85%) var(--my,0%),rgba(255,255,255,.18),transparent 60%),var(--grad)}
+.dx .hero-text{grid-area:text;min-width:0}
 .dx .hero h1{color:#fff;margin:0;font-size:clamp(1.5rem,3vw,2rem)}
 .dx .hero p{margin:4px 0 0}
 .dx .hero .hero-next{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.18);font-weight:600}
-.dx .hero-kpis{grid-area:kpis;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
-.dx .hero-kpis li{flex:0 1 320px;display:grid;grid-template-columns:minmax(0,1fr) 5.5rem;align-items:center;column-gap:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.13)}
-.dx .hk-label{font-size:.875rem;font-weight:600}
-.dx .hero-kpis b{grid-row:span 2;grid-column:2;justify-self:end;white-space:nowrap;font-size:1.75rem}
-.dx .hero-kpis small{font-size:.75rem;opacity:.9}
-.dx .filters{grid-area:filters;display:flex;flex-wrap:wrap}
-.dx .filters .fdd{color:var(--text)}
-.dx .hero-score{grid-area:score;display:grid;justify-items:center;gap:6px;text-align:center;max-width:220px}
+.dx .hero .hero-clock{grid-area:clock;justify-self:end;align-self:start;margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.dx .hero-clock b{display:block;font-size:2.75rem;font-weight:700;line-height:1;letter-spacing:.02em}
+.dx .hero-clock small{display:block;margin-top:4px;font-size:.75rem;opacity:.8}
+.dx .hero-score,.dx .hero-kpis li{min-width:0;border-radius:18px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}
+.dx .hero-score{grid-area:score;display:flex;align-items:center;gap:16px;padding:14px 18px}
 .dx .hero-score p{margin:0}
-.dx .ring{position:relative;width:148px;height:148px}
+.dx .ring{position:relative;flex:none;width:88px;height:88px}
 .dx .ring svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:10}
 .dx .ring circle{stroke:rgba(255,255,255,.2)}
 .dx .ring .val{stroke:#fff;stroke-linecap:round;stroke-dasharray:var(--p) 100;animation:dx-ring 1.4s cubic-bezier(.2,.8,.2,1)}
 @keyframes dx-ring{from{stroke-dasharray:0 100}}
-.dx .ring .v{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:2.5rem;font-weight:700}
+.dx .ring .v{position:absolute;inset:0;margin:0;display:grid;place-items:center;font-size:1.6rem;font-weight:700}
 .dx .hero-label{font-weight:700}
-.dx .hero-change{font-size:.8125rem}
+.dx .hero-change{font-size:.8125rem;opacity:.9}
+.dx .hero-kpis{grid-area:kpis;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin:0;padding:0;list-style:none}
+.dx .hero-kpis li{display:grid;grid-template-columns:minmax(0,1fr) 4.5rem;grid-template-rows:auto auto;align-content:center;align-items:center;gap:4px 8px;padding:14px}
+.dx .hk-label{font-size:.9375rem;font-weight:700}
+.dx .hero-kpis b{grid-row:span 2;grid-column:2;justify-self:end;white-space:nowrap;font-size:1.75rem}
+.dx .hero-kpis small{font-size:.8125rem;opacity:.9}
+.dx .filters{grid-area:filters;display:flex;flex-wrap:wrap}
+.dx .filters .fdd{color:var(--text)}
+@media(max-width:1099px){
+  .dx .hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"text clock" "score score" "kpis kpis" "filters filters"}
+}
+@media(max-width:699px){
+  .dx .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"clock" "text" "score" "kpis" "filters";gap:10px;padding:18px 14px;border-radius:20px}
+  .dx .hero-clock b{font-size:1.25rem}
+  .dx .hero-clock small{display:none}
+  .dx .hero-kpis{grid-template-columns:minmax(0,1fr);gap:10px}
+  .dx .ring{width:80px;height:80px}
+}
 /* Biểu đồ */
 .dx .chart{position:relative;flex:1;min-height:270px;height:auto;padding:0}
 .dx .chart svg{position:absolute;inset:0;overflow:visible;font-size:12px;fill:var(--muted)}
@@ -82,13 +96,6 @@ main:has(.dx){max-width:1440px;margin-inline:auto;width:100%}
 .dx [data-count]{font-variant-numeric:tabular-nums}
 @media(min-width:700px){.dx .trio{grid-template-columns:repeat(2,minmax(0,1fr))}.dx .trio>.dash-last{grid-column:1/-1}}
 @media(min-width:1180px){.dx .trio{grid-template-columns:repeat(3,minmax(0,1fr))}.dx .trio>.dash-last{grid-column:auto}}
-@media(max-width:699px){
-  .dx .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "score" "kpis" "filters";padding:18px 16px;border-radius:20px}
-  .dx .hero-score{grid-template-columns:auto 1fr;justify-items:start;align-items:center;text-align:left;max-width:none;gap:14px}
-  .dx .ring{width:104px;height:104px}
-  .dx .ring .v{font-size:1.75rem}
-  .dx .hero-kpis li{flex:1 1 100%}
-}
 @media(prefers-reduced-motion:reduce){.dx *{animation:none!important;transition:none!important}}
 /* Màn rộng: Rèn luyện, Chuyên cần, Nhận xét GVCN nằm 3 cột */
 @media(min-width:1180px){.dx .grid>[aria-labelledby="h-conduct"],.dx .grid>[aria-labelledby="h-attendance"],.dx .grid>[aria-labelledby="h-hr-comment"]{grid-column:span 1}}

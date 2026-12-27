@@ -48,6 +48,7 @@
     @endif
     <p class="hero-next" data-next hidden></p>
   </div>
+  <p class="hero-clock"><span class="sr">Bây giờ là </span><b data-clock>{{ now('Asia/Ho_Chi_Minh')->format('H:i') }}</b><small>Giờ Việt Nam</small></p>
   @if ($main)
     <div class="hero-score">
       <div class="ring">
