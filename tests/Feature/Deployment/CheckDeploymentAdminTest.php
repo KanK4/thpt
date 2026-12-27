@@ -12,7 +12,7 @@ class CheckDeploymentAdminTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function output(string $username, string $password): string
+    private function runCheck(string $username, string $password): string
     {
         User::factory()->create(['username' => $username, 'password' => $password, 'role' => Role::Admin]);
         Artisan::call('deploy:check');
@@ -22,7 +22,7 @@ class CheckDeploymentAdminTest extends TestCase
 
     public function test_bao_khi_con_tai_khoan_va_mat_khau_mau(): void
     {
-        $output = $this->output('admin', 'Admin@12345');
+        $output = $this->runCheck('admin', 'Admin@12345');
 
         $this->assertStringContainsString('mat khau mau', $output);
         $this->assertStringContainsString('ten "admin"', $output);
@@ -30,7 +30,7 @@ class CheckDeploymentAdminTest extends TestCase
 
     public function test_khong_bao_khi_da_doi(): void
     {
-        $output = $this->output('vanphong.abc', 'mot-mat-khau-khac-123');
+        $output = $this->runCheck('vanphong.abc', 'mot-mat-khau-khac-123');
 
         $this->assertStringNotContainsString('mat khau mau', $output);
         $this->assertStringNotContainsString('ten "admin"', $output);
