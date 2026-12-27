@@ -88,7 +88,7 @@
         <p class="adm-nav-title">{{ $title }}</p>
         @foreach ($items as [$label, $icon, $route])
           @continue($route === 'student.ai' && ! $isOwner)
-          @continue($route === 'student.messages' && ! auth()->user()->hasRole(\App\Enums\Role::Guardian))
+          @continue($route === 'student.messages' && ! $isOwner && ! auth()->user()->hasRole(\App\Enums\Role::Guardian))
           <a class="adm-nav-link" title="{{ $label }}" href="{{ $route === 'profile.show' ? route($route) : route($route, $student) }}" @if (request()->routeIs($route)) aria-current="page" @endif>
             <svg class="i" aria-hidden="true"><use href="#{{ $icon }}"/></svg><span>{{ $label }}</span>
           </a>

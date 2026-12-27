@@ -8,11 +8,16 @@
     <h2>{{ $gv['name'] ?? 'Chưa phân công giáo viên chủ nhiệm' }}</h2>
     <p>Giáo viên chủ nhiệm lớp {{ $gv['class'] }}@if ($gv['name']) · {{ $gv['phone'] ?? 'chưa có số điện thoại' }}@endif</p>
   </div>
-  @if ($gv['phone'])
+  @php $canMessage = $gv['name'] && (auth()->user()->hasRole(\App\Enums\Role::Student) || auth()->user()->hasRole(\App\Enums\Role::Guardian)); @endphp
+  @if ($gv['phone'] || $canMessage)
     <div class="gvcn-act">
+      @if ($canMessage)
+      <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.messages', $student) }}">Nhắn tin</a>
+      @endif
+      @if ($gv['phone'])
       <a class="ds-btn ds-btn--primary ds-btn--sm" href="tel:{{ $gv['tel'] }}">Gọi điện</a>
-      <a class="ds-btn ds-btn--soft ds-btn--sm" href="sms:{{ $gv['tel'] }}">Nhắn tin</a>
-      <button type="button" class="ds-btn ds-btn--outline ds-btn--sm" data-copy="{{ $gv['phone'] }}" hidden>Sao chép số</button>
+            <button type="button" class="ds-btn ds-btn--outline ds-btn--sm" data-copy="{{ $gv['phone'] }}" hidden>Sao chép số</button>
+      @endif
     </div>
   @endif
 </section>

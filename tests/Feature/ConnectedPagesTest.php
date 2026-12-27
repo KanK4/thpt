@@ -51,7 +51,14 @@ class ConnectedPagesTest extends TestCase
             ->assertRedirect(route('student.messages', $a));
         $this->actingAs($parent)->get(route('student.messages', $a))->assertOk()->assertSee('Xin chào thầy cô');
         $this->actingAs($teacher->user)->get(route('notifications.index'))->assertOk()->assertSee('Tin nhắn phụ huynh');
-        $this->actingAs($a->user)->get(route('student.messages', $a))->assertForbidden();
+        // Học sinh chỉ nhắn được GVCN, và không xem được trang của bạn khác.
+        $this->actingAs($a->user)->post(route('student.messages.store', $a), ['teacher' => $teacher->id, 'body' => 'Em muốn góp ý'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($a->user)->get(route('student.messages', $b))->assertForbidden();
+        $fromStudent = \App\Models\Announcement::query()->where('created_by', $a->user_id)->latest('id')->firstOrFail();
+        $this->actingAs($teacher->user)->post(route('teacher.messages.reply', $fromStudent), ['body' => 'Cô nghe em'])
+            ->assertRedirect(route('notifications.index'));
+        $this->actingAs($a->user)->get(route('student.messages', $a))->assertSee('Cô nghe em');
 
         $message = \App\Models\Announcement::query()->where('created_by', $parent->id)->latest('id')->firstOrFail();
         $this->actingAs($teacher->user)->post(route('teacher.messages.reply', $message), ['body' => 'Cô đã nhận tin'])

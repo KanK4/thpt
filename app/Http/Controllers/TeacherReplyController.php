@@ -9,10 +9,12 @@ use App\Services\Announcements\AnnouncementService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
-/** Giáo viên trả lời tin nhắn của phụ huynh. Chỉ người nhận tin gốc được trả lời. */
+/** Giáo viên trả lời tin nhắn của học sinh hoặc phụ huynh. Chỉ người nhận tin gốc được trả lời. */
 final class TeacherReplyController extends Controller
 {
     public const FROM_GUARDIAN = 'Tin nhắn phụ huynh: ';
+
+    public const FROM_STUDENT = 'Tin nhắn học sinh: ';
 
     public const FROM_TEACHER = 'Giáo viên trả lời: ';
 
@@ -20,19 +22,21 @@ final class TeacherReplyController extends Controller
     {
         $user = $request->user();
 
+        $fromStudent = str_starts_with($announcement->title, self::FROM_STUDENT);
+
         abort_unless(
-            str_starts_with($announcement->title, self::FROM_GUARDIAN)
+            ($fromStudent || str_starts_with($announcement->title, self::FROM_GUARDIAN))
                 && $announcement->school_id === $user->school_id
                 && $announcement->recipients()->where('user_id', $user->id)->exists(),
             404,
         );
 
-        // Người gửi phải vẫn là phụ huynh của đúng học sinh ghi trong tiêu đề.
+        // Người gửi phải vẫn là học sinh ghi trong tiêu đề, hoặc phụ huynh của em đó.
         preg_match('/\(([^()]+)\)$/u', $announcement->title, $match);
         $student = Student::query()
             ->where('school_id', $user->school_id)
             ->where('student_code', $match[1] ?? '')
-            ->where('parent_user_id', $announcement->created_by)
+            ->where($fromStudent ? 'user_id' : 'parent_user_id', $announcement->created_by)
             ->firstOrFail();
 
         $body = $request->validate(['body' => ['required', 'string', 'min:2', 'max:500']])['body'];
@@ -49,6 +53,6 @@ final class TeacherReplyController extends Controller
         );
         $announcements->markRead($user, $announcement);
 
-        return redirect()->route('notifications.index')->with('status', 'Đã gửi trả lời cho phụ huynh.');
+        return redirect()->route('notifications.index')->with('status', $fromStudent ? 'Đã gửi trả lời cho học sinh.' : 'Đã gửi trả lời cho phụ huynh.');
     }
 }

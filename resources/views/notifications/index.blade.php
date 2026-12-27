@@ -74,7 +74,7 @@
                   };
                   if ($route === null) {
                       [$icon, $route, $action] = match (true) {
-                          str_starts_with($item->title, 'Giáo viên trả lời') && auth()->user()->hasRole(\App\Enums\Role::Guardian) => ['mail', 'student.messages', 'Xem tin nhắn'],
+                          str_starts_with($item->title, 'Giáo viên trả lời') && (auth()->user()->hasRole(\App\Enums\Role::Guardian) || auth()->user()->hasRole(\App\Enums\Role::Student)) => ['mail', 'student.messages', 'Xem tin nhắn'],
                           str_starts_with($item->title, 'Đơn xin nghỉ') => ['mail', 'student.leave', 'Xem đơn'],
                           str_starts_with($item->title, 'Con vắng') => ['check', 'student.attendance', 'Xem chuyên cần'],
                           str_starts_with($item->title, 'Đã công bố rèn luyện') => ['trophy', 'student.results', 'Xem kết quả'],
@@ -165,9 +165,10 @@
             @if ($item->type === \App\Enums\AnnouncementType::Timetable && auth()->user()->hasRole(\App\Enums\Role::Teacher))
               <a class="btn btn-sm btn-primary mb-2" href="{{ route('teacher.schedule.index') }}">Xem lịch dạy</a>
             @endif
-            @if (str_starts_with($item->title, \App\Http\Controllers\TeacherReplyController::FROM_GUARDIAN) && auth()->user()->hasRole(\App\Enums\Role::Teacher))
+            @php $fromStudent = str_starts_with($item->title, \App\Http\Controllers\TeacherReplyController::FROM_STUDENT); @endphp
+            @if (($fromStudent || str_starts_with($item->title, \App\Http\Controllers\TeacherReplyController::FROM_GUARDIAN)) && auth()->user()->hasRole(\App\Enums\Role::Teacher))
               <details class="mb-2">
-                <summary class="btn btn-sm btn-primary">Trả lời phụ huynh</summary>
+                <summary class="btn btn-sm btn-primary">{{ $fromStudent ? 'Trả lời học sinh' : 'Trả lời phụ huynh' }}</summary>
                 <form method="POST" action="{{ route('teacher.messages.reply', $item->announcementId) }}" class="mt-2">
                   @csrf
                   <label class="form-label small fw-semibold" for="reply-{{ $item->announcementId }}">Nội dung trả lời</label>

@@ -147,8 +147,8 @@ Route::middleware('auth')->group(function () {
         ->middleware([EnsureRole::allow(Role::Teacher), 'throttle:20,1'])
         ->name('teacher.messages.reply');
 
-    // Phụ huynh nhắn giáo viên của con.
-    Route::middleware([EnsureRole::allow(Role::Guardian), 'can:view,student'])
+    // Học sinh nhắn GVCN; phụ huynh nhắn giáo viên của con.
+    Route::middleware([EnsureRole::allow(Role::Student, Role::Guardian), 'can:view,student'])
         ->prefix('/hoc-sinh/{student}/nhan-giao-vien')
         ->group(function () {
             Route::get('/', [\App\Http\Controllers\GuardianMessageController::class, 'index'])->name('student.messages');
