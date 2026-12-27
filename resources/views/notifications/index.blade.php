@@ -32,11 +32,13 @@
       <p class="nt-flash" role="status"><svg class="i" aria-hidden="true"><use href="#info"/></svg>{{ session('status') }}</p>
     @endif
 
+    @include('partials.notify-tabs')
+
     <div class="nt-bar">
       <div class="filters">
         <nav aria-label="Lọc thông báo">
-          <a class="btn" href="{{ route('notifications.index') }}" @if (! $unreadOnly) aria-current="true" @endif>Tất cả</a>
-          <a class="btn" href="{{ route('notifications.index', ['loc' => 'chua-doc']) }}" @if ($unreadOnly) aria-current="true" @endif>Chưa đọc</a>
+          <a class="btn" href="{{ route('notifications.index', array_filter(['nhom' => $group])) }}" @if (! $unreadOnly) aria-current="true" @endif>Tất cả</a>
+          <a class="btn" href="{{ route('notifications.index', array_filter(['nhom' => $group, 'loc' => 'chua-doc'])) }}" @if ($unreadOnly) aria-current="true" @endif>Chưa đọc</a>
         </nav>
       </div>
       @if ($unreadTotal > 0)
@@ -104,6 +106,7 @@
                       @if (! $item->isRead())
                         <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
                           @csrf
+                          <input type="hidden" name="nhom" value="{{ $group }}">
                           <button class="ds-btn ds-btn--soft ds-btn--sm" type="submit" aria-label="Đánh dấu đã đọc: {{ $item->title }}">Đánh dấu đã đọc</button>
                         </form>
                       @endif
@@ -143,6 +146,8 @@
   @endif
   @error('body') <p class="alert alert-danger" role="alert">{{ $message }}</p> @enderror
 
+  @include('partials.notify-tabs')
+
   <section class="tch-card mb-3" aria-labelledby="h-notes">
     <h2 id="h-notes" class="h5 fw-bold">Thông báo gần đây</h2>
     @if ($items === [])
@@ -180,6 +185,7 @@
             @if (! $item->isRead())
               <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">
                 @csrf
+                <input type="hidden" name="nhom" value="{{ $group }}">
                 <button type="submit" class="btn btn-sm btn-outline-primary">Đánh dấu đã đọc</button>
               </form>
             @endif

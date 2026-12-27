@@ -59,6 +59,8 @@ class ConnectedPagesTest extends TestCase
         $this->actingAs($teacher->user)->post(route('teacher.messages.reply', $fromStudent), ['body' => 'Cô nghe em'])
             ->assertRedirect(route('notifications.index'));
         $this->actingAs($a->user)->get(route('student.messages', $a))->assertSee('Cô nghe em');
+        $this->actingAs($teacher->user)->get(route('notifications.index', ['nhom' => 'hs']))
+            ->assertSee('Tin nhắn học sinh')->assertDontSee('Tin nhắn phụ huynh:');
 
         $message = \App\Models\Announcement::query()->where('created_by', $parent->id)->latest('id')->firstOrFail();
         $this->actingAs($teacher->user)->post(route('teacher.messages.reply', $message), ['body' => 'Cô đã nhận tin'])

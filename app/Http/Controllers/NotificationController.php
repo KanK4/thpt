@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Role;
 use App\Models\Student;
 use App\Services\Announcements\AnnouncementService;
+use App\Services\Announcements\NotificationGroup;
 use App\Services\Dashboard\DashboardService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -28,7 +29,22 @@ final class NotificationController extends Controller
 
         abort_if($user->hasRole(Role::Student, Role::Guardian) && $student === null, 403);
 
-        $items = $announcements->list($user);
+        $items = $announcements->list($user, 100);
+
+        // Chia nhóm: đếm tin chưa đọc từng nhóm, rồi lọc theo ?nhom=
+        $groupLabels = NotificationGroup::labelsFor($user->role);
+        $groupUnread = [];
+        foreach ($items as $item) {
+            if (! $item->isRead()) {
+                $key = NotificationGroup::of($item);
+                $groupUnread[$key] = ($groupUnread[$key] ?? 0) + 1;
+            }
+        }
+        $group = (string) $request->query('nhom', '');
+        $group = isset($groupLabels[$group]) ? $group : '';
+        if ($group !== '') {
+            $items = array_values(array_filter($items, fn ($item) => NotificationGroup::of($item) === $group));
+        }
 
         // Phụ huynh nhiều con: xác định mỗi thông báo thuộc con nào.
         $childFor = [];
@@ -50,6 +66,9 @@ final class NotificationController extends Controller
 
         return view('notifications.index', [
             'childFor' => $childFor,
+            'group' => $group,
+            'groupLabels' => $groupLabels,
+            'groupUnread' => $groupUnread,
             'layout' => match ($user->role) {
                 Role::Student, Role::Guardian => 'layouts.student',
                 Role::Teacher => 'layouts.teacher',

@@ -17,6 +17,6 @@ final class NotificationReadController extends Controller
     {
         $announcements->markRead($request->user(), $announcement);
 
-        return redirect()->route('notifications.index')->with('status', 'Đã đánh dấu đã đọc.');
+        return redirect()->route('notifications.index', array_filter(['nhom' => $request->input('nhom')]))->with('status', 'Đã đánh dấu đã đọc.');
     }
 }
