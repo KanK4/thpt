@@ -19,7 +19,7 @@ class PasswordChangeController extends Controller
 
     public function update(ChangePasswordRequest $request, PasswordChangeService $service): RedirectResponse
     {
-        $service->change($request->user(), $request->validated('password'));
+        $service->change($request->user(), $request->validated('password'), $request->session()->getId());
         $request->session()->regenerate();
 
         return redirect()->route('profile.show')->with('status', 'Đã đổi mật khẩu.');
