@@ -1,5 +1,5 @@
 /* Trang Tổng quan học sinh. Quy tắc nằm trong .dx nên không ảnh hưởng trang khác. */
-main:has(.dx){max-width:1440px;margin-inline:auto;width:100%}
+/* Bề rộng và căn giữa dùng chung với trang Phân tích (main 1280px trong student.css): thu gọn menu không làm các thẻ giãn thêm. */
 .dx [hidden]{display:none!important}
 .dx .grid>*{min-width:0}
 /* Banner: lời chào, điểm trung bình trên thước điểm, môn cao/thấp nhất, bộ lọc */
