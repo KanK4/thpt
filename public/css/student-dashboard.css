@@ -78,10 +78,6 @@
 .dx .lesson-title{flex-wrap:wrap;row-gap:2px}
 .dx .lesson-title b,.dx .lesson-sub{white-space:normal}
 .dx .today-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.dx .lesson-row.now{border-color:var(--primary);background:var(--soft);box-shadow:0 0 0 1px var(--primary)}
-.dx .lesson-row.done{opacity:.6}
-.dx .lesson-row.now .lesson-time{background:var(--primary);color:var(--on-primary)}
-.dx .lesson-row.now .lesson-time small{color:inherit}
 /* Ba ô bằng nhau: cùng tiêu đề, cùng 3 hàng cao bằng nhau, cùng chân phân trang */
 .dx .trio{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .dx .box{display:flex;flex-direction:column;min-width:0;padding:18px}
@@ -123,3 +119,28 @@
 .dx .slot p.combo-code{min-width:0}
 .dx .slot p.combo-total{flex:none}
 .dx .combo-total b{font-size:1.9rem}
+
+/* Lịch học hôm nay: cột giờ cố định, chữ rõ, trạng thái ghi bằng nhãn thay vì làm mờ */
+.dx .today-card{display:flex;flex-direction:column}
+.dx .today-list{gap:0;max-height:560px;padding-right:6px}
+.dx .lesson-session{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 6px;font-weight:700;border-bottom:2px solid var(--line)}
+.dx .lesson-session:first-child{padding-top:0}
+.dx .lesson-session small{color:var(--muted);font-weight:500}
+.dx .lesson-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:stretch;padding:12px 8px 12px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.dx .lesson-time{width:auto;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:4px;padding:0 10px 0 0;border-radius:0;border-right:4px solid var(--primary);background:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dx .lesson-time b{font-size:.9375rem;line-height:1.35;color:var(--text)}
+.dx .lesson-time small{font-size:.8125rem;line-height:1.2;font-weight:500;color:var(--muted)}
+.dx .lesson-main{align-content:start;gap:3px}
+.dx .lesson-title{flex-wrap:wrap;gap:4px 8px}
+.dx .lesson-title b{white-space:normal;font-size:1rem;line-height:1.35}
+.dx .lesson-sub{white-space:normal;line-height:1.4;font-size:.875rem}
+.dx .lesson-row.done .lesson-time{border-right-color:var(--line)}
+.dx .lesson-row.done:not([data-status="cancelled"]) .lesson-title::after{content:"Đã học";font-size:.75rem;font-weight:600;color:var(--muted)}
+.dx .lesson-row[data-status="cancelled"] .lesson-title b{text-decoration:line-through}
+.dx .lesson-row[data-status="cancelled"] .lesson-time{border-right-color:var(--bar-warn)}
+.dx .lesson-row.now{background:var(--soft);border-radius:12px}
+.dx .lesson-row.now .lesson-title::after{content:"Đang học";padding:2px 8px;border-radius:8px;background:var(--primary);color:var(--on-primary);font-size:.75rem;font-weight:700}
+/* Bố cục: đầu trang gọn hơn; màn hình hẹp đưa lịch hôm nay lên trước biểu đồ */
+@media(min-width:700px){.dx .hero{gap:14px 28px;padding:22px 24px}.dx .hero .hero-big{font-size:3.75rem}}
+@media(max-width:1179px){.dx .dash>.today-col{order:-1}}
+@media(max-width:699px){.dx .today-list{max-height:none;overflow:visible}}

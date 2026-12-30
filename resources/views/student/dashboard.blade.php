@@ -117,8 +117,8 @@
     @endif
   </section>
 
-  <div class="col side-col">
-  <section class="ds-card" aria-labelledby="h-today">
+  <div class="col side-col today-col">
+  <section class="ds-card today-card" aria-labelledby="h-today">
     <div class="row">
       <h2 id="h-today">Lịch học hôm nay</h2>
       <a class="ds-btn ds-btn--soft ds-btn--sm" href="{{ route('student.timetable', $student) }}">Xem cả tuần<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
@@ -127,26 +127,30 @@
       <p class="muted">Hôm nay không có tiết học.</p>
     @else
       <ul class="today-list">
-        @foreach ($d['today'] as $lesson)
+        @foreach (collect($d['today'])->groupBy(fn ($l) => $l['period'] <= 5 ? 'Buổi sáng' : 'Buổi chiều') as $session => $lessons)
+          <li class="lesson-session">{{ $session }}<small>{{ count($lessons) }} tiết</small></li>
+        @foreach ($lessons as $lesson)
           <li class="lesson-row" data-start="{{ $lesson['start'] }}" data-end="{{ $lesson['end'] }}" data-subject="{{ $lesson['subject'] }}" data-status="{{ $lesson['status'] }}">
             <div class="lesson-time" aria-hidden="true">
-              <b>Tiết {{ $lesson['period'] }}</b>
-              <small>{{ $lesson['start'] }}–{{ $lesson['end'] }}</small>
+              <b>{{ $lesson['start'] }}</b>
+              <small>{{ $lesson['end'] }}</small>
             </div>
             <span class="sr">Tiết {{ $lesson['period'] }} · {{ $lesson['start'] }}–{{ $lesson['end'] }}</span>
             <div class="lesson-main">
               <div class="lesson-title">
-                <b title="{{ $lesson['subject'] }}">{{ $lesson['subject'] }}</b>
+                <b>{{ $lesson['subject'] }}</b>
                 @if ($lesson['status_label'])
                   <span class="ds-badge {{ $lesson['status'] === 'cancelled' ? 'ds-badge--bad' : 'ds-badge--warn' }}">{{ $lesson['status_label'] }}</span>
                 @endif
               </div>
+              <small class="lesson-sub" aria-hidden="true">Tiết {{ $lesson['period'] }}</small>
               <small class="lesson-sub">{{ $lesson['teacher'] }}@if ($lesson['room']) · Phòng {{ $lesson['room'] }}@endif</small>
               @if ($lesson['note'])
                 <small class="lesson-sub">{{ $lesson['note'] }}</small>
               @endif
             </div>
           </li>
+        @endforeach
         @endforeach
       </ul>
     @endif
