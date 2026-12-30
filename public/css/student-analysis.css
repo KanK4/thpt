@@ -39,12 +39,18 @@
 .pt-tabs button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--text);font:600 var(--fs-sm) inherit;cursor:pointer}
 .pt-tabs button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .pt .ch-trend[hidden]{display:none}
-.pt .ch-svg polyline{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.1s ease}
-.pt .ch-svg circle{transition:r .2s,opacity .5s .7s}
-.pt .ch-trend.pt-wait polyline{stroke-dashoffset:1}
-.pt .ch-trend.pt-wait circle{opacity:0}
-.pt .ch-svg circle.on{r:7}
-.pt .ch-points li.on{color:var(--primary)}
+/* Thẻ cùng hàng dùng chung 2 hàng lưới (tên môn, thanh điểm) nên luôn thẳng nhau */
+.pt .ch-trend{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:var(--s3);transition:transform .2s,border-color .2s}
+.pt .ch-trend:hover{transform:translateY(-3px);border-color:var(--primary)}
+.pt .ch-top{flex-direction:column;justify-content:flex-start;align-items:flex-start}
+.pt .ch-points{display:grid;gap:4px;align-content:start}
+.pt .ch-points li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;margin:0;padding:6px 8px;border-radius:var(--r-sm);cursor:pointer}
+.pt .ch-points li.on{background:var(--chip)}
+.pt .ch-points small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt .ch-points b{font-variant-numeric:tabular-nums;text-align:right}
+.pt .ch-bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.pt .ch-bar i{display:block;height:100%;border-radius:99px;background:var(--primary);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.pt .ch-trend.pt-wait .ch-bar i{width:0!important}
 @media(min-width:1000px){.pt-compare.has-radar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:600px){.pt .an-sum{align-items:flex-start}.pt-radar text{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.pt *{transition:none!important}}
@@ -58,4 +64,25 @@
   .pt .ch-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   .pt .ch-grid:has(>:nth-child(8):last-child),.pt .ch-grid:has(>:nth-child(12):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
   .pt .ch-grid:has(>:nth-child(9):last-child),.pt .ch-grid:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Sửa khoảng trắng: thanh điểm luôn giãn kín thẻ (student.css đang dùng space-between) */
+.pt .ch-points{grid-template-columns:minmax(0,1fr);justify-content:stretch}
+/* Điện thoại, iPad: tên môn và nhãn hai đầu, 3 học kỳ nằm ngang */
+@media(max-width:1199px){
+  .pt .ch-top{flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center}
+  .pt .ch-trend{padding:var(--s4)}
+  .pt .ch-points{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pt .ch-points li{grid-template-columns:minmax(0,1fr);justify-items:center;padding:6px 2px}
+  .pt .ch-points b{font-size:1.25rem}
+  .pt .ch-bar{width:100%}
+}
+/* Thẻ cảnh báo giãn đều, 1–2 môn không còn bỏ trống bên phải */
+.pt .an-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
+@media(min-width:700px) and (max-width:999px){.pt .pt-compare .ch-bars{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.pt-tabs{flex-wrap:nowrap}.pt-tabs button{flex:1;min-width:0;padding:0 4px}}
+/* PC: thanh so sánh chia 2 cột để cân với biểu đồ mạng nhện */
+@media(min-width:1200px){
+  .pt .pt-compare.has-radar{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .pt .pt-compare.has-radar .ch-bars{grid-template-columns:repeat(2,minmax(0,1fr));align-self:center}
 }

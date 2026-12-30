@@ -1,11 +1,8 @@
 @php
     $vn = fn (string $value): string => str_replace('.', ',', $value);
     $rankText = ['strong' => 'Môn mạnh', 'weak' => 'Cần cải thiện'];
-    $semesters = $charts['trends'] === [] ? 0 : max(array_map(fn ($t) => end($t['points'])['index'], $charts['trends'])) + 1;
-    $span = max(1, $charts['scale']['max'] - $charts['scale']['min']);
-    // Toạ độ trong khung SVG 200 x 70.
-    $x = fn (int $index): float => $semesters > 1 ? round(8 + $index * 184 / ($semesters - 1), 1) : 100;
-    $y = fn (string $value): float => round(62 - ((float) $value - $charts['scale']['min']) / $span * 54, 1);
+    // Nhãn của mọi học kỳ, theo thứ tự: thẻ nào cũng có đủ số dòng này.
+    $labels = collect($charts['trends'])->flatMap(fn ($t) => $t['points'])->pluck('label', 'index')->sortKeys()->all();
 @endphp
 
 @if ($charts['compare'] !== [])
@@ -27,7 +24,7 @@
 @if ($charts['trends'] !== [])
   <section class="ch-block" aria-labelledby="h-trends">
     <h2 id="h-trends">Xu hướng từng môn</h2>
-    <p class="muted">Qua các học kỳ đã có điểm. Các ô dùng chung thang từ {{ $charts['scale']['min'] }} đến {{ $charts['scale']['max'] }}.</p>
+    <p class="muted">Qua các học kỳ đã có điểm. Các thanh dùng chung thang điểm 10.</p>
     <div class="ch-grid">
       @foreach ($charts['trends'] as $trend)
         <article class="ds-card ch-trend">
@@ -43,17 +40,15 @@
               @endif
             @endif
           </div>
-          <svg class="ch-svg" viewBox="0 0 200 70" aria-hidden="true">
-            @if (count($trend['points']) > 1)
-              <polyline points="@foreach ($trend['points'] as $p){{ $x($p['index']) }},{{ $y($p['average']) }} @endforeach"/>
-            @endif
-            @foreach ($trend['points'] as $p)
-              <circle cx="{{ $x($p['index']) }}" cy="{{ $y($p['average']) }}" r="4"/>
-            @endforeach
-          </svg>
+          {{-- ĐÃ SỬA CẤU TRÚC: bỏ đường SVG, mỗi học kỳ là một thanh điểm; thiếu điểm vẫn giữ dòng để các thẻ thẳng hàng. --}}
           <ul class="ch-points">
-            @foreach ($trend['points'] as $p)
-              <li><small>{{ $p['label'] }}</small> <b>{{ $vn($p['average']) }}@if ($p['provisional'])<abbr title="Tạm tính">*</abbr>@endif</b></li>
+            @foreach ($labels as $index => $label)
+              @php $p = collect($trend['points'])->firstWhere('index', $index); @endphp
+              <li data-i="{{ $index }}">
+                <small>{{ $label }}</small>
+                <b>@if ($p){{ $vn($p['average']) }}@if ($p['provisional'])<abbr title="Tạm tính">*</abbr>@endif @else — @endif</b>
+                <span class="ch-bar" aria-hidden="true"><i style="width:{{ $p ? (float) $p['average'] * 10 : 0 }}%"></i></span>
+              </li>
             @endforeach
           </ul>
         </article>

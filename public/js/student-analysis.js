@@ -82,22 +82,17 @@
     reveal(box);
   }
 
-  // Xu hướng: vẽ dần đường điểm, chạm vào điểm để biết học kỳ, lọc tăng/giảm.
-  var cards = all('.ch-trend');
-  cards.forEach(function (card) {
-    var line = card.querySelector('polyline');
-    if (line) line.setAttribute('pathLength', '1');
-    var dots = all('circle', card), labels = all('.ch-points li', card);
-    dots.forEach(function (dot, i) {
-      var on = function () {
-        dots.forEach(function (d, j) { d.classList.toggle('on', i === j); });
-        labels.forEach(function (d, j) { d.classList.toggle('on', i === j); });
-      };
-      dot.addEventListener('click', on);
-      dot.addEventListener('mouseenter', on);
-    });
-    reveal(card);
+  // Xu hướng: thanh điểm chạy dần, chạm vào một học kỳ để so học kỳ đó ở mọi môn.
+  var cards = all('.ch-trend'), points = all('.ch-points li');
+  var mark = function (i) {
+    points.forEach(function (li) { li.classList.toggle('on', li.getAttribute('data-i') === i); });
+  };
+  points.forEach(function (li) {
+    var on = function () { mark(li.getAttribute('data-i')); };
+    li.addEventListener('click', on);
+    li.addEventListener('mouseenter', on);
   });
+  cards.forEach(function (card) { reveal(card); });
 
   var grid = root.querySelector('.ch-grid');
   var has = function (card, word) { return card.querySelector('.ch-top').textContent.indexOf(word) > -1; };
