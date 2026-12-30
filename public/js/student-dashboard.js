@@ -16,11 +16,12 @@
     if (size === W + 'x' + H) return;
     size = W + 'x' + H;
     const all = t.values.concat(typeof t.goal === 'number' ? [t.goal] : []);
-    const lo = Math.max(0, Math.floor(Math.min(...all) - .5)), hi = Math.min(10, Math.ceil(Math.max(...all) + .5));
+    // Thang điểm ôm sát dữ liệu (bước 0,5) để biểu đồ bớt khoảng trắng
+    const lo = Math.max(0, Math.floor((Math.min(...all) - .2) * 2) / 2), hi = Math.min(10, Math.ceil((Math.max(...all) + .2) * 2) / 2);
     const x = i => L + (W - L - R) * (i + .5) / t.values.length;
     const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
     let s = '';
-    for (let v = lo; v <= hi; v++) s += `<line class="c-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let v = lo; v <= hi; v += .5) s += `<line class="c-grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">${vn(v)}</text>`;
     const pts = t.values.map((v, i) => x(i) + ',' + y(v));
     const line = 'M' + pts.join('L');
     s += `<path class="c-area" d="${line}L${x(t.values.length - 1)},${H - B}L${x(0)},${H - B}Z"/>`;
@@ -154,6 +155,10 @@
       : 'Tiết tiếp theo: ' + r.dataset.subject + ' lúc ' + r.dataset.start;
   };
   if (rows.length && note) { tick(); setInterval(tick, 30000); }
+  // Danh sách chỉ cao chừng 4 tiết: cuộn sẵn tới tiết đang học hoặc sắp học
+  const list = root.querySelector('.today-list');
+  const cur = list && (list.querySelector('.lesson-row.now') || list.querySelector('.lesson-row:not(.done)'));
+  if (cur && rows.indexOf(cur) > 1) list.scrollTop = cur.getBoundingClientRect().top - list.getBoundingClientRect().top - 80;
 
   if (calm) return;
 

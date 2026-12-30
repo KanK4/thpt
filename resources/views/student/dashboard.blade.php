@@ -91,6 +91,7 @@
 </div>
 
 <div class="grid dash">
+  @include('student.partials.homeroom-contact')
   <section class="ds-card wide eq" aria-labelledby="h-trend">
     <div class="row">
       <div><h2 id="h-trend">Xu hướng học tập</h2><p class="muted">Điểm trung bình qua các học kỳ</p></div>
@@ -155,7 +156,6 @@
       </ul>
     @endif
   </section>
-  @include('student.partials.homeroom-contact')
   </div>
 
   <div class="full trio">

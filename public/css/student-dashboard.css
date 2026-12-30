@@ -122,7 +122,7 @@
 
 /* Lịch học hôm nay: cột giờ cố định, chữ rõ, trạng thái ghi bằng nhãn thay vì làm mờ */
 .dx .today-card{display:flex;flex-direction:column}
-.dx .today-list{gap:0;max-height:560px;padding-right:6px}
+.dx .today-list{flex:none;gap:0;max-height:340px;overflow-y:auto;padding-right:6px}
 .dx .lesson-session{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0 6px;font-weight:700;border-bottom:2px solid var(--line)}
 .dx .lesson-session:first-child{padding-top:0}
 .dx .lesson-session small{color:var(--muted);font-weight:500}
@@ -143,4 +143,4 @@
 /* Bố cục: đầu trang gọn hơn; màn hình hẹp đưa lịch hôm nay lên trước biểu đồ */
 @media(min-width:700px){.dx .hero{gap:14px 28px;padding:22px 24px}.dx .hero .hero-big{font-size:3.75rem}}
 @media(max-width:1179px){.dx .dash>.today-col{order:-1}}
-@media(max-width:699px){.dx .today-list{max-height:none;overflow:visible}}
+.dx .chart{min-height:230px}
