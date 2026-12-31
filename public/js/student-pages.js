@@ -120,7 +120,9 @@
     var find = el('input', 'ds-input sp-search'), none = el('p', 'muted sp-off');
     find.type = 'search'; find.placeholder = 'Tìm thông báo'; find.setAttribute('aria-label', 'Tìm thông báo');
     none.textContent = 'Không tìm thấy thông báo phù hợp.';
-    box.before(find, none);
+    var bar = document.querySelector('.nt-bar');
+    if (bar) bar.insertBefore(find, bar.querySelector('form')); else box.before(find);
+    box.before(none);
     find.oninput = function () {
       var q = plain(find.value.trim()), found = 0;
       items.forEach(function (li) { var ok = plain(li.textContent).indexOf(q) >= 0; li.classList.toggle('sp-off', !ok); found += ok; });

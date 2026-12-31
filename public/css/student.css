@@ -584,7 +584,9 @@ main .password-field input[type="password"],main .password-field input[type="tex
 
 /* Thông báo: trang vừa màn hình máy tính, chỉ danh sách cuộn bên trong */
 main:has(> .nt){max-width:none}
-.nt-scroll{display:block}
+.nt-scroll{display:block;position:relative}/* relative: giữ chữ ẩn .sr nằm trong khung cuộn, tránh thừa thanh cuộn ngoài */
+.nt-bar .sp-search{flex:1 1 220px;width:auto;min-width:0;margin:0}
+@media(max-width:699px){.nt-bar .sp-search{order:3;flex-basis:100%}}
 @media(min-width:700px) and (min-height:560px){
   .adm-shell:has(.nt){height:100dvh;overflow:hidden}
   .adm-shell:has(.nt) .adm-main{display:flex;flex-direction:column;height:100dvh;min-height:0}
@@ -592,6 +594,7 @@ main:has(> .nt){max-width:none}
   .nt{flex:1;min-height:0;display:flex;flex-direction:column}
   .nt-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:var(--s1) var(--s2) var(--s1) var(--s1);margin:calc(var(--s1) * -1) 0 0 calc(var(--s1) * -1)}
   .nt-scroll:focus-visible{outline-offset:-3px}
+  .nt-scroll,.adm-shell:has(.nt) .adm-nav{scrollbar-width:thin}
 }
 /* Trang Kết quả và nhận xét */
 .rs-kpis{display:grid;gap:var(--s4);grid-template-columns:minmax(0,1fr);margin-bottom:var(--s4)}
