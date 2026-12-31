@@ -664,3 +664,6 @@ main:has(> .nt){max-width:none}
 @media(max-width:374px){.grid{grid-template-columns:minmax(0,1fr)}.kpi .d,.kpi .kpi-note{white-space:normal}}
 /* Chữ ẩn (.sr) trong bảng cuộn ngang không được làm cả trang rộng ra */
 .ds-table-wrap{position:relative}
+
+/* Mọi trang học sinh / phụ huynh: nội dung nằm giữa, hai bên chừa đều, rộng đúng bằng trang Mục tiêu (cả khi thu gọn menu) */
+.adm-shell .adm-main>main{box-sizing:border-box;width:100%;max-width:1320px;margin-inline:auto}

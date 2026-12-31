@@ -44,6 +44,7 @@
           form.closest('li').classList.toggle('is-done', data.done);
           form.querySelector('[name=done]').value = data.done ? '0' : '1';
           progress();
+          if (window.toast) window.toast(data.done ? 'Đã đánh dấu đã làm bài.' : 'Đã bỏ đánh dấu đã làm.');
         })
         .catch(function () { form.submit(); });
     });

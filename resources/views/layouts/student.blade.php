@@ -15,8 +15,10 @@
 <link rel="stylesheet" href="{{ asset('css/shell.css') }}">
 <link rel="stylesheet" href="{{ asset('css/student.css') }}">
 @stack('styles')
+<link rel="stylesheet" href="{{ asset('css/toast.css') }}">
 <script src="{{ asset('js/ui.js') }}"></script>
 <script src="{{ asset('js/shell.js') }}" defer></script>
+<script src="{{ asset('js/toast.js') }}" defer></script>
 </head>
 <body>
 @php
