@@ -1,0 +1,59 @@
+/* Trang Nhắn giáo viên: khung trò chuyện + thẻ giáo viên chủ nhiệm */
+main:has(> .cv){max-width:none}
+.cv{display:flex;flex-direction:column;gap:var(--s3)}
+.cv .head{margin:0}
+.cv-flash{margin:0;padding:var(--s2) var(--s4);border-radius:12px;background:var(--ok-bg);color:var(--ok);font-weight:600}
+.cv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+.cv-chat.ds-card{display:flex;flex-direction:column;min-width:0;min-height:0;padding:0;overflow:hidden}
+/* relative: giữ chữ ẩn nằm trong khung cuộn, tránh thừa thanh cuộn ngoài */
+.cv-log{position:relative;display:flex;flex-direction:column;gap:var(--s2);min-height:240px;max-height:55vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:var(--s4);background:var(--bg)}
+.cv-day{margin:var(--s2) 0;text-align:center;font-size:.8125rem;color:var(--muted)}
+.cv-day span{padding:3px 12px;border-radius:99px;background:var(--chip)}
+.cv-msg{max-width:min(82%,560px);padding:10px 14px;border-radius:18px;animation:cv-in .3s ease-out both}
+.cv-msg--me{align-self:flex-end;background:var(--primary);color:var(--on-primary);border-bottom-right-radius:5px}
+.cv-msg--gv{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+.cv-name{display:block;font-size:.8125rem;font-weight:600}
+.cv-msg--gv .cv-name{color:var(--primary)}
+.cv-text{margin:2px 0;white-space:pre-line;overflow-wrap:anywhere}
+.cv-msg small{display:flex;justify-content:flex-end;gap:10px;font-size:.75rem;opacity:.85}
+.cv-seen.is-seen{font-weight:700}
+.cv-empty{margin:auto;text-align:center;color:var(--muted);max-width:30ch}
+.cv-empty .i{width:40px;height:40px;color:var(--primary)}
+.cv-form{display:grid;gap:var(--s2);padding:var(--s3) var(--s4) var(--s4);border-top:1px solid var(--line)}
+.cv-to{display:flex;align-items:center;gap:var(--s3)}
+.cv-to label{flex:none;font-weight:600}
+.cv-form select,.cv-form textarea{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--field-border);border-radius:14px;background:var(--surface);color:var(--text);font:inherit}
+.cv-form textarea{resize:vertical;max-height:200px}
+.cv-quick{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.cv-quick[hidden]{display:none}
+.cv-quick button{min-height:36px;padding:0 14px;border:0;border-radius:99px;background:var(--soft);color:var(--primary);font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
+.cv-quick button:hover{background:var(--primary);color:var(--on-primary)}
+.cv-send{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.cv-error{margin:0;color:var(--red)}
+.cv-none{margin:0;padding:var(--s4)}
+.cv-side{display:grid;gap:var(--s3);align-content:start;order:-1}
+.cv-teacher.ds-card{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4)}
+.cv-teacher>div{flex:1;min-width:0}
+.cv-teacher h2{margin:0;font-size:1.0625rem}
+.cv-teacher p{margin:2px 0 0;font-size:.875rem}
+.cv-av{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--grad);color:#fff;font-weight:700;font-size:1.25rem}
+.cv-urgent{margin:0;padding:var(--s2) var(--s4);border-radius:12px;background:var(--amber-bg);color:var(--amber);font-size:.875rem}
+@keyframes cv-in{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:699px){.cv-msg{max-width:90%}.cv-quick button{min-height:44px}.cv-send .ds-btn{min-height:44px}}
+/* Máy tính: hai cột, vừa một màn hình, chỉ khung tin nhắn cuộn */
+@media(min-width:1100px){
+  .cv-grid{grid-template-columns:minmax(0,1fr) 300px}
+  .cv-side{order:0}
+  .cv-teacher.ds-card{flex-direction:column;text-align:center;padding:var(--s5)}
+  .cv-teacher .ds-btn{width:100%;justify-content:center}
+}
+@media(min-width:1100px) and (min-height:640px){
+  .adm-shell:has(.cv){height:100dvh;overflow:hidden}
+  .adm-shell:has(.cv) .adm-main{display:flex;flex-direction:column;height:100dvh;min-height:0}
+  .adm-shell:has(.cv) .adm-main>main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:var(--s4)}
+  .cv,.cv-grid{flex:1;min-height:0}
+  .cv-grid{grid-template-rows:minmax(0,1fr)}
+  .cv-log{flex:1;min-height:0;max-height:none}
+  .adm-shell:has(.cv) .adm-nav{scrollbar-width:thin}
+}
+@media(prefers-reduced-motion:reduce){.cv-msg{animation:none}}
