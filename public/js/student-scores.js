@@ -45,49 +45,61 @@
     btn.setAttribute('aria-pressed', i === 0);
     btn.addEventListener('click', function () {
       list('button', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === btn); });
-      rows.slice().sort(s[1]).forEach(function (r) { body.appendChild(r.tr); });
+      rows.slice().sort(s[1]).forEach(function (r) { body.appendChild(r.tr); if (r.bar) r.bar.parentNode.appendChild(r.bar); });
     });
     bar.appendChild(btn);
   });
   var wrap = table.closest('.ds-table-wrap');
   wrap.parentNode.insertBefore(bar, wrap);
 
-  // Khối tổng quan: vòng điểm trung bình chung.
+  // Khối tổng quan: vòng điểm chung + biểu đồ từng môn (bấm vào môn để tới dòng điểm).
   var overall = root.querySelector('.overall-val b');
   var avg = overall && num(overall);
   if (avg === null || avg === undefined) return;
-  var star = root.querySelector('.overall-val .sc-star');
-  var hero = document.createElement('section');
-  hero.className = 'sd-hero';
-  hero.setAttribute('aria-label', 'Tổng quan điểm');
-  hero.innerHTML = '<div class="sd-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:100"/></svg><div><b></b><span></span></div></div><dl class="sd-facts"></dl>';
-  var big = hero.querySelector('b');
-  hero.querySelector('.sd-ring span').textContent = star ? 'TB chung (tạm tính)' : 'TB chung';
-
-  var scored = rows.filter(function (r) { return r.v !== null; }).sort(desc);
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  var level = function (v) { return v >= 8 ? 'a' : v >= 6.5 ? 'b' : v >= 5 ? 'c' : 'd'; };
   var fmt = function (n) { return n.toFixed(1).replace('.', ','); };
-  if (scored.length) {
-    var top = scored[0], low = scored[scored.length - 1];
-    [['Cao nhất', top.name + ' ' + fmt(top.v)],
-     ['Thấp nhất', low.name + ' ' + fmt(low.v)],
-     ['Môn từ 8,0 trở lên', scored.filter(function (r) { return r.v >= 8; }).length + '/' + scored.length],
-     ['Môn dưới 5,0', String(scored.filter(function (r) { return r.v < 5; }).length)]
-    ].forEach(function (f) {
-      var row = document.createElement('div');
-      row.appendChild(document.createElement('dt')).textContent = f[0];
-      row.appendChild(document.createElement('dd')).textContent = f[1];
-      hero.querySelector('dl').appendChild(row);
+  var scored = rows.filter(function (r) { return r.v !== null; });
+  var hero = el('section', 'sd-hero');
+  hero.setAttribute('aria-label', 'Tổng quan điểm');
+  hero.innerHTML = '<div class="sd-main"><div class="sd-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:100"/></svg><div><b></b><span></span></div></div><ul class="sd-count"></ul></div><div class="sd-chart"><h2>Điểm trung bình từng môn</h2><div></div></div>';
+  hero.querySelector('.sd-ring span').textContent = root.querySelector('.overall-val .sc-star') ? 'Tạm tính' : 'TB chung';
+
+  [['a', 'Từ 8,0'], ['b', '6,5 đến dưới 8'], ['c', '5,0 đến dưới 6,5'], ['d', 'Dưới 5,0']].forEach(function (g) {
+    var li = el('li');
+    li.setAttribute('data-level', g[0]);
+    li.appendChild(el('b', '', String(scored.filter(function (r) { return level(r.v) === g[0]; }).length)));
+    li.appendChild(el('span', '', g[1]));
+    hero.querySelector('.sd-count').appendChild(li);
+  });
+
+  var chart = hero.querySelector('.sd-chart div');
+  scored.forEach(function (r) {
+    var b = el('button', 'sd-bar');
+    b.type = 'button';
+    b.setAttribute('data-level', level(r.v));
+    b.appendChild(el('span', '', r.name));
+    var track = el('i');
+    track.appendChild(el('em')).style.width = r.v * 10 + '%';
+    b.appendChild(track);
+    b.appendChild(el('b', '', fmt(r.v)));
+    b.addEventListener('click', function () {
+      rows.forEach(function (x) { x.tr.classList.toggle('sd-pick', x === r); });
+      r.tr.scrollIntoView({ behavior: motion ? 'smooth' : 'auto', block: 'center' });
     });
-  }
+    r.bar = chart.appendChild(b);
+  });
   root.insertBefore(hero, root.querySelector('section'));
   root.querySelector('.overall').classList.add('sd-hide');
 
+  var big = hero.querySelector('.sd-ring b');
   var ring = hero.querySelectorAll('circle')[1];
   var finish = function () { big.textContent = overall.textContent; ring.style.strokeDashoffset = 100 - avg * 10; };
   if (!motion) return finish();
+  hero.classList.add('sd-wait');
   var start = null;
   requestAnimationFrame(function step(t) {
-    if (start === null) { start = t; ring.style.strokeDashoffset = 100 - avg * 10; }
+    if (start === null) { start = t; hero.classList.remove('sd-wait'); ring.style.strokeDashoffset = 100 - avg * 10; }
     var p = Math.min(1, (t - start) / 900);
     big.textContent = fmt(avg * p);
     if (p < 1) requestAnimationFrame(step); else finish();
