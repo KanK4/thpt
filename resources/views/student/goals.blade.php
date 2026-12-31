@@ -24,8 +24,11 @@
         'active' => $item->id === $semester?->id,
         'available' => true,
     ])->all();
+    $doneCount = $subjectGoals->filter(fn ($goal) => $progress->get($goal->id)['reached'] ?? false)->count();
+    $canEdit = $canManage && $semester !== null && ! $ended;
 @endphp
 
+<div class="mt-page">
 <div class="head">
   <div>
     <h1>Mục tiêu học tập</h1>
@@ -46,24 +49,25 @@
   @endif
 </div>
 
-@if (session('status'))
-  <div class="ds-alert ds-alert--ok" role="status">
-    <svg class="i" aria-hidden="true"><use href="#info"/></svg>
-    <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
-  </div>
-@endif
-
-@if ($errors->any())
-  <div class="ds-alert ds-alert--bad" role="alert">
-    <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
-    <div>
-      <b>Chưa lưu được</b>
-      @foreach ($errors->all() as $message)
-        <p>{{ $message }}</p>
-      @endforeach
+<div class="mt-toasts">
+  @if (session('status'))
+    <div class="ds-alert ds-alert--ok mt-toast" role="status" data-life="4000">
+      <svg class="i" aria-hidden="true"><use href="#info"/></svg>
+      <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
     </div>
-  </div>
-@endif
+  @endif
+  @if ($errors->any())
+    <div class="ds-alert ds-alert--bad mt-toast" role="alert" data-life="8000">
+      <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
+      <div>
+        <b>Chưa lưu được</b>
+        @foreach ($errors->all() as $message)
+          <p>{{ $message }}</p>
+        @endforeach
+      </div>
+    </div>
+  @endif
+</div>
 
 @if ($semester === null)
   <section class="ds-card tt-empty">
@@ -91,9 +95,23 @@
         <p>Hiện tại {{ $vn($g['current']) }}{{ $g['provisional'] ? ' (tạm tính)' : '' }}, đạt {{ $g['percent'] }}%</p>
       @endif
       @if ($general && $canManage)
-        @include('student.partials.goal-delete', ['goal' => $general, 'name' => 'điểm trung bình chung'])
+        <div class="mt-actions">
+          @if ($canEdit)
+            <button type="button" class="ds-btn ds-btn--soft ds-btn--sm mt-edit" data-subject="" data-value="{{ $vn($general->target_value) }}" aria-label="Sửa mục tiêu điểm trung bình chung" hidden>Sửa</button>
+          @endif
+          @include('student.partials.goal-delete', ['goal' => $general, 'name' => 'điểm trung bình chung'])
+        </div>
       @endif
     </div>
+    @if ($subjectGoals->isNotEmpty() && $progress->isNotEmpty())
+      <div class="mt-score">
+        <p><b>{{ $doneCount }}</b><span>/{{ $subjectGoals->count() }}</span></p>
+        <small>môn đã đạt mục tiêu</small>
+        <div class="mt-dots" aria-hidden="true">
+          @foreach ($subjectGoals as $goal)<i @class(['is-on' => $progress->get($goal->id)['reached'] ?? false])></i>@endforeach
+        </div>
+      </div>
+    @endif
   </section>
 
   <div class="gl-layout {{ $canManage && ! $ended ? '' : 'gl-layout--one' }}">
@@ -101,28 +119,52 @@
       <h2 id="h-goals">Mục tiêu từng môn ({{ $subjectGoals->count() }})</h2>
       @if ($subjectGoals->isEmpty())
         <p class="gl-empty">Chưa có mục tiêu môn nào cho học kỳ này.</p>
-      @else
+      @endif
+      @if ($subjectGoals->isNotEmpty() || $canEdit)
         <ul class="gl-grid">
           @foreach ($subjectGoals as $goal)
-            @php $row = $progress->get($goal->id); @endphp
-            <li class="gl-card {{ ($row['reached'] ?? false) ? 'is-done' : '' }}" style="--i:{{ $loop->index }}">
+            @php
+              $row = $progress->get($goal->id);
+              $now = $row['current'] ?? null;
+            @endphp
+            <li class="gl-card {{ ($row['reached'] ?? false) ? 'is-done' : '' }}">
               <div class="gl-card-top">
                 <h3>{{ $goal->subject?->name }}</h3>
-                <b class="gl-num" data-count="{{ $goal->target_value }}">{{ $vn($goal->target_value) }}</b>
+                @if ($now !== null)
+                  <span class="ds-badge">{{ $row['reached'] ? 'Đã đạt' : 'Còn '.$row['remaining'] }}</span>
+                @endif
               </div>
-              <div class="gl-bar" aria-hidden="true"><i style="--p:{{ $row['percent'] ?? 0 }}%"></i></div>
+              <dl class="mt-pair">
+                <div><dt>Hiện tại</dt><dd>{{ $now === null ? '—' : $vn($now) }}</dd></div>
+                <div><dt>Mục tiêu</dt><dd class="gl-num" data-count="{{ $goal->target_value }}">{{ $vn($goal->target_value) }}</dd></div>
+              </dl>
+              <div class="mt-scale" aria-hidden="true">
+                <div class="gl-bar"><i style="--p:{{ $now === null ? 0 : min(100, (float) $now * 10) }}%"></i></div>
+                <u style="left:{{ min(100, (float) $goal->target_value * 10) }}%"></u>
+              </div>
+              <div class="mt-ends" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
               <p class="gl-note">
-                @if (($row['current'] ?? null) === null)
+                @if ($now === null)
                   Chưa có điểm công bố
                 @else
-                  Hiện tại {{ $vn($row['current']) }}{{ $row['provisional'] ? ' (tạm tính)' : '' }}. {{ $row['reached'] ? 'Đã đạt' : 'Còn '.$row['remaining'] }}
+                  {{ $row['provisional'] ? 'Điểm hiện tại đang tạm tính' : 'Điểm đã công bố' }}
                 @endif
               </p>
               @if ($canManage)
-                @include('student.partials.goal-delete', ['goal' => $goal, 'name' => $goal->subject?->name])
+                <div class="mt-actions">
+                  @if ($canEdit)
+                    <button type="button" class="ds-btn ds-btn--soft ds-btn--sm mt-edit" data-subject="{{ $goal->subject_id }}" data-value="{{ $vn($goal->target_value) }}" aria-label="Sửa mục tiêu {{ $goal->subject?->name }}" hidden>Sửa</button>
+                  @endif
+                  @include('student.partials.goal-delete', ['goal' => $goal, 'name' => $goal->subject?->name])
+                </div>
               @endif
             </li>
           @endforeach
+          @if ($canEdit)
+            <li class="mt-slot">
+              <a class="mt-add" href="#subject_id"><span class="mt-plus" aria-hidden="true"></span><b>Thêm mục tiêu môn</b><small>Chọn môn và điểm muốn đạt</small></a>
+            </li>
+          @endif
         </ul>
       @endif
     </section>
@@ -159,4 +201,5 @@
     @endif
   </div>
 @endif
+</div>
 @endsection

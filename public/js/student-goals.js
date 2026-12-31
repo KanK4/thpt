@@ -62,4 +62,52 @@
         { duration: 1600 + Math.random() * 1400, easing: 'ease-in', fill: 'forwards' }).onfinish = () => c.remove();
     }
   }
+
+  // Thông báo góc phải: tự mất (4 giây, lỗi 8 giây), có nút đóng, rê chuột hoặc đang chọn thì tạm dừng
+  document.querySelectorAll('.mt-toast').forEach(toast => {
+    const bar = document.createElement('i');
+    const close = document.createElement('button');
+    bar.className = 'mt-life';
+    close.type = 'button';
+    close.className = 'mt-x';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Đóng thông báo');
+    toast.append(close, bar);
+    const timer = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: +toast.dataset.life, fill: 'forwards' });
+    const hide = () => { timer.cancel(); toast.classList.add('is-out'); setTimeout(() => toast.remove(), 320); };
+    let hover = false, focus = false;
+    const update = () => (hover || focus ? timer.pause() : timer.play());
+    toast.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = true; update(); } });
+    toast.addEventListener('pointerleave', () => { hover = false; update(); });
+    toast.addEventListener('focusin', () => { focus = true; update(); });
+    toast.addEventListener('focusout', () => { focus = false; update(); });
+    close.addEventListener('click', hide);
+    timer.onfinish = hide;
+  });
+
+  // Nút "Sửa" và ô "Thêm mục tiêu môn": đưa tới ô nhập, điền sẵn
+  const select = document.getElementById('subject_id');
+  if (select && input) {
+    const form = select.closest('.gl-form');
+    const go = (subject, value) => {
+      select.value = subject;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      form.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+      (value ? input : select).focus({ preventScroll: true });
+      form.classList.remove('is-called');
+      void form.offsetWidth;
+      form.classList.add('is-called');
+    };
+    document.querySelectorAll('.mt-edit').forEach(b => {
+      b.hidden = false;
+      b.addEventListener('click', () => go(b.dataset.subject, b.dataset.value));
+    });
+    document.querySelector('.mt-add')?.addEventListener('click', e => {
+      e.preventDefault();
+      const used = [...document.querySelectorAll('.mt-edit')].map(b => b.dataset.subject);
+      const free = [...select.options].find(o => o.value && !used.includes(o.value));
+      go(free ? free.value : '', '');
+    });
+  }
 })();
