@@ -297,7 +297,7 @@ class StudentCombinationTest extends TestCase
         $content = $this->actingAs($this->studentUser)->get($this->url())->assertOk()->getContent();
 
         $this->assertStringContainsString('Tổ hợp đã chọn (2/3)', $content);
-        $this->assertSame(2, substr_count($content, 'class="gl-card"'));
+        $this->assertSame(2, preg_match_all('/class="gl-card[ "]/', $content));
         $this->assertStringContainsString('Lưu tổ hợp', $content);
     }
 
