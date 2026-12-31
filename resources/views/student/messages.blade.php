@@ -56,7 +56,10 @@
       @if ($teachers === [])
         <p class="muted cv-none">{{ $isStudent ? 'Lớp của em chưa có giáo viên để nhắn.' : 'Lớp của con chưa có giáo viên để nhắn.' }}</p>
       @else
-        <form method="POST" action="{{ route('student.messages.store', $student) }}" class="cv-form">
+        <button type="button" class="cv-open" aria-expanded="false" aria-controls="cv-form" hidden>
+          <span>Viết tin nhắn…</span><b aria-hidden="true">Soạn</b>
+        </button>
+        <form method="POST" action="{{ route('student.messages.store', $student) }}" class="cv-form" id="cv-form" @if ($errors->any()) data-open @endif>
           @csrf
           <div class="cv-to">
             <label for="teacher">Gửi đến</label>
@@ -65,6 +68,7 @@
                 <option value="{{ $id }}" @selected((int) old('teacher') === $id)>{{ $t['label'] }}</option>
               @endforeach
             </select>
+            <button type="button" class="cv-close" hidden>Thu gọn</button>
           </div>
           <small class="muted">Xin nghỉ hoặc việc của lớp: nhắn chủ nhiệm. Hỏi bài, hỏi điểm: nhắn giáo viên bộ môn.</small>
           <div class="cv-quick" hidden>
@@ -75,7 +79,7 @@
             @endforeach
           </div>
           <label class="sr" for="body">Nội dung</label>
-          <textarea id="body" name="body" rows="3" minlength="5" maxlength="500" required placeholder="Viết tin nhắn…" data-count-to="msg-count">{{ old('body') }}</textarea>
+          <textarea id="body" name="body" rows="2" minlength="5" maxlength="500" required placeholder="Viết tin nhắn…" data-count-to="msg-count">{{ old('body') }}</textarea>
           @foreach ($errors->all() as $error)<p class="cv-error" role="alert">{{ $error }}</p>@endforeach
           <div class="cv-send">
             <small class="muted" id="msg-count">Tối đa 500 ký tự</small>

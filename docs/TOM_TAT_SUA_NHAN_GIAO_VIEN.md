@@ -6,3 +6,4 @@
 - public/js/messages.js (mới): tin nhắn mẫu, tự cuộn tới tin mới, Ctrl+Enter để gửi.
 - app/Http/Controllers/GuardianMessageController.php: học sinh nhắn được giáo viên bộ môn đang dạy lớp (trước chỉ nhắn chủ nhiệm).
 - tests/Feature/ConnectedPagesTest.php: thêm kiểm tra cho quyền nhắn mới.
+- Ô soạn tin thu gọn thành một thanh, bấm vào mới mở (messages.blade.php, messages.css, messages.js).
