@@ -67,7 +67,7 @@
       <ul class="gl-grid">
         @foreach ($choices as $choice)
           @php $r = $results->get($choice->combination_id); @endphp
-          <li class="gl-card">
+          <li class="gl-card {{ $best && $r && $best['code'] === $r['code'] ? 'cb-best' : '' }}">
             <div class="gl-card-top">
               <h3>{{ $choice->combination->code }}</h3>
               @if ($r && $r['total'] !== null)
@@ -78,14 +78,10 @@
             </div>
             <p class="gl-note">{{ $choice->combination->name }}<br>{{ $choice->score_source->label() }}{{ $r && $r['provisional'] ? ', có điểm tạm tính' : '' }}</p>
             @if ($r)
-              <div class="cb-stack" aria-hidden="true">
-                {{-- Mỗi môn một vạch, đầy vạch là 10 điểm --}}
-                @foreach ($r['parts'] as $part)<span><i style="width:{{ $part['average'] * 10 }}%"></i></span>@endforeach
-                @foreach ($r['missing'] as $name)<span></span>@endforeach
-              </div>
               <ul class="cb-parts">
-                @foreach ($r['parts'] as $part)<li><span>{{ $part['name'] }}</span><b>{{ $vn($part['average']) }}</b></li>@endforeach
-                @foreach ($r['missing'] as $name)<li class="cb-miss"><span>{{ $name }}</span><b>—</b></li>@endforeach
+                {{-- Mỗi môn một dòng: tên, vạch (đầy vạch là 10 điểm), điểm --}}
+                @foreach ($r['parts'] as $part)<li><span>{{ $part['name'] }}</span><i class="cb-bar" aria-hidden="true"><i style="width:{{ $part['average'] * 10 }}%"></i></i><b>{{ $vn($part['average']) }}</b></li>@endforeach
+                @foreach ($r['missing'] as $name)<li class="cb-miss"><span>{{ $name }}</span><i class="cb-bar" aria-hidden="true"></i><b>—</b></li>@endforeach
               </ul>
             @endif
             @if ($canManage)
