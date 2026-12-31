@@ -9,7 +9,6 @@
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
 
   document.addEventListener('DOMContentLoaded', function () {
-    flash();
     confirmDialog();
     revealOnScroll();
     countUp();
@@ -128,24 +127,6 @@
     });
     var edit = $('#sua');
     if (edit) edit.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }
-
-  // Thông báo: nút đóng, thông báo thành công tự mờ sau 8 giây
-  function flash() {
-    $$('.adm-flash').forEach(function (box) {
-      var close = document.createElement('button');
-      close.type = 'button';
-      close.className = 'adm-flash-x';
-      close.setAttribute('aria-label', 'Đóng thông báo');
-      close.innerHTML = '&times;';
-      box.appendChild(close);
-      function hide() {
-        box.classList.add('is-gone');
-        setTimeout(function () { box.remove(); }, 450);
-      }
-      close.addEventListener('click', hide);
-      if (box.getAttribute('role') === 'status') setTimeout(hide, 8000);
-    });
   }
 
   // Hộp xác nhận cho form có data-confirm (không có JS thì form gửi thẳng như cũ)

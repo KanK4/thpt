@@ -47,7 +47,7 @@
   </form>
 
   @if ($conflicts->isNotEmpty())
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-danger" role="alert" data-stay>
       <strong>Cảnh báo trùng tiết ({{ $conflicts->count() }})</strong>
       <ul class="mb-0">
         @foreach ($conflicts as $group)

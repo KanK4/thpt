@@ -16,9 +16,11 @@
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
 <link rel="stylesheet" href="{{ asset('css/shell.css') }}">
 <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+<link rel="stylesheet" href="{{ asset('css/toast.css') }}">
 <script src="{{ asset('js/ui.js') }}"></script>
 <script src="{{ asset('js/shell.js') }}" defer></script>
 <script src="{{ asset('js/admin.js') }}" defer></script>
+<script src="{{ asset('js/toast.js') }}" defer></script>
 @stack('head')
 </head>
 <body>

@@ -1,4 +1,4 @@
-// Thông báo góc phải (học sinh, phụ huynh, giáo viên): tự mất (4 giây, lỗi 8 giây), có nút đóng, rê chuột hoặc đang chọn thì tạm dừng.
+// Thông báo góc phải (học sinh, phụ huynh, giáo viên, quản trị): tự mất (4 giây, lỗi 8 giây), có nút đóng, rê chuột hoặc đang chọn thì tạm dừng.
 // Trang Mục tiêu (.mt-toast) và Tổ hợp xét tuyển (.cb-toast) đã có thông báo riêng nên không đụng tới.
 (function () {
   'use strict';
@@ -61,16 +61,19 @@
   // Đổi thông báo nằm trong trang (do máy chủ trả về sau khi thêm, sửa, xóa) thành thông báo góc phải
   var seen = {};
   document.querySelectorAll('main .ds-alert--ok[role="status"], main .ds-alert--bad[role="alert"], main .alert-success[role="status"], main .alert-danger[role="alert"], main .cv-flash, main .nt-flash').forEach(function (el) {
-    if (el.matches('.mt-toast, .cb-toast')) return;
+    if (el.matches('.mt-toast, .cb-toast, [data-stay]')) return; // data-stay: cảnh báo cần giữ trên trang
     var bad = el.matches('.ds-alert--bad, .alert-danger');
     var parts = el.querySelectorAll('li');
     if (!parts.length) parts = el.querySelectorAll(':scope > div > p, :scope > p, :scope > div:not(:has(p, b))');
     var texts = (parts.length ? Array.prototype.slice.call(parts) : [el]).map(function (n) { return n.textContent.trim(); });
     el.remove();
     // Có trang hiện cùng một thông báo hai lần (khung chung và trong trang): chỉ báo một lần
-    var key = bad + texts.join('|');
-    if (seen[key]) return;
-    seen[key] = true;
+    texts = texts.filter(function (t) {
+      if (seen[bad + t]) return false;
+      seen[bad + t] = true;
+      return true;
+    });
+    if (!texts.length) return;
     var body = document.createElement('div');
     texts.forEach(function (t) {
       var p = document.createElement('p');

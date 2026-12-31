@@ -11,3 +11,4 @@
 @keyframes ts-out{to{opacity:0;transform:translateX(110%)}}
 @media(min-width:1100px){.ts-box{right:24px}}
 @media(prefers-reduced-motion:reduce){.ts-toast,.ts-toast.is-out{animation:none}.ts-life{opacity:0}}
+@media print{.ts-box{display:none}}

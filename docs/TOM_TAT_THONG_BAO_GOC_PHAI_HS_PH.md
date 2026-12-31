@@ -13,3 +13,9 @@
 - Sửa: `layouts/teacher.blade.php` (nạp `toast.css`, `toast.js`), `public/js/toast.js`, `public/css/toast.css`, `public/js/score-sheet.js`.
 - Thông báo trùng (Rèn luyện, Thông báo) được `toast.js` gộp còn một.
 - Bề rộng: giữ nguyên `container-xxl` (đã nằm giữa, tối đa 1320px).
+
+## Quản trị
+- Sửa: `layouts/admin.blade.php`, `public/js/toast.js`, `public/css/toast.css`.
+- Đã bỏ hàm `flash()` cũ trong `public/js/admin.js` (thay bằng thông báo góc phải).
+- `admin/timetable/teachers.blade.php`: cảnh báo trùng tiết thêm `data-stay` để giữ trên trang.
+- Bề rộng: giữ nguyên `.adm-page` (đã nằm giữa, tối đa 1320px).
