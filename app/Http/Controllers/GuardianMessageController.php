@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** Học sinh nhắn GVCN; phụ huynh nhắn GVCN hoặc giáo viên bộ môn của con. Tin đến trang Thông báo của giáo viên. */
+/** Học sinh và phụ huynh nhắn GVCN hoặc giáo viên bộ môn đang dạy lớp. Tin đến trang Thông báo của giáo viên. */
 final class GuardianMessageController extends Controller
 {
     public function index(Request $request, Student $student, DashboardService $dashboard): View
@@ -24,7 +24,7 @@ final class GuardianMessageController extends Controller
         return view('student.messages', [
             'd' => $dashboard->build($student),
             'student' => $student,
-            'teachers' => $this->teachers($student, $this->isStudent($request)),
+            'teachers' => $this->teachers($student),
             'isStudent' => $this->isStudent($request),
             'sent' => Announcement::query()
                 ->where('created_by', $request->user()->id)
@@ -40,7 +40,7 @@ final class GuardianMessageController extends Controller
 
     public function store(Request $request, Student $student, AnnouncementService $announcements): RedirectResponse
     {
-        $teachers = $this->teachers($student, $this->isStudent($request));
+        $teachers = $this->teachers($student);
         $data = $request->validate([
             'teacher' => ['required', 'integer', Rule::in(array_keys($teachers))],
             'body' => ['required', 'string', 'min:5', 'max:500'],
@@ -76,7 +76,7 @@ final class GuardianMessageController extends Controller
     }
 
     /** @return array<int, array{user_id: int, label: string}> khóa là id giáo viên, GVCN đứng đầu */
-    private function teachers(Student $student, bool $homeroomOnly): array
+    private function teachers(Student $student): array
     {
         $classId = ClassStudent::query()->where('student_id', $student->id)->whereNull('left_at')
             ->whereHas('academicYear', fn ($y) => $y->where('is_current', true))->value('class_id');
@@ -91,10 +91,6 @@ final class GuardianMessageController extends Controller
             if ($teacher->user_id) {
                 $list[$teacher->id] = ['user_id' => (int) $teacher->user_id, 'label' => $teacher->full_name.' (chủ nhiệm)'];
             }
-        }
-
-        if ($homeroomOnly) {
-            return $list;
         }
 
         foreach (TeachingAssignment::query()->where('class_id', $class->id)->with(['teacher', 'subject'])->get() as $a) {

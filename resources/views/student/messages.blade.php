@@ -17,7 +17,7 @@
 <div class="cv">
   <div class="head"><div>
     <h1>Nhắn giáo viên</h1>
-    <p class="muted">{{ $isStudent ? 'Em có điều gì muốn chia sẻ, hãy nhắn cho giáo viên chủ nhiệm.' : 'Tin nhắn về '.$d['student']['name'].'.' }}</p>
+    <p class="muted">{{ $isStudent ? 'Em có thể nhắn giáo viên chủ nhiệm hoặc giáo viên bộ môn.' : 'Tin nhắn về '.$d['student']['name'].'.' }}</p>
   </div></div>
 
   @if (session('status'))
@@ -54,7 +54,7 @@
       </div>
 
       @if ($teachers === [])
-        <p class="muted cv-none">{{ $isStudent ? 'Lớp của em chưa có giáo viên chủ nhiệm để nhắn.' : 'Lớp của con chưa có giáo viên để nhắn.' }}</p>
+        <p class="muted cv-none">{{ $isStudent ? 'Lớp của em chưa có giáo viên để nhắn.' : 'Lớp của con chưa có giáo viên để nhắn.' }}</p>
       @else
         <form method="POST" action="{{ route('student.messages.store', $student) }}" class="cv-form">
           @csrf
@@ -66,6 +66,7 @@
               @endforeach
             </select>
           </div>
+          <small class="muted">Xin nghỉ hoặc việc của lớp: nhắn chủ nhiệm. Hỏi bài, hỏi điểm: nhắn giáo viên bộ môn.</small>
           <div class="cv-quick" hidden>
             @foreach ($isStudent
                 ? ['Xin nghỉ' => 'Thưa thầy/cô, em xin phép nghỉ học ngày … vì …', 'Hỏi bài' => 'Thưa thầy/cô, em chưa hiểu phần …, thầy/cô giải thích giúp em ạ.', 'Hỏi điểm' => 'Thưa thầy/cô, em muốn hỏi về điểm môn …']

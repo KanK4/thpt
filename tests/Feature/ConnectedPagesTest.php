@@ -51,7 +51,17 @@ class ConnectedPagesTest extends TestCase
             ->assertRedirect(route('student.messages', $a));
         $this->actingAs($parent)->get(route('student.messages', $a))->assertOk()->assertSee('Xin chào thầy cô');
         $this->actingAs($teacher->user)->get(route('notifications.index'))->assertOk()->assertSee('Tin nhắn phụ huynh');
-        // Học sinh chỉ nhắn được GVCN, và không xem được trang của bạn khác.
+        // Học sinh nhắn được giáo viên bộ môn của lớp, không nhắn được giáo viên ngoài lớp.
+        $classId = $a->classStudents()->whereNull('left_at')->latest('academic_year_id')->value('class_id');
+        $taught = \App\Models\TeachingAssignment::query()->where('class_id', $classId)->pluck('teacher_id');
+        $subjectTeacher = \App\Models\Teacher::query()->whereIn('id', $taught)->whereKeyNot($teacher->id)->whereNotNull('user_id')->firstOrFail();
+        $outsider = \App\Models\Teacher::query()->whereNotIn('id', $taught->push($teacher->id))->firstOrFail();
+        $this->actingAs($a->user)->post(route('student.messages.store', $a), ['teacher' => $subjectTeacher->id, 'body' => 'Em muốn hỏi bài'])
+            ->assertSessionHasNoErrors();
+        $this->actingAs($subjectTeacher->user)->get(route('notifications.index'))->assertSee('Em muốn hỏi bài');
+        $this->actingAs($a->user)->post(route('student.messages.store', $a), ['teacher' => $outsider->id, 'body' => 'Em muốn hỏi bài'])
+            ->assertSessionHasErrors('teacher');
+        // Học sinh không xem được trang của bạn khác, và không xem được trang của bạn khác.
         $this->actingAs($a->user)->post(route('student.messages.store', $a), ['teacher' => $teacher->id, 'body' => 'Em muốn góp ý'])
             ->assertSessionHasNoErrors();
         $this->actingAs($a->user)->get(route('student.messages', $b))->assertForbidden();
