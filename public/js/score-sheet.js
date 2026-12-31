@@ -13,6 +13,8 @@
     statusEl.textContent = text;
     if (state) statusEl.dataset.state = state;
     else delete statusEl.dataset.state;
+    // Kết quả lưu / xóa điểm: báo thêm ở góc phải
+    if (state && window.toast) window.toast(text, state === 'error', 'score');
   }
 
   function isDelete(form) {

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset('css/design.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher.css') }}">
 <link rel="stylesheet" href="{{ asset('css/teacher-ui.css') }}">
+<link rel="stylesheet" href="{{ asset('css/toast.css') }}">
 <script src="{{ asset('js/ui.js') }}"></script>
 </head>
 <body>
@@ -149,6 +150,7 @@
   })();
 </script>
 @stack('scripts')
+<script src="{{ asset('js/toast.js') }}" defer></script>
 <script src="{{ asset('js/teacher-ui.js') }}" defer></script>
 <link rel="stylesheet" href="{{ asset('css/vi-date.css') }}">
 <script src="{{ asset('js/vi-date.js') }}" defer></script>
