@@ -79,7 +79,9 @@
             <p class="gl-note">{{ $choice->combination->name }}<br>{{ $choice->score_source->label() }}{{ $r && $r['provisional'] ? ', có điểm tạm tính' : '' }}</p>
             @if ($r)
               <div class="cb-stack" aria-hidden="true">
-                @foreach ($r['parts'] as $part)<i style="width:{{ $part['average'] / $r['max'] * 100 }}%"></i>@endforeach
+                {{-- Mỗi môn một vạch, đầy vạch là 10 điểm --}}
+                @foreach ($r['parts'] as $part)<span><i style="width:{{ $part['average'] * 10 }}%"></i></span>@endforeach
+                @foreach ($r['missing'] as $name)<span></span>@endforeach
               </div>
               <ul class="cb-parts">
                 @foreach ($r['parts'] as $part)<li><span>{{ $part['name'] }}</span><b>{{ $vn($part['average']) }}</b></li>@endforeach
