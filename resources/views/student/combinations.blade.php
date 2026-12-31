@@ -4,6 +4,7 @@
 
 @push('scripts')
 <script src="{{ asset('js/student-goals.js') }}" defer></script>
+<script src="{{ asset('js/student-combinations.js') }}" defer></script>
 @endpush
 
 @section('content')
@@ -22,15 +23,16 @@
   </div>
 </div>
 
+<div class="cb-toasts">
 @if (session('status'))
-  <div class="ds-alert ds-alert--ok" role="status">
+  <div class="ds-alert ds-alert--ok cb-toast" role="status" data-life="4000">
     <svg class="i" aria-hidden="true"><use href="#info"/></svg>
     <div><b>Đã xong</b><p>{{ session('status') }}</p></div>
   </div>
 @endif
 
 @if ($errors->any())
-  <div class="ds-alert ds-alert--bad" role="alert">
+  <div class="ds-alert ds-alert--bad cb-toast" role="alert" data-life="8000">
     <svg class="i" aria-hidden="true"><use href="#warn"/></svg>
     <div>
       <b>Chưa lưu được</b>
@@ -40,6 +42,7 @@
     </div>
   </div>
 @endif
+</div>
 
 @if ($best)
   <section class="gl-hero" aria-label="Tổ hợp có điểm cao nhất">
@@ -58,16 +61,17 @@
   </section>
 @endif
 
-<div class="gl-layout {{ $canManage ? '' : 'gl-layout--one' }}">
+<div class="gl-layout cb-page {{ $canManage ? '' : 'gl-layout--one' }}">
   <section aria-labelledby="h-choices">
     <h2 id="h-choices">Tổ hợp đã chọn ({{ $choices->count() }}/{{ $max }})</h2>
     @if ($choices->isEmpty())
       <p class="gl-empty">{{ auth()->user()->hasRole(\App\Enums\Role::Guardian) ? 'Con' : 'Bạn' }} chưa chọn tổ hợp nào.</p>
-    @else
+    @endif
+    @if ($choices->isNotEmpty() || $canManage)
       <ul class="gl-grid">
         @foreach ($choices as $choice)
           @php $r = $results->get($choice->combination_id); @endphp
-          <li class="gl-card {{ $best && $r && $best['code'] === $r['code'] ? 'cb-best' : '' }}">
+          <li class="gl-card {{ $best && $r && $best['code'] === $r['code'] ? 'cb-best' : '' }}" style="--i:{{ $loop->index }}" data-combination="{{ $choice->combination_id }}">
             <div class="gl-card-top">
               <h3>{{ $choice->combination->code }}</h3>
               @if ($r && $r['total'] !== null)
@@ -93,6 +97,17 @@
             @endif
           </li>
         @endforeach
+        @if ($canManage)
+          @for ($i = $choices->count(); $i < $max; $i++)
+            <li class="cb-slot" style="--i:{{ $i }}">
+              <a class="cb-add" href="#combination_id">
+                <span class="cb-plus" aria-hidden="true"></span>
+                <b>Thêm tổ hợp</b>
+                <small>Còn {{ $max - $choices->count() }} chỗ trống</small>
+              </a>
+            </li>
+          @endfor
+        @endif
       </ul>
       <p class="note">Điểm tổ hợp chỉ để tham khảo, không phải điểm xét tuyển.</p>
     @endif
