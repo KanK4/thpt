@@ -68,3 +68,32 @@ main:has(> .cv){max-width:none}
 }
 @media(prefers-reduced-motion:reduce){.cv-msg,.cv-form.is-opening{animation:none}}
 @media(max-width:699px){.cv-to{flex-wrap:wrap;gap:var(--s2)}.cv-to label{flex:1}.cv-to select{order:3}}
+
+/* Khung chat như Zalo: trang vừa màn hình, chỉ phần tin nhắn cuộn, ô nhập đứng yên */
+.chat-jump{position:relative;height:0;z-index:2}
+.chat-jump button{position:absolute;right:14px;bottom:10px;width:44px;height:44px;min-height:0;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--primary);font-size:1.25rem;box-shadow:var(--shadow);cursor:pointer}
+.chat-jump button[hidden]{display:none}
+.cv-log{scrollbar-width:thin;scrollbar-color:var(--field-border) transparent}
+@media(min-height:500px){
+  .adm-shell:has(.cv){height:100dvh;min-height:0;overflow:hidden}
+  .adm-shell:has(.cv) .adm-main{display:flex;flex-direction:column;height:100dvh;min-height:0}
+  .adm-shell:has(.cv) .adm-main>main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:var(--s3)}
+  .cv,.cv-grid{flex:1;min-height:0}
+  .cv-log{flex:1;height:auto;min-height:0;max-height:none}
+}
+@media(min-height:500px) and (max-width:1099px){
+  .cv-grid{display:flex;flex-direction:column;gap:var(--s2)}
+  .cv-chat.ds-card{flex:1}
+  .cv-urgent,.cv .head p{display:none}
+  .cv-teacher.ds-card{padding:var(--s2) var(--s3);margin:0}
+  .cv-form{max-height:65%;overflow-y:auto;flex:none}
+}
+@media(max-width:699px){
+  .cv .head h1{font-size:1.25rem;margin:0}
+  .cv-teacher br+*,.cv-av{display:none}
+  .cv-form{gap:6px;padding:var(--s2) var(--s3) var(--s3)}
+  .cv-form>small{display:none}
+  .cv-quick{flex-wrap:nowrap;overflow-x:auto}
+  .cv-quick button{flex:none}
+  .cv:has(.cv-form:not([hidden])) .cv-side{display:none}
+}

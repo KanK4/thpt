@@ -60,3 +60,13 @@
     empty.style.setProperty('--y', e.clientY - r.top + 'px');
   });
 })();
+
+// Điện thoại, iPad: gập sẵn lịch sử để khung chat nằm ngay đầu trang. Máy tính: luôn mở.
+(() => {
+  const box = document.querySelector('[data-ai-history]');
+  if (!box) return;
+  const wide = matchMedia('(min-width:1100px)');
+  const sync = () => { box.open = wide.matches; };
+  wide.addEventListener('change', sync);
+  sync();
+})();

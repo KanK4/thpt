@@ -14,6 +14,7 @@
     ];
 @endphp
 
+<div class="aip">
 <div class="head">
   <div>
     <h1>Trợ lý AI</h1>
@@ -47,15 +48,9 @@
     <p class="muted">Hãy quay lại khi nhà trường bật lại tính năng này.</p>
   </section>
 @else
-  <div class="split split--chat ai-layout">
+  <div class="ai-layout">
     <section class="ds-card ai-chat" aria-labelledby="h-chat">
-      <div class="ai-chat-head">
-        <span class="tile tile--sm" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
-        <div class="ai-chat-title">
-          <h2 id="h-chat" title="{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
-          <p class="muted">Chỉ dựa trên điểm đã công bố</p>
-        </div>
-      </div>
+      <h2 id="h-chat" class="sr">{{ $conversation?->title ?? 'Cuộc trò chuyện mới' }}</h2>
 
       <div class="ai-body">
         @if ($messages->isEmpty())
@@ -98,8 +93,8 @@
         @endif
         <label class="sr" for="message">Câu hỏi của bạn</label>
         <div class="ai-compose">
-          <textarea id="message" name="message" rows="2" @if ($limit > 0) maxlength="{{ $limit }}" @endif placeholder="Nhập câu hỏi, ví dụ: Môn nào mình cần ôn trước?" required data-ai-input>{{ old('message') }}</textarea>
-          <button class="ds-btn ds-btn--primary ai-send" type="submit" data-ai-send>Gửi<svg class="i" aria-hidden="true"><use href="#go"/></svg></button>
+          <textarea id="message" name="message" rows="1" @if ($limit > 0) maxlength="{{ $limit }}" @endif placeholder="Nhập câu hỏi…" required data-ai-input>{{ old('message') }}</textarea>
+          <button class="ds-btn ds-btn--primary ai-send" type="submit" data-ai-send><span>Gửi</span><svg class="i" aria-hidden="true"><use href="#go"/></svg></button>
         </div>
         <div class="ai-meta">
           <span class="note" data-ai-hint hidden>Enter để gửi · Shift + Enter để xuống dòng</span>
@@ -107,15 +102,23 @@
         </div>
         <p class="note ai-pending" data-ai-pending role="status"></p>
       </form>
-      <p class="note">Trợ lý chỉ dựa trên điểm đã công bố và chỉ để tham khảo cho việc học.</p>
+    </section>
+
+    <aside class="ai-side">
+    <section class="ds-card ai-card" aria-label="Trợ lý học tập">
+      <span class="ai-card-av" aria-hidden="true"><svg class="i"><use href="#ai"/></svg></span>
+      <div><h2>Trợ lý học tập</h2><p class="muted">Chỉ dựa trên điểm đã công bố</p></div>
+      <a class="ds-btn ds-btn--soft ai-new" href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a>
     </section>
 
     <section class="ds-card ai-history" aria-labelledby="h-history">
+      <details open data-ai-history>
+      <summary>
       <div class="row">
         <h2 id="h-history">Các cuộc trò chuyện</h2>
         <span class="ds-badge">{{ $conversations->count() }}</span>
       </div>
-      <a class="ds-btn ds-btn--soft ai-new" href="{{ route('student.ai', $student) }}">Cuộc trò chuyện mới</a>
+      </summary>
       @if ($conversations->isEmpty())
         <p class="muted">Bạn chưa có cuộc trò chuyện nào.</p>
       @else
@@ -144,12 +147,17 @@
           <button class="ds-btn ds-btn--danger ds-btn--sm ai-clear" type="submit">Xóa tất cả</button>
         </form>
       @endif
+      </details>
     </section>
+    <p class="ai-warn">Câu trả lời chỉ để tham khảo cho việc học. Việc quan trọng hãy hỏi thầy cô.</p>
+    </aside>
   </div>
 
   @push('scripts')
     <script src="{{ asset('js/student-ai.js') }}" defer></script>
     <script src="{{ asset('js/student-ai-fx.js') }}" defer></script>
+    <script src="{{ asset('js/chat-jump.js') }}" defer></script>
   @endpush
 @endif
+</div>
 @endsection

@@ -107,5 +107,6 @@
 @push('scripts')
   <script src="{{ asset('js/extras.js') }}" defer></script>
   <script src="{{ asset('js/messages.js') }}" defer></script>
+  <script src="{{ asset('js/chat-jump.js') }}" defer></script>
 @endpush
 @endsection
