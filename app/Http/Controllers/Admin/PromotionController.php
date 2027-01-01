@@ -8,9 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Enums\ActivityAction;
 use App\Models\ActivityLog;
+use App\Enums\LeaveStatus;
 use App\Enums\StudentStatus;
 use App\Models\ClassStudent;
 use App\Models\SchoolClass;
+use App\Models\LeaveRequest;
 use App\Models\Student;
 use Illuminate\Support\Facades\Gate;
 
@@ -43,7 +45,12 @@ class PromotionController extends Controller
             if ($from->grade_level != 12) {
                 throw ValidationException::withMessages(['to' => 'Chỉ khối 12 mới tốt nghiệp.']);
             }
-            DB::transaction(fn () => Student::query()->whereIn('id', $students->pluck('id'))->update(['status' => StudentStatus::Graduated->value]));
+            DB::transaction(function () use ($students): void {
+                Student::query()->whereIn('id', $students->pluck('id'))->update(['status' => StudentStatus::Graduated->value]);
+                // Học sinh đã ra trường thì đơn xin nghỉ đang chờ không còn ý nghĩa.
+                LeaveRequest::query()->whereIn('student_id', $students->pluck('id'))
+                    ->where('status', LeaveStatus::Pending->value)->update(['status' => LeaveStatus::Cancelled->value]);
+            });
             $done = $students->count();
             $name = 'tốt nghiệp';
         } else {

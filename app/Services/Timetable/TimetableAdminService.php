@@ -86,6 +86,10 @@ final class TimetableAdminService
             throw new InvalidArgumentException('Phòng học không thuộc trường này.');
         }
 
+        if ($assignment->teacher?->user?->is_active === false) {
+            throw new TimetableConflictException('Giáo viên '.$assignment->teacher->full_name.' đang bị tạm khóa. Hãy phân công giáo viên khác trước.');
+        }
+
         $this->assertFree($semester, $class, $day, $period, $assignment->teacher_id, $room?->id);
 
         $changes = app(TimetableChangeService::class);

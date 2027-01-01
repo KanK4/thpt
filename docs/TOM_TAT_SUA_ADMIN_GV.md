@@ -56,3 +56,5 @@
 - Cho học sinh nghỉ học: đơn xin nghỉ đang chờ được hủy.
 - Nhập thời khóa biểu từ file: báo lỗi dòng có giáo viên đang bị khóa.
 - Test mới: `tests/Feature/Admin/AdminTeacherGapTest.php`. Không đổi cơ sở dữ liệu, không cần migrate.
+
+- Bổ sung sau khi soát lại: xếp tay từng tiết cũng chặn giáo viên bị khóa; xét tốt nghiệp cũng hủy đơn xin nghỉ đang chờ.

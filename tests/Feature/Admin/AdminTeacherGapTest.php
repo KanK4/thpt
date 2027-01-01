@@ -159,4 +159,25 @@ class AdminTeacherGapTest extends TestCase
 
         $this->assertStringContainsString('tạm khóa', $result['errors'][0]['message']);
     }
+
+    public function test_xep_tay_khong_nhan_giao_vien_bi_khoa(): void
+    {
+        $period = $this->period();
+        $this->assign();
+        $this->old->user->forceFill(['is_active' => false])->save();
+
+        $this->expectException(TimetableConflictException::class);
+
+        app(TimetableAdminService::class)->setSlot($this->admin, $this->school, $this->semester, $this->a, 1, $period, TeachingAssignment::first(), null);
+    }
+
+    public function test_tot_nghiep_thi_huy_don_dang_cho(): void
+    {
+        LeaveRequest::forceCreate(['school_id' => $this->school->id, 'class_id' => $this->a->id, 'student_id' => $this->student->id, 'from_date' => '2026-11-24', 'to_date' => '2026-11-24', 'reason' => 'x', 'status' => 'pending', 'requested_by' => $this->admin->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.promotion.store'), ['from' => $this->a->id, 'to' => 'tot-nghiep', 'students' => [$this->student->id]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('cancelled', LeaveRequest::first()->status->value);
+    }
 }
