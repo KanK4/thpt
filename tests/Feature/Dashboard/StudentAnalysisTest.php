@@ -205,6 +205,7 @@ class StudentAnalysisTest extends TestCase
 
     public function test_chon_ky_bang_tham_so_semester(): void
     {
+        $this->travelTo('2027-02-01'); // đang trong học kỳ 2
         $second = $this->semesterNumber(2);
         $this->fillMath($this->semester, '4'); // kỳ 1: dưới mức đạt
         $this->fillMath($second, '8');         // kỳ 2: tốt, là kỳ mặc định
@@ -233,6 +234,7 @@ class StudentAnalysisTest extends TestCase
 
     public function test_hai_nut_loc_va_nut_xem_bang_diem_dung_hoc_ky(): void
     {
+        $this->travelTo('2027-02-01'); // đang trong học kỳ 2
         $second = $this->semesterNumber(2);
         $this->fillMath($this->semester, '4');
         $this->fillMath($second, '4');

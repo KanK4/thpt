@@ -14,6 +14,20 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class SemesterResolver
 {
+    /**
+     * Một cách tính duy nhất cho mọi trang của học sinh và phụ huynh: học kỳ đã bắt đầu gần nhất
+     * theo ngày admin đặt (kỳ đang học, hoặc kỳ vừa qua khi đang nghỉ). Chưa kỳ nào bắt đầu thì lấy kỳ đầu.
+     *
+     * @param \Illuminate\Support\Collection<int, Semester> $semesters
+     */
+    public static function current(\Illuminate\Support\Collection $semesters, ?CarbonInterface $today = null): ?Semester
+    {
+        $date = ($today ?? today())->toDateString();
+        $sorted = $semesters->sortBy(fn (Semester $s): string => $s->start_date->toDateString())->values();
+
+        return $sorted->last(fn (Semester $s): bool => $s->start_date->toDateString() <= $date) ?? $sorted->first();
+    }
+
     /** @return Collection<int, Semester> theo số học kỳ tăng dần */
     public function forSchool(int $schoolId): Collection
     {

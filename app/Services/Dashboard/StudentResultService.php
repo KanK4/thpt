@@ -7,6 +7,7 @@ use App\Models\ClassStudent;
 use App\Models\CommentResult;
 use App\Models\ConductRating;
 use App\Models\Semester;
+use App\Services\Scores\SemesterResolver;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\SubjectComment;
@@ -61,14 +62,13 @@ final class StudentResultService
             ->map(fn ($id): int => (int) $id)
             ->flip();
 
-        // Mặc định: kỳ mới nhất đã công bố; chưa có thì kỳ 1 của năm hiện tại.
+        // Năm khác: kỳ mới nhất đã công bố; chưa có thì kỳ đầu.
         $pick = fn ($list) => $list->last(fn (Semester $s): bool => $published->has($s->id)) ?? $list->first();
 
         $current = $semesters->firstWhere('id', $requestedSemesterId);
         if ($current === null) {
             $thisYear = $semesters->filter(fn (Semester $s): bool => (bool) $s->academicYear->is_current);
-            $current = $semesters->last(fn (Semester $s): bool => $published->has($s->id))
-                ?? ($thisYear->isEmpty() ? $semesters->last() : $thisYear->first());
+            $current = SemesterResolver::current($thisYear->isEmpty() ? $semesters : $thisYear);
         }
 
         $yearId = (int) $current->academic_year_id;

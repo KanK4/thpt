@@ -28,7 +28,8 @@ final class StudentGoalController extends Controller
     public function index(Request $request, Student $student, DashboardService $dashboard): View
     {
         $semesters = $this->semesters->forSchool($student->school_id);
-        $semester = $this->semesters->pick($semesters, $request->integer('semester') ?: null);
+        $semester = $semesters->firstWhere('id', $request->integer('semester') ?: null)
+            ?? SemesterResolver::current($semesters);
         $canManage = $request->user()->can('manage', $student);
 
         $goals = $semester === null

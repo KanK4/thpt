@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
 use App\Models\Semester;
+use App\Services\Scores\SemesterResolver;
 use App\Models\Student;
 use App\Services\Analysis\Insight;
 use App\Services\Analysis\InsightDetector;
@@ -61,6 +62,23 @@ final class DashboardService
         $index = $this->pickIndex($reports, $requestedSemesterId);
         $current = $index === null ? null : $reports[$index];
         $previous = ($index === null || $index === 0) ? null : $reports[$index - 1];
+
+        // Không chọn kỳ nào: hiện đúng học kỳ theo ngày hôm nay, kể cả khi kỳ đó chưa có điểm.
+        if ($current !== null && ! in_array($requestedSemesterId, array_map(fn (SemesterReport $r): int => (int) $r->semester->id, $reports), true)) {
+            $semester = SemesterResolver::current(Semester::query()
+                ->where('school_id', $student->school_id)
+                ->whereHas('academicYear', fn ($year) => $year->where('is_current', true))
+                ->with('academicYear')
+                ->get(), $today);
+
+            if ($semester !== null) {
+                $key = fn (Semester $s): string => $s->academicYear->start_date->toDateString().'-'.$s->number;
+                $before = array_values(array_filter($reports, fn (SemesterReport $r): bool => $key($r->semester) < $key($semester)));
+                $current = array_values(array_filter($reports, fn (SemesterReport $r): bool => $r->semester->id === $semester->id))[0]
+                    ?? new SemesterReport($semester, null, [], null, false);
+                $previous = $before === [] ? null : $before[count($before) - 1];
+            }
+        }
         $filters = $this->filters($student, $reports, $current);
         $goals = $current === null ? [] : $this->goals($student, $current);
 

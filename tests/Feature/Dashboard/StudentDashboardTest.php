@@ -220,6 +220,7 @@ class StudentDashboardTest extends TestCase
 
     public function test_chon_ky_bang_tham_so_semester(): void
     {
+        $this->travelTo('2027-02-01'); // đang trong học kỳ 2
         $second = $this->semesterNumber(2);
         $this->fillMath($this->semester);
         $this->fillMath($second);

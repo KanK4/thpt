@@ -282,6 +282,7 @@ class DashboardServiceTest extends TestCase
 
     public function test_bo_loc_nam_hoc_va_hoc_ky(): void
     {
+        $this->travelTo('2027-02-01'); // đang trong học kỳ 2
         $second = $this->semesterOf($this->year, 2, '2027-01-25', '2027-05-31');
         $this->fill($this->math, $this->oldSemester, ['6', '6', '6'], '6', '6');
         $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');
@@ -546,5 +547,15 @@ class DashboardServiceTest extends TestCase
 
         $announcements->markRead($viewer, $first);
         $this->assertSame(1, $this->service->build($this->student)['notifications']);
+    }
+
+    public function test_mac_dinh_lay_hoc_ky_theo_ngay_hom_nay(): void
+    {
+        $this->travelTo('2027-01-01'); // chưa tới học kỳ 2
+        $second = $this->semesterOf($this->year, 2, '2027-01-25', '2027-05-31');
+        $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');
+        $this->fill($this->math, $second, ['8', '7', '9'], '6', '9');
+
+        $this->assertSame($this->semester->id, $this->service->build($this->student)['semester']['id']);
     }
 }

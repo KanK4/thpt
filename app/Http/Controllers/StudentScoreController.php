@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ClassStudent;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Services\Scores\SemesterResolver;
 use App\Services\Dashboard\DashboardService;
 use App\Services\Dashboard\StudentScoreTableService;
 use Illuminate\Http\Request;
@@ -40,8 +41,7 @@ final class StudentScoreController extends Controller
         $requested = $request->integer('semester') ?: null;
 
         $semester = ($requested === null ? null : $semesters->firstWhere('id', $requested))
-            ?? $semesters->first(fn (Semester $item): bool => $item->start_date->lte(today()) && $item->end_date->gte(today()))
-            ?? $semesters->last();
+            ?? SemesterResolver::current($semesters);
 
         return view('student.scores', [
             'd' => $dashboard->build($student),
