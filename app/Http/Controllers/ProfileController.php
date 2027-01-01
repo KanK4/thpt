@@ -30,10 +30,22 @@ final class ProfileController extends Controller
 
         $d = $student === null ? null : $dashboard->build($student);
 
+        // Thông tin cá nhân của chính người đăng nhập (phụ huynh: hồ sơ con). Ô chưa nhập hiện dấu gạch.
+        $personal = static fn ($person): array => [
+            'Ngày sinh' => $person->date_of_birth?->format('d/m/Y') ?: '—',
+            'Giới tính' => $person->gender ?: '—',
+            'Địa chỉ' => $person->address ?: '—',
+        ];
+
         $details = match ($user->role) {
-            Role::Student => ['Mã học sinh' => $student->student_code, 'Lớp' => $d['student']['class'] ?: '—'],
-            Role::Guardian => ['Học sinh' => $student->full_name, 'Mã học sinh' => $student->student_code],
-            Role::Teacher => $user->teacher === null ? [] : ['Mã giáo viên' => $user->teacher->teacher_code],
+            Role::Student => ['Mã học sinh' => $student->student_code, 'Lớp' => $d['student']['class'] ?: '—']
+                + $personal($student)
+                + ['Số điện thoại' => $student->phone ?: '—', 'Điện thoại phụ huynh' => $student->parent_phone ?: '—'],
+            Role::Guardian => ['Học sinh' => $student->full_name, 'Mã học sinh' => $student->student_code, 'Lớp' => $d['student']['class'] ?: '—']
+                + $personal($student),
+            Role::Teacher => $user->teacher === null ? [] : ['Mã giáo viên' => $user->teacher->teacher_code]
+                + $personal($user->teacher)
+                + ['Số điện thoại' => $user->teacher->phone ?: '—'],
             Role::Admin => [],
         };
 

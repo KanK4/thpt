@@ -16,3 +16,8 @@
 ## Vừa màn hình PC, iPad, điện thoại (4 phân quyền)
 - Sửa `resources/views/profile/show.blade.php`; thêm `public/css/profile-fit.css`, `public/js/profile-tabs.js`.
 - Đổi cấu trúc: điện thoại chia 2 tab "Thông tin" / "Đổi mật khẩu".
+
+## Giao diện chung 4 phân quyền, hai tab
+- Tab "Thông tin cá nhân" và tab "Ảnh & mật khẩu" (địa chỉ /ca-nhan#doi-mat-khau). Thay cho bản chia tab trên điện thoại ở trên.
+- `ProfileController.php` lấy thêm ngày sinh, giới tính, địa chỉ, số điện thoại.
+- `_admin.blade.php`, `admin-profile.css`, `admin-profile.js` không còn dùng.
