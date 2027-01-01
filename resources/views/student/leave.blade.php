@@ -10,6 +10,8 @@
     $maxDays = (int) config('attendance.leave_max_days');
 @endphp
 
+<div @class(['lp-page', 'lp-page--send' => $canSend])>
+<div class="lp-top">
 <div class="head">
   <div>
     <h1>Đơn xin nghỉ</h1>
@@ -18,6 +20,7 @@
 </div>
 
 @include('student.partials.homeroom-contact')
+</div>
 
 @if (session('status'))
   <div class="ds-alert ds-alert--ok lp-alert" role="status"><p>{{ session('status') }}</p></div>
@@ -107,6 +110,7 @@
       </ul>
     @endif
   </section>
+</div>
 </div>
 @push('scripts')
   <script src="{{ asset('js/leave.js') }}" defer></script>

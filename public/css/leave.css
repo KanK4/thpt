@@ -40,22 +40,50 @@
 .lp-empty svg{width:40px;height:40px;color:var(--primary)}
 .lp-empty p{margin:8px 0 0}
 @media(min-width:1100px){
-  .lp--send{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
-  .lp--send{align-items:stretch}
-  /* Danh sách cao bằng tờ đơn bên trái và tự cuộn, để cả trang vừa màn hình PC */
-  .lp--send .lp-history{display:flex;flex-direction:column;contain:size}
-  .lp--send .lp-list{flex:1;min-height:0;overflow:auto;padding-right:4px}
-  #main .gvcn{padding-block:12px}
-  #main .head{margin-block:0 10px}
-  .lp .ds-card{padding:16px 20px}
-  .lp-slip form{gap:8px}
-  .lp textarea{height:64px}
+  #main .gvcn{padding-block:10px;margin:0}
+  #main .head{margin:0}
+  .lp-top{display:flex;align-items:center;gap:20px}
+  .lp-top .head{flex:none}
+  .lp-top .head h1{font-size:1.625rem}
+  .lp-top .head p{margin:0}
+  .lp-top .gvcn{flex:1;min-width:0}
+  .lp .ds-card{padding:14px 18px}
   .lp:not(.lp--send) .lp-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp--send{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
 }
+/* PC: trang đơn của phụ huynh vừa đúng một màn hình, chỉ danh sách đơn tự cuộn.
+   Màn hình thấp hơn 560px thì cuộn trang như thường. */
+@media(min-width:1100px) and (min-height:560px){
+  #main:has(.lp-page--send){display:flex;flex-direction:column;box-sizing:border-box;height:calc(100dvh - var(--adm-top-h,66px) - 6px);padding-block:12px}
+  #main:has(.lp-page--send) .kids{flex:none;margin-bottom:8px}
+  #main:has(.lp-page--send) .kids a{min-height:36px}
+  .lp-page--send{flex:1;display:flex;flex-direction:column;min-height:0}
+  .lp-page--send .lp-alert{margin:8px 0 0}
+  .lp--send{flex:1;grid-template-rows:minmax(0,1fr);min-height:430px;max-height:680px;margin-top:10px}
+  .lp--send .lp-slip{display:flex;flex-direction:column;min-height:0;overflow:auto}
+  .lp--send h2{margin-bottom:8px}
+  .lp--send .lp-slip form{flex:1;gap:6px}
+  .lp--send .lp-quick{gap:6px}
+  .lp--send .lp-quick button,.lp--send .lp-tabs button{min-height:32px;padding:0 12px;font-size:.8125rem}
+  .lp--send .lp-preview{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 12px}
+  .lp--send .lp-preview p{margin:0}
+  .lp--send .lp-preview li{width:38px;padding:2px 0;line-height:1.2}
+  .lp--send textarea{flex:1 0 56px;height:56px;padding-bottom:20px}
+  .lp--send .lp-count{margin:-26px 12px 6px 0;position:relative;pointer-events:none}
+  .lp--send .lp-send{flex:none;min-height:42px}
+  .lp--send .lp-history{display:flex;flex-direction:column;min-height:0}
+  .lp--send .lp-list{flex:1;min-height:0;overflow:auto;padding-right:4px}
+  .lp--send .lp-item{padding:10px 12px;animation:lp-in .35s ease both}
+  .lp--send .lp-item:nth-child(2){animation-delay:.06s}
+  .lp--send .lp-item:nth-child(3){animation-delay:.12s}
+  .lp--send .lp-body p{margin-top:2px}
+  .lp--send .lp-body form{margin-top:4px}
+}
+@keyframes lp-in{from{opacity:0;transform:translateY(10px)}}
 @media(max-width:499px){
   .lp .ds-card{padding:14px}
   .lp-item{gap:10px;padding:10px}
   .lp-leaf{width:46px}
   .lp-dates{grid-template-columns:minmax(0,1fr)}
 }
-@media(prefers-reduced-motion:reduce){.lp-preview li{animation:none}}
+@media(prefers-reduced-motion:reduce){.lp-preview li,.lp-item{animation:none!important}}

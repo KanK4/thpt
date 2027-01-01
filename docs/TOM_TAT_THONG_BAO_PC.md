@@ -1,0 +1,2 @@
+- Thông báo (HS, PH), `public/css/student.css`: từ 1100px, đầu trang gọn hơn và nút của mỗi tin nằm bên phải. Không đổi cấu trúc. iPad, điện thoại giữ nguyên.
+- iPad, điện thoại: thanh nhóm một hàng kéo ngang, giảm khoảng trống; điện thoại: bộ lọc và nút đánh dấu giãn hết chiều ngang.
