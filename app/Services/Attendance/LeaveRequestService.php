@@ -121,8 +121,9 @@ final class LeaveRequestService
             'decision_note' => $note === '' ? null : $note,
         ]);
 
-        $parentId = $leave->student->parent_user_id;
-        if ($parentId !== null) {
+        // Báo cả phụ huynh (người gửi đơn) và học sinh.
+        $family = array_values(array_filter([$leave->student->parent_user_id, $leave->student->user_id]));
+        if ($family !== []) {
             $this->announcements->createForUsers(
                 $class->school_id,
                 $actor->id,
@@ -131,7 +132,7 @@ final class LeaveRequestService
                 "Đơn xin nghỉ {$leave->period()} của em {$leave->student->full_name}: ".mb_strtolower($status->label()).'.'
                     .($note === '' ? '' : " Lời nhắn của giáo viên: {$note}"),
                 $class->id,
-                [(int) $parentId],
+                array_map('intval', $family),
                 $leave->student_id,
             );
         }

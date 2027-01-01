@@ -13,6 +13,7 @@ use App\Services\Announcements\AnnouncementService;
 use App\Services\Dashboard\DashboardService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -28,11 +29,11 @@ final class GuardianMessageController extends Controller
             'isStudent' => $this->isStudent($request),
             'sent' => Announcement::query()
                 ->where('created_by', $request->user()->id)
-                ->where('title', $this->title($request, $student))
+                ->where($this->thread($student, $this->title($request, $student)))
                 ->with('recipients.user:id,full_name')
                 ->latest('id')->limit(20)->get(),
             'replies' => Announcement::query()
-                ->where('title', TeacherReplyController::FROM_TEACHER."{$student->full_name} ({$student->student_code})")
+                ->where($this->thread($student, TeacherReplyController::FROM_TEACHER."{$student->full_name} ({$student->student_code})"))
                 ->whereHas('recipients', fn ($q) => $q->where('user_id', $request->user()->id))
                 ->latest('id')->limit(20)->get(),
         ]);
@@ -61,6 +62,16 @@ final class GuardianMessageController extends Controller
         );
 
         return redirect()->route('student.messages', $student)->with('status', 'Đã gửi tin nhắn.');
+    }
+
+    /** Tìm tin theo id học sinh (đổi tên, đổi mã vẫn còn lịch sử); tin cũ chưa có id thì so đúng tiêu đề. */
+    private function thread(Student $student, string $title): \Closure
+    {
+        $kind = Str::before($title, ': ').': ';
+
+        return fn ($q) => $q
+            ->where(fn ($w) => $w->where('student_id', $student->id)->where('title', 'like', $kind.'%'))
+            ->orWhere('title', $title);
     }
 
     private function isStudent(Request $request): bool

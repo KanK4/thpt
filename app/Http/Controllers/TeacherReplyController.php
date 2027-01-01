@@ -35,7 +35,11 @@ final class TeacherReplyController extends Controller
         preg_match('/\(([^()]+)\)$/u', $announcement->title, $match);
         $student = Student::query()
             ->where('school_id', $user->school_id)
-            ->where('student_code', $match[1] ?? '')
+            ->when(
+                $announcement->student_id !== null,
+                fn ($q) => $q->whereKey($announcement->student_id),
+                fn ($q) => $q->where('student_code', $match[1] ?? ''),
+            )
             ->where($fromStudent ? 'user_id' : 'parent_user_id', $announcement->created_by)
             ->firstOrFail();
 
