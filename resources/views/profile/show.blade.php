@@ -73,7 +73,7 @@
     <div @class(['pf-cards', 'pf-cards--two' => $groups !== []])>
       <div class="ds-card pf-info">
         <h2>Thông tin cá nhân</h2>
-        <dl class="info-list">
+        <dl @class(['info-list', 'pf-duo' => $user->role === \App\Enums\Role::Admin])>
           @foreach ($rows as $name => $value)
             <div><dt>{{ $name }}</dt><dd>{{ $value }}</dd></div>
           @endforeach
@@ -103,22 +103,25 @@
   </section>
 
   <section id="doi-mat-khau" class="pf-sec" aria-label="Ảnh đại diện và mật khẩu" @if ($errors->any() || $errors->username->any()) data-pf-open @endif>
-    <div class="pf-stack">
-    <div class="ds-card pf-photo">
+    @php($isAdmin = $user->role === \App\Enums\Role::Admin)
+    <div @class(['ds-card', 'pf-account', 'pf-account--solo' => ! $isAdmin])>
       <h2>Ảnh đại diện</h2>
       <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data" aria-label="Ảnh đại diện">
         @csrf
         <input class="avatar-file sr visually-hidden" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatar-note avatar-name" @if ($errors->has('avatar')) aria-invalid="true" @endif>
-        <div class="pf-drop">
-          <label class="ds-btn ds-btn--outline" for="avatar">Chọn ảnh</label>
-          <span class="avatar-name" id="avatar-name" data-avatar-name>Chưa chọn ảnh</span>
-        </div>
-        <p class="note" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
-        <div class="pf-actions">
-          <button class="ds-btn ds-btn--primary" type="submit" data-avatar-submit>Tải lên</button>
-          @if ($avatarUrl)
-            <button class="ds-btn ds-btn--danger" type="submit" form="avatar-delete">Xóa ảnh</button>
-          @endif
+        <div class="pf-photo-row">
+          <span class="pf-preview" data-avatar-preview>@include('partials.avatar', ['user' => $user, 'initials' => $initials, 'class' => 'av av--lg', 'px' => 120])</span>
+          <div class="pf-photo-side">
+            <div class="pf-actions">
+              <label class="ds-btn ds-btn--outline" for="avatar">Chọn ảnh</label>
+              <button class="ds-btn ds-btn--primary" type="submit" data-avatar-submit>Tải lên</button>
+              @if ($avatarUrl)
+                <button class="ds-btn ds-btn--danger" type="submit" form="avatar-delete">Xóa ảnh</button>
+              @endif
+            </div>
+            <span class="avatar-name" id="avatar-name" data-avatar-name>Chưa chọn ảnh</span>
+            <p class="note" id="avatar-note">JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh chỉ hiện với riêng bạn.</p>
+          </div>
         </div>
       </form>
       @if ($avatarUrl)
@@ -127,24 +130,29 @@
           @method('DELETE')
         </form>
       @endif
-    </div>
-    @if ($user->role === \App\Enums\Role::Admin)
-      <div class="ds-card">
-        <h2>Tên đăng nhập</h2>
+      @if ($isAdmin)
+        <h2 class="pf-divider">Thông tin tài khoản</h2>
         @foreach ($errors->username->all() as $message)
           <div class="alert alert-danger py-2" role="alert">{{ $message }}</div>
         @endforeach
-        <form method="POST" action="{{ route('profile.username.update') }}">
+        <form class="pf-form" method="POST" action="{{ route('profile.username.update') }}">
           @csrf
           @method('PUT')
-          <label class="form-label mb-1" for="username">Tên mới</label>
-          <input class="form-control mb-2" id="username" name="username" minlength="6" maxlength="50" required autocomplete="username" value="{{ old('username', $user->username) }}">
-          <label class="form-label mb-1" for="confirm_password">Mật khẩu hiện tại</label>
-          <input class="form-control mb-2" id="confirm_password" name="confirm_password" type="password" required autocomplete="current-password">
-          <button class="ds-btn ds-btn--primary w-100 justify-content-center" type="submit">Đổi tên đăng nhập</button>
+          <div>
+            <label class="form-label mb-1" for="full_name">Họ và tên</label>
+            <input class="form-control" id="full_name" name="full_name" maxlength="100" required autocomplete="name" value="{{ old('full_name', $user->full_name) }}">
+          </div>
+          <div>
+            <label class="form-label mb-1" for="username">Tên đăng nhập</label>
+            <input class="form-control" id="username" name="username" minlength="6" maxlength="50" required autocomplete="username" value="{{ old('username', $user->username) }}">
+          </div>
+          <div class="pf-full">
+            <label class="form-label mb-1" for="confirm_password">Mật khẩu hiện tại (để xác nhận)</label>
+            <input class="form-control" id="confirm_password" name="confirm_password" type="password" required autocomplete="current-password">
+          </div>
+          <button class="ds-btn ds-btn--primary pf-full justify-content-center" type="submit">Lưu thông tin</button>
         </form>
-      </div>
-    @endif
+      @endif
     </div>
     <div class="ds-card">
       <h2>Đổi mật khẩu</h2>

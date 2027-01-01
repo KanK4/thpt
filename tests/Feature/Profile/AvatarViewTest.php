@@ -82,7 +82,7 @@ class AvatarViewTest extends TestCase
 
         $this->assertStringContainsString('class="av av--lg has-img"', $content);
         $this->assertStringContainsString('class="av has-img"', $content);
-        $this->assertSame(2, substr_count($content, 'src="'.$user->fresh()->avatarUrl().'"'));
+        $this->assertSame(3, substr_count($content, 'src="'.$user->fresh()->avatarUrl().'"'));
         $this->assertStringContainsString('/ca-nhan/anh-dai-dien?v=', $content);
         $this->assertStringContainsString('Xóa ảnh', $content);
         $this->assertStringNotContainsString('aria-hidden="true">NA</span>', $content);

@@ -35,6 +35,15 @@
       return;
     }
 
+    // Xem trước ảnh vừa chọn trong khung tròn.
+    var box = document.querySelector('[data-avatar-preview] .av');
+    if (box) {
+      var img = document.createElement('img');
+      img.alt = '';
+      img.src = URL.createObjectURL(file);
+      box.replaceChildren(img);
+    }
+
     name.textContent = file.name;
     name.removeAttribute('data-error');
     ready(true);

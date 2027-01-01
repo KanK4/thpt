@@ -7,7 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Quản trị tự đổi tên đăng nhập của chính mình, phải nhập lại mật khẩu hiện tại. */
+/** Quản trị tự đổi họ tên và tên đăng nhập của chính mình, phải nhập lại mật khẩu hiện tại. */
 final class AdminUsernameController extends Controller
 {
     public function __invoke(Request $request): RedirectResponse
@@ -16,9 +16,12 @@ final class AdminUsernameController extends Controller
         $back = route('profile.show').'#doi-mat-khau';
 
         $validator = validator($request->all(), [
+            'full_name' => ['sometimes', 'required', 'string', 'max:100'],
             'username' => ['required', 'string', 'regex:'.RenameAdmin::PATTERN, Rule::unique('users', 'username')->ignore($user->id)],
             'confirm_password' => ['required', 'current_password'],
         ], [
+            'full_name.required' => 'Hãy nhập họ tên.',
+            'full_name.max' => 'Họ tên tối đa 100 ký tự.',
             'username.required' => 'Hãy nhập tên đăng nhập mới.',
             'username.regex' => 'Tên cần 6-50 ký tự (chữ không dấu, số, . _ -) và không bắt đầu bằng HS, PH, GV.',
             'username.unique' => 'Tên này đã có người dùng.',
@@ -27,11 +30,12 @@ final class AdminUsernameController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return redirect($back)->withErrors($validator, 'username')->withInput($request->only('username'));
+            return redirect($back)->withErrors($validator, 'username')->withInput($request->only('full_name', 'username'));
         }
 
-        $user->forceFill(['username' => $validator->validated()['username']])->save();
+        $data = $validator->validated();
+        $user->forceFill(['username' => $data['username'], 'full_name' => $data['full_name'] ?? $user->full_name])->save();
 
-        return redirect($back)->with('status', 'Đã đổi tên đăng nhập.');
+        return redirect($back)->with('status', 'Đã lưu thông tin tài khoản.');
     }
 }

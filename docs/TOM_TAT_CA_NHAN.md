@@ -34,3 +34,8 @@
 ## Thông tin trường và đổi tên đăng nhập quản trị (01/01/2027)
 - Sửa cấu trúc trang `/truong` (`admin/school/edit.blade.php`): băng xem trước ở trên, hai thẻ "Thông tin trường" và "Ảnh trường"; thêm ô mã trường.
 - Trang Cá nhân của quản trị: liên kết sang trang trường; thẻ đổi tên đăng nhập trong tab "Ảnh & mật khẩu" (`AdminUsernameController.php`, route `/ca-nhan/ten-dang-nhap`).
+
+## Họ tên quản trị và tab "Ảnh & mật khẩu" (01/01/2027)
+- Quản trị đổi được họ tên cùng tên đăng nhập.
+- Sửa cấu trúc tab: còn hai thẻ bằng nhau (ảnh + tài khoản, mật khẩu), có xem trước ảnh (`avatar-picker.js`).
+- Quản trị: "Đăng nhập gần nhất" và "Ngày tạo tài khoản" nằm cùng một hàng.

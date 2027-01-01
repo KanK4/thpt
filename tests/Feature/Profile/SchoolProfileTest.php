@@ -48,9 +48,10 @@ class SchoolProfileTest extends TestCase
 
         $this->actingAs($admin)->put('/ca-nhan/ten-dang-nhap', ['username' => 'quanly.moi', 'confirm_password' => 'sai'])
             ->assertSessionHasErrorsIn('username', 'confirm_password');
-        $this->actingAs($admin)->put('/ca-nhan/ten-dang-nhap', ['username' => 'quanly.moi', 'confirm_password' => 'Matkhau@123'])
+        $this->actingAs($admin)->put('/ca-nhan/ten-dang-nhap', ['full_name' => 'Nguyễn Văn Quản', 'username' => 'quanly.moi', 'confirm_password' => 'Matkhau@123'])
             ->assertSessionHasNoErrors();
         $this->assertSame('quanly.moi', $admin->fresh()->username);
+        $this->assertSame('Nguyễn Văn Quản', $admin->fresh()->full_name);
 
         $teacher = User::factory()->teacher()->create(['school_id' => $school->id]);
         $this->actingAs($teacher)->put('/ca-nhan/ten-dang-nhap', ['username' => 'tenkhac1'])->assertForbidden();
