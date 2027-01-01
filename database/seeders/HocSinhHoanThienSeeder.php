@@ -53,8 +53,10 @@ use RuntimeException;
  * Đăng nhập: HS999 / Hocsinh@12345 (phụ huynh: PH999 / Phuhuynh@12345).
  *
  * Có đủ 6 học kỳ (HK1 và HK2 của lớp 10, 11, 12), mỗi môn tính điểm đủ TX1-TX4, GK, CK.
- * HK2 lớp 12 được nạp cả khi chưa tới ngày, để xem giao diện lúc đã có đủ điểm.
- * Không xóa, không sửa dữ liệu của người khác. Chạy lại không bị trùng.
+ * Điểm trung bình 6 học kỳ lên xuống 7 - 4 - 6 - 8 - 5 - 9, để xem đủ mọi trạng thái giao diện.
+ * HK2 lớp 12 được nạp cả khi chưa tới ngày (kể cả chuyên cần, đề ngày trong tương lai).
+ * Không xóa, không sửa dữ liệu của người khác. Chạy lại: điểm, nhận xét, mục tiêu, chuyên cần
+ * của riêng HS999 được đặt lại theo mẫu, không bị trùng.
  * Có thêm cho cả trường khi còn thiếu: năm học lớp 10, lớp 10A1 / 11A1 của các năm cũ kèm phân công,
  * và vài bài tập mẫu nếu lớp 12A1 còn dưới 3 bài sắp đến hạn.
  *
@@ -68,31 +70,42 @@ class HocSinhHoanThienSeeder extends Seeder
 
     private const PARENT = 'Trần Văn Hùng';
 
-    /** Mức điểm theo môn: [10-HK1, 10-HK2, 11-HK1, 11-HK2, 12-HK1, 12-HK2]. Văn cố ý giảm ở 12-HK1 để thấy xu hướng. */
-    private const LEVELS = [
-        'TOAN' => [7.2, 7.6, 8.0, 8.3, 8.8, 8.9],
-        'VAN' => [7.0, 7.3, 7.6, 7.8, 7.1, 7.5],
-        'ANH' => [7.5, 7.9, 8.2, 8.5, 9.0, 9.1],
-        'LY' => [7.0, 7.4, 7.8, 8.0, 8.5, 8.6],
-        'HOA' => [6.8, 7.2, 7.5, 7.6, 7.9, 8.1],
-        'SINH' => [6.9, 7.1, 7.4, 7.7, 7.6, 7.9],
-        'SU' => [7.3, 7.6, 8.0, 8.2, 8.3, 8.4],
-        'DIA' => [7.4, 7.8, 8.1, 8.3, 8.6, 8.7],
-        'GDKTPL' => [8.0, 8.3, 8.6, 8.8, 9.2, 9.2],
-        'TIN' => [8.1, 8.5, 8.8, 9.0, 9.4, 9.4],
+    /**
+     * ĐTB môn: [10-HK1, 10-HK2, 11-HK1, 11-HK2, 12-HK1, 12-HK2].
+     * Trung bình 10 môn của từng cột đúng bằng 7,0 - 4,0 - 6,0 - 8,0 - 5,0 - 9,0.
+     */
+    private const AVERAGES = [
+        'TOAN' => [7.5, 3.5, 6.2, 8.6, 5.8, 9.4],
+        'VAN' => [6.0, 4.6, 5.6, 6.8, 7.6, 7.0],
+        'ANH' => [8.0, 5.6, 7.0, 9.0, 4.2, 9.4],
+        'LY' => [6.4, 3.0, 5.0, 7.8, 4.0, 9.2],
+        'HOA' => [5.4, 2.5, 4.4, 7.0, 3.2, 8.8],
+        'SINH' => [6.8, 4.0, 6.2, 7.6, 5.2, 9.0],
+        'SU' => [7.2, 4.2, 6.4, 8.2, 4.8, 9.2],
+        'DIA' => [7.4, 4.4, 6.6, 8.0, 5.3, 9.3],
+        'GDKTPL' => [7.8, 4.2, 6.4, 8.4, 4.4, 9.1],
+        'TIN' => [7.5, 4.0, 6.2, 8.6, 5.5, 9.6],
+    ];
+
+    /** Nhận xét môn tính điểm theo mức ĐTB: từ điểm này trở lên thì dùng câu tương ứng. */
+    private const SCORE_COMMENTS = [
+        '8.0' => 'Nắm bài chắc, làm tốt câu vận dụng. Tiếp tục phát huy.',
+        '6.5' => 'Hiểu bài, cần cẩn thận hơn để không mất điểm đáng tiếc.',
+        '5.0' => 'Kiến thức cơ bản còn chưa vững, cần ôn lại đều mỗi tuần.',
+        '0.0' => 'Kết quả chưa đạt. Em cần học lại phần cơ bản và hỏi thầy cô khi chưa hiểu.',
+    ];
+
+    /** Rèn luyện và nhận xét chủ nhiệm của 6 học kỳ: đủ cả Tốt, Khá, Đạt, Chưa đạt. */
+    private const EVALUATIONS = [
+        [ConductLevel::Kha, 'Thực hiện đúng nội quy.', 'Em hòa đồng, học khá. Cần chủ động phát biểu hơn.'],
+        [ConductLevel::ChuaDat, 'Nghỉ học và đi muộn nhiều lần.', 'Kết quả giảm sâu ở hầu hết các môn. Gia đình cần phối hợp nhắc nhở em.'],
+        [ConductLevel::Dat, 'Đã có chuyển biến, cần giữ đều.', 'Em đã cố gắng trở lại, nên dành thêm thời gian cho môn Hóa học.'],
+        [ConductLevel::Tot, 'Gương mẫu, tích cực giúp đỡ bạn bè.', 'Em tiến bộ rõ rệt, có trách nhiệm với tập thể. Rất đáng khen.'],
+        [ConductLevel::Kha, 'Còn đi muộn một số buổi.', 'Điểm giữa năm giảm nhiều, em cần tập trung lại cho kỳ thi cuối cấp.'],
+        [ConductLevel::Tot, 'Tích cực, đi học đầy đủ hơn.', 'Em bứt phá rất tốt ở học kỳ cuối. Cần giữ phong độ ở môn Ngữ văn.'],
     ];
 
     private const SUBJECT_COMMENTS = [
-        'TOAN' => 'Tư duy tốt, làm chắc bài vận dụng. Tiếp tục luyện thêm câu vận dụng cao.',
-        'VAN' => 'Có ý hay nhưng bài viết còn vội, cần lập dàn ý trước khi viết.',
-        'ANH' => 'Phát âm tốt, từ vựng phong phú, tích cực nói trong giờ.',
-        'LY' => 'Hiểu bản chất hiện tượng, cần cẩn thận hơn khi đổi đơn vị.',
-        'HOA' => 'Có tiến bộ rõ, nên ôn kỹ phần bài tập hỗn hợp.',
-        'SINH' => 'Nắm kiến thức khá, cần học đều phần di truyền.',
-        'SU' => 'Nhớ sự kiện tốt, biết liên hệ thực tế.',
-        'DIA' => 'Đọc biểu đồ và atlat thành thạo.',
-        'GDKTPL' => 'Tham gia thảo luận sôi nổi, liên hệ pháp luật tốt.',
-        'TIN' => 'Lập trình tốt, sẵn sàng hỗ trợ bạn cùng lớp.',
         'GDTC' => 'Rèn luyện đều, có tinh thần đồng đội.',
         'HDTN' => 'Nhiệt tình trong hoạt động tập thể.',
     ];
@@ -140,7 +153,7 @@ class HocSinhHoanThienSeeder extends Seeder
             foreach (Semester::where('academic_year_id', $schoolYear->id)->orderBy('number')->get() as $item) {
                 $index = ($schoolClass->grade_level - 10) * 2 + $item->number - 1;
                 $this->scoresAndComments($schoolClass, $item, $index);
-                $this->evaluation($item, $gvcn);
+                $this->evaluation($item, $gvcn, $index);
                 $semesters->push($item);
             }
         }
@@ -153,7 +166,7 @@ class HocSinhHoanThienSeeder extends Seeder
         }
 
         $this->attendance($classes, $semesters, $gvcn);
-        $this->periodAttendance($class, $semester);
+        $this->periodAttendance($class, $semesters->where('academic_year_id', $year->id));
         $this->leaveRequests($class, $gvcn);
         $this->homework($class);
         $this->goalsAndCombinations($year, $semesters->where('academic_year_id', $year->id));
@@ -270,140 +283,187 @@ class HocSinhHoanThienSeeder extends Seeder
             $base = ['school_id' => $class->school_id];
 
             if ($subject->type === SubjectType::Commented) {
+                // Một môn "Chưa đạt" ở học kỳ sa sút nhất (10-HK2).
+                $passed = ! ($subject->code === 'GDTC' && $index === 1);
                 CommentResult::updateOrCreate($key, $base + [
-                    'result' => CommentOutcome::Pass, 'status' => ScoreStatus::Published, 'entered_by' => $by,
+                    'result' => $passed ? CommentOutcome::Pass : CommentOutcome::Fail,
+                    'status' => ScoreStatus::Published, 'entered_by' => $by,
                 ]);
+                $comment = $passed
+                    ? (self::SUBJECT_COMMENTS[$subject->code] ?? null)
+                    : 'Vắng nhiều buổi, chưa hoàn thành nội dung kiểm tra.';
             } else {
-                $level = (self::LEVELS[$subject->code] ?? [8.0, 8.2, 8.4, 8.5])[$index];
-                // [loại, lần, chênh so với mức môn, thời điểm trong học kỳ]
-                $cells = [
-                    [ScoreType::Regular, 1, -0.5, 0.12], [ScoreType::Regular, 2, 0.0, 0.30],
-                    [ScoreType::Regular, 3, 0.25, 0.62], [ScoreType::Regular, 4, 0.5, 0.80],
-                    [ScoreType::Midterm, 1, -0.25, 0.50], [ScoreType::Final, 1, 0.25, 0.96],
-                ];
-                foreach ($cells as [$type, $seq, $offset, $ratio]) {
-                    $date = $at($ratio);
+                $average = (self::AVERAGES[$subject->code] ?? [7.0, 4.0, 6.0, 8.0, 5.0, 9.0])[$index];
+                // Văn HK2 lớp 12 có một điểm thấp dưới 5 dù học kỳ này điểm cao.
+                $low = $subject->code === 'VAN' && $index === 5 ? 4.5 : null;
+                // Thứ tự theo thời gian: TX1, TX2, GK, TX3, TX4, CK (điểm lên xuống xen kẽ).
+                $ratios = [0.12, 0.30, 0.62, 0.80, 0.50, 0.96];
+                foreach ($this->cells($average, $low) as $i => $value) {
+                    [$type, $seq] = $i < 4 ? [ScoreType::Regular, $i + 1] : [$i === 4 ? ScoreType::Midterm : ScoreType::Final, 1];
+                    $date = $at($ratios[$i]);
                     Score::updateOrCreate($key + ['type' => $type->value, 'seq' => $seq], $base + [
-                        'value' => number_format(min(10, round(($level + $offset) * 4) / 4), 2, '.', ''),
+                        'value' => number_format($value, 2, '.', ''),
                         'score_date' => $date->toDateString(), 'status' => ScoreStatus::Published,
                         'published_at' => $date->copy()->addDay()->min(now()), 'entered_by' => $by,
                     ]);
                 }
+                $comment = collect(self::SCORE_COMMENTS)
+                    ->first(fn (string $text, string $from): bool => $average >= (float) $from);
             }
 
-            if ($by !== null && isset(self::SUBJECT_COMMENTS[$subject->code])) {
-                SubjectComment::firstOrCreate($key, $base + [
-                    'content' => self::SUBJECT_COMMENTS[$subject->code], 'written_by' => $by,
-                ]);
+            if ($by !== null && $comment !== null) {
+                SubjectComment::updateOrCreate($key, $base + ['content' => $comment, 'written_by' => $by]);
             }
         }
+    }
+
+    /**
+     * Sáu đầu điểm [TX1, TX2, TX3, TX4, GK, CK] (bước 0,25) có ĐTB môn làm tròn đúng bằng $average
+     * theo công thức (TX + 2 x GK + 3 x CK) / 9.
+     *
+     * @param float|null $first ép điểm TX1 (để có một điểm thấp)
+     * @return list<float>
+     */
+    private function cells(float $average, ?float $first = null): array
+    {
+        $round = fn (float $v): float => max(0, min(10, round($v * 4) / 4));
+        $cells = array_map(fn (float $offset): float => $round($average + $offset), [-1.0, 1.0, 0.5, -0.5, -0.75, 0.5]);
+        $cells[0] = $first ?? $cells[0];
+
+        // Bù dần 0,25 vào TX2-TX4, rồi GK, CK cho tới khi tổng khớp (TX1 giữ nguyên).
+        for ($turn = 0; $turn < 200; $turn++) {
+            $diff = $average * 9 - ($cells[0] + $cells[1] + $cells[2] + $cells[3] + 2 * $cells[4] + 3 * $cells[5]);
+            if (abs($diff) < 0.4) {
+                break;
+            }
+            $i = 1 + $turn % 5;
+            $cells[$i] = $round($cells[$i] + ($diff > 0 ? 0.25 : -0.25));
+        }
+
+        return $cells;
     }
 
     /** Rèn luyện đã chốt và nhận xét chủ nhiệm (cần có thì trang Kết quả mới hiện). */
-    private function evaluation(Semester $semester, int $gvcn): void
+    private function evaluation(Semester $semester, int $gvcn, int $index): void
     {
         $key = ['student_id' => $this->student->id, 'semester_id' => $semester->id];
         $base = ['school_id' => $this->student->school_id];
+        [$level, $note, $comment] = self::EVALUATIONS[$index];
 
         ConductRating::updateOrCreate($key, $base + [
-            'level' => ConductLevel::Tot, 'note' => 'Gương mẫu, tích cực giúp đỡ bạn bè.',
-            'rated_by' => $gvcn, 'published_at' => now(),
+            'level' => $level, 'note' => $note, 'rated_by' => $gvcn, 'published_at' => now(),
         ]);
-        HomeroomComment::firstOrCreate($key, $base + [
-            'content' => 'Em chăm chỉ, có trách nhiệm với tập thể và tiến bộ đều ở các môn tự nhiên. Cần dành thêm thời gian cho môn Ngữ văn.',
-            'written_by' => $gvcn,
-        ]);
+        HomeroomComment::updateOrCreate($key, $base + ['content' => $comment, 'written_by' => $gvcn]);
     }
 
-    /** Các ngày thứ 2 đến thứ 6 đã qua của học kỳ, mới nhất trước. */
+    /**
+     * Các ngày thứ 2 đến thứ 6 của học kỳ: kỳ đã bắt đầu thì lấy ngày đã qua (mới nhất trước),
+     * kỳ chưa tới thì lấy từ ngày đầu kỳ.
+     */
     private function schoolDays(Semester $semester): Collection
     {
+        $future = $semester->start_date->gt(today());
+        $first = $semester->start_date->copy()->startOfDay()->addDays(2);
+        $last = $future
+            ? $semester->end_date->copy()->startOfDay()
+            : today()->subDay()->min($semester->end_date)->copy()->startOfDay();
+
         $days = collect();
-        $day = today()->subDay()->min($semester->end_date)->copy()->startOfDay();
-        while ($day->gt($semester->start_date->copy()->addDays(2))) {
+        for ($day = $first->copy(); $day->lte($last); $day->addDay()) {
             if (! $day->isWeekend()) {
                 $days->push($day->copy());
             }
-            $day->subDay();
         }
 
-        return $days;
+        return $future ? $days : $days->reverse()->values();
     }
 
     private function attendance(array $classes, Collection $semesters, int $gvcn): void
     {
-        foreach ($semesters as $semester) {
-            [$year, $class] = collect($classes)->first(fn (array $c): bool => (int) $c[0]->id === (int) $semester->academic_year_id);
+        // Đặt lại chuyên cần của riêng học sinh mẫu.
+        Attendance::where('student_id', $this->student->id)->delete();
 
-            if (Attendance::where('student_id', $this->student->id)
-                ->whereBetween('attendance_date', [$semester->start_date->toDateString(), $semester->end_date->toDateString()])->exists()) {
-                continue;
+        // Số buổi [đi muộn, vắng có phép, vắng không phép] của 6 học kỳ: học kỳ điểm thấp thì nghỉ nhiều.
+        $plans = [[2, 1, 0], [6, 3, 5], [3, 2, 1], [1, 1, 0], [4, 3, 2], [1, 1, 1]];
+        $notes = [
+            'late' => ['Đến muộn 10 phút do hỏng xe', null],
+            'excused' => ['Ốm, phụ huynh đã gọi báo', 'Việc gia đình', 'Đi khám sức khỏe'],
+            'unexcused' => ['Chưa có đơn xin phép', null],
+        ];
+
+        foreach ($semesters as $semester) {
+            [, $class] = collect($classes)->first(fn (array $c): bool => (int) $c[0]->id === (int) $semester->academic_year_id);
+            $index = ($class->grade_level - 10) * 2 + $semester->number - 1;
+
+            $marks = [];
+            foreach ([AttendanceStatus::Late, AttendanceStatus::Excused, AttendanceStatus::Unexcused] as $k => $status) {
+                for ($n = 0; $n < $plans[$index][$k]; $n++) {
+                    $marks[] = [$status, $notes[$status->value][$n % count($notes[$status->value])]];
+                }
             }
 
             $days = $this->schoolDays($semester);
-            // [số ngày học tính từ gần nhất, trạng thái, ghi chú]
-            $marks = $year->is_current ? [
-                [3, AttendanceStatus::Late, 'Đến muộn 10 phút do hỏng xe'],
-                [12, AttendanceStatus::Excused, 'Ốm, phụ huynh đã gọi báo'],
-                [31, AttendanceStatus::Late, null],
-                [46, AttendanceStatus::Excused, 'Việc gia đình'],
-                [63, AttendanceStatus::Unexcused, 'Chưa có đơn xin phép'],
-            ] : [
-                [20, AttendanceStatus::Excused, 'Đi khám sức khỏe'],
-                [55, AttendanceStatus::Late, null],
-            ];
+            // Rải đều các lần nghỉ trên những ngày có thể, bắt đầu từ ngày thứ ba.
+            $step = max(1, intdiv(max(0, $days->count() - 3), count($marks)));
 
-            foreach ($marks as [$i, $status, $note]) {
-                if (! isset($days[$i])) {
+            foreach ($marks as $n => [$status, $note]) {
+                // Xáo thứ tự để các loại xen kẽ theo thời gian.
+                $day = $days[2 + (($n * 5) % count($marks)) * $step] ?? null;
+                if ($day === null) {
                     continue;
                 }
-                $on = $days[$i]->toDateString();
-                if (! DB::table('attendance_days')->where('class_id', $class->id)->whereDate('attendance_date', $on)->exists()) {
+                $on = $day->toDateString();
+                // Ngày trong tương lai không đánh dấu là cả lớp đã được điểm danh.
+                if ($day->lte(today()) && ! DB::table('attendance_days')->where('class_id', $class->id)->whereDate('attendance_date', $on)->exists()) {
                     DB::table('attendance_days')->insert([
                         'school_id' => $class->school_id, 'class_id' => $class->id, 'attendance_date' => $on,
                         'recorded_by' => $gvcn, 'created_at' => now(), 'updated_at' => now(),
                     ]);
                 }
-                Attendance::create([
-                    'school_id' => $class->school_id, 'class_id' => $class->id, 'student_id' => $this->student->id,
-                    'attendance_date' => $on, 'status' => $status, 'note' => $note, 'recorded_by' => $gvcn,
-                ]);
+                Attendance::updateOrCreate(
+                    ['student_id' => $this->student->id, 'attendance_date' => $on],
+                    ['school_id' => $class->school_id, 'class_id' => $class->id, 'status' => $status, 'note' => $note, 'recorded_by' => $gvcn],
+                );
             }
         }
     }
 
-    /** Điểm danh theo tiết, bám đúng thời khóa biểu lớp 12A1. */
-    private function periodAttendance(SchoolClass $class, Semester $semester): void
+    /** Điểm danh theo tiết của năm nay, bám đúng thời khóa biểu lớp 12A1. */
+    private function periodAttendance(SchoolClass $class, Collection $semesters): void
     {
-        if (PeriodAttendance::where('student_id', $this->student->id)->exists()) {
-            return;
-        }
-
-        $slots = TimetableEntry::where('class_id', $class->id)->where('semester_id', $semester->id)
-            ->orderBy('period_id')->get()->groupBy('day_of_week');
+        PeriodAttendance::where('student_id', $this->student->id)->delete();
         $teachers = TeachingAssignment::with('teacher')->where('class_id', $class->id)->get()->keyBy('subject_id');
-        $days = $this->schoolDays($semester);
 
-        foreach ([[2, AttendanceStatus::Late, 'Vào lớp sau trống'], [17, AttendanceStatus::Excused, 'Xuống phòng y tế']] as [$i, $status, $note]) {
-            $date = $days[$i] ?? null;
-            $entry = $date === null ? null : $slots->get($date->dayOfWeekIso)?->first();
-            if ($entry === null) {
-                continue;
-            }
-            $on = $date->toDateString();
-            $by = $teachers->get($entry->subject_id)?->teacher->user_id;
-            $key = ['class_id' => $class->id, 'period_id' => $entry->period_id];
-            $base = $key + ['school_id' => $class->school_id, 'subject_id' => $entry->subject_id];
+        foreach ($semesters as $semester) {
+            $slots = TimetableEntry::where('class_id', $class->id)->where('semester_id', $semester->id)
+                ->orderBy('period_id')->get()->groupBy('day_of_week');
+            $days = $this->schoolDays($semester);
 
-            if (! DB::table('period_attendance_sessions')->where($key)->whereDate('attendance_date', $on)->exists()) {
-                DB::table('period_attendance_sessions')->insert($base + [
-                    'attendance_date' => $on, 'recorded_by' => $by, 'created_at' => now(), 'updated_at' => now(),
+            foreach ([
+                [1, AttendanceStatus::Late, 'Vào lớp sau trống'],
+                [9, AttendanceStatus::Excused, 'Xuống phòng y tế'],
+                [15, AttendanceStatus::Unexcused, 'Tự ý ra ngoài'],
+            ] as [$i, $status, $note]) {
+                $date = $days[$i] ?? null;
+                $entry = $date === null ? null : $slots->get($date->dayOfWeekIso)?->first();
+                if ($entry === null) {
+                    continue;
+                }
+                $on = $date->toDateString();
+                $by = $teachers->get($entry->subject_id)?->teacher->user_id;
+                $key = ['class_id' => $class->id, 'period_id' => $entry->period_id];
+                $base = $key + ['school_id' => $class->school_id, 'subject_id' => $entry->subject_id];
+
+                if ($date->lte(today()) && ! DB::table('period_attendance_sessions')->where($key)->whereDate('attendance_date', $on)->exists()) {
+                    DB::table('period_attendance_sessions')->insert($base + [
+                        'attendance_date' => $on, 'recorded_by' => $by, 'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
+                PeriodAttendance::create($base + [
+                    'student_id' => $this->student->id, 'attendance_date' => $on,
+                    'status' => $status, 'note' => $note, 'recorded_by' => $by,
                 ]);
             }
-            PeriodAttendance::create($base + [
-                'student_id' => $this->student->id, 'attendance_date' => $on,
-                'status' => $status, 'note' => $note, 'recorded_by' => $by,
-            ]);
         }
     }
 
@@ -454,14 +514,17 @@ class HocSinhHoanThienSeeder extends Seeder
             }
         }
 
-        // Bài đã qua hạn: đã làm hết. Bài sắp tới: làm xen kẽ để thấy cả hai trạng thái.
+        // Làm xen kẽ để thấy cả hai trạng thái, ở bài đã qua và bài sắp tới.
+        $past = 0;
         $upcoming = 0;
         foreach (Homework::where('class_id', $class->id)->orderBy('due_at')->orderBy('id')->get() as $homework) {
-            if ($homework->due_at->lt(today()) || $upcoming++ % 3 === 0) {
-                HomeworkStatus::firstOrCreate(
-                    ['homework_id' => $homework->id, 'student_id' => $this->student->id],
-                    ['completed_at' => now()->subDay()],
-                );
+            $done = $homework->due_at->lt(today()) ? $past++ % 3 !== 1 : $upcoming++ % 3 === 0;
+            $key = ['homework_id' => $homework->id, 'student_id' => $this->student->id];
+
+            if ($done) {
+                HomeworkStatus::firstOrCreate($key, ['completed_at' => now()->subDay()]);
+            } else {
+                HomeworkStatus::where($key)->delete();
             }
         }
     }
@@ -471,12 +534,18 @@ class HocSinhHoanThienSeeder extends Seeder
     {
         $subjects = Subject::where('school_id', $this->student->school_id)->pluck('id', 'code');
 
+        // Mỗi học kỳ có cả mục tiêu đã đạt và chưa đạt.
+        $targets = [
+            1 => ['' => '6.50', 'TOAN' => '8.00', 'ANH' => '7.00', 'VAN' => '7.00'],
+            2 => ['' => '8.50', 'TOAN' => '9.00', 'ANH' => '9.50', 'VAN' => '8.00'],
+        ];
+
         foreach ($semesters as $semester) {
-            foreach ([null => '8.50', 'TOAN' => '9.00', 'ANH' => '9.00', 'VAN' => '8.00'] as $code => $target) {
+            foreach ($targets[$semester->number] ?? [] as $code => $target) {
                 if ($code !== '' && ! isset($subjects[$code])) {
                     continue;
                 }
-                Goal::firstOrCreate(
+                Goal::updateOrCreate(
                     [
                         'student_id' => $this->student->id, 'academic_year_id' => $year->id,
                         'semester_id' => $semester->id, 'subject_id' => $code === '' ? null : $subjects[$code],

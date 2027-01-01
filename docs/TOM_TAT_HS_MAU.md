@@ -1,8 +1,8 @@
 # Tài khoản học sinh mẫu lớp 12A1 (đủ dữ liệu)
 
 ## File
-- Mới: `database/seeders/HocSinhHoanThienSeeder.php`
-- Mới: `docs/TOM_TAT_HS_MAU.md`
+- `database/seeders/HocSinhHoanThienSeeder.php`
+- `docs/TOM_TAT_HS_MAU.md`
 - Không sửa giao diện, không đổi cấu trúc CSDL.
 
 ## Chạy (trên CSDL đang có)
@@ -14,19 +14,22 @@
 | Học sinh Trần Minh Khôi | HS999 | Hocsinh@12345 |
 | Phụ huynh | PH999 | Phuhuynh@12345 |
 
-## Có gì
-- Điểm: đủ HK1, HK2 của lớp 10, 11, 12; mỗi môn đủ TX1-TX4, GK, CK, đã công bố.
-- Rèn luyện, nhận xét chủ nhiệm, nhận xét môn, môn Đạt/Chưa đạt.
-- Chuyên cần, đơn xin nghỉ (4 trạng thái), bài tập đã làm và chưa làm.
-- Mục tiêu, 3 tổ hợp, thông báo, tin nhắn, 2 cuộc trò chuyện AI mẫu.
+## Muốn xem gì thì chọn học kỳ nào
+| Học kỳ | ĐTB | Rèn luyện | Xem được |
+|---|---|---|---|
+| Lớp 10 HK1 | 7,0 | Khá | một môn gần mức đạt |
+| Lớp 10 HK2 | 4,0 | Chưa đạt | 9/10 môn dưới 5, môn "Chưa đạt", nghỉ nhiều nhất |
+| Lớp 11 HK1 | 6,0 | Đạt | tăng lại, một môn dưới 5 |
+| Lớp 11 HK2 | 8,0 | Tốt | không có cảnh báo |
+| Lớp 12 HK1 | 5,0 | Khá | môn dưới 5, môn giảm điểm, mục tiêu đa số chưa đạt |
+| Lớp 12 HK2 | 9,0 | Tốt | điểm cao, Ngữ văn giảm, có TX1 = 4,5 |
+
+Chuyên cần đủ 3 loại (đi muộn, vắng có phép, vắng không phép), cả theo buổi và theo tiết (theo tiết chỉ có ở lớp 12).
+Bài tập có cả đã làm và chưa làm; đơn xin nghỉ đủ 4 trạng thái.
 
 ## Lưu ý
-- Theo `config/grading.php`, môn 52 và 70 tiết chỉ cần 3 cột TX. Dữ liệu mẫu thêm TX4 để bảng không có ô trống.
-- HK2 lớp 12 chưa tới ngày nhưng vẫn nạp điểm để xem giao diện; không có điểm danh ở học kỳ này.
+- Lớp 12 HK2 chưa tới ngày nên ngày nghỉ của học kỳ này nằm trong tương lai (dữ liệu giả để xem giao diện).
+- Chạy lại seeder sẽ đặt lại điểm, nhận xét, rèn luyện, mục tiêu, chuyên cần, bài đã làm của riêng HS999.
 - Seeder tạo thêm năm học 2024-2025, lớp 10A1 (và 11A1 nếu thiếu) kèm phân công; chỉ chạy trên CSDL dùng thử.
-- Chữ "tạm tính" chỉ mất ở học sinh đủ điểm; học sinh khác vẫn hiện như cũ.
 - Trợ lý AI muốn trả lời câu mới cần `GEMINI_API_KEY` trong `.env`.
 - Nếu lớp 12A1 còn dưới 3 bài tập sắp đến hạn, seeder thêm vài bài "(mẫu)" cho cả lớp.
-
-## Lỗi thấy khi đủ 6 học kỳ
-Đã sửa, xem `docs/TOM_TAT_SUA_LOI_HS.md`.
