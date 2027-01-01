@@ -2,6 +2,7 @@
 
 namespace App\Services\Subject;
 
+use App\Services\Announcements\FamilyNotice;
 use App\Models\ActivityLog;
 use App\Models\Semester;
 use App\Models\Student;
@@ -98,6 +99,19 @@ final class SubjectCommentService
                 } else {
                     $toSave[$studentId] = $text;
                 }
+            }
+
+            $before = SubjectComment::query()->where('semester_id', $semester->id)
+                ->where('subject_id', $assignment->subject_id)->whereIn('student_id', $ids)->pluck('content', 'student_id');
+            $changed = [
+                ...array_keys(array_filter($toSave, fn (string $text, int $id): bool => $text !== ($before[$id] ?? null), ARRAY_FILTER_USE_BOTH)),
+                ...array_filter($toDelete, fn (int $id): bool => isset($before[$id])),
+            ];
+            $subjectName = $assignment->loadMissing('subject')->subject->name;
+
+            foreach (Student::query()->whereIn('id', $changed)->get() as $student) {
+                FamilyNotice::send($student, $actor->id, $class->id, "Đã cập nhật nhận xét môn {$subjectName} học kỳ {$semester->number}",
+                    "Giáo viên môn {$subjectName} vừa cập nhật nhận xét của em {$student->full_name}.");
             }
 
             foreach ($toSave as $studentId => $text) {

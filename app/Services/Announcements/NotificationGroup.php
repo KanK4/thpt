@@ -19,7 +19,7 @@ final class NotificationGroup
             $item->type === AnnouncementType::Timetable => 'lich',
             $item->type === AnnouncementType::GradesPublished,
             $item->type === AnnouncementType::Homework,
-            Str::startsWith($item->title, ['Điểm mới', 'Đã công bố', 'Đã thu hồi']) => 'hoc',
+            Str::startsWith($item->title, ['Điểm mới', 'Đã công bố', 'Đã thu hồi', 'Đã cập nhật nhận xét']) => 'hoc',
             default => 'truong',
         };
     }

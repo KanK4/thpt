@@ -182,6 +182,8 @@ final class TimetableCsvImporter
         $classIds = array_values(array_unique(array_map(fn (array $r): int => (int) $r['class_id'], $rows)));
         $now = now();
 
+        $before = $this->signatures($semester, $classIds);
+
         DB::transaction(function () use ($actor, $school, $semester, $rows, $classIds, $now): void {
             $changes = app(TimetableChangeService::class);
             $upcoming = $changes->upcoming(TimetableEntry::query()->where('semester_id', $semester->id)
@@ -217,7 +219,9 @@ final class TimetableCsvImporter
             }
         });
 
-        app(TimetableChangeService::class)->notifyWeekly($actor, $semester, $classIds);
+        $after = $this->signatures($semester, $classIds);
+        $changed = array_values(array_filter($classIds, fn (int $id): bool => ($before[$id] ?? '') !== ($after[$id] ?? '')));
+        app(TimetableChangeService::class)->notifyWeekly($actor, $semester, $changed);
 
         ActivityLog::query()->create([
             'school_id' => $school->id,
@@ -229,6 +233,20 @@ final class TimetableCsvImporter
         ]);
 
         return count($rows);
+    }
+
+    /**
+     * Dấu của lịch tuần từng lớp, để biết lớp nào thật sự đổi sau khi nhập.
+     *
+     * @param list<int> $classIds
+     * @return array<int, string>
+     */
+    private function signatures(Semester $semester, array $classIds): array
+    {
+        return TimetableEntry::query()->where('semester_id', $semester->id)->whereIn('class_id', $classIds)
+            ->orderBy('day_of_week')->orderBy('period_id')->get()->groupBy('class_id')
+            ->map(fn ($entries): string => $entries->map(fn (TimetableEntry $e): string => implode('.', [$e->day_of_week, $e->period_id, $e->subject_id, $e->teacher_id, $e->room_id]))->implode('|'))
+            ->all();
     }
 
     /**

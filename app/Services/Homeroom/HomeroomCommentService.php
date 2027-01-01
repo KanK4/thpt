@@ -2,6 +2,8 @@
 
 namespace App\Services\Homeroom;
 
+use App\Models\ConductRating;
+use App\Services\Announcements\FamilyNotice;
 use App\Models\ActivityLog;
 use App\Models\HomeroomComment;
 use App\Models\SchoolClass;
@@ -93,6 +95,19 @@ final class HomeroomCommentService
                 } else {
                     $toSave[$studentId] = $text;
                 }
+            }
+
+            // Gia đình chỉ thấy nhận xét của em đã chốt: nội dung các em đó đổi thì báo lại.
+            $published = ConductRating::query()->where('semester_id', $semester->id)->whereNotNull('published_at')
+                ->whereIn('student_id', $ids)->pluck('student_id')->map(fn ($id): int => (int) $id)->all();
+            $before = HomeroomComment::query()->where('semester_id', $semester->id)
+                ->whereIn('student_id', $published)->pluck('content', 'student_id');
+            $changed = array_filter($published, fn (int $id): bool => (isset($toSave[$id]) && $toSave[$id] !== ($before[$id] ?? null))
+                || (in_array($id, $toDelete, true) && isset($before[$id])));
+
+            foreach (Student::query()->whereIn('id', $changed)->get() as $student) {
+                FamilyNotice::send($student, $actor->id, $class->id, "Đã cập nhật nhận xét học kỳ {$semester->number}",
+                    "Giáo viên chủ nhiệm vừa cập nhật nhận xét của em {$student->full_name}. Mời xem trong mục Kết quả & nhận xét.");
             }
 
             foreach ($toSave as $studentId => $text) {

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Student;
+use App\Services\Announcements\FamilyNotice;
 use App\Enums\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Services\Attendance\LeaveRequestService;
@@ -198,6 +200,11 @@ final class ClassController extends Controller
                 ->whereIn('student_id', $data['students'])->pluck('student_id')->map(fn ($id): int => (int) $id)->all();
             ClassStudent::query()->where('class_id', $class->id)->whereIn('student_id', $ids)->update(['class_id' => $target->id]);
             app(LeaveRequestService::class)->moveToClass($request->user(), $ids, $target);
+
+            foreach (Student::query()->whereIn('id', $ids)->get() as $student) {
+                FamilyNotice::send($student, $request->user()->id, $target->id, "Chuyển lớp: sang {$target->name}",
+                    "Học sinh {$student->full_name} được chuyển từ lớp {$class->name} sang lớp {$target->name}. Thời khóa biểu và giáo viên theo lớp mới.");
+            }
 
             return count($ids);
         });

@@ -30,3 +30,10 @@ Test mới: `tests/Feature/StudentGuardianFixTest.php`.
 - Xếp lại thời khóa biểu tuần của học kỳ đang diễn ra: gia đình được báo (mỗi lớp tối đa 1 thông báo mỗi ngày).
 
 Test mới: `tests/Feature/FamilyNoticeTest.php`. Hai test báo lịch cũ được cập nhật theo hành vi mới.
+
+## Đợt 4
+
+Đã sửa:
+- Chuyển lớp: báo học sinh và phụ huynh.
+- Sửa nhận xét chủ nhiệm sau khi chốt, viết hoặc sửa nhận xét môn: báo gia đình (cùng tiêu đề trong ngày chỉ giữ bản mới).
+- Nhập thời khóa biểu từ file: chỉ báo lớp thật sự thay đổi.
