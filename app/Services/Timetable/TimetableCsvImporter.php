@@ -178,7 +178,11 @@ final class TimetableCsvImporter
         $classIds = array_values(array_unique(array_map(fn (array $r): int => (int) $r['class_id'], $rows)));
         $now = now();
 
-        DB::transaction(function () use ($school, $semester, $rows, $classIds, $now): void {
+        DB::transaction(function () use ($actor, $school, $semester, $rows, $classIds, $now): void {
+            $changes = app(TimetableChangeService::class);
+            $upcoming = $changes->upcoming(TimetableEntry::query()->where('semester_id', $semester->id)
+                ->whereIn('class_id', $classIds)->pluck('id')->all());
+
             TimetableEntry::query()->where('semester_id', $semester->id)->whereIn('class_id', $classIds)->delete();
 
             foreach (array_chunk($rows, 500) as $chunk) {
@@ -188,6 +192,24 @@ final class TimetableCsvImporter
                     'period_id' => $r['period_id'], 'day_of_week' => $r['day'],
                     'created_at' => $now, 'updated_at' => $now,
                 ], $chunk));
+            }
+
+            // Tiết giữ nguyên môn và giáo viên thì giữ lịch dạy thay, đổi phòng, nghỉ; còn lại báo đã hủy.
+            foreach ($upcoming as $change) {
+                $old = $change->entry;
+                $new = TimetableEntry::query()->where('semester_id', $semester->id)->where('class_id', $old->class_id)
+                    ->where('day_of_week', $old->day_of_week)->where('period_id', $old->period_id)
+                    ->where('subject_id', $old->subject_id)->where('teacher_id', $old->teacher_id)->first();
+
+                if ($new === null) {
+                    $changes->notify($actor, $old, $change->change_date, 'đã hủy thay đổi đã báo trước đó vì thời khóa biểu vừa được xếp lại', $change->new_teacher_id);
+
+                    continue;
+                }
+
+                $copy = $change->replicate();
+                $copy->timetable_entry_id = $new->id;
+                $copy->save();
             }
         });
 
@@ -236,7 +258,13 @@ final class TimetableCsvImporter
         }
 
         $errors = [];
+        $changes = app(TimetableChangeService::class);
         foreach ($rows as $r) {
+            $clash = $changes->clash($semester->id, (int) $r['day'], (int) $r['period_id'], (int) $r['teacher_id'], $r['room_id'], [(int) $r['class_id']]);
+            if ($clash !== null) {
+                $errors[] = ['line' => $r['line'], 'message' => $changes->clashMessage($clash)];
+            }
+
             $slot = $r['day'].'-'.$r['period_id'];
             if (isset($byTeacher[$r['teacher_id'].'-'.$slot])) {
                 $errors[] = ['line' => $r['line'], 'message' => "Giáo viên {$r['teacher_name']} đang dạy lớp {$byTeacher[$r['teacher_id'].'-'.$slot]} (không có trong tệp) ở đúng tiết này."];

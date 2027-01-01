@@ -28,6 +28,9 @@ use App\Models\User;
 use App\Services\Homeroom\AttendanceService;
 use App\Services\Scores\ScorePublishService;
 use App\Services\Teaching\TeacherScheduleService;
+use App\Services\Timetable\TimetableAdminService;
+use App\Services\Timetable\TimetableConflictException;
+use App\Services\Timetable\TimetableCsvImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -214,5 +217,91 @@ class AdminTeacherSyncTest extends TestCase
 
         $this->actingAs($parent)->get(route('student.messages', $this->student))
             ->assertOk()->assertViewHas('teachers', fn ($list) => array_keys($list) === [$this->old->id]);
+    }
+
+    /** @return array{0: Period, 1: TimetableEntry} tiết Toán thứ Hai của lớp 12A1 */
+    private function slot(): array
+    {
+        $this->assignment($this->old);
+        $period = Period::forceCreate(['school_id' => $this->school->id, 'number' => 1, 'start_time' => '07:00', 'end_time' => '07:45']);
+
+        return [$period, TimetableEntry::forceCreate(['school_id' => $this->school->id, 'semester_id' => $this->semester->id, 'class_id' => $this->a->id,
+            'subject_id' => $this->math->id, 'teacher_id' => $this->old->id, 'period_id' => $period->id, 'day_of_week' => 1])];
+    }
+
+    private function change(TimetableEntry $entry, string $type, array $extra = []): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.changes.store'), ['date' => '2026-11-30', 'entry' => $entry->id, 'type' => $type] + $extra)
+            ->assertSessionHasNoErrors();
+    }
+
+    private function literature(): TeachingAssignment
+    {
+        $subject = Subject::forceCreate(['school_id' => $this->school->id, 'code' => 'VAN', 'name' => 'Van', 'type' => SubjectType::Scored]);
+
+        return TeachingAssignment::create(['school_id' => $this->school->id, 'teacher_id' => $this->teacher('GV003')->id, 'class_id' => $this->a->id, 'subject_id' => $subject->id]);
+    }
+
+    public function test_doi_mon_hoac_bo_tiet_thi_huy_day_thay_va_bao(): void
+    {
+        [$period, $entry] = $this->slot();
+        $this->change($entry, 'substitute', ['teacher' => $this->new->id]);
+
+        app(TimetableAdminService::class)->setSlot($this->admin, $this->school, $this->semester, $this->a, 1, $period, $this->literature(), null);
+
+        $this->assertDatabaseCount('timetable_changes', 0);
+        $this->assertDatabaseHas('announcements', ['body' => 'Lớp 12A1, tiết 1 ngày 30/11/2026: đã hủy thay đổi đã báo trước đó vì thời khóa biểu vừa được xếp lại.']);
+    }
+
+    public function test_khong_xoa_duoc_phong_dang_doi_toi(): void
+    {
+        [, $entry] = $this->slot();
+        $room = Room::create(['school_id' => $this->school->id, 'name' => 'B202']);
+        $this->change($entry, 'room_changed', ['room' => $room->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.catalog.rooms.destroy', $room))->assertSessionHasErrors('delete');
+        $this->assertDatabaseHas('rooms', ['id' => $room->id]);
+    }
+
+    public function test_doi_chu_nhiem_thi_bao_don_dang_cho(): void
+    {
+        LeaveRequest::create(['school_id' => $this->school->id, 'class_id' => $this->a->id, 'student_id' => $this->student->id,
+            'from_date' => '2026-11-24', 'to_date' => '2026-11-24', 'reason' => 'Om', 'status' => 'pending', 'requested_by' => $this->admin->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.classes.homeroom', $this->a->id), ['teacher_id' => $this->teacher('GV003')->id]);
+
+        $this->assertDatabaseHas('announcements', ['title' => 'Đơn xin nghỉ chờ duyệt, lớp 12A1']);
+    }
+
+    public function test_khoa_giao_vien_thi_canh_bao_viec_con_giao(): void
+    {
+        [, $entry] = $this->slot();
+        $this->change($entry, 'substitute', ['teacher' => $this->new->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.teachers.toggle', $this->new))->assertSessionHasErrors('duties');
+        $this->actingAs($this->admin)->get(route('admin.changes.index'))->assertSee('Đã bị khóa, cần chọn người khác');
+    }
+
+    public function test_xep_lai_lich_goc_khong_duoc_trung_voi_day_thay(): void
+    {
+        [$period, $entry] = $this->slot();
+        $this->change($entry, 'substitute', ['teacher' => $this->new->id]);
+        $other = TeachingAssignment::create(['school_id' => $this->school->id, 'teacher_id' => $this->new->id, 'class_id' => $this->b->id, 'subject_id' => $this->math->id]);
+
+        $this->expectException(TimetableConflictException::class);
+        app(TimetableAdminService::class)->setSlot($this->admin, $this->school, $this->semester, $this->b, 1, $period, $other, null);
+    }
+
+    public function test_nhap_file_giu_day_thay_cua_tiet_khong_doi(): void
+    {
+        [$period, $entry] = $this->slot();
+        $this->change($entry, 'substitute', ['teacher' => $this->new->id]);
+        $row = ['line' => 2, 'class_id' => $this->a->id, 'day' => 1, 'period_id' => $period->id, 'subject_id' => $this->math->id, 'teacher_id' => $this->old->id, 'room_id' => null];
+
+        app(TimetableCsvImporter::class)->apply($this->admin, $this->school, $this->semester, [$row]);
+        $this->assertDatabaseCount('timetable_changes', 1);
+
+        app(TimetableCsvImporter::class)->apply($this->admin, $this->school, $this->semester, [['day' => 2] + $row]);
+        $this->assertDatabaseCount('timetable_changes', 0);
     }
 }

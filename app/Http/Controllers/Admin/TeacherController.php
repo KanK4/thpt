@@ -106,7 +106,31 @@ final class TeacherController extends Controller
         $active = ! $user->is_active;
         $this->accounts->setActive($request->user(), $user, $active);
 
-        return back()->with('status', ($active ? 'Đã mở lại tài khoản của ' : 'Đã tạm khóa tài khoản của ').$teacher->full_name.'.');
+        $response = back()->with('status', ($active ? 'Đã mở lại tài khoản của ' : 'Đã tạm khóa tài khoản của ').$teacher->full_name.'.');
+        $duties = $active ? [] : $this->openDuties($teacher);
+
+        return $duties === [] ? $response : $response->withErrors(['duties' => 'Cần phân công lại: '.implode('; ', $duties).'.']);
+    }
+
+    /** @return list<string> việc còn đang giao cho giáo viên: dạy thay sắp tới, chủ nhiệm, lớp bộ môn */
+    private function openDuties(Teacher $teacher): array
+    {
+        $duties = \App\Models\TimetableChange::query()->where('new_teacher_id', $teacher->id)->where('type', 'substitute')
+            ->whereDate('change_date', '>=', today())->with(['entry.schoolClass', 'entry.period'])->orderBy('change_date')->get()
+            ->map(fn ($c): string => 'dạy thay '.$c->entry->schoolClass?->name.' tiết '.$c->entry->period?->number.' ngày '.$c->change_date->format('d/m'))
+            ->all();
+        $current = fn ($q) => $q->where('is_current', true);
+
+        foreach (\App\Models\SchoolClass::query()->where('homeroom_teacher_id', $teacher->id)->whereHas('academicYear', $current)->pluck('name') as $name) {
+            $duties[] = 'chủ nhiệm lớp '.$name;
+        }
+
+        $count = $teacher->teachingAssignments()->whereHas('schoolClass.academicYear', $current)->count();
+        if ($count > 0) {
+            $duties[] = $count.' lớp-môn đang dạy';
+        }
+
+        return $duties;
     }
 
     private function accountOf(Request $request, Teacher $teacher): \App\Models\User

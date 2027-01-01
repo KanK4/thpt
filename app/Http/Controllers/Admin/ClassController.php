@@ -86,7 +86,12 @@ final class ClassController extends Controller
         if ($id && (int) $id !== (int) $class->homeroom_teacher_id) {
             $this->assertNotLocked((int) $id, 'teacher_id');
         }
+        $changed = (int) $id !== (int) $class->homeroom_teacher_id;
         $class->update(['homeroom_teacher_id' => $id]);
+        if ($changed) {
+            $pending = \App\Models\LeaveRequest::query()->where('class_id', $class->id)->where('status', 'pending')->count();
+            app(LeaveRequestService::class)->notifyPending($request->user(), $class, $pending);
+        }
         $this->log($request, $class, ['homeroom_teacher_id' => $id]);
 
         return $this->back($class, 'Đã lưu giáo viên chủ nhiệm.');
@@ -129,6 +134,8 @@ final class ClassController extends Controller
                 foreach ($entries as $e) {
                     $busy = TimetableEntry::query()->where('teacher_id', $teacherId)->where('class_id', '!=', $class->id)
                         ->where('semester_id', $e->semester_id)->where('day_of_week', $e->day_of_week)->where('period_id', $e->period_id)->exists();
+                    $busy = $busy || app(\App\Services\Timetable\TimetableChangeService::class)
+                        ->clash($e->semester_id, $e->day_of_week, $e->period_id, $teacherId, null, [$class->id]) !== null;
                     if ($busy) {
                         throw ValidationException::withMessages(['teachers' => 'Giáo viên mới của môn '.$subject->name.' bị trùng tiết với lớp khác.']);
                     }

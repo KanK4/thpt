@@ -193,6 +193,11 @@ final class CatalogService
         DB::transaction(function () use ($actor, $room): void {
             $school = $this->school($actor);
             $room = $this->own(Room::query(), $school)->findOrFail($room->id);
+
+            if (\App\Models\TimetableChange::query()->where('new_room_id', $room->id)->whereDate('change_date', '>=', today())->exists()) {
+                throw ValidationException::withMessages(['delete' => "Phòng {$room->name} đang là phòng đổi tới trong lịch sắp tới. Hãy hủy thay đổi đó trước."]);
+            }
+
             $room->delete();
             $this->log($actor, $school, 'room_deleted', $room->id, ['name' => $room->name]);
         });

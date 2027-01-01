@@ -34,3 +34,16 @@
 - `AttendanceOverviewController` và trang chuyên cần: thêm dữ liệu điểm danh theo tiết.
 - Form giáo viên, `StoreTeachersRequest`, `TeacherController`, `public/css/admin.css` (dòng nhập thêm một cột).
 - `ClassController`: môn của giáo viên lấy cả từ hồ sơ.
+
+# Đợt 3: lịch dạy thay, đổi phòng, chủ nhiệm, khóa tài khoản
+- Đổi môn, giáo viên hoặc bỏ một tiết: hủy dạy thay, đổi phòng, nghỉ sắp tới của tiết đó và báo.
+- Nhập TKB từ file: tiết giữ nguyên môn và giáo viên thì giữ các thay đổi; còn lại báo đã hủy.
+- Xếp lịch gốc, phân công, nhập file: chặn trùng với dạy thay hoặc phòng đổi tới sắp tới.
+- Không xóa được phòng đang là phòng đổi tới.
+- Đổi chủ nhiệm: chủ nhiệm mới được báo số đơn nghỉ đang chờ.
+- Khóa giáo viên: hiện danh sách việc cần phân công lại; trang đổi lịch gắn nhãn người bị khóa.
+
+## Phần sửa cấu trúc đợt 3
+- File mới `app/Services/Timetable/TimetableChangeService.php` (chuyển hàm báo đổi lịch từ controller sang).
+- Không đổi cơ sở dữ liệu. Toàn bộ: 1179 test qua.
+- Chưa kiểm trùng ở chức năng sao chép TKB giữa hai học kỳ.

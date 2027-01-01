@@ -154,6 +154,12 @@ final class LeaveRequestService
         $pending = (clone $open)->where('status', LeaveStatus::Pending->value)->count();
         $open->update(['class_id' => $class->id]);
 
+        $this->notifyPending($actor, $class, $pending);
+    }
+
+    /** Báo chủ nhiệm (mới) còn đơn xin nghỉ chờ duyệt. */
+    public function notifyPending(User $actor, SchoolClass $class, int $pending): void
+    {
         $teacherUserId = Teacher::query()->whereKey($class->homeroom_teacher_id)->value('user_id');
         if ($pending > 0 && $teacherUserId !== null) {
             $this->announcements->createForUsers(
@@ -161,7 +167,7 @@ final class LeaveRequestService
                 $actor->id,
                 AnnouncementType::General,
                 "Đơn xin nghỉ chờ duyệt, lớp {$class->name}",
-                "Có {$pending} đơn xin nghỉ đang chờ duyệt của học sinh vừa chuyển đến lớp. Mời thầy cô vào mục Đơn xin nghỉ.",
+                "Lớp {$class->name} đang có {$pending} đơn xin nghỉ chờ duyệt. Mời thầy cô vào mục Đơn xin nghỉ.",
                 $class->id,
                 [(int) $teacherUserId],
             );

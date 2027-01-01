@@ -88,8 +88,21 @@ final class TimetableAdminService
 
         $this->assertFree($semester, $class, $day, $period, $assignment->teacher_id, $room?->id);
 
+        $changes = app(TimetableChangeService::class);
+        $clash = $changes->clash($semester->id, $day, $period->id, $assignment->teacher_id, $room?->id, [$class->id]);
+        if ($clash !== null) {
+            throw new TimetableConflictException($changes->clashMessage($clash));
+        }
+
         try {
-            $entry = DB::transaction(function () use ($school, $semester, $class, $day, $period, $assignment, $room): TimetableEntry {
+            $entry = DB::transaction(function () use ($actor, $changes, $school, $semester, $class, $day, $period, $assignment, $room): TimetableEntry {
+                // Đổi môn hoặc giáo viên: thay đổi theo ngày đã báo cho tiết cũ không còn đúng.
+                $old = TimetableEntry::query()->where('semester_id', $semester->id)->where('class_id', $class->id)
+                    ->where('day_of_week', $day)->where('period_id', $period->id)->first();
+                if ($old !== null && ($old->subject_id !== $assignment->subject_id || $old->teacher_id !== $assignment->teacher_id)) {
+                    $changes->cancel($actor, $changes->upcoming([$old->id]));
+                }
+
                 return TimetableEntry::query()->updateOrCreate(
                     ['semester_id' => $semester->id, 'class_id' => $class->id, 'day_of_week' => $day, 'period_id' => $period->id],
                     ['school_id' => $school->id, 'subject_id' => $assignment->subject_id, 'teacher_id' => $assignment->teacher_id, 'room_id' => $room?->id],
@@ -121,7 +134,11 @@ final class TimetableAdminService
             return false;
         }
 
-        $entry->delete();
+        DB::transaction(function () use ($actor, $entry): void {
+            $changes = app(TimetableChangeService::class);
+            $changes->cancel($actor, $changes->upcoming([$entry->id]));
+            $entry->delete();
+        });
         $this->log($actor, $school, ActivityAction::TimetableSlotCleared, $entry->id, [
             'class_id' => $class->id, 'semester_id' => $semester->id, 'day' => $day, 'period_id' => $period->id,
         ]);

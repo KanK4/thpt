@@ -97,6 +97,9 @@
               <strong>{{ $c->entry->schoolClass->name }}, tiết {{ $c->entry->period->number }}: {{ $c->entry->subject->name }}</strong>
               <span class="chg-tag chg-tag--{{ $c->type->value }}">{{ $c->type->label() }}</span>
               <span>{{ $c->newTeacher?->full_name }}{{ $c->newRoom?->name }}</span>
+              @if ($c->newTeacher && $c->newTeacher->user?->is_active === false)
+                <span class="ds-badge ds-badge--bad">Đã bị khóa, cần chọn người khác</span>
+              @endif
               @if ($c->note) <small>{{ $c->note }}</small> @endif
             </div>
             <form method="POST" action="{{ route('admin.changes.destroy', $c->id) }}" data-confirm="Hủy thay đổi này? Tiết học sẽ trở lại như thời khóa biểu." data-confirm-ok="Hủy thay đổi" data-confirm-danger="1">

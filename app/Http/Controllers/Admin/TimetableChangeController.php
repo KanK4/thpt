@@ -2,10 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Services\Announcements\ClassRecipients;
-use App\Services\Announcements\AnnouncementService;
-use App\Models\Period;
-use App\Enums\AnnouncementType;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -81,7 +77,7 @@ class TimetableChangeController extends Controller
         if ($room) {
             $label .= ', học tại '.\App\Support\RoomName::label((string) Room::query()->whereKey($room)->value('name'), 'phòng');
         }
-        $this->notify($request, $entry, $date, $label.($data['note'] ?? null ? '. '.$data['note'] : ''), $teacher);
+        app(\App\Services\Timetable\TimetableChangeService::class)->notify($request->user(), $entry, $date, $label.($data['note'] ?? null ? '. '.$data['note'] : ''), $teacher);
 
         return redirect()->route('admin.changes.index', ['ngay' => $data['date'], 'lop' => $entry->class_id])->with('status', 'Đã lưu thay đổi lịch.');
     }
@@ -94,30 +90,11 @@ class TimetableChangeController extends Controller
         $substitute = $item->new_teacher_id;
         $item->delete();
         if ($entry && $date->gte(today())) {
-            $this->notify($request, $entry, $date, 'học lại theo thời khóa biểu (đã hủy thay đổi)', $substitute);
+            app(\App\Services\Timetable\TimetableChangeService::class)->notify($request->user(), $entry, $date, 'học lại theo thời khóa biểu (đã hủy thay đổi)', $substitute);
         }
         $this->log($request, ActivityAction::TimetableSlotCleared, 'timetable_change', $change, []);
 
         return back()->with('status', 'Đã hủy thay đổi.');
-    }
-
-    /** Báo học sinh, phụ huynh của lớp, giáo viên của tiết và giáo viên dạy thay. */
-    private function notify(Request $request, TimetableEntry $entry, Carbon $date, string $what, ?int $substitute): void
-    {
-        $teachers = Teacher::query()->whereIn('id', array_filter([$entry->teacher_id, $substitute]))
-            ->whereNotNull('user_id')->pluck('user_id')->map(fn ($id): int => (int) $id)->all();
-        $class = SchoolClass::query()->findOrFail($entry->class_id);
-        $period = Period::query()->find($entry->period_id);
-
-        app(AnnouncementService::class)->createForUsers(
-            $request->user()->school_id,
-            $request->user()->id,
-            AnnouncementType::Timetable,
-            'Đổi lịch học ngày '.$date->format('d/m'),
-            "Lớp {$class->name}, tiết {$period?->number} ngày {$date->format('d/m/Y')}: {$what}.",
-            $class->id,
-            array_values(array_unique([...ClassRecipients::ids($class->id), ...$teachers])),
-        );
     }
 
     private function entries(int $school, Carbon $date)
