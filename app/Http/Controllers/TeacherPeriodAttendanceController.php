@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\AttendanceStatus;
 use App\Models\LeaveRequest;
 use App\Models\TeachingAssignment;
+use App\Models\TimetableChange;
 use App\Services\Attendance\PeriodAttendanceService;
 use App\Services\Homeroom\AttendanceService;
 use Carbon\CarbonInterface;
@@ -54,13 +55,8 @@ final class TeacherPeriodAttendanceController extends Controller
         $rows = $canSheet ? $this->service->sheet($assignment, $date, (int) $periodNumber)['rows'] : [];
         $semester = $this->daily->semesterOn($class, $date);
 
-        // Đơn đã duyệt: chọn sẵn "Vắng có phép" khi CHƯA điểm danh; giáo viên vẫn phải bấm lưu.
-        $onLeave = array_flip(LeaveRequest::approvedStudentIds($class->id, $date));
-        foreach ($rows as $i => $row) {
-            if (isset($onLeave[$row['student']->id]) && ! $recorded && $editable) {
-                $rows[$i]['status'] = AttendanceStatus::Excused;
-                $rows[$i]['note'] = 'Có đơn xin nghỉ đã duyệt';
-            }
+        if (! $recorded && $editable) {
+            $rows = $this->withLeave($rows, $class->id, $date);
         }
 
         return view('teacher.subject.attendance', [
@@ -111,6 +107,76 @@ final class TeacherPeriodAttendanceController extends Controller
                 'period' => (int) $data['period'],
             ])
             ->with('status', 'Đã lưu điểm danh tiết '.(int) $data['period'].' ngày '.$date->format('d/m/Y').': '.$count.' em vắng hoặc đi muộn.');
+    }
+
+    /** Trang điểm danh của giáo viên dạy thay: chỉ đúng một tiết, một ngày. */
+    public function showCover(Request $request, TimetableChange $change): View
+    {
+        $cover = $this->service->coverSheet($request->user(), $change);
+        ['assignment' => $assignment, 'date' => $date, 'lesson' => $lesson, 'rows' => $rows] = $cover;
+
+        $class = $assignment->schoolClass;
+        $today = today();
+        $future = $date->toDateString() > $today->toDateString();
+        $editable = ! $future && $this->daily->isEditable($date);
+        $recorded = $lesson['recorded'];
+
+        if ($future || (! $editable && ! $recorded)) {
+            $rows = [];
+        } elseif (! $recorded) {
+            $rows = $this->withLeave($rows, $class->id, $date);
+        }
+
+        $semester = $this->daily->semesterOn($class, $date);
+
+        return view('teacher.subject.attendance', [
+            'cover' => $change,
+            'assignment' => $assignment,
+            'class' => $class,
+            'subject' => $assignment->subject,
+            'date' => $date,
+            'today' => $today,
+            'future' => $future,
+            'lessons' => [$lesson],
+            'periodNumber' => (int) $lesson['period']->number,
+            'lesson' => $lesson,
+            'editable' => $editable,
+            'recorded' => $recorded,
+            'rows' => $rows,
+            'counts' => $rows !== [] && $semester !== null ? $this->service->absenceCounts($class, $semester) : [],
+            'days' => [],
+            'windowDays' => (int) config('attendance.edit_window_days', 7),
+        ]);
+    }
+
+    public function storeCover(Request $request, TimetableChange $change): RedirectResponse
+    {
+        $data = $request->validate([
+            'entries' => ['nullable', 'array'],
+            'entries.*.status' => ['nullable', 'string', 'max:20'],
+            'entries.*.note' => ['nullable', 'string', 'max:1000'],
+        ], [], ['entries' => 'Danh sách điểm danh']);
+
+        $count = $this->service->saveCover($request->user(), $change, $data['entries'] ?? []);
+
+        return redirect()
+            ->route('teacher.cover.attendance', $change)
+            ->with('status', 'Đã lưu điểm danh tiết dạy thay ngày '.$change->change_date->format('d/m/Y').': '.$count.' em vắng hoặc đi muộn.');
+    }
+
+    /** Đơn đã duyệt: chọn sẵn "Vắng có phép" khi CHƯA điểm danh; giáo viên vẫn phải bấm lưu. */
+    private function withLeave(array $rows, int $classId, CarbonInterface $date): array
+    {
+        $onLeave = array_flip(LeaveRequest::approvedStudentIds($classId, $date));
+
+        foreach ($rows as $i => $row) {
+            if (isset($onLeave[$row['student']->id])) {
+                $rows[$i]['status'] = AttendanceStatus::Excused;
+                $rows[$i]['note'] = 'Có đơn xin nghỉ đã duyệt';
+            }
+        }
+
+        return $rows;
     }
 
     /** Tiết được chọn: số tiết hợp lệ trong lịch của ngày, không thì tiết đầu tiên, không có tiết nào thì null. */

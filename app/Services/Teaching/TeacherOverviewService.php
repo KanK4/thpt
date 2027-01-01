@@ -30,7 +30,7 @@ final class TeacherOverviewService
     /**
      * @return array{
      *     semester: ?Semester,
-     *     lessons: list<array{number: int, start: ?string, end: ?string, class: string, subject: string, status: string, assignment_id: ?int, recorded: bool}>,
+     *     lessons: list<array{number: int, start: ?string, end: ?string, class: string, subject: string, status: string, assignment_id: ?int, cover_id: ?int, recorded: bool}>,
      *     rows: list<array{assignment: TeachingAssignment, class: string, subject: string, commented: bool, draft_count: int, below_count: ?int}>,
      *     draft_total: int,
      *     below_classes: int
@@ -111,6 +111,7 @@ final class TeacherOverviewService
                     'subject' => $item['subject'],
                     'status' => $item['status'],
                     'assignment_id' => $item['assignment_id'],
+                    'cover_id' => $item['cover_id'],
                     'recorded' => $item['recorded'],
                 ];
             }

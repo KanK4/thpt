@@ -105,12 +105,13 @@
             $label = match ($lesson['status']) {
                 $cancelled => 'Tiết nghỉ',
                 $substitutedOut => 'Đã giao người khác dạy thay',
-                $substitutedIn => 'Bạn dạy thay',
+                $substitutedIn => $lesson['recorded'] ? 'Bạn dạy thay · đã điểm danh' : 'Bạn dạy thay',
                 default => $lesson['recorded'] ? 'Đã điểm danh' : 'Chưa điểm danh',
             };
             $tone = match ($lesson['status']) {
                 $cancelled => 'bad',
-                $substitutedOut, $substitutedIn => 'warn',
+                $substitutedOut => 'warn',
+                $substitutedIn => $lesson['recorded'] ? 'ok' : 'warn',
                 default => $lesson['recorded'] ? 'ok' : 'warn',
             };
             $inactive = in_array($lesson['status'], [$cancelled, $substitutedOut], true);
@@ -131,6 +132,8 @@
           <div class="tch-lesson-action">
             @if ($lesson['assignment_id'] !== null)
               <a class="btn btn-primary btn-sm" href="{{ route('teacher.subject.attendance', ['assignment' => $lesson['assignment_id'], 'date' => $today->toDateString(), 'period' => $lesson['number']]) }}">Điểm danh</a>
+            @elseif ($lesson['cover_id'] !== null)
+              <a class="btn btn-primary btn-sm" href="{{ route('teacher.cover.attendance', $lesson['cover_id']) }}">Điểm danh</a>
             @endif
           </div>
         </li>

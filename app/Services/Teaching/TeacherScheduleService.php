@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Lịch dạy tuần của một giáo viên (thứ Hai đến thứ Bảy): tiết mình dạy theo thời khóa biểu, trừ tiết đã giao người khác dạy thay,
- * kèm tiết mình dạy thay người khác. Mỗi tiết có trạng thái, và nếu điểm danh được (tiết của chính mình, không nghỉ, không giao người khác)
+ * kèm tiết mình dạy thay người khác (cover_id để điểm danh). Mỗi tiết có trạng thái, và nếu điểm danh được (tiết của chính mình, không nghỉ, không giao người khác)
  * thì kèm id phân công để dẫn tới trang điểm danh tiết. Chỉ đọc, không kiểm quyền (quyền do route: chỉ xem lịch của chính mình).
  */
 final class TeacherScheduleService
@@ -35,7 +35,7 @@ final class TeacherScheduleService
      *     semester: ?Semester,
      *     days: list<array{date: CarbonInterface, is_today: bool}>,
      *     periods: \Illuminate\Database\Eloquent\Collection<int, Period>,
-     *     cells: array<int, array<int, list<array{class_id: int, class: string, subject: string, status: string, assignment_id: ?int, recorded: bool, date: CarbonInterface}>>>
+     *     cells: array<int, array<int, list<array{class_id: int, class: string, subject: string, status: string, assignment_id: ?int, cover_id: ?int, recorded: bool, date: CarbonInterface}>>>
      * } cells[chỉ số ngày 0..5][số tiết] = danh sách tiết
      */
     public function week(Teacher $teacher, CarbonInterface $anyDate): array
@@ -103,7 +103,7 @@ final class TeacherScheduleService
             ->mapWithKeys(fn (TeachingAssignment $a): array => [$a->class_id.'|'.$a->subject_id => (int) $a->id]);
 
         $recorded = DB::table('period_attendance_sessions')
-            ->whereIn('class_id', $own->pluck('class_id')->unique()->all())
+            ->whereIn('class_id', $own->pluck('class_id')->merge($incomingEntries->pluck('class_id'))->unique()->all())
             ->whereDate('attendance_date', '>=', $from)
             ->whereDate('attendance_date', '<=', $to)
             ->get(['class_id', 'period_id', 'attendance_date'])
@@ -142,6 +142,7 @@ final class TeacherScheduleService
                 'subject' => (string) ($subjectNames[$entry->subject_id] ?? ''),
                 'status' => $status,
                 'assignment_id' => $status === self::NORMAL ? ($assignments[$entry->class_id.'|'.$entry->subject_id] ?? null) : null,
+                'cover_id' => null,
                 'recorded' => isset($recorded[$entry->class_id.'|'.$entry->period_id.'|'.$day]),
                 'date' => $date,
             ];
@@ -168,7 +169,8 @@ final class TeacherScheduleService
                 'subject' => (string) ($subjectNames[$entry->subject_id] ?? ''),
                 'status' => self::SUBSTITUTED_IN,
                 'assignment_id' => null,
-                'recorded' => false,
+                'cover_id' => (int) $change->id,
+                'recorded' => isset($recorded[$entry->class_id.'|'.$entry->period_id.'|'.$day]),
                 'date' => $date,
             ];
         }

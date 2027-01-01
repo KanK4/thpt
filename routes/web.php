@@ -322,6 +322,18 @@ Route::middleware('auth')->group(function () {
                 ->whereNumber(['assignment', 'studentId']);
         });
 
+    // Điểm danh tiết DẠY THAY: không cần phân công của lớp; PeriodAttendanceService::cover kiểm đúng người được giao.
+    Route::middleware(EnsureRole::allow(Role::Teacher))
+        ->prefix('giao-vien/day-thay/{change}/diem-danh')
+        ->controller(TeacherPeriodAttendanceController::class)
+        ->group(function () {
+            Route::get('/', 'showCover')->name('teacher.cover.attendance')->whereNumber('change');
+            Route::post('/', 'storeCover')
+                ->middleware('throttle:30,1')
+                ->name('teacher.cover.attendance.store')
+                ->whereNumber('change');
+        });
+
     // Lịch dạy tuần của chính giáo viên đăng nhập (không có id giáo viên trên URL); mỗi ô dẫn tới điểm danh tiết của phân công tương ứng.
     Route::middleware(EnsureRole::allow(Role::Teacher))
         ->get('giao-vien/lich-day', [TeacherScheduleController::class, 'index'])

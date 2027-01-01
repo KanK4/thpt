@@ -10,12 +10,15 @@ use App\Models\PeriodAttendance;
 use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\TeachingAssignment;
+use App\Models\TimetableChange;
 use App\Models\TimetableEntry;
 use App\Models\User;
 use App\Services\Homeroom\AttendanceService;
 use App\Services\Homeroom\HomeroomClassService;
 use Carbon\CarbonInterface;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +30,8 @@ use Illuminate\Validation\ValidationException;
  * Chỉ điểm danh được tiết nằm trong thời khóa biểu CỦA CHÍNH giáo viên (đúng lớp, môn, thứ), chưa bị hủy
  * và chưa giao người khác dạy thay, từ hôm nay lùi tối đa config('attendance.edit_window_days') ngày (dùng chung với GVCN).
  * Quyền theo phân công do TeachingAssignmentPolicy::view; save() kiểm lại. Đọc không kiểm quyền (quyền do route).
+ * Giáo viên DẠY THAY không có phân công của lớp nên đi đường riêng: cover(), coverSheet(), saveCover(),
+ * quyền suy ra từ thay đổi lịch (timetable_changes) và chỉ đúng tiết, đúng ngày đó.
  * Ghi nhật ký trong cùng transaction. Lỗi nghiệp vụ là ValidationException (khóa date, period, attendance).
  */
 final class PeriodAttendanceService
@@ -121,9 +126,67 @@ final class PeriodAttendanceService
             return ['recorded' => false, 'rows' => []];
         }
 
+        return ['recorded' => $lesson['recorded'], 'rows' => $this->rows($assignment, $date, (int) $lesson['period']->id)];
+    }
+
+    /**
+     * Tiết dạy thay của $actor theo một thay đổi lịch. Ném AuthorizationException nếu thay đổi đó không giao tiết cho họ.
+     *
+     * @return array{assignment: TeachingAssignment, date: CarbonInterface, lesson: array{period: Period, status: string, recorded: bool}}
+     */
+    public function cover(User $actor, TimetableChange $change): array
+    {
+        $teacherId = Teacher::query()->where('user_id', $actor->id)->value('id');
+
+        if ($teacherId === null
+            || (int) $change->school_id !== (int) $actor->school_id
+            || $change->type !== TimetableChangeType::Substitute
+            || (int) $change->new_teacher_id !== (int) $teacherId) {
+            throw new AuthorizationException('Bạn không được phân công dạy thay tiết này.');
+        }
+
+        $entry = $change->entry()->with('period:id,number,start_time,end_time')->first();
+        $assignment = $entry === null ? null : TeachingAssignment::query()
+            ->where('class_id', $entry->class_id)
+            ->where('subject_id', $entry->subject_id)
+            ->whereHas('schoolClass.academicYear', fn ($query) => $query->where('is_current', true))
+            ->with(['schoolClass', 'subject'])
+            ->first();
+
+        $date = $change->change_date->copy()->startOfDay();
+        $semester = $assignment === null ? null : $this->daily()->semesterOn($assignment->schoolClass, $date);
+
+        if ($semester === null || (int) $semester->id !== (int) $entry->semester_id || (int) $entry->teacher_id === (int) $teacherId) {
+            throw new AuthorizationException('Tiết dạy thay này không còn trong thời khóa biểu.');
+        }
+
+        $recorded = DB::table('period_attendance_sessions')
+            ->where('class_id', $entry->class_id)
+            ->where('period_id', $entry->period_id)
+            ->whereDate('attendance_date', $date->toDateString())
+            ->exists();
+
+        return [
+            'assignment' => $assignment,
+            'date' => $date,
+            'lesson' => ['period' => $entry->period, 'status' => self::NORMAL, 'recorded' => $recorded],
+        ];
+    }
+
+    /** Bảng điểm danh của tiết dạy thay. */
+    public function coverSheet(User $actor, TimetableChange $change): array
+    {
+        $cover = $this->cover($actor, $change);
+
+        return $cover + ['rows' => $this->rows($cover['assignment'], $cover['date'], (int) $cover['lesson']['period']->id)];
+    }
+
+    /** @return list<array{student: Student, status: ?AttendanceStatus, note: ?string}> */
+    private function rows(TeachingAssignment $assignment, CarbonInterface $date, int $periodId): array
+    {
         $marks = PeriodAttendance::query()
             ->where('class_id', $assignment->class_id)
-            ->where('period_id', $lesson['period']->id)
+            ->where('period_id', $periodId)
             ->whereDate('attendance_date', $date->toDateString())
             ->get()
             ->keyBy('student_id');
@@ -136,7 +199,7 @@ final class PeriodAttendanceService
             $rows[] = ['student' => $student, 'status' => $mark?->status, 'note' => $mark?->note];
         }
 
-        return ['recorded' => $lesson['recorded'], 'rows' => $rows];
+        return $rows;
     }
 
     /**
@@ -187,18 +250,7 @@ final class PeriodAttendanceService
     {
         Gate::forUser($actor)->authorize('view', $assignment);
 
-        $class = $this->classOf($assignment);
-        $day = $date->toDateString();
-
-        if ($day > today()->toDateString()) {
-            throw ValidationException::withMessages(['date' => 'Không điểm danh trước cho ngày chưa tới.']);
-        }
-
-        if (! $this->daily()->isEditable($date)) {
-            throw ValidationException::withMessages([
-                'date' => 'Chỉ điểm danh hoặc sửa được trong '.max(0, (int) config('attendance.edit_window_days', 7)).' ngày gần nhất.',
-            ]);
-        }
+        $this->assertDateOpen($date);
 
         $lesson = $this->lesson($assignment, $date, $periodNumber);
 
@@ -214,8 +266,40 @@ final class PeriodAttendanceService
             throw ValidationException::withMessages(['period' => 'Tiết này có giáo viên khác dạy thay nên bạn không điểm danh.']);
         }
 
-        /** @var Period $period */
-        $period = $lesson['period'];
+        return $this->write($actor, $assignment, $lesson['period'], $date, $entries);
+    }
+
+    /**
+     * Giáo viên dạy thay lưu điểm danh đúng tiết được giao. Cùng quy tắc ngày và dữ liệu như save().
+     *
+     * @param array<int|string, array{status?: mixed, note?: mixed}> $entries
+     */
+    public function saveCover(User $actor, TimetableChange $change, array $entries): int
+    {
+        $cover = $this->cover($actor, $change);
+        $this->assertDateOpen($cover['date']);
+
+        return $this->write($actor, $cover['assignment'], $cover['lesson']['period'], $cover['date'], $entries);
+    }
+
+    private function assertDateOpen(CarbonInterface $date): void
+    {
+        if ($date->toDateString() > today()->toDateString()) {
+            throw ValidationException::withMessages(['date' => 'Không điểm danh trước cho ngày chưa tới.']);
+        }
+
+        if (! $this->daily()->isEditable($date)) {
+            throw ValidationException::withMessages([
+                'date' => 'Chỉ điểm danh hoặc sửa được trong '.max(0, (int) config('attendance.edit_window_days', 7)).' ngày gần nhất.',
+            ]);
+        }
+    }
+
+    /** @param array<int|string, array{status?: mixed, note?: mixed}> $entries */
+    private function write(User $actor, TeachingAssignment $assignment, Period $period, CarbonInterface $date, array $entries): int
+    {
+        $class = $this->classOf($assignment);
+        $day = $date->toDateString();
         $studentIds = array_map('intval', $this->students($class)->modelKeys());
         $maxNote = (int) config('attendance.note_max_length', 255);
         $now = now();

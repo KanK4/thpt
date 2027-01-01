@@ -4,6 +4,7 @@
 
 @section('content')
 @php
+    $cover = $cover ?? null; // khác null: trang của giáo viên dạy thay
     $dateStr = $date->toDateString();
     $weekdays = [1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư', 4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ nhật'];
     $weekday = $weekdays[$date->dayOfWeekIso];
@@ -30,6 +31,9 @@
         <h1 class="h3 fw-bold mb-1">Điểm danh tiết · {{ $subject->name }}</h1>
         <div class="tch-meta-list">
           <span class="tch-meta-pill">Lớp <strong>{{ $class->name }}</strong></span>
+          @if ($cover !== null)
+            <span class="ds-badge ds-badge--warn">Bạn dạy thay</span>
+          @endif
           <span class="tch-meta-pill">{{ $weekday }}, <strong>{{ $date->format('d/m/Y') }}</strong></span>
           @if ($lesson !== null && ! $future)
             <span class="tch-meta-pill">Tiết {{ $periodNumber }}: {{ $stateText($lesson) }}</span>
@@ -37,8 +41,14 @@
         </div>
       </div>
     </div>
-    <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">Về danh sách lớp</a>
+    @if ($cover !== null)
+      <a class="tch-back-link" href="{{ route('teacher.schedule.index', ['date' => $dateStr]) }}">Về lịch dạy</a>
+    @else
+      <a class="tch-back-link" href="{{ route('teacher.scores.index') }}">Về danh sách lớp</a>
+    @endif
   </div>
+
+  @if ($cover === null)
 
   <form class="d-flex flex-wrap align-items-end gap-2 mt-3" method="GET" action="{{ route('teacher.subject.attendance', $assignment) }}">
     <div>
@@ -68,6 +78,7 @@
         </a>
       @endforeach
     </nav>
+  @endif
   @endif
 </div>
 
@@ -106,7 +117,7 @@
     </div>
 
     @if ($editable)
-      <form method="POST" action="{{ route('teacher.subject.attendance.store', $assignment) }}">
+      <form method="POST" action="{{ $cover !== null ? route('teacher.cover.attendance.store', $cover) : route('teacher.subject.attendance.store', $assignment) }}">
         @csrf
         <input type="hidden" name="date" value="{{ $dateStr }}">
         <input type="hidden" name="period" value="{{ $periodNumber }}">

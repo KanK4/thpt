@@ -106,6 +106,9 @@
                         <span class="tch-slot-class">Lớp {{ $lesson['class'] }}</span>
                         @if (isset($stateText[$lesson['status']]))
                           <span class="ds-badge ds-badge--{{ $stateTone[$lesson['status']] ?? 'warn' }}">{{ $stateText[$lesson['status']] }}</span>
+                          @if ($lesson['cover_id'] !== null && $lesson['recorded'])
+                            <span class="ds-badge ds-badge--ok">Đã điểm danh</span>
+                          @endif
                         @elseif ($lesson['recorded'])
                           <span class="ds-badge ds-badge--ok">Đã điểm danh</span>
                         @endif
@@ -113,6 +116,11 @@
                           <a class="btn btn-sm btn-outline-primary tch-slot-btn" href="{{ route('teacher.subject.attendance', ['assignment' => $lesson['assignment_id'], 'date' => $lesson['date']->toDateString(), 'period' => $period->number]) }}">
                             <span>Điểm danh tiết này</span>
                             <span class="visually-hidden"> lớp {{ $lesson['class'] }} môn {{ $lesson['subject'] }} ngày {{ $lesson['date']->format('d/m/Y') }}</span>
+                          </a>
+                        @elseif ($lesson['cover_id'] !== null && $lesson['date']->toDateString() <= $today->toDateString())
+                          <a class="btn btn-sm btn-outline-primary tch-slot-btn" href="{{ route('teacher.cover.attendance', $lesson['cover_id']) }}">
+                            <span>Điểm danh tiết này</span>
+                            <span class="visually-hidden"> dạy thay lớp {{ $lesson['class'] }} môn {{ $lesson['subject'] }} ngày {{ $lesson['date']->format('d/m/Y') }}</span>
                           </a>
                         @endif
                       </div>
@@ -129,7 +137,7 @@
       </div>
     </div>
 
-    <p class="tch-sch-hint">Bấm "Điểm danh tiết này" để điểm danh tiết của chính bạn (tiết nghỉ, tiết giao người khác dạy thay và ngày chưa tới thì không có nút).</p>
+    <p class="tch-sch-hint">Bấm "Điểm danh tiết này" để điểm danh tiết của bạn, kể cả tiết bạn dạy thay (tiết nghỉ, tiết giao người khác dạy thay và ngày chưa tới thì không có nút).</p>
   </section>
 @endif
 @endsection
