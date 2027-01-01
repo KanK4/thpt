@@ -17,7 +17,8 @@ final class AdminUsernameController extends Controller
 
         $validator = validator($request->all(), [
             'full_name' => ['sometimes', 'required', 'string', 'max:100'],
-            'username' => ['required', 'string', 'regex:'.RenameAdmin::PATTERN, Rule::unique('users', 'username')->ignore($user->id)],
+            // Chỉ kiểm tra định dạng khi tên đăng nhập thực sự đổi, để sửa riêng họ tên vẫn lưu được.
+            'username' => ['required', 'string', Rule::when($request->input('username') !== $user->username, ['regex:'.RenameAdmin::PATTERN]), Rule::unique('users', 'username')->ignore($user->id)],
             'confirm_password' => ['required', 'current_password'],
         ], [
             'full_name.required' => 'Hãy nhập họ tên.',
