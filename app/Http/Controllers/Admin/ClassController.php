@@ -106,7 +106,7 @@ final class ClassController extends Controller
         ])['teachers'];
         $subjects = Subject::query()->where('school_id', $class->school_id)->get();
 
-        DB::transaction(function () use ($class, $data, $subjects): void {
+        DB::transaction(function () use ($request, $class, $data, $subjects): void {
             foreach ($subjects as $subject) {
                 if (! array_key_exists($subject->id, $data)) {
                     continue;
@@ -140,6 +140,10 @@ final class ClassController extends Controller
                         throw ValidationException::withMessages(['teachers' => 'Giáo viên mới của môn '.$subject->name.' bị trùng tiết với lớp khác.']);
                     }
                 }
+                // Giống xếp tay từng tiết: đổi giáo viên thì hủy dạy thay đã báo. Gọi trước khi đổi để báo đúng giáo viên cũ.
+                $changes = app(\App\Services\Timetable\TimetableChangeService::class);
+                $changes->cancel($request->user(), $changes->upcoming($entries->pluck('id')->all()));
+
                 TeachingAssignment::query()->updateOrCreate($key, ['school_id' => $class->school_id, 'teacher_id' => $teacherId]);
                 TimetableEntry::query()->where($key)->update(['teacher_id' => $teacherId]);
             }

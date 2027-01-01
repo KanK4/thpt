@@ -32,6 +32,8 @@ use App\Services\Timetable\TimetableAdminService;
 use App\Services\Timetable\TimetableConflictException;
 use App\Services\Timetable\TimetableCsvImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\Announcement;
+use App\Models\TimetableChange;
 use Tests\TestCase;
 
 /** Thay đổi của admin phải hiện đúng ở phía giáo viên. */
@@ -179,5 +181,21 @@ class AdminTeacherGapTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame('cancelled', LeaveRequest::first()->status->value);
+    }
+
+    public function test_doi_phan_cong_thi_huy_day_thay_da_bao(): void
+    {
+        $this->travelTo('2027-01-01');
+        $period = $this->period();
+        $this->assign();
+        $this->lesson($this->semester, $this->a, $period);
+        TimetableChange::forceCreate(['school_id' => $this->school->id, 'timetable_entry_id' => TimetableEntry::first()->id, 'change_date' => '2027-01-04', 'type' => 'substitute', 'new_teacher_id' => $this->new->id, 'created_by' => $this->admin->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.classes.assignments', $this->a->id), ['teachers' => [$this->math->id => $this->new->id]])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(0, TimetableChange::count());
+        $this->assertSame($this->new->id, TimetableEntry::first()->teacher_id);
+        $this->assertSame(1, Announcement::count());
     }
 }

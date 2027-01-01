@@ -58,3 +58,5 @@
 - Test mới: `tests/Feature/Admin/AdminTeacherGapTest.php`. Không đổi cơ sở dữ liệu, không cần migrate.
 
 - Bổ sung sau khi soát lại: xếp tay từng tiết cũng chặn giáo viên bị khóa; xét tốt nghiệp cũng hủy đơn xin nghỉ đang chờ.
+
+- Đổi giáo viên bộ môn ở trang Lớp: tự hủy dạy thay, đổi phòng sắp tới của các tiết đó và báo tin, giống khi xếp tay.
