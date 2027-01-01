@@ -12,7 +12,7 @@
     });
     onPick(active); return box;
   }
-  var main = document.getElementById('main'), now = new Date();
+  var now = new Date();
 
   // Thời khóa biểu: màu theo môn, chạm để tô cùng môn, chọn ngày trên điện thoại, tiết đang học
   var picked = '', hues = [220, 150, 25, 285, 345, 185, 45, 255, 100, 0], names = [];
@@ -81,32 +81,6 @@
     box.appendChild(stack); $('.at-block')[0].before(box);
   }
 
-  // Xin nghỉ: số ngày, lý do nhanh, đếm ký tự, hỏi lại khi rút đơn
-  var from = document.getElementById('lv-from');
-  if (from) {
-    var to = document.getElementById('lv-to'), why = document.getElementById('lv-reason');
-    var quick = el('div', 'sp-quick'), hint = el('div', 'sp-hint'), dayText = el('b'), count = el('span');
-    ['Con bị ốm', 'Đưa con đi khám bệnh', 'Gia đình có việc'].forEach(function (s) {
-      var b = el('button', 'sp-chip', s); b.type = 'button';
-      b.onclick = function () { why.value = s; update(); why.focus(); }; quick.appendChild(b);
-    });
-    function update() {
-      to.min = from.value; if (to.value < from.value) to.value = from.value;
-      var n = Math.round((new Date(to.value) - new Date(from.value)) / 864e5) + 1;
-      dayText.textContent = n > 0 ? 'Nghỉ ' + n + ' ngày (tính cả cuối tuần)' : '';
-      count.textContent = why.value.length + '/500';
-    }
-    hint.append(dayText, count); why.after(quick, hint);
-    [from, to, why].forEach(function (x) { x.addEventListener('input', update); }); update();
-  }
-  $('.lv-list form', main).forEach(function (f) {
-    var b = $('button', f)[0];
-    f.addEventListener('submit', function (e) {
-      if (b.dataset.sure) return;
-      e.preventDefault(); b.dataset.sure = 1; b.textContent = 'Bấm lần nữa để rút';
-      setTimeout(function () { delete b.dataset.sure; b.textContent = 'Rút đơn'; }, 4000);
-    });
-  });
 })();
 
 // Thông báo và Cá nhân
