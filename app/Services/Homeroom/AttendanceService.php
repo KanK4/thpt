@@ -320,6 +320,8 @@ final class AttendanceService
             array_keys(array_filter($rows, fn (array $r): bool => $r['status'] === AttendanceStatus::Unexcused->value)),
             $previous,
         ));
+        $nowUnexcused = array_keys(array_filter($rows, fn (array $r): bool => $r['status'] === AttendanceStatus::Unexcused->value));
+        (new AbsenceNotifier())->retract(array_values(array_diff($previous, $nowUnexcused)), $date, 'cả ngày');
         (new AbsenceNotifier())->notify($class, $actor, $date, $newlyUnexcused, 'cả ngày');
 
         return count($rows);

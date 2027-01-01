@@ -90,7 +90,7 @@
                   <div class="nt-head">
                     <h3>{{ $item->title }}</h3>
                     @isset($childFor[$item->announcementId])
-                      <span class="ds-badge">Con: {{ $childFor[$item->announcementId]->full_name }}</span>
+                      <span class="ds-badge">Con: {{ implode(', ', array_column($childFor[$item->announcementId], 'full_name')) }}</span>
                     @endisset
                     <time datetime="{{ $item->createdAt->toIso8601String() }}">{{ $item->createdAt->format('d/m/Y H:i') }}</time>
                   </div>
@@ -101,7 +101,10 @@
                   @if ($route || ! $item->isRead())
                     <div class="nt-actions">
                       @if ($route)
-                        <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($route, $childFor[$item->announcementId] ?? $student) }}">{{ $action }}<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+                        @php $targets = $childFor[$item->announcementId] ?? [$student]; @endphp
+                        @foreach ($targets as $target)
+                          <a class="ds-btn ds-btn--outline ds-btn--sm" href="{{ route($route, $target) }}">{{ $action }}{{ count($targets) > 1 ? ': '.$target->full_name : '' }}<svg class="i" aria-hidden="true"><use href="#go"/></svg></a>
+                        @endforeach
                       @endif
                       @if (! $item->isRead())
                         <form method="POST" action="{{ route('notifications.read', $item->announcementId) }}">

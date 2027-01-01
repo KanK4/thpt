@@ -169,6 +169,17 @@ final class StudentAdminService
     private function setAccounts(Student $student, bool $active): void
     {
         foreach (array_filter([$student->user, $student->parentUser]) as $user) {
+            // Phụ huynh còn con khác đang học hoặc đã tốt nghiệp thì không khóa.
+            if (! $active && $user->id === $student->parent_user_id && Student::query()
+                ->where('parent_user_id', $user->id)->whereKeyNot($student->id)
+                ->whereIn('status', [StudentStatus::Active->value, StudentStatus::Graduated->value])->exists()) {
+                continue;
+            }
+            // Đi học lại không mở tài khoản mà quản trị đã khóa tay.
+            if ($active && app(\App\Services\Accounts\AccountService::class)->lockedByAdmin($user)) {
+                continue;
+            }
+
             $user->forceFill(['is_active' => $active])->save();
 
             if (! $active) {

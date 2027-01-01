@@ -4,6 +4,10 @@ namespace App\Services\Accounts;
 
 use App\Enums\ActivityAction;
 use App\Enums\Role;
+use App\Enums\StudentStatus;
+use App\Models\Announcement;
+use App\Models\AnnouncementRecipient;
+use App\Models\ClassStudent;
 use App\Models\ActivityLog;
 use App\Models\School;
 use App\Models\Student;
@@ -160,6 +164,10 @@ final class AccountService
             }
 
             $student->forceFill(['parent_user_id' => $parent->id])->save();
+            // Tài khoản bị khóa tự động do con khác nghỉ học: gắn con đang học thì mở lại.
+            if ($student->status === StudentStatus::Active && ! $parent->is_active && ! $this->lockedByAdmin($parent)) {
+                $parent->forceFill(['is_active' => true])->save();
+            }
             $this->log($actor, $school, ActivityAction::ParentLinked, 'student', $student->id, ['username' => $parent->username]);
         });
     }
@@ -174,8 +182,36 @@ final class AccountService
             abort_if($parent === null || Student::query()->where('parent_user_id', $parent->id)->lockForUpdate()->count() < 2, 404);
 
             $student->forceFill(['parent_user_id' => null])->save();
+            $this->removeNotices($parent, $student);
             $this->log($actor, $school, ActivityAction::ParentUnlinked, 'student', $student->id, ['username' => $parent->username]);
         });
+    }
+
+    /** Tài khoản đang bị quản trị khóa tay (khác với khóa tự động khi học sinh nghỉ học). */
+    public function lockedByAdmin(User $user): bool
+    {
+        return ActivityLog::query()
+            ->where('subject_type', 'user')
+            ->where('subject_id', $user->id)
+            ->whereIn('action', [ActivityAction::UserActivated->value, ActivityAction::UserDeactivated->value])
+            ->latest('id')
+            ->first()?->getRawOriginal('action') === ActivityAction::UserDeactivated->value;
+    }
+
+    /** Phụ huynh cũ không được đọc tiếp thông báo riêng của em này, và thông báo của lớp không còn con nào học. */
+    private function removeNotices(User $parent, Student $student): void
+    {
+        $others = Student::query()->where('parent_user_id', $parent->id)->pluck('id');
+        $classIds = ClassStudent::query()->where('student_id', $student->id)
+            ->whereNotIn('class_id', ClassStudent::query()->select('class_id')->whereIn('student_id', $others))
+            ->pluck('class_id');
+
+        AnnouncementRecipient::query()
+            ->where('user_id', $parent->id)
+            ->whereIn('announcement_id', Announcement::query()->select('id')->where(fn ($q) => $q
+                ->where('student_id', $student->id)
+                ->orWhere(fn ($w) => $w->whereNull('student_id')->whereIn('class_id', $classIds))))
+            ->delete();
     }
 
     /**

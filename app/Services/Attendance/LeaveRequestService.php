@@ -3,6 +3,9 @@
 namespace App\Services\Attendance;
 
 use App\Enums\AnnouncementType;
+use App\Enums\AttendanceStatus;
+use App\Models\Attendance;
+use App\Models\PeriodAttendance;
 use App\Enums\LeaveStatus;
 use App\Enums\Role;
 use App\Models\ClassStudent;
@@ -121,6 +124,10 @@ final class LeaveRequestService
             'decision_note' => $note === '' ? null : $note,
         ]);
 
+        if ($approve) {
+            $this->excuseRecorded($leave);
+        }
+
         // Báo cả phụ huynh (người gửi đơn) và học sinh.
         $family = array_values(array_filter([$leave->student->parent_user_id, $leave->student->user_id]));
         if ($family !== []) {
@@ -135,6 +142,30 @@ final class LeaveRequestService
                 array_map('intval', $family),
                 $leave->student_id,
             );
+        }
+    }
+
+    /** Ngày đã điểm danh "không phép" trước khi duyệt: chuyển thành "có phép" và rút thông báo vắng. */
+    private function excuseRecorded(LeaveRequest $leave): void
+    {
+        $dates = [];
+
+        foreach ([Attendance::class, PeriodAttendance::class] as $model) {
+            $query = $model::query()
+                ->where('student_id', $leave->student_id)
+                ->where('status', AttendanceStatus::Unexcused->value)
+                ->whereDate('attendance_date', '>=', $leave->from_date)
+                ->whereDate('attendance_date', '<=', $leave->to_date);
+
+            foreach ((clone $query)->get() as $row) {
+                $dates[$row->attendance_date->toDateString()] = $row->attendance_date;
+            }
+
+            $query->update(['status' => AttendanceStatus::Excused->value]);
+        }
+
+        foreach ($dates as $date) {
+            (new AbsenceNotifier())->retract([(int) $leave->student_id], $date);
         }
     }
 

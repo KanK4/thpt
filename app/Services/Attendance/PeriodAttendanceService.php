@@ -411,6 +411,8 @@ final class PeriodAttendanceService
             array_keys(array_filter($rows, fn (array $r): bool => $r['status'] === AttendanceStatus::Unexcused->value)),
             $previous,
         ));
+        $nowUnexcused = array_keys(array_filter($rows, fn (array $r): bool => $r['status'] === AttendanceStatus::Unexcused->value));
+        (new AbsenceNotifier())->retract(array_values(array_diff($previous, $nowUnexcused)), $date, "tiết {$period->number} môn ");
         (new AbsenceNotifier())->notify($class, $actor, $date, $newlyUnexcused, "tiết {$period->number} môn {$subjectName}");
 
         return count($rows);

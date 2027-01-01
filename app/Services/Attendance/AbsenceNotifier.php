@@ -3,6 +3,7 @@
 namespace App\Services\Attendance;
 
 use App\Enums\AnnouncementType;
+use App\Models\Announcement;
 use App\Models\LeaveRequest;
 use App\Models\SchoolClass;
 use App\Models\Student;
@@ -61,5 +62,24 @@ final class AbsenceNotifier
         }
 
         return $count;
+    }
+
+    /**
+     * Xóa thông báo vắng không còn đúng (giáo viên sửa điểm danh, hoặc đơn nghỉ được duyệt).
+     *
+     * @param list<int> $studentIds
+     * @param string|null $where "cả ngày", "tiết 2 môn " hoặc null = mọi thông báo vắng của ngày đó
+     */
+    public function retract(array $studentIds, CarbonInterface $date, ?string $where = null): void
+    {
+        if ($studentIds === []) {
+            return;
+        }
+
+        Announcement::query()
+            ->whereIn('student_id', $studentIds)
+            ->where('title', 'Con vắng không phép ngày '.$date->format('d/m/Y'))
+            ->when($where !== null, fn ($q) => $q->where('body', 'like', "%vắng không phép {$where}%"))
+            ->delete();
     }
 }

@@ -53,12 +53,12 @@ final class NotificationController extends Controller
                 ->with(['classStudents' => fn ($q) => $q->whereNull('left_at')])->get();
             if ($kids->count() > 1) {
                 foreach ($items as $item) {
-                    $child = $item->studentId !== null
-                        ? $kids->firstWhere('id', $item->studentId)
-                        : ($item->classId === null ? null
-                            : $kids->first(fn (Student $k) => $k->classStudents->contains('class_id', $item->classId)));
-                    if ($child !== null) {
-                        $childFor[$item->announcementId] = $child;
+                    $matches = $item->studentId !== null
+                        ? $kids->where('id', $item->studentId)
+                        : ($item->classId === null ? collect()
+                            : $kids->filter(fn (Student $k) => $k->classStudents->contains('class_id', $item->classId)));
+                    if ($matches->isNotEmpty()) {
+                        $childFor[$item->announcementId] = $matches->values()->all();
                     }
                 }
             }
