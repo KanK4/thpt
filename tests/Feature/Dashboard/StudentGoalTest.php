@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Enums\ScoreStatus;
+use App\Enums\ScoreType;
 use App\Enums\SubjectType;
 use App\Models\AcademicYear;
 use App\Models\ClassStudent;
 use App\Models\Goal;
 use App\Models\School;
 use App\Models\SchoolClass;
+use App\Models\Score;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\Subject;
@@ -167,6 +170,40 @@ class StudentGoalTest extends TestCase
             ->assertSee('8,0');
         $this->assertSame($this->semester->id, $response->viewData('semester')->id);
         $this->assertCount(1, $response->viewData('goals'));
+    }
+
+    public function test_xem_hoc_ky_khac_van_tinh_tien_do_theo_diem_hoc_ky_do(): void
+    {
+        $second = Semester::forceCreate([
+            'school_id' => $this->school->id,
+            'academic_year_id' => $this->year->id,
+            'number' => 2,
+            'start_date' => '2027-01-16',
+            'end_date' => '2027-05-31',
+        ]);
+        // Học kỳ 2 cũng có điểm nên là kỳ mặc định của DashboardService; trang đang xem học kỳ 1.
+        foreach ([$this->semester, $second] as $semester) {
+            foreach ([[ScoreType::Regular, 1], [ScoreType::Regular, 2], [ScoreType::Regular, 3], [ScoreType::Midterm, 1], [ScoreType::Final, 1]] as [$type, $seq]) {
+                Score::create([
+                    'school_id' => $this->school->id,
+                    'student_id' => $this->student->id,
+                    'subject_id' => $this->math->id,
+                    'semester_id' => $semester->id,
+                    'type' => $type,
+                    'seq' => $seq,
+                    'value' => '9',
+                    'score_date' => '2026-10-01',
+                    'status' => ScoreStatus::Published,
+                    'published_at' => now(),
+                ]);
+            }
+        }
+        $this->goal($this->student, $this->math);
+
+        $this->actingAs($this->studentUser)->get($this->url(['semester' => $this->semester->id]))
+            ->assertOk()
+            ->assertSee('Đã đạt')
+            ->assertDontSee('Chưa có điểm công bố');
     }
 
     public function test_chua_dat_muc_tieu_thi_bao_nhe_nhang(): void

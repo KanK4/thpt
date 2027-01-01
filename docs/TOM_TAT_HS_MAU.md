@@ -28,7 +28,5 @@
 - Trợ lý AI muốn trả lời câu mới cần `GEMINI_API_KEY` trong `.env`.
 - Nếu lớp 12A1 còn dưới 3 bài tập sắp đến hạn, seeder thêm vài bài "(mẫu)" cho cả lớp.
 
-## Lỗi thấy khi đủ 6 học kỳ (chưa sửa)
-1. Trang Mục tiêu: xem HK1 lớp 12 thì báo "Chưa có điểm công bố" dù đã có điểm.
-2. Xem học kỳ cũ ở Tổng quan: góc trên phải đổi lớp thành 11A1 hoặc 10A1.
-3. Biểu đồ Xu hướng học tập: đường mục tiêu cắt ngang số 8,3.
+## Lỗi thấy khi đủ 6 học kỳ
+Đã sửa, xem `docs/TOM_TAT_SUA_LOI_HS.md`.

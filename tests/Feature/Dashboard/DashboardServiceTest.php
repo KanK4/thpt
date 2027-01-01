@@ -191,6 +191,16 @@ class DashboardServiceTest extends TestCase
         }
     }
 
+    public function test_xem_hoc_ky_nam_cu_van_hien_lop_dang_hoc(): void
+    {
+        $this->fill($this->math, $this->oldSemester, ['8', '7', '9'], '6', '9');
+
+        $d = $this->service->build($this->student, $this->oldSemester->id);
+
+        $this->assertSame($this->oldSemester->id, $d['semester']['id']);
+        $this->assertSame('12A2', $d['student']['class']);
+    }
+
     public function test_ky_mac_dinh_la_ky_moi_nhat_va_chon_ky_khac_bang_id(): void
     {
         $this->fill($this->math, $this->semester, ['8', '7', '9'], '6', '9');

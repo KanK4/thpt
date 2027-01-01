@@ -215,18 +215,23 @@ final class DashboardService
         ];
     }
 
-    /** Lớp của kỳ đang xem; chưa có kỳ nào thì lấy lớp của năm học hiện tại. */
+    /**
+     * Lớp đang học (năm học hiện tại), không đổi khi xem lại học kỳ cũ.
+     * Không còn lớp ở năm hiện tại (đã ra trường) thì lấy lớp của kỳ đang xem.
+     */
     private function className(Student $student, ?SemesterReport $current): string
     {
-        $query = ClassStudent::query()->where('student_id', $student->id);
+        $query = ClassStudent::query()->where('student_id', $student->id)->with('schoolClass:id,name');
 
-        if ($current !== null) {
-            $query->where('academic_year_id', $current->semester->academic_year_id);
-        } else {
-            $query->whereHas('academicYear', fn ($year) => $year->where('is_current', true));
+        $enrollment = (clone $query)
+            ->whereHas('academicYear', fn ($year) => $year->where('is_current', true))
+            ->first();
+
+        if ($enrollment === null && $current !== null) {
+            $enrollment = $query->where('academic_year_id', $current->semester->academic_year_id)->first();
         }
 
-        return $query->with('schoolClass:id,name')->first()?->schoolClass->name ?? '';
+        return $enrollment?->schoolClass->name ?? '';
     }
 
     private function initials(string $name): string

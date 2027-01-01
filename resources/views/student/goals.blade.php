@@ -13,8 +13,9 @@
     $link = fn (int $semesterId): string => route('student.goals', ['student' => $student, 'semester' => $semesterId]);
     $ended = $semester !== null && $semester->end_date->lt(today());
 
-    // Tiến độ chỉ có cho học kỳ đang chạy (từ DashboardService); kỳ khác chỉ hiện con số mục tiêu.
-    $progress = collect($d['goals'])->keyBy('goal_id');
+    // Tiến độ theo học kỳ đang xem. Kỳ chưa có điểm công bố thì DashboardService trả về kỳ khác,
+    // nên chỉ giữ tiến độ của đúng các mục tiêu đang hiện.
+    $progress = collect($d['goals'])->keyBy('goal_id')->only($goals->pluck('id'));
     $general = $goals->first(fn ($goal) => $goal->subject_id === null);
     $subjectGoals = $goals->filter(fn ($goal) => $goal->subject_id !== null)->values();
 

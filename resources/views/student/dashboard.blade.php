@@ -145,7 +145,7 @@
                 @endif
               </div>
               <small class="lesson-sub" aria-hidden="true">Tiết {{ $lesson['period'] }}</small>
-              <small class="lesson-sub">{{ $lesson['teacher'] }}@if ($lesson['room']) · Phòng {{ $lesson['room'] }}@endif</small>
+              <small class="lesson-sub">{{ $lesson['teacher'] }}@if ($lesson['room']) · {{ \App\Support\RoomName::label($lesson['room']) }}@endif</small>
               @if ($lesson['note'])
                 <small class="lesson-sub">{{ $lesson['note'] }}</small>
               @endif

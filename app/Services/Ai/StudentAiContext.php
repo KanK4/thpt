@@ -16,6 +16,7 @@ use App\Services\Homework\HomeworkDay;
 use App\Services\Homework\HomeworkService;
 use App\Services\Timetable\TimetableLesson;
 use App\Services\Timetable\TimetableService;
+use App\Support\RoomName;
 use Carbon\CarbonInterface;
 
 /**
@@ -250,7 +251,7 @@ final class StudentAiContext
         $text = "- Tiết {$lesson->periodNumber} ({$lesson->startTime}–{$lesson->endTime}): {$lesson->subjectName}";
 
         if ($lesson->roomName !== null) {
-            $text .= ", phòng {$lesson->roomName}";
+            $text .= ', '.RoomName::label($lesson->roomName, 'phòng');
         }
         if ($lesson->statusLabel() !== null) {
             $text .= " [{$lesson->statusLabel()}]";
@@ -430,7 +431,7 @@ final class StudentAiContext
             $text = "- Tiết {$lesson['period']} ({$lesson['start']}–{$lesson['end']}): {$lesson['subject']}";
 
             if ($lesson['room'] !== null) {
-                $text .= ", phòng {$lesson['room']}";
+                $text .= ', '.RoomName::label($lesson['room'], 'phòng');
             }
             if ($lesson['status_label'] !== null) {
                 $text .= " [{$lesson['status_label']}]";

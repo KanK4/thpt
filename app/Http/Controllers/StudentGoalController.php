@@ -50,7 +50,7 @@ final class StudentGoalController extends Controller
             : collect();
 
         return view('student.goals', [
-            'd' => $dashboard->build($student),
+            'd' => $dashboard->build($student, $semester?->id),
             'student' => $student,
             'semesters' => $semesters,
             'semester' => $semester,

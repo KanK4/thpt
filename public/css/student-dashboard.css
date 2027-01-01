@@ -69,7 +69,7 @@
 .dx .c-goal{stroke:var(--muted);stroke-width:2;stroke-dasharray:6 6}
 .dx .c-pt circle{fill:var(--surface);stroke:var(--primary);stroke-width:3;transition:r .15s}
 .dx .c-pt:hover circle{r:9}
-.dx .c-val{fill:var(--text);font-size:14px;font-weight:700;text-anchor:middle}
+.dx .c-val{fill:var(--text);font-size:14px;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
 .dx .go .c-line{stroke-dasharray:1;animation:dx-draw 1.3s ease-out}
 .dx .go .c-area,.dx .go .c-pt{animation:dx-fade .6s .9s both}
 @keyframes dx-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
