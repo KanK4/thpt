@@ -6,7 +6,7 @@
   const bar = document.createElement('div');
   bar.className = 'pf-tabs';
   bar.innerHTML = '<button type="button">Thông tin cá nhân</button><button type="button">Ảnh &amp; mật khẩu</button>';
-  info.parentElement.before(bar);
+  document.querySelector('.pf-head').append(bar);
   const show = i => {
     [info, pass].forEach((el, n) => el.classList.toggle('pf-off', n !== i));
     [...bar.children].forEach((b, n) => b.setAttribute('aria-pressed', n === i));

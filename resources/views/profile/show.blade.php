@@ -6,7 +6,7 @@
 @php
     // Layout học sinh dùng design.css + student.css; hai layout còn lại dùng Bootstrap và tự hiện thông báo.
     $plain = $layout === 'layouts.student';
-    $rows = ['Họ tên' => $user->full_name, 'Tên đăng nhập' => $user->username, 'Vai trò' => $user->role->label()] + $details;
+    $rows = ['Họ tên' => $user->full_name, 'Tên đăng nhập' => $user->username] + $details;
     $min = config('security.min_password_length');
 
     // Avatar: chữ cái đầu của họ và tên (giống khối người dùng ở góc phải).
@@ -62,20 +62,40 @@
 
 <div class="profile-layout">
   <section id="thong-tin" class="pf-sec" aria-label="Thông tin cá nhân">
-    <div class="ds-card pf-id">
-      <div class="pf-cover" aria-hidden="true"></div>
-      @include('partials.avatar', ['user' => $user, 'initials' => $initials, 'class' => 'av av--lg', 'px' => 112])
-      <p class="profile-name">{{ $user->full_name }}</p>
-      <span class="ds-badge">{{ $user->role->label() }}</span>
-      <a class="ds-btn ds-btn--soft" href="#doi-mat-khau">Đổi ảnh, mật khẩu</a>
+    <div class="pf-id">
+      @include('partials.avatar', ['user' => $user, 'initials' => $initials, 'class' => 'av av--lg', 'px' => 84])
+      <div class="pf-who">
+        <p class="profile-name">{{ $user->full_name }}</p>
+        <span class="pf-role">{{ $user->role->label() }}</span>
+      </div>
+      <a class="pf-edit" href="#doi-mat-khau">Đổi ảnh, mật khẩu</a>
     </div>
-    <div class="ds-card pf-info">
-      <h2>Thông tin cá nhân</h2>
-      <dl class="info-list">
-        @foreach ($rows as $name => $value)
-          <div><dt>{{ $name }}</dt><dd>{{ $value }}</dd></div>
-        @endforeach
-      </dl>
+    <div @class(['pf-cards', 'pf-cards--two' => $groups !== []])>
+      <div class="ds-card pf-info">
+        <h2>Thông tin cá nhân</h2>
+        <dl class="info-list">
+          @foreach ($rows as $name => $value)
+            <div><dt>{{ $name }}</dt><dd>{{ $value }}</dd></div>
+          @endforeach
+        </dl>
+      </div>
+      @foreach ($groups as $title => $items)
+        <div class="ds-card pf-side">
+          <h2>{{ $title }}</h2>
+          <dl class="info-list pf-group">
+            @foreach ($items as $name => $value)
+              <div>
+                <dt>{{ $name }}</dt>
+                @if ($name === 'Lớp đang dạy' && $value !== '—')
+                  <dd class="pf-chips">@foreach (explode(' · ', $value) as $chip)<span>{{ $chip }}</span>@endforeach</dd>
+                @else
+                  <dd>{{ $value }}</dd>
+                @endif
+              </div>
+            @endforeach
+          </dl>
+        </div>
+      @endforeach
     </div>
   </section>
 

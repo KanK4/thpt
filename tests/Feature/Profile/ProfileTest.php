@@ -73,6 +73,22 @@ class ProfileTest extends TestCase
             ->assertSee('name="current_password"', false);
     }
 
+    public function test_moi_vai_tro_thay_nhom_thong_tin_them(): void
+    {
+        $student = $this->user('student', 'Nguyen Van An');
+        $this->profileOf($student, $this->user('guardian', 'Tran Thi Mai'));
+        $this->actingAs($student)->get(route('profile.show'))
+            ->assertOk()->assertSee('Họ tên phụ huynh')->assertSee('Tran Thi Mai');
+
+        $teacher = $this->user('teacher', 'Le Van Binh');
+        Teacher::create(['school_id' => $this->school->id, 'user_id' => $teacher->id, 'teacher_code' => 'GV001', 'full_name' => 'Le Van Binh']);
+        $this->actingAs($teacher)->get(route('profile.show'))
+            ->assertOk()->assertSee('Môn giảng dạy')->assertSee('Chủ nhiệm lớp')->assertSee('Lớp đang dạy');
+
+        $this->actingAs($this->user('admin', 'Quan Tri Vien'))->get(route('profile.show'))
+            ->assertOk()->assertSee('Tên trường')->assertSee('Đăng nhập gần nhất');
+    }
+
     public function test_phu_huynh_thay_ten_con(): void
     {
         $guardian = $this->user('guardian', 'Tran Thi Mai');

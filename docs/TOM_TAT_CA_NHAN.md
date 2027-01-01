@@ -21,3 +21,12 @@
 - Tab "Thông tin cá nhân" và tab "Ảnh & mật khẩu" (địa chỉ /ca-nhan#doi-mat-khau). Thay cho bản chia tab trên điện thoại ở trên.
 - `ProfileController.php` lấy thêm ngày sinh, giới tính, địa chỉ, số điện thoại.
 - `_admin.blade.php`, `admin-profile.css`, `admin-profile.js` không còn dùng.
+
+## Thêm thông tin theo vai trò (01/01/2027)
+- Sửa cấu trúc: thẻ "Thông tin cá nhân" có thêm nhóm phụ bên dưới (`show.blade.php`, `profile-fit.css`, `ProfileController.php`).
+- Học sinh: nhóm "Phụ huynh" (chuyển SĐT phụ huynh vào đây). Giáo viên: môn giảng dạy, lớp chủ nhiệm, lớp đang dạy. Quản trị: trường, năm học, lần đăng nhập, ngày tạo.
+- Thêm test trong `ProfileTest.php`.
+
+## Thiết kế lại để vừa màn hình PC (01/01/2027)
+- Sửa cấu trúc `show.blade.php`: thẻ avatar cột trái đổi thành băng tên ngang; thông tin và nhóm phụ thành hai thẻ cạnh nhau; bỏ ô "Vai trò" (đã có trên băng tên); lớp đang dạy hiện dạng nhãn.
+- `profile-tabs.js`: đưa hai tab lên cùng hàng tiêu đề. `profile-fit.css`: viết lại.
