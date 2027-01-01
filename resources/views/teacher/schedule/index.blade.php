@@ -103,7 +103,10 @@
                       @endphp
                       <div class="tch-slot @if ($off) is-off @elseif (isset($stateText[$lesson['status']])) is-sub @elseif ($lesson['recorded']) is-done @endif">
                         <span class="tch-slot-subject">{{ $lesson['subject'] }}</span>
-                        <span class="tch-slot-class">Lớp {{ $lesson['class'] }}</span>
+                        <span class="tch-slot-class">Lớp {{ $lesson['class'] }}@if ($lesson['room'] !== null) · {{ $lesson['room'] }}@endif</span>
+                        @if ($lesson['room_changed'])
+                          <span class="ds-badge ds-badge--warn">Đổi phòng</span>
+                        @endif
                         @if (isset($stateText[$lesson['status']]))
                           <span class="ds-badge ds-badge--{{ $stateTone[$lesson['status']] ?? 'warn' }}">{{ $stateText[$lesson['status']] }}</span>
                           @if ($lesson['cover_id'] !== null && $lesson['recorded'])

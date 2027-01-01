@@ -4,6 +4,7 @@ namespace App\Services\Teaching;
 
 use App\Enums\TimetableChangeType;
 use App\Models\Period;
+use App\Models\Room;
 use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Subject;
@@ -35,7 +36,7 @@ final class TeacherScheduleService
      *     semester: ?Semester,
      *     days: list<array{date: CarbonInterface, is_today: bool}>,
      *     periods: \Illuminate\Database\Eloquent\Collection<int, Period>,
-     *     cells: array<int, array<int, list<array{class_id: int, class: string, subject: string, status: string, assignment_id: ?int, cover_id: ?int, recorded: bool, date: CarbonInterface}>>>
+     *     cells: array<int, array<int, list<array{class_id: int, class: string, subject: string, status: string, assignment_id: ?int, cover_id: ?int, recorded: bool, room: ?string, room_changed: bool, date: CarbonInterface}>>>
      * } cells[chỉ số ngày 0..5][số tiết] = danh sách tiết
      */
     public function week(Teacher $teacher, CarbonInterface $anyDate): array
@@ -99,6 +100,9 @@ final class TeacherScheduleService
             ->whereIn('id', $own->pluck('subject_id')->merge($incomingEntries->pluck('subject_id'))->unique()->all())
             ->pluck('name', 'id');
 
+        $roomNames = Room::query()->where('school_id', $teacher->school_id)->pluck('name', 'id')
+            ->map(fn (string $name): string => Room::label($name));
+
         $assignments = TeachingAssignment::query()->where('teacher_id', $teacher->id)->get()
             ->mapWithKeys(fn (TeachingAssignment $a): array => [$a->class_id.'|'.$a->subject_id => (int) $a->id]);
 
@@ -136,10 +140,14 @@ final class TeacherScheduleService
                 $status = self::SUBSTITUTED_OUT;
             }
 
+            $moved = $status === self::NORMAL && $change?->type === TimetableChangeType::RoomChanged && $change->new_room_id !== null;
+
             $cells[$index][(int) $entry->period->number][] = [
                 'class_id' => (int) $entry->class_id,
                 'class' => (string) ($classNames[$entry->class_id] ?? ''),
                 'subject' => (string) ($subjectNames[$entry->subject_id] ?? ''),
+                'room' => $roomNames[$moved ? $change->new_room_id : $entry->room_id] ?? null,
+                'room_changed' => $moved,
                 'status' => $status,
                 'assignment_id' => $status === self::NORMAL ? ($assignments[$entry->class_id.'|'.$entry->subject_id] ?? null) : null,
                 'cover_id' => null,
@@ -167,6 +175,8 @@ final class TeacherScheduleService
                 'class_id' => (int) $entry->class_id,
                 'class' => (string) ($classNames[$entry->class_id] ?? ''),
                 'subject' => (string) ($subjectNames[$entry->subject_id] ?? ''),
+                'room' => $roomNames[$entry->room_id] ?? null,
+                'room_changed' => false,
                 'status' => self::SUBSTITUTED_IN,
                 'assignment_id' => null,
                 'cover_id' => (int) $change->id,

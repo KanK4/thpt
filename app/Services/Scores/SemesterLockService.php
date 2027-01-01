@@ -47,6 +47,7 @@ final class SemesterLockService
             $drafts = Score::query()
                 ->where('semester_id', $semester->id)
                 ->where('status', ScoreStatus::Draft->value)
+                ->whereHas('student', fn ($s) => $s->where('status', \App\Enums\StudentStatus::Active->value))
                 ->count();
 
             $this->log($actor, $semester, ActivityAction::SemesterLocked, ['drafts_remaining' => $drafts]);

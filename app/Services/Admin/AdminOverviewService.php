@@ -43,7 +43,8 @@ final class AdminOverviewService
             ->where('is_active', false)
             ->count();
 
-        $draftScores = Score::query()->where('school_id', $schoolId)->where('status', ScoreStatus::Draft->value)->count();
+        $draftScores = Score::query()->where('school_id', $schoolId)->where('status', ScoreStatus::Draft->value)
+            ->whereHas('student', fn ($s) => $s->where('status', \App\Enums\StudentStatus::Active->value))->count();
 
         $semesters = Semester::query()->where('school_id', $schoolId)->get();
         $openSemesters = $semesters->filter(fn (Semester $s): bool => ! $s->isLocked())->count();

@@ -123,9 +123,12 @@
             <span>@if ($lesson['start'] !== null){{ $lesson['start'] }}–{{ $lesson['end'] }}@else — @endif</span>
           </div>
           <div class="tch-lesson-body">
-            <p class="tch-lesson-title mb-1">{{ $lesson['subject'] }} <span class="tch-lesson-class">Lớp {{ $lesson['class'] }}</span></p>
+            <p class="tch-lesson-title mb-1">{{ $lesson['subject'] }} <span class="tch-lesson-class">Lớp {{ $lesson['class'] }}@if ($lesson['room'] !== null) · {{ $lesson['room'] }}@endif</span></p>
             <div class="d-flex flex-wrap align-items-center gap-2">
               <span class="ds-badge ds-badge--{{ $tone }}">{{ $label }}</span>
+              @if ($lesson['room_changed'])
+                <span class="ds-badge ds-badge--warn">Đổi phòng</span>
+              @endif
               <span class="ds-badge tch-live" data-live hidden></span>
             </div>
           </div>

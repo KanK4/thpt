@@ -23,6 +23,12 @@ class Room extends Model
         ];
     }
 
+    /** Tên để hiển thị, không lặp chữ "Phòng" với phòng đã tên sẵn như "Phòng thí nghiệm Lý". */
+    public static function label(string $name): string
+    {
+        return mb_stripos($name, 'phòng') === 0 ? $name : 'Phòng '.$name;
+    }
+
     public function school(): BelongsTo
     {
         return $this->belongsTo(School::class);

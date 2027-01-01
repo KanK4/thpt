@@ -10,7 +10,7 @@ use App\Models\User;
 
 /**
  * Báo lịch cho lớp: tạo theo phân công dạy (dùng lại TeachingAssignmentPolicy::view);
- * sửa và xóa chỉ dành cho chính giáo viên đã tạo.
+ * sửa và xóa dành cho giáo viên ĐANG được phân công lớp + môn đó (đổi giáo viên thì quyền chuyển theo).
  */
 class HomeworkPolicy
 {
@@ -37,6 +37,10 @@ class HomeworkPolicy
 
         $teacherId = Teacher::query()->where('user_id', $user->id)->value('id');
 
-        return $teacherId !== null && $teacherId === $homework->teacher_id;
+        return $teacherId !== null && TeachingAssignment::query()
+            ->where('teacher_id', $teacherId)
+            ->where('class_id', $homework->class_id)
+            ->where('subject_id', $homework->subject_id)
+            ->exists();
     }
 }

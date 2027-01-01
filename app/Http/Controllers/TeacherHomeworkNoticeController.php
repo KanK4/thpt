@@ -23,13 +23,16 @@ final class TeacherHomeworkNoticeController extends Controller
 {
     public function __construct(private readonly HomeworkNoticeService $notices) {}
 
-    /** Form báo lịch mới và danh sách mục mình đã gửi (ngày mới nhất trước). */
+    /** Form báo lịch mới và danh sách mục của các lớp, môn mình đang dạy (ngày mới nhất trước). */
     public function index(Request $request): View
     {
         $teacher = $this->teacher($request);
 
         $homeworks = Homework::query()
-            ->where('teacher_id', $teacher->id)
+            ->whereExists(fn ($query) => $query->from('teaching_assignments as ta')
+                ->whereColumn('ta.class_id', 'homeworks.class_id')
+                ->whereColumn('ta.subject_id', 'homeworks.subject_id')
+                ->where('ta.teacher_id', $teacher->id))
             ->with(['schoolClass', 'subject', 'period'])
             ->orderByDesc('due_at')
             ->orderByDesc('id')

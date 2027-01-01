@@ -30,7 +30,7 @@ final class TeacherOverviewService
     /**
      * @return array{
      *     semester: ?Semester,
-     *     lessons: list<array{number: int, start: ?string, end: ?string, class: string, subject: string, status: string, assignment_id: ?int, cover_id: ?int, recorded: bool}>,
+     *     lessons: list<array{number: int, start: ?string, end: ?string, class: string, subject: string, status: string, assignment_id: ?int, cover_id: ?int, recorded: bool, room: ?string, room_changed: bool}>,
      *     rows: list<array{assignment: TeachingAssignment, class: string, subject: string, commented: bool, draft_count: int, below_count: ?int}>,
      *     draft_total: int,
      *     below_classes: int
@@ -109,6 +109,8 @@ final class TeacherOverviewService
                     'end' => $period === null ? null : substr((string) $period->end_time, 0, 5),
                     'class' => $item['class'],
                     'subject' => $item['subject'],
+                    'room' => $item['room'],
+                    'room_changed' => $item['room_changed'],
                     'status' => $item['status'],
                     'assignment_id' => $item['assignment_id'],
                     'cover_id' => $item['cover_id'],
@@ -130,6 +132,7 @@ final class TeacherOverviewService
             ->whereIn('student_id', ClassStudent::query()
                 ->where('class_id', $assignment->class_id)
                 ->where('academic_year_id', $semester->academic_year_id)
+                ->whereNull('left_at')
                 ->select('student_id'))
             ->count();
     }

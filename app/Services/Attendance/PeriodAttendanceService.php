@@ -184,8 +184,9 @@ final class PeriodAttendanceService
     /** @return list<array{student: Student, status: ?AttendanceStatus, note: ?string}> */
     private function rows(TeachingAssignment $assignment, CarbonInterface $date, int $periodId): array
     {
+        $students = $this->students($this->classOf($assignment));
         $marks = PeriodAttendance::query()
-            ->where('class_id', $assignment->class_id)
+            ->whereIn('student_id', $students->modelKeys())
             ->where('period_id', $periodId)
             ->whereDate('attendance_date', $date->toDateString())
             ->get()
@@ -193,7 +194,7 @@ final class PeriodAttendanceService
 
         $rows = [];
 
-        foreach ($this->students($this->classOf($assignment)) as $student) {
+        foreach ($students as $student) {
             $mark = $marks->get($student->id);
 
             $rows[] = ['student' => $student, 'status' => $mark?->status, 'note' => $mark?->note];
@@ -217,7 +218,7 @@ final class PeriodAttendanceService
         }
 
         $rows = PeriodAttendance::query()
-            ->where('class_id', $class->id)
+            ->whereIn('student_id', array_keys($counts))
             ->whereDate('attendance_date', '>=', $semester->start_date->toDateString())
             ->whereDate('attendance_date', '<=', $semester->end_date->toDateString())
             ->selectRaw('student_id, status, count(*) as total')
@@ -345,8 +346,9 @@ final class PeriodAttendanceService
 
         $subjectName = $assignment->loadMissing('subject')->subject->name;
 
+        $studentIds = array_map('intval', $this->students($class)->modelKeys());
         $previous = PeriodAttendance::query()
-            ->where('class_id', $class->id)
+            ->whereIn('student_id', $studentIds)
             ->where('period_id', $period->id)
             ->whereDate('attendance_date', $day)
             ->where('status', AttendanceStatus::Unexcused->value)
@@ -354,9 +356,9 @@ final class PeriodAttendanceService
             ->map(fn ($id): int => (int) $id)
             ->all();
 
-        DB::transaction(function () use ($actor, $assignment, $class, $period, $day, $rows, $now, $subjectName): void {
+        DB::transaction(function () use ($actor, $assignment, $class, $period, $day, $rows, $now, $subjectName, $studentIds): void {
             PeriodAttendance::query()
-                ->where('class_id', $class->id)
+                ->whereIn('student_id', $studentIds)
                 ->where('period_id', $period->id)
                 ->whereDate('attendance_date', $day)
                 ->delete();

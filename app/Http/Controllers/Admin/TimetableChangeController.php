@@ -32,7 +32,7 @@ class TimetableChangeController extends Controller
             'date' => $date, 'classId' => $classId,
             'classes' => SchoolClass::query()->where('school_id', $school)->whereHas('academicYear', fn ($q) => $q->where('is_current', true))->orderBy('name')->get(),
             'entries' => $this->entries($school, $date)->where('class_id', $classId)->with(['period', 'subject', 'teacher'])->get()->sortBy('period.number'),
-            'teachers' => Teacher::query()->where('school_id', $school)->orderBy('full_name')->get(),
+            'teachers' => Teacher::query()->where('school_id', $school)->whereDoesntHave('user', fn ($u) => $u->where('is_active', false))->orderBy('full_name')->get(),
             'rooms' => Room::query()->where('school_id', $school)->orderBy('name')->get(),
             'changes' => TimetableChange::query()->where('school_id', $school)->whereDate('change_date', '>=', today())
                 ->with(['entry.schoolClass', 'entry.period', 'entry.subject', 'newTeacher', 'newRoom'])->orderBy('change_date')->get(),
@@ -51,6 +51,9 @@ class TimetableChangeController extends Controller
         $date = Carbon::parse($data['date']);
         $entry = $this->entries($school, $date)->findOrFail($data['entry']);
         $teacher = $data['type'] === 'substitute' ? Teacher::query()->where('school_id', $school)->findOrFail($data['teacher'])->id : null;
+        if ($teacher && Teacher::query()->whereKey($teacher)->whereHas('user', fn ($u) => $u->where('is_active', false))->exists()) {
+            throw ValidationException::withMessages(['teacher' => 'Tài khoản giáo viên này đang bị tạm khóa.']);
+        }
         $room = $data['type'] === 'room_changed' ? Room::query()->where('school_id', $school)->findOrFail($data['room'])->id : null;
 
         // Kiểm tra trùng: giáo viên hoặc phòng đã bận ở cùng tiết trong ngày đó
@@ -75,6 +78,10 @@ class TimetableChangeController extends Controller
         $this->log($request, ActivityAction::TimetableSlotSet, 'timetable_change', $item->id, ['date' => $data['date'], 'type' => $data['type']]);
 
         $label = ['cancelled' => 'nghỉ tiết', 'substitute' => 'có giáo viên dạy thay', 'room_changed' => 'đổi phòng'][$data['type']];
+        if ($room) {
+            $name = Room::label((string) Room::query()->whereKey($room)->value('name'));
+            $label .= ', học tại '.mb_strtolower(mb_substr($name, 0, 1)).mb_substr($name, 1);
+        }
         $this->notify($request, $entry, $date, $label.($data['note'] ?? null ? '. '.$data['note'] : ''), $teacher);
 
         return redirect()->route('admin.changes.index', ['ngay' => $data['date'], 'lop' => $entry->class_id])->with('status', 'Đã lưu thay đổi lịch.');

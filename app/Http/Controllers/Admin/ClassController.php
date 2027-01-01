@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ActivityAction;
 use App\Http\Controllers\Controller;
+use App\Services\Attendance\LeaveRequestService;
 use App\Models\AcademicYear;
 use App\Models\ActivityLog;
 use App\Models\ClassStudent;
@@ -36,7 +37,11 @@ final class ClassController extends Controller
             'year' => $year,
             'classes' => $classes,
             'class' => $class,
-            'teachers' => Teacher::query()->where('school_id', $school->id)->orderBy('full_name')->get(),
+            // Giáo viên bị tạm khóa chỉ còn hiện nếu lớp này đang giao cho họ (để form không tự bỏ mất).
+            'teachers' => Teacher::query()->where('school_id', $school->id)->with('user:id,is_active')->orderBy('full_name')->get()
+                ->filter(fn (Teacher $t): bool => $t->user?->is_active !== false
+                    || ($class !== null && ($class->homeroom_teacher_id === $t->id || $class->teachingAssignments()->where('teacher_id', $t->id)->exists())))
+                ->values(),
             'subjects' => Subject::query()->where('school_id', $school->id)->orderBy('name')->get(),
             // Môn của giáo viên suy ra từ các phân công đã có trong trường.
             'taught' => TeachingAssignment::query()->where('school_id', $school->id)->get(['teacher_id', 'subject_id'])
@@ -75,6 +80,9 @@ final class ClassController extends Controller
             throw ValidationException::withMessages(['teacher_id' => 'Giáo viên này đang chủ nhiệm lớp '.$other->name.'.']);
         }
 
+        if ($id && (int) $id !== (int) $class->homeroom_teacher_id) {
+            $this->assertNotLocked((int) $id, 'teacher_id');
+        }
         $class->update(['homeroom_teacher_id' => $id]);
         $this->log($request, $class, ['homeroom_teacher_id' => $id]);
 
@@ -111,6 +119,8 @@ final class ClassController extends Controller
 
                     continue;
                 }
+
+                $this->assertNotLocked($teacherId, 'teachers');
 
                 // Đổi giáo viên thì tiết đã xếp đổi theo, nên giáo viên mới không được bận ở các tiết đó.
                 foreach ($entries as $e) {
@@ -169,11 +179,24 @@ final class ClassController extends Controller
         $target = SchoolClass::query()->where('school_id', $class->school_id)->where('academic_year_id', $class->academic_year_id)
             ->where('grade_level', $class->grade_level)->where('id', '!=', $class->id)->findOrFail($data['to']);
 
-        $count = ClassStudent::query()->where('class_id', $class->id)->whereNull('left_at')
-            ->whereIn('student_id', $data['students'])->update(['class_id' => $target->id]);
+        $count = DB::transaction(function () use ($request, $class, $target, $data): int {
+            $ids = ClassStudent::query()->where('class_id', $class->id)->whereNull('left_at')
+                ->whereIn('student_id', $data['students'])->pluck('student_id')->map(fn ($id): int => (int) $id)->all();
+            ClassStudent::query()->where('class_id', $class->id)->whereIn('student_id', $ids)->update(['class_id' => $target->id]);
+            app(LeaveRequestService::class)->moveToClass($request->user(), $ids, $target);
+
+            return count($ids);
+        });
         $this->log($request, $class, ['to' => $target->name, 'students' => $data['students']]);
 
         return $this->back($class, "Đã chuyển {$count} học sinh sang lớp {$target->name}.");
+    }
+
+    private function assertNotLocked(int $teacherId, string $field): void
+    {
+        if (Teacher::query()->whereKey($teacherId)->whereHas('user', fn ($u) => $u->where('is_active', false))->exists()) {
+            throw ValidationException::withMessages([$field => 'Tài khoản giáo viên này đang bị tạm khóa.']);
+        }
     }
 
     private function context(Request $request): array

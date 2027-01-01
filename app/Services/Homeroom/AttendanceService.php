@@ -170,8 +170,9 @@ final class AttendanceService
             $counts[$student->id] = ['excused' => 0, 'unexcused' => 0, 'late' => 0];
         }
 
+        // Đếm theo học sinh: buổi vắng ở lớp cũ (trước khi chuyển lớp) vẫn được tính.
         $rows = Attendance::query()
-            ->where('class_id', $class->id)
+            ->whereIn('student_id', array_keys($counts))
             ->whereDate('attendance_date', '>=', $semester->start_date->toDateString())
             ->whereDate('attendance_date', '<=', $semester->end_date->toDateString())
             ->selectRaw('student_id, status, count(*) as total')
@@ -262,16 +263,17 @@ final class AttendanceService
         }
 
         $previous = Attendance::query()
-            ->where('class_id', $class->id)
+            ->whereIn('student_id', $studentIds)
             ->whereDate('attendance_date', $day)
             ->where('status', AttendanceStatus::Unexcused->value)
             ->pluck('student_id')
             ->map(fn ($id): int => (int) $id)
             ->all();
 
-        DB::transaction(function () use ($actor, $class, $day, $rows, $now): void {
+        DB::transaction(function () use ($actor, $class, $day, $rows, $now, $studentIds): void {
+            // Chỉ thay dòng của học sinh đang học lớp: dòng của em đã chuyển đi được giữ nguyên.
             Attendance::query()
-                ->where('class_id', $class->id)
+                ->whereIn('student_id', $studentIds)
                 ->whereDate('attendance_date', $day)
                 ->delete();
 
@@ -338,7 +340,7 @@ final class AttendanceService
     private function marks(SchoolClass $class, CarbonInterface $date)
     {
         return Attendance::query()
-            ->where('class_id', $class->id)
+            ->whereIn('student_id', $this->students($class)->modelKeys())
             ->whereDate('attendance_date', $date->toDateString())
             ->get()
             ->keyBy('student_id');

@@ -235,7 +235,9 @@ class TeacherHomeworkNoticeTest extends TestCase
     {
         [, $otherTeacher] = $this->teacher('GV002');
         $this->homeworkOf($this->teacher, 'Muc cua toi');
-        $this->homeworkOf($otherTeacher, 'Muc cua nguoi khac');
+        $otherClass = $this->classNamed('12A2');
+        $this->assign($otherTeacher, $otherClass, $this->math);
+        $this->homeworkOf($otherTeacher, 'Muc cua nguoi khac', class: $otherClass);
 
         $response = $this->actingAs($this->teacherUser)->get(route('teacher.homework.index'));
 

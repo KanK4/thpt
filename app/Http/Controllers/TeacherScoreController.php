@@ -187,6 +187,7 @@ final class TeacherScoreController extends Controller
             ->whereIn('student_id', ClassStudent::query()
                 ->where('class_id', $assignment->class_id)
                 ->where('academic_year_id', $academicYearId)
+                ->whereNull('left_at')
                 ->select('student_id'))
             ->count();
     }

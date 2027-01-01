@@ -137,6 +137,37 @@ final class LeaveRequestService
         }
     }
 
+    /**
+     * Học sinh đổi lớp: đơn đang chờ, và đơn đã duyệt còn hiệu lực, đi theo sang lớp mới.
+     * Có đơn đang chờ thì báo cho chủ nhiệm lớp mới.
+     *
+     * @param list<int> $studentIds
+     */
+    public function moveToClass(User $actor, array $studentIds, SchoolClass $class): void
+    {
+        $open = LeaveRequest::query()
+            ->whereIn('student_id', $studentIds)
+            ->where('school_id', $class->school_id)
+            ->where('class_id', '!=', $class->id)
+            ->where(fn ($q) => $q->where('status', LeaveStatus::Pending->value)
+                ->orWhere(fn ($w) => $w->where('status', LeaveStatus::Approved->value)->whereDate('to_date', '>=', today())));
+        $pending = (clone $open)->where('status', LeaveStatus::Pending->value)->count();
+        $open->update(['class_id' => $class->id]);
+
+        $teacherUserId = Teacher::query()->whereKey($class->homeroom_teacher_id)->value('user_id');
+        if ($pending > 0 && $teacherUserId !== null) {
+            $this->announcements->createForUsers(
+                $class->school_id,
+                $actor->id,
+                AnnouncementType::General,
+                "Đơn xin nghỉ chờ duyệt, lớp {$class->name}",
+                "Có {$pending} đơn xin nghỉ đang chờ duyệt của học sinh vừa chuyển đến lớp. Mời thầy cô vào mục Đơn xin nghỉ.",
+                $class->id,
+                [(int) $teacherUserId],
+            );
+        }
+    }
+
     /** @param array<string, mixed> $values */
     private function changeFromPending(LeaveRequest $leave, array $values): void
     {

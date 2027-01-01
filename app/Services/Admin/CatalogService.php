@@ -3,6 +3,8 @@
 namespace App\Services\Admin;
 
 use App\Enums\ActivityAction;
+use App\Enums\ScoreType;
+use App\Services\Grading\GradeCalculator;
 use App\Enums\SubjectType;
 use App\Models\ActivityLog;
 use App\Models\Combination;
@@ -57,6 +59,8 @@ final class CatalogService
                 $subject->update($this->subjectFields($data));
             }
 
+            $this->assertNoScoreLost($subject, $data['levels']);
+
             foreach ($data['levels'] as $grade => $periods) {
                 if ($periods === null) {
                     SubjectLevel::query()->where('subject_id', $subject->id)->where('grade_level', $grade)->delete();
@@ -69,6 +73,42 @@ final class CatalogService
 
             return $subject;
         });
+    }
+
+    /**
+     * Chặn việc đổi số tiết làm mất cột điểm đã nhập: bỏ khối đã có điểm,
+     * hoặc giảm tới mức số cột thường xuyên ít hơn cột cao nhất đã có điểm.
+     *
+     * @param array<int, ?int> $levels
+     */
+    private function assertNoScoreLost(Subject $subject, array $levels): void
+    {
+        $calculator = GradeCalculator::fromConfig();
+
+        foreach ($levels as $grade => $periods) {
+            $scores = DB::table('scores')
+                ->join('semesters', 'semesters.id', '=', 'scores.semester_id')
+                ->join('class_students', fn ($j) => $j->on('class_students.student_id', '=', 'scores.student_id')
+                    ->on('class_students.academic_year_id', '=', 'semesters.academic_year_id'))
+                ->join('classes', 'classes.id', '=', 'class_students.class_id')
+                ->where('scores.subject_id', $subject->id)
+                ->where('classes.grade_level', $grade);
+
+            if ($periods === null) {
+                if ($scores->exists()) {
+                    throw ValidationException::withMessages(["levels.{$grade}" => "Môn {$subject->name} khối {$grade} đã có điểm nên không bỏ số tiết được."]);
+                }
+
+                continue;
+            }
+
+            $columns = $calculator->regularCount($periods);
+            $used = (int) $scores->where('scores.type', ScoreType::Regular->value)->max('scores.seq');
+
+            if ($used > $columns) {
+                throw ValidationException::withMessages(["levels.{$grade}" => "Môn {$subject->name} khối {$grade} đã có điểm thường xuyên ở cột {$used}, số tiết mới chỉ còn {$columns} cột."]);
+            }
+        }
     }
 
     public function deleteSubject(User $actor, Subject $subject): void

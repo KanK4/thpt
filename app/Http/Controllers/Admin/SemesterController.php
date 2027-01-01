@@ -37,6 +37,7 @@ final class SemesterController extends Controller
         $drafts = Score::query()
             ->where('status', ScoreStatus::Draft->value)
             ->whereIn('semester_id', $semesters->modelKeys())
+            ->whereHas('student', fn ($s) => $s->where('status', \App\Enums\StudentStatus::Active->value))
             ->groupBy('semester_id')
             ->selectRaw('semester_id, count(*) as total')
             ->pluck('total', 'semester_id');

@@ -132,6 +132,7 @@ final class StudentAdminService
                     ]);
                 } else {
                     $membership->update(['class_id' => $class->id, 'left_at' => null]);
+                    app(\App\Services\Attendance\LeaveRequestService::class)->moveToClass($actor, [(int) $student->id], $class);
                 }
             }
 

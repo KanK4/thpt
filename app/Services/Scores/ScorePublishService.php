@@ -60,7 +60,8 @@ final class ScorePublishService
                     ClassStudent::query()
                         ->select('student_id')
                         ->where('class_id', $assignment->class_id)
-                        ->where('academic_year_id', $semester->academic_year_id),
+                        ->where('academic_year_id', $semester->academic_year_id)
+                        ->whereNull('left_at'),
                 )
                 ->lockForUpdate()
                 ->get(['id', 'student_id', 'subject_id', 'semester_id', 'value']);
