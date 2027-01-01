@@ -261,6 +261,16 @@ final class ConductRatingService
 
             $this->log($actor, $class, $semester, self::ACTION_UNPUBLISHED, ['count' => $count]);
 
+            app(AnnouncementService::class)->createForUsers(
+                $class->school_id,
+                $actor->id,
+                AnnouncementType::General,
+                "Đã thu hồi rèn luyện và nhận xét học kỳ {$semester->number}",
+                "Lớp {$class->name}: giáo viên chủ nhiệm đang xem lại, kết quả sẽ hiện lại khi được công bố.",
+                $class->id,
+                ClassRecipients::ids($class->id),
+            );
+
             return $count;
         });
     }

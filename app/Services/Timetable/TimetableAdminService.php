@@ -116,6 +116,10 @@ final class TimetableAdminService
             throw new TimetableConflictException('Tiết này vừa bị thay đổi ở nơi khác (trùng giáo viên hoặc phòng). Hãy tải lại trang rồi thử lại.');
         }
 
+        if ($entry->wasRecentlyCreated || $entry->wasChanged(['subject_id', 'teacher_id', 'room_id'])) {
+            $changes->notifyWeekly($actor, $semester, [$class->id]);
+        }
+
         $this->log($actor, $school, ActivityAction::TimetableSlotSet, $entry->id, [
             'class_id' => $class->id, 'semester_id' => $semester->id, 'day' => $day, 'period_id' => $period->id,
             'subject_id' => $assignment->subject_id, 'teacher_id' => $assignment->teacher_id, 'room_id' => $room?->id,
@@ -143,6 +147,7 @@ final class TimetableAdminService
             $changes->cancel($actor, $changes->upcoming([$entry->id]));
             $entry->delete();
         });
+        app(TimetableChangeService::class)->notifyWeekly($actor, $semester, [$class->id]);
         $this->log($actor, $school, ActivityAction::TimetableSlotCleared, $entry->id, [
             'class_id' => $class->id, 'semester_id' => $semester->id, 'day' => $day, 'period_id' => $period->id,
         ]);
@@ -192,6 +197,8 @@ final class TimetableAdminService
         });
 
         if ($count > 0) {
+            $changes = app(TimetableChangeService::class);
+            $changes->notifyWeekly($actor, $to, $source->pluck('class_id')->unique()->values()->all());
             $this->log($actor, $school, ActivityAction::TimetableCopied, $to->id, [
                 'from_semester_id' => $from->id, 'to_semester_id' => $to->id, 'class_id' => $only?->id, 'entries' => $count,
             ]);

@@ -62,6 +62,8 @@ class User extends Authenticatable
         // Phụ huynh có nhiều con: ưu tiên con đang xem gần nhất.
         return $this->hasOne(Student::class, 'parent_user_id')
             ->orderByRaw('students.id = ? desc', [(int) session('child_id', 0)])
+            // Chưa chọn thì ưu tiên con đang học, rồi đã tốt nghiệp, sau cùng là con đã nghỉ.
+            ->orderByRaw("case students.status when 'active' then 0 when 'graduated' then 1 else 2 end")
             ->orderBy('students.student_code');
     }
 

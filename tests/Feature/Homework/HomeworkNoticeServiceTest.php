@@ -264,7 +264,7 @@ class HomeworkNoticeServiceTest extends TestCase
         $this->assertSame('Noi dung moi', $fresh->title);
         $this->assertSame('2026-11-20', $fresh->due_at->toDateString());
         $this->assertNull($fresh->period_id);
-        $this->assertSame(1, Announcement::query()->count());
+        $this->assertSame(2, Announcement::query()->count());
     }
 
     public function test_giao_vien_khac_khong_sua_hoac_xoa_duoc(): void

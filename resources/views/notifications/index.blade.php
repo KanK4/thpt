@@ -79,7 +79,7 @@
                           str_starts_with($item->title, 'Giáo viên trả lời') && (auth()->user()->hasRole(\App\Enums\Role::Guardian) || auth()->user()->hasRole(\App\Enums\Role::Student)) => ['mail', 'student.messages', 'Xem tin nhắn'],
                           str_starts_with($item->title, 'Đơn xin nghỉ') => ['mail', 'student.leave', 'Xem đơn'],
                           str_starts_with($item->title, 'Con vắng') => ['check', 'student.attendance', 'Xem chuyên cần'],
-                          str_starts_with($item->title, 'Đã công bố rèn luyện') => ['trophy', 'student.results', 'Xem kết quả'],
+                          str_starts_with($item->title, 'Đã công bố rèn luyện'), str_starts_with($item->title, 'Đã thu hồi rèn luyện') => ['trophy', 'student.results', 'Xem kết quả'],
                           default => [$icon, null, null],
                       };
                   }

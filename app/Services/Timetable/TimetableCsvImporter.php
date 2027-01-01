@@ -217,6 +217,8 @@ final class TimetableCsvImporter
             }
         });
 
+        app(TimetableChangeService::class)->notifyWeekly($actor, $semester, $classIds);
+
         ActivityLog::query()->create([
             'school_id' => $school->id,
             'user_id' => $actor->id,

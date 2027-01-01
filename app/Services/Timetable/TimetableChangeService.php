@@ -3,8 +3,10 @@
 namespace App\Services\Timetable;
 
 use App\Enums\AnnouncementType;
+use App\Models\Announcement;
 use App\Models\Period;
 use App\Models\SchoolClass;
+use App\Models\Semester;
 use App\Models\Teacher;
 use App\Models\TimetableChange;
 use App\Models\TimetableEntry;
@@ -64,6 +66,34 @@ final class TimetableChangeService
 
         return $what.' lớp '.$change->entry->schoolClass?->name.' ngày '.$change->change_date->format('d/m/Y')
             .' ở đúng tiết đó. Hãy hủy thay đổi đó trước.';
+    }
+
+    /**
+     * Thời khóa biểu tuần của học kỳ đang diễn ra bị xếp lại: báo gia đình.
+     * Xếp từng tiết liên tục nên mỗi lớp chỉ giữ một thông báo mỗi ngày (thay bằng bản mới).
+     *
+     * @param list<int> $classIds
+     */
+    public function notifyWeekly(User $actor, Semester $semester, array $classIds): void
+    {
+        if ($semester->start_date->gt(today()) || $semester->end_date->lt(today())) {
+            return;
+        }
+
+        foreach (SchoolClass::query()->whereIn('id', $classIds)->get() as $class) {
+            $title = "Thời khóa biểu lớp {$class->name} vừa thay đổi";
+            Announcement::query()->where('class_id', $class->id)->where('title', $title)
+                ->whereDate('created_at', today())->delete();
+            app(AnnouncementService::class)->createForUsers(
+                $class->school_id,
+                $actor->id,
+                AnnouncementType::Timetable,
+                $title,
+                'Nhà trường vừa xếp lại thời khóa biểu tuần. Mời xem lịch mới.',
+                $class->id,
+                ClassRecipients::ids($class->id),
+            );
+        }
     }
 
     /** Báo học sinh, phụ huynh của lớp, giáo viên của tiết và giáo viên dạy thay. */

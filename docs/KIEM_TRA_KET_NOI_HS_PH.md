@@ -19,3 +19,14 @@ Test mới: `tests/Feature/StudentGuardianSyncTest.php`.
 Lưu ý: dữ liệu đã sai từ trước không tự sửa. Phụ huynh đang bị khóa oan thì admin bấm "Mở lại".
 
 Test mới: `tests/Feature/StudentGuardianFixTest.php`.
+
+## Đợt 3
+
+Đã sửa:
+- Sửa hoặc xóa báo lịch chưa qua ngày: học sinh và phụ huynh được báo.
+- Phụ huynh đăng nhập mặc định vào con đang học, không vào con đã nghỉ.
+- Gửi đơn nghỉ: học sinh được báo. Rút đơn: giáo viên chủ nhiệm và học sinh được báo.
+- Bỏ chốt rèn luyện: gia đình được báo.
+- Xếp lại thời khóa biểu tuần của học kỳ đang diễn ra: gia đình được báo (mỗi lớp tối đa 1 thông báo mỗi ngày).
+
+Test mới: `tests/Feature/FamilyNoticeTest.php`. Hai test báo lịch cũ được cập nhật theo hành vi mới.

@@ -423,7 +423,7 @@ class TeacherHomeworkNoticeTest extends TestCase
         $this->assertSame(2, $homework->period->number);
         $this->assertSame(today()->addDays(5)->toDateString(), $homework->due_at->toDateString());
         $this->assertSame($this->class->id, $homework->class_id);
-        $this->assertSame(0, Announcement::query()->count());
+        $this->assertSame(1, Announcement::query()->count());
     }
 
     public function test_sua_duoc_muc_co_ngay_o_qua_khu(): void

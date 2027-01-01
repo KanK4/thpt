@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Giáo viên báo lịch bài tập và kiểm tra cho lớp. Tạo thì gửi thông báo cho học sinh và phụ huynh của lớp;
- * sửa và xóa chỉ chính giáo viên đã tạo (HomeworkPolicy), không gửi lại thông báo.
+ * sửa và xóa chỉ chính giáo viên đã tạo (HomeworkPolicy); lịch chưa qua ngày thì báo lại cho gia đình.
  */
 final class HomeworkNoticeService
 {
@@ -95,6 +95,8 @@ final class HomeworkNoticeService
 
         [$content, $note] = $this->clean($content, $note);
 
+        $oldDue = $homework->due_at->copy();
+
         $homework->update([
             'kind' => $kind,
             'period_id' => $this->periodId($homework->school_id, $periodNumber),
@@ -103,6 +105,11 @@ final class HomeworkNoticeService
             'due_at' => $date->copy()->startOfDay(),
         ]);
 
+        if ($homework->wasChanged() && ($oldDue->gte(today()) || $homework->due_at->gte(today()))) {
+            $this->announceChange($actor, $homework, 'Đổi lịch', 'ngày '.$homework->due_at->format('d/m/Y').': '.$homework->title
+                .($oldDue->isSameDay($homework->due_at) ? '' : ' (trước đó là ngày '.$oldDue->format('d/m/Y').')'));
+        }
+
         return $homework;
     }
 
@@ -110,7 +117,29 @@ final class HomeworkNoticeService
     {
         Gate::forUser($actor)->authorize('delete', $homework);
 
-        $homework->delete();
+        DB::transaction(function () use ($actor, $homework): void {
+            if ($homework->due_at->gte(today())) {
+                $this->announceChange($actor, $homework, 'Hủy lịch', 'ngày '.$homework->due_at->format('d/m/Y').' đã hủy: '.$homework->title);
+            }
+
+            $homework->delete();
+        });
+    }
+
+    private function announceChange(User $actor, Homework $homework, string $prefix, string $detail): void
+    {
+        $homework->loadMissing('subject');
+        $kind = $homework->kind->label();
+
+        $this->announcements->createForUsers(
+            $homework->school_id,
+            $actor->id,
+            AnnouncementType::Homework,
+            $prefix.': '.mb_strtolower($kind).' môn '.$homework->subject->name,
+            $kind.' môn '.$homework->subject->name.' '.$detail,
+            $homework->class_id,
+            $this->recipientIds($homework),
+        );
     }
 
     /** @return array{0: string, 1: ?string} */

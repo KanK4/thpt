@@ -95,6 +95,8 @@ final class LeaveRequestService
             );
         }
 
+        $this->notifyStudent($actor, $student, $class, 'Đơn xin nghỉ: đã gửi', "Phụ huynh đã gửi đơn xin nghỉ {$leave->period()}, đang chờ giáo viên duyệt.");
+
         return $leave;
     }
 
@@ -107,6 +109,28 @@ final class LeaveRequestService
         }
 
         $this->changeFromPending($leave, ['status' => LeaveStatus::Cancelled]);
+
+        $class = $leave->schoolClass;
+        $teacherUserId = Teacher::query()->whereKey($class->homeroom_teacher_id)->value('user_id');
+        if ($teacherUserId !== null) {
+            $this->announcements->createForUsers(
+                $class->school_id,
+                $actor->id,
+                AnnouncementType::General,
+                "Đơn xin nghỉ đã rút, lớp {$class->name}",
+                "Phụ huynh em {$student->full_name} đã rút đơn xin nghỉ {$leave->period()}.",
+                $class->id,
+                [(int) $teacherUserId],
+            );
+        }
+        $this->notifyStudent($actor, $student, $class, 'Đơn xin nghỉ: đã rút', "Phụ huynh đã rút đơn xin nghỉ {$leave->period()}.");
+    }
+
+    private function notifyStudent(User $actor, Student $student, SchoolClass $class, string $title, string $body): void
+    {
+        if ($student->user_id !== null) {
+            $this->announcements->createForUsers($class->school_id, $actor->id, AnnouncementType::General, $title, $body, $class->id, [(int) $student->user_id], $student->id);
+        }
     }
 
     public function decide(User $actor, LeaveRequest $leave, bool $approve, ?string $note = null): void
