@@ -34,6 +34,8 @@ use App\Services\Timetable\TimetableCsvImporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use App\Models\Announcement;
 use App\Models\TimetableChange;
+use App\Services\Homework\HomeworkNoticeService;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 /** Thay đổi của admin phải hiện đúng ở phía giáo viên. */
@@ -197,5 +199,18 @@ class AdminTeacherGapTest extends TestCase
         $this->assertSame(0, TimetableChange::count());
         $this->assertSame($this->new->id, TimetableEntry::first()->teacher_id);
         $this->assertSame(1, Announcement::count());
+    }
+
+    public function test_sang_nam_moi_thi_khong_sua_xoa_duoc_bao_lich_nam_cu(): void
+    {
+        $this->assign();
+        $homework = app(HomeworkNoticeService::class)->create($this->old->user, TeachingAssignment::first(), HomeworkKind::cases()[0], 'Bai tap nam cu', Carbon::parse('2026-11-24'), null, null);
+        $this->year->forceFill(['is_current' => false])->save();
+
+        $this->actingAs($this->old->user)->get(route('teacher.homework.index'))->assertOk()->assertDontSee('Bai tap nam cu');
+        $this->actingAs($this->old->user)->get(route('teacher.homework.edit', $homework))->assertForbidden();
+        $this->actingAs($this->old->user)->delete(route('teacher.homework.destroy', $homework))->assertForbidden();
+
+        $this->assertSame(1, Homework::count());
     }
 }

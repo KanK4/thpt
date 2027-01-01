@@ -33,6 +33,7 @@ final class TeacherHomeworkNoticeController extends Controller
                 ->whereColumn('ta.class_id', 'homeworks.class_id')
                 ->whereColumn('ta.subject_id', 'homeworks.subject_id')
                 ->where('ta.teacher_id', $teacher->id))
+            ->whereHas('schoolClass.academicYear', fn ($query) => $query->where('is_current', true))
             ->with(['schoolClass', 'subject', 'period'])
             ->orderByDesc('due_at')
             ->orderByDesc('id')
