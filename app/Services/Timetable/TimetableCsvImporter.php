@@ -66,7 +66,7 @@ final class TimetableCsvImporter
             $subjectByKey[mb_strtolower($subject->code)] = $subject;
             $subjectByKey[mb_strtolower($subject->name)] ??= $subject;
         }
-        $teachers = Teacher::query()->where('school_id', $school->id)->get()->keyBy(fn (Teacher $t): string => mb_strtolower($t->teacher_code));
+        $teachers = Teacher::query()->where('school_id', $school->id)->with('user:id,is_active')->get()->keyBy(fn (Teacher $t): string => mb_strtolower($t->teacher_code));
         $rooms = Room::query()->where('school_id', $school->id)->get()->keyBy(fn (Room $r): string => mb_strtolower($r->name));
         $periods = Period::query()->where('school_id', $school->id)->get()->keyBy('number');
         $assigned = TeachingAssignment::query()->whereIn('class_id', $classes->pluck('id'))->get()
@@ -105,6 +105,10 @@ final class TimetableCsvImporter
             $teacher = $teachers->get(mb_strtolower($get('ma_gv')));
             if ($teacher === null) {
                 $problems[] = 'Không tìm thấy giáo viên có mã "'.$get('ma_gv').'".';
+            }
+
+            if ($teacher?->user?->is_active === false) {
+                $problems[] = "Giáo viên {$teacher->full_name} đang bị tạm khóa.";
             }
 
             $room = null;

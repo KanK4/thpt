@@ -3,6 +3,8 @@
 namespace App\Services\Students;
 
 use App\Enums\ActivityAction;
+use App\Enums\LeaveStatus;
+use App\Models\LeaveRequest;
 use App\Enums\StudentStatus;
 use App\Models\AcademicYear;
 use App\Models\ActivityLog;
@@ -85,6 +87,12 @@ final class StudentAdminService
                     ->whereNull('left_at')
                     ->update(['left_at' => today()->toDateString()]);
             }
+
+            // Đơn xin nghỉ còn chờ duyệt không còn ý nghĩa khi học sinh đã nghỉ học.
+            LeaveRequest::query()
+                ->where('student_id', $student->id)
+                ->where('status', LeaveStatus::Pending->value)
+                ->update(['status' => LeaveStatus::Cancelled->value]);
 
             $this->setAccounts($student, false);
             $this->log($actor, $school, $student, ActivityAction::StudentWithdrawn, ['status' => $status->value]);

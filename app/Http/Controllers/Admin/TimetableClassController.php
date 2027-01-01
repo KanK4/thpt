@@ -127,7 +127,7 @@ final class TimetableClassController extends Controller
 
         try {
             $count = $this->service->copy($user, $user->school, $from, $to, $only);
-        } catch (InvalidArgumentException $e) {
+        } catch (InvalidArgumentException|\App\Services\Timetable\TimetableConflictException $e) {
             return back()->withErrors(['copy' => $e->getMessage()]);
         }
 

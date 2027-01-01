@@ -171,6 +171,8 @@ final class TimetableAdminService
             ->when($busyClasses !== [], fn ($q) => $q->whereNotIn('class_id', $busyClasses))
             ->get();
 
+        $this->assertCopyable($source, $to);
+
         $now = now();
         $count = DB::transaction(function () use ($source, $school, $to, $now): int {
             foreach ($source->chunk(500) as $chunk) {
@@ -192,6 +194,42 @@ final class TimetableAdminService
         }
 
         return $count;
+    }
+
+    /**
+     * Kiểm trước khi sao chép: giáo viên bị khóa, trùng giáo viên hoặc phòng ở học kỳ đích.
+     * Có một tiết vướng thì không chép tiết nào.
+     *
+     * @param Collection<int, TimetableEntry> $source
+     */
+    private function assertCopyable(Collection $source, Semester $to): void
+    {
+        $source->load(['schoolClass:id,name', 'teacher:id,full_name,user_id', 'teacher.user:id,is_active', 'period:id,number']);
+        $target = TimetableEntry::query()->where('semester_id', $to->id)->with('schoolClass:id,name')->get();
+        $changes = app(TimetableChangeService::class);
+
+        foreach ($source as $e) {
+            $where = 'Lớp '.$e->schoolClass?->name.', '.self::DAYS[$e->day_of_week].', tiết '.$e->period?->number.': ';
+
+            if ($e->teacher?->user?->is_active === false) {
+                throw new TimetableConflictException($where.'giáo viên '.$e->teacher->full_name.' đang bị tạm khóa. Hãy phân công lại rồi sao chép.');
+            }
+
+            $same = $target->where('day_of_week', $e->day_of_week)->where('period_id', $e->period_id);
+            $busy = $same->firstWhere('teacher_id', $e->teacher_id);
+            if ($busy !== null) {
+                throw new TimetableConflictException($where.'giáo viên '.$e->teacher?->full_name.' đã dạy lớp '.$busy->schoolClass?->name.' ở học kỳ đích. Chưa sao chép tiết nào.');
+            }
+            $room = $e->room_id === null ? null : $same->firstWhere('room_id', $e->room_id);
+            if ($room !== null) {
+                throw new TimetableConflictException($where.'phòng đã xếp cho lớp '.$room->schoolClass?->name.' ở học kỳ đích. Chưa sao chép tiết nào.');
+            }
+
+            $clash = $changes->clash($to->id, $e->day_of_week, $e->period_id, $e->teacher_id, $e->room_id, [$e->class_id]);
+            if ($clash !== null) {
+                throw new TimetableConflictException($where.$changes->clashMessage($clash));
+            }
+        }
     }
 
     private function assertScope(School $school, Semester $semester, SchoolClass $class): void

@@ -47,3 +47,12 @@
 - File mới `app/Services/Timetable/TimetableChangeService.php` (chuyển hàm báo đổi lịch từ controller sang).
 - Không đổi cơ sở dữ liệu. Toàn bộ: 1179 test qua.
 - Chưa kiểm trùng ở chức năng sao chép TKB giữa hai học kỳ.
+
+# Đợt 4: 5 lỗi kết nối Admin và Giáo viên
+
+- Sao chép thời khóa biểu: trùng giáo viên, phòng, dạy thay hoặc giáo viên bị khóa thì báo rõ lớp, tiết và không chép tiết nào (trước đây lỗi 500).
+- Không xóa được môn đang phân công cho giáo viên (trước đây xóa luôn cả phân công).
+- Không đổi được loại môn khi đã có điểm hoặc kết quả Đạt / Chưa đạt.
+- Cho học sinh nghỉ học: đơn xin nghỉ đang chờ được hủy.
+- Nhập thời khóa biểu từ file: báo lỗi dòng có giáo viên đang bị khóa.
+- Test mới: `tests/Feature/Admin/AdminTeacherGapTest.php`. Không đổi cơ sở dữ liệu, không cần migrate.

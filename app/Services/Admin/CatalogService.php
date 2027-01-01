@@ -56,6 +56,7 @@ final class CatalogService
                 $subject = Subject::create(['school_id' => $school->id, 'code' => $data['code']] + $this->subjectFields($data));
             } else {
                 $subject = $this->own(Subject::query(), $school)->findOrFail($subject->id);
+                $this->assertTypeChangeable($subject, SubjectType::from($data['type']));
                 $subject->update($this->subjectFields($data));
             }
 
@@ -73,6 +74,22 @@ final class CatalogService
 
             return $subject;
         });
+    }
+
+    /** Đổi loại môn khi đã có điểm hoặc kết quả Đạt / Chưa đạt thì dữ liệu cũ sẽ không hiện nữa. */
+    private function assertTypeChangeable(Subject $subject, SubjectType $type): void
+    {
+        if ($subject->type === $type) {
+            return;
+        }
+
+        $table = $subject->type === SubjectType::Scored ? 'scores' : 'comment_results';
+
+        if (DB::table($table)->where('subject_id', $subject->id)->exists()) {
+            $what = $table === 'scores' ? 'điểm' : 'kết quả Đạt / Chưa đạt';
+
+            throw ValidationException::withMessages(['type' => "Môn {$subject->name} đã có {$what} nên không đổi loại môn được."]);
+        }
     }
 
     /**
@@ -119,6 +136,11 @@ final class CatalogService
 
             if ($subject->combinations()->exists()) {
                 throw ValidationException::withMessages(['delete' => "Môn {$subject->name} nằm trong tổ hợp xét tuyển nên chưa xóa được."]);
+            }
+
+            // Khóa ngoại của phân công tự xóa theo môn, nên phải chặn ở đây.
+            if (DB::table('teaching_assignments')->where('subject_id', $subject->id)->exists()) {
+                throw ValidationException::withMessages(['delete' => "Môn {$subject->name} đang được phân công cho giáo viên nên không xóa được. Hãy bỏ phân công ở trang Lớp trước."]);
             }
 
             $this->guardDelete(fn () => $subject->delete(), "Môn {$subject->name} đã được phân công, xếp tiết hoặc có điểm nên không xóa được.");
