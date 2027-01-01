@@ -80,7 +80,7 @@ final class GuardianMessageController extends Controller
     {
         $classId = ClassStudent::query()->where('student_id', $student->id)->whereNull('left_at')
             ->whereHas('academicYear', fn ($y) => $y->where('is_current', true))->value('class_id');
-        $class = $classId ? SchoolClass::query()->with('homeroomTeacher')->find($classId) : null;
+        $class = $classId ? SchoolClass::query()->with('homeroomTeacher.user')->find($classId) : null;
 
         if ($class === null) {
             return [];
@@ -88,13 +88,13 @@ final class GuardianMessageController extends Controller
 
         $list = [];
         if ($teacher = $class->homeroomTeacher) {
-            if ($teacher->user_id) {
+            if ($teacher->user_id && $teacher->user?->is_active) {
                 $list[$teacher->id] = ['user_id' => (int) $teacher->user_id, 'label' => $teacher->full_name.' (chủ nhiệm)'];
             }
         }
 
-        foreach (TeachingAssignment::query()->where('class_id', $class->id)->with(['teacher', 'subject'])->get() as $a) {
-            if ($a->teacher?->user_id && ! isset($list[$a->teacher_id])) {
+        foreach (TeachingAssignment::query()->where('class_id', $class->id)->with(['teacher.user', 'subject'])->get() as $a) {
+            if ($a->teacher?->user_id && $a->teacher->user?->is_active && ! isset($list[$a->teacher_id])) {
                 $list[$a->teacher_id] = ['user_id' => (int) $a->teacher->user_id, 'label' => $a->teacher->full_name.' ('.$a->subject->name.')'];
             }
         }

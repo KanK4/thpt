@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreTeachersRequest;
+use App\Models\Subject;
 use App\Models\Teacher;
 use App\Services\Accounts\AccountService;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ final class TeacherController extends Controller
 
         return view('admin.teachers.index', [
             'teachers' => $teachers,
+            'subjects' => Subject::query()->where('school_id', $schoolId)->orderBy('name')->get(),
             'q' => $q,
             'total' => $total,
             'active' => $active,
@@ -48,7 +50,10 @@ final class TeacherController extends Controller
     {
         abort_unless($teacher->school_id === $request->user()->school_id, 404);
 
-        return view('admin.teachers.edit', ['teacher' => $teacher->load('user')->loadCount('teachingAssignments')]);
+        return view('admin.teachers.edit', [
+            'teacher' => $teacher->load('user')->loadCount('teachingAssignments'),
+            'subjects' => Subject::query()->where('school_id', $teacher->school_id)->orderBy('name')->get(),
+        ]);
     }
 
     public function store(StoreTeachersRequest $request): RedirectResponse
@@ -79,6 +84,7 @@ final class TeacherController extends Controller
             'date_of_birth' => ['nullable', 'date', 'before:today'],
             'gender' => ['nullable', 'in:Nam,Nữ'],
             'address' => ['nullable', 'string', 'max:255'],
+            'subject_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('subjects', 'id')->where('school_id', $teacher->school_id)],
         ], ['full_name.required' => 'Hãy nhập họ tên.']);
 
         \Illuminate\Support\Facades\DB::transaction(function () use ($request, $teacher, $data) {

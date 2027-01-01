@@ -67,6 +67,30 @@
   @endif
 </section>
 
+<section class="adm-card mb-3">
+  <div class="adm-card-head"><h2>Vắng hoặc đi muộn theo tiết</h2><span class="adm-muted small">Do giáo viên bộ môn điểm danh</span></div>
+  @if ($periodRows->isEmpty())
+    <p class="adm-card-body mb-0 adm-muted">Ngày này chưa ghi nhận học sinh nào ở các tiết.</p>
+  @else
+    <div class="adm-tablewrap">
+      <table class="adm-table adm-table--cards">
+        <thead><tr><th scope="col">Lớp</th><th scope="col">Tiết</th><th scope="col">Học sinh</th><th scope="col">Trạng thái</th><th scope="col">Ghi chú</th></tr></thead>
+        <tbody>
+          @foreach ($periodRows as $row)
+            <tr>
+              <td data-label="Lớp">{{ $row->schoolClass?->name }}</td>
+              <td data-label="Tiết">Tiết {{ $row->period->number }} · {{ $row->subject->name }}</td>
+              <td data-label="Học sinh"><strong>{{ $row->student->full_name }}</strong></td>
+              <td data-label="Trạng thái"><span class="ds-badge {{ $row->status->value === 'unexcused' ? 'ds-badge--bad' : 'ds-badge--warn' }}">{{ $row->status->label() }}</span></td>
+              <td data-label="Ghi chú">{{ $row->note ?: '—' }}</td>
+            </tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endif
+</section>
+
 <section class="adm-card" id="don-nghi">
   <div class="adm-card-head">
     <h2>Đơn xin nghỉ <span class="ds-badge">{{ $leaves->total() }}</span></h2>

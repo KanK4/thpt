@@ -6,13 +6,14 @@ use App\Enums\LeaveStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
 use App\Models\LeaveRequest;
+use App\Models\PeriodAttendance;
 use App\Models\SchoolClass;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/** Theo dõi chuyên cần (theo ngày) và đơn xin nghỉ toàn trường. Chỉ đọc. */
+/** Theo dõi chuyên cần (theo ngày và theo tiết) và đơn xin nghỉ toàn trường. Chỉ đọc. */
 final class AttendanceOverviewController extends Controller
 {
     public function index(Request $request): View
@@ -43,6 +44,15 @@ final class AttendanceOverviewController extends Controller
             ->sortBy(fn (Attendance $a) => ($a->schoolClass->name ?? '').' '.$a->student->full_name)
             ->values();
 
+        // Điểm danh theo tiết của giáo viên bộ môn trong cùng ngày.
+        $periodRows = PeriodAttendance::query()
+            ->where('school_id', $schoolId)
+            ->whereDate('attendance_date', $date->toDateString())
+            ->with(['student:id,full_name', 'schoolClass:id,name', 'subject:id,name', 'period:id,number'])
+            ->get()
+            ->sortBy(fn (PeriodAttendance $a) => sprintf('%s %02d %s', $a->schoolClass->name ?? '', $a->period->number, $a->student->full_name))
+            ->values();
+
         $leaves = LeaveRequest::query()
             ->where('school_id', $schoolId)
             ->when($status, fn ($q) => $q->where('status', $status->value))
@@ -57,6 +67,7 @@ final class AttendanceOverviewController extends Controller
             'classes' => $classes,
             'taken' => $taken,
             'rows' => $rows,
+            'periodRows' => $periodRows,
             'byClass' => $rows->groupBy('class_id'),
             'leaves' => $leaves,
         ]);

@@ -9,6 +9,7 @@ use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Subject;
 use App\Models\Teacher;
+use App\Support\RoomName;
 use App\Models\TeachingAssignment;
 use App\Models\TimetableChange;
 use App\Models\TimetableEntry;
@@ -101,7 +102,7 @@ final class TeacherScheduleService
             ->pluck('name', 'id');
 
         $roomNames = Room::query()->where('school_id', $teacher->school_id)->pluck('name', 'id')
-            ->map(fn (string $name): string => Room::label($name));
+            ->map(fn (string $name): string => RoomName::label($name));
 
         $assignments = TeachingAssignment::query()->where('teacher_id', $teacher->id)->get()
             ->mapWithKeys(fn (TeachingAssignment $a): array => [$a->class_id.'|'.$a->subject_id => (int) $a->id]);

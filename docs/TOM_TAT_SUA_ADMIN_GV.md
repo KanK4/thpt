@@ -21,10 +21,16 @@
 - Môn đã bị giảm số tiết từ trước: tăng lại số tiết thì cột điểm hiện lại.
 
 ## Test
-- File mới `tests/Feature/Admin/AdminTeacherSyncTest.php` (6 test).
+- File mới `tests/Feature/Admin/AdminTeacherSyncTest.php` (9 test).
 - Sửa 1 test trong `TeacherHomeworkNoticeTest.php` cho đúng quy tắc mới.
-- Toàn bộ: 1170 test qua.
+- Toàn bộ: 1173 test qua.
 
-## Chưa sửa
-- Điểm danh theo tiết chưa hiện ở trang Chuyên cần của Admin.
-- Môn dạy của giáo viên chỉ có khi nhập từ file.
+## Sửa thêm
+- Trang Chuyên cần của Admin có bảng "Vắng hoặc đi muộn theo tiết".
+- Thêm và sửa giáo viên chọn được "Môn dạy"; môn này được dùng khi xếp phân công ở trang Lớp.
+- Học sinh, phụ huynh không còn chọn nhắn tin cho giáo viên đang bị khóa.
+
+## Phần sửa cấu trúc thêm
+- `AttendanceOverviewController` và trang chuyên cần: thêm dữ liệu điểm danh theo tiết.
+- Form giáo viên, `StoreTeachersRequest`, `TeacherController`, `public/css/admin.css` (dòng nhập thêm một cột).
+- `ClassController`: môn của giáo viên lấy cả từ hồ sơ.

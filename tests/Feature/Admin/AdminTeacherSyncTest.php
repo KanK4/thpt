@@ -12,6 +12,7 @@ use App\Models\ClassStudent;
 use App\Models\Homework;
 use App\Models\LeaveRequest;
 use App\Models\Period;
+use App\Models\PeriodAttendance;
 use App\Models\Room;
 use App\Models\School;
 use App\Models\SchoolClass;
@@ -179,5 +180,39 @@ class AdminTeacherSyncTest extends TestCase
             ->assertSessionHasErrors('teacher');
         $this->actingAs($this->admin)->post(route('admin.classes.assignments', $this->a->id), ['teachers' => [$this->math->id => $this->new->id]])
             ->assertSessionHasErrors('teachers');
+    }
+
+    public function test_trang_chuyen_can_hien_diem_danh_theo_tiet(): void
+    {
+        $period = Period::forceCreate(['school_id' => $this->school->id, 'number' => 2, 'start_time' => '07:50', 'end_time' => '08:35']);
+        PeriodAttendance::create(['school_id' => $this->school->id, 'class_id' => $this->a->id, 'subject_id' => $this->math->id, 'period_id' => $period->id,
+            'student_id' => $this->student->id, 'attendance_date' => '2026-11-23', 'status' => 'unexcused', 'recorded_by' => $this->old->user_id]);
+
+        $this->actingAs($this->admin)->get(route('admin.attendance.index', ['ngay' => '2026-11-23']))
+            ->assertOk()->assertSee('Tiết 2 · Toan')->assertSee('Hoc sinh 1');
+    }
+
+    public function test_them_va_sua_mon_day_cua_giao_vien(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.teachers.store'), ['teachers' => [['teacher_code' => '900', 'full_name' => 'Nguyen Moi', 'subject_id' => $this->math->id]]])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('teachers', ['teacher_code' => '900', 'subject_id' => $this->math->id]);
+
+        $this->actingAs($this->admin)->post(route('admin.teachers.update', $this->old), ['full_name' => 'Giao vien GV001', 'subject_id' => $this->math->id])
+            ->assertSessionHasNoErrors();
+        $this->assertSame($this->math->id, (int) $this->old->refresh()->subject_id);
+        $this->actingAs($this->admin)->get(route('admin.teachers.edit', $this->old))->assertOk()->assertSee('Môn dạy');
+        $this->actingAs($this->admin)->get(route('admin.classes.index'))->assertViewHas('taught', fn ($t) => in_array($this->math->id, $t->get($this->old->id, [])));
+    }
+
+    public function test_phu_huynh_khong_nhan_tin_cho_giao_vien_bi_khoa(): void
+    {
+        $parent = User::factory()->passwordChanged()->guardian()->create(['school_id' => $this->school->id]);
+        $this->student->forceFill(['parent_user_id' => $parent->id])->save();
+        $this->assignment($this->new);
+        $this->new->user->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($parent)->get(route('student.messages', $this->student))
+            ->assertOk()->assertViewHas('teachers', fn ($list) => array_keys($list) === [$this->old->id]);
     }
 }

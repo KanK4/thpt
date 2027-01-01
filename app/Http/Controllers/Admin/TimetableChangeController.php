@@ -79,8 +79,7 @@ class TimetableChangeController extends Controller
 
         $label = ['cancelled' => 'nghỉ tiết', 'substitute' => 'có giáo viên dạy thay', 'room_changed' => 'đổi phòng'][$data['type']];
         if ($room) {
-            $name = Room::label((string) Room::query()->whereKey($room)->value('name'));
-            $label .= ', học tại '.mb_strtolower(mb_substr($name, 0, 1)).mb_substr($name, 1);
+            $label .= ', học tại '.\App\Support\RoomName::label((string) Room::query()->whereKey($room)->value('name'), 'phòng');
         }
         $this->notify($request, $entry, $date, $label.($data['note'] ?? null ? '. '.$data['note'] : ''), $teacher);
 

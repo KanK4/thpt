@@ -37,6 +37,7 @@ class StoreTeachersRequest extends FormRequest
             'teachers' => ['required', 'array', 'min:1', 'max:100'],
             'teachers.*.teacher_code' => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9._-]+$/', 'distinct:ignore_case'],
             'teachers.*.full_name' => ['required', 'string', 'max:150'],
+            'teachers.*.subject_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('subjects', 'id')->where('school_id', $this->user()->school_id)],
             'teachers.*.phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+().\s-]+$/'],
         ];
     }

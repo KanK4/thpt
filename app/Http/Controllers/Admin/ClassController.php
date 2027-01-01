@@ -43,8 +43,11 @@ final class ClassController extends Controller
                     || ($class !== null && ($class->homeroom_teacher_id === $t->id || $class->teachingAssignments()->where('teacher_id', $t->id)->exists())))
                 ->values(),
             'subjects' => Subject::query()->where('school_id', $school->id)->orderBy('name')->get(),
-            // Môn của giáo viên suy ra từ các phân công đã có trong trường.
+            // Môn của giáo viên: môn ghi trong hồ sơ, cộng các môn đã được phân công.
             'taught' => TeachingAssignment::query()->where('school_id', $school->id)->get(['teacher_id', 'subject_id'])
+                ->toBase()->map(fn ($a): array => ['teacher_id' => $a->teacher_id, 'subject_id' => $a->subject_id])
+                ->concat(Teacher::query()->where('school_id', $school->id)->whereNotNull('subject_id')->get(['id', 'subject_id'])
+                    ->toBase()->map(fn ($t): array => ['teacher_id' => $t->id, 'subject_id' => $t->subject_id]))
                 ->groupBy('teacher_id')->map(fn ($rows) => $rows->pluck('subject_id')->unique()->all()),
             'assigned' => $class ? $class->teachingAssignments()->pluck('teacher_id', 'subject_id') : collect(),
             'students' => $class

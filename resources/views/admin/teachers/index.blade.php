@@ -47,13 +47,17 @@
   <form class="adm-card-body d-grid gap-3" method="POST" action="{{ route('admin.teachers.store') }}">
     @csrf
     <div class="adm-formrows" data-rows-host data-next="{{ $nextIndex }}">
-      <div class="adm-formrow adm-formrow--head" aria-hidden="true"><span>#</span><span>Mã giáo viên</span><span>Họ tên</span><span>Số điện thoại</span><span></span></div>
+      <div class="adm-formrow adm-formrow--head" aria-hidden="true"><span>#</span><span>Mã giáo viên</span><span>Họ tên</span><span>Số điện thoại</span><span>Môn dạy</span><span></span></div>
       @foreach ($rows as $i => $row)
         <div class="adm-formrow" data-row>
           <span class="adm-formrow-n" aria-hidden="true">{{ $i + 1 }}</span>
           <input class="form-control @error("teachers.$i.teacher_code") is-invalid @enderror" name="teachers[{{ $i }}][teacher_code]" value="{{ $row['teacher_code'] ?? '' }}" maxlength="30" placeholder="VD: 0123" aria-label="Mã giáo viên dòng {{ $i + 1 }}" autocomplete="off">
           <input class="form-control" name="teachers[{{ $i }}][full_name]" value="{{ $row['full_name'] ?? '' }}" maxlength="150" placeholder="Nguyễn Văn A" aria-label="Họ tên dòng {{ $i + 1 }}" autocomplete="off">
           <input class="form-control" name="teachers[{{ $i }}][phone]" value="{{ $row['phone'] ?? '' }}" maxlength="20" inputmode="tel" placeholder="Không bắt buộc" aria-label="Số điện thoại dòng {{ $i + 1 }}" autocomplete="off">
+          <select class="form-select" name="teachers[{{ $i }}][subject_id]" aria-label="Môn dạy dòng {{ $i + 1 }}">
+            <option value="">Chọn môn dạy</option>
+            @foreach ($subjects as $s) <option value="{{ $s->id }}" @selected((int) ($row['subject_id'] ?? 0) === $s->id)>{{ $s->name }}</option> @endforeach
+          </select>
           <button type="button" class="adm-copy" data-remove-row aria-label="Xóa dòng {{ $i + 1 }}">×</button>
         </div>
       @endforeach
@@ -65,6 +69,11 @@
         <input class="form-control" name="teachers[__I__][teacher_code]" maxlength="30" placeholder="VD: 0123" aria-label="Mã giáo viên dòng __N__" autocomplete="off">
         <input class="form-control" name="teachers[__I__][full_name]" maxlength="150" placeholder="Nguyễn Văn A" aria-label="Họ tên dòng __N__" autocomplete="off">
         <input class="form-control" name="teachers[__I__][phone]" maxlength="20" inputmode="tel" placeholder="Không bắt buộc" aria-label="Số điện thoại dòng __N__" autocomplete="off">
+        <select class="form-select" name="teachers[__I__][subject_id]" aria-label="Môn dạy dòng __N__">
+            <option value="">Chọn môn dạy</option>
+            @foreach ($subjects as $s) <option value="{{ $s->id }}">{{ $s->name }}</option> @endforeach
+          </select>
+          
         <button type="button" class="adm-copy" data-remove-row aria-label="Xóa dòng __N__">×</button>
       </div>
     </template>

@@ -46,6 +46,15 @@
           </select>
         </div>
         <div class="col-12">
+          <label class="form-label" for="gv-subject">Môn dạy</label>
+          <select class="form-select" id="gv-subject" name="subject_id">
+            <option value="">Chưa chọn</option>
+            @foreach ($subjects as $s)
+              <option value="{{ $s->id }}" @selected((int) old('subject_id', $teacher->subject_id) === $s->id)>{{ $s->name }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="col-12">
           <label class="form-label" for="gv-phone">Số điện thoại</label>
           <input class="form-control" id="gv-phone" name="phone" value="{{ old('phone', $teacher->phone) }}" maxlength="20" inputmode="tel">
         </div>
