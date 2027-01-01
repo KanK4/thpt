@@ -30,3 +30,7 @@
 ## Thiết kế lại để vừa màn hình PC (01/01/2027)
 - Sửa cấu trúc `show.blade.php`: thẻ avatar cột trái đổi thành băng tên ngang; thông tin và nhóm phụ thành hai thẻ cạnh nhau; bỏ ô "Vai trò" (đã có trên băng tên); lớp đang dạy hiện dạng nhãn.
 - `profile-tabs.js`: đưa hai tab lên cùng hàng tiêu đề. `profile-fit.css`: viết lại.
+
+## Thông tin trường và đổi tên đăng nhập quản trị (01/01/2027)
+- Sửa cấu trúc trang `/truong` (`admin/school/edit.blade.php`): băng xem trước ở trên, hai thẻ "Thông tin trường" và "Ảnh trường"; thêm ô mã trường.
+- Trang Cá nhân của quản trị: liên kết sang trang trường; thẻ đổi tên đăng nhập trong tab "Ảnh & mật khẩu" (`AdminUsernameController.php`, route `/ca-nhan/ten-dang-nhap`).

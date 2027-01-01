@@ -1,5 +1,5 @@
 /* Trang Cá nhân, dùng chung cho 4 phân quyền. Băng tên ở trên, các thẻ thông tin ở dưới; PC vừa một màn hình. */
-.pf-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.pf-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px}
 .pf-head h1{margin:0;font-size:1.5rem;font-weight:700}
 .pf-head p{display:none}
 .profile-layout{display:block}
@@ -64,3 +64,11 @@
   .profile-layout .ds-card{padding:14px}
   .profile-layout .info-list{column-gap:14px}
 }
+.pf-stack{display:grid;gap:14px;align-content:start;min-width:0}
+.pf-link{display:inline-block;margin-top:12px;font-weight:600;color:var(--primary)}
+#doi-mat-khau .pf-stack .pf-drop{min-height:0;padding:10px}
+@media(min-width:1100px){
+  #doi-mat-khau:has(.pf-stack>.ds-card+.ds-card){grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  #doi-mat-khau:has(.pf-stack>.ds-card+.ds-card) .pf-stack{display:contents}
+}
+.adm-page:has(.profile-layout){padding-bottom:24px}

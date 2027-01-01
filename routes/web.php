@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\PasswordChangeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\NotificationReadController;
+use App\Http\Controllers\AdminUsernameController;
 use App\Http\Controllers\ProfileAvatarController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentAiController;
@@ -55,6 +56,10 @@ Route::middleware('auth')->group(function () {
 
     // Trang Cá nhân của mọi vai trò (chỉ cần đăng nhập).
     Route::get('/ca-nhan', ProfileController::class)->name('profile.show');
+
+    Route::put('/ca-nhan/ten-dang-nhap', AdminUsernameController::class)
+        ->middleware([EnsureRole::allow(Role::Admin), 'throttle:5,1'])
+        ->name('profile.username.update');
 
     // Ảnh đại diện của mọi vai trò: chỉ xem, đổi, xóa ảnh của chính mình (không có id trên URL).
     Route::get('/ca-nhan/anh-dai-dien', [ProfileAvatarController::class, 'show'])->name('profile.avatar.show');

@@ -94,12 +94,16 @@
               </div>
             @endforeach
           </dl>
+          @if ($title === 'Trường học')
+            <a class="pf-link" href="{{ route('admin.school.edit') }}">Sửa thông tin trường →</a>
+          @endif
         </div>
       @endforeach
     </div>
   </section>
 
-  <section id="doi-mat-khau" class="pf-sec" aria-label="Ảnh đại diện và mật khẩu" @if ($errors->any()) data-pf-open @endif>
+  <section id="doi-mat-khau" class="pf-sec" aria-label="Ảnh đại diện và mật khẩu" @if ($errors->any() || $errors->username->any()) data-pf-open @endif>
+    <div class="pf-stack">
     <div class="ds-card pf-photo">
       <h2>Ảnh đại diện</h2>
       <form class="avatar-form" method="POST" action="{{ route('profile.avatar.store') }}" enctype="multipart/form-data" aria-label="Ảnh đại diện">
@@ -123,6 +127,24 @@
           @method('DELETE')
         </form>
       @endif
+    </div>
+    @if ($user->role === \App\Enums\Role::Admin)
+      <div class="ds-card">
+        <h2>Tên đăng nhập</h2>
+        @foreach ($errors->username->all() as $message)
+          <div class="alert alert-danger py-2" role="alert">{{ $message }}</div>
+        @endforeach
+        <form method="POST" action="{{ route('profile.username.update') }}">
+          @csrf
+          @method('PUT')
+          <label class="form-label mb-1" for="username">Tên mới</label>
+          <input class="form-control mb-2" id="username" name="username" minlength="6" maxlength="50" required autocomplete="username" value="{{ old('username', $user->username) }}">
+          <label class="form-label mb-1" for="confirm_password">Mật khẩu hiện tại</label>
+          <input class="form-control mb-2" id="confirm_password" name="confirm_password" type="password" required autocomplete="current-password">
+          <button class="ds-btn ds-btn--primary w-100 justify-content-center" type="submit">Đổi tên đăng nhập</button>
+        </form>
+      </div>
+    @endif
     </div>
     <div class="ds-card">
       <h2>Đổi mật khẩu</h2>

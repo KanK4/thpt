@@ -29,6 +29,33 @@ class SchoolProfileTest extends TestCase
         $this->actingAs($admin->fresh())->get('/ca-nhan')->assertOk()->assertDontSee('Chọn ảnh trường');
     }
 
+    public function test_admin_doi_ma_truong_va_thay_o_trang_ca_nhan(): void
+    {
+        $school = School::factory()->create();
+        School::factory()->create(['code' => 'DATRUNG']);
+        $admin = User::factory()->admin()->create(['school_id' => $school->id]);
+
+        $this->actingAs($admin)->put('/truong', ['school_name' => 'THPT A', 'school_code' => 'DATRUNG'])
+            ->assertSessionHasErrorsIn('school', 'school_code');
+        $this->actingAs($admin)->put('/truong', ['school_name' => 'THPT A', 'school_code' => 'THPT-A'])->assertRedirect('/truong');
+        $this->actingAs($admin->fresh())->get('/ca-nhan')->assertSee('THPT-A');
+    }
+
+    public function test_admin_doi_ten_dang_nhap(): void
+    {
+        $school = School::factory()->create();
+        $admin = User::factory()->admin()->create(['school_id' => $school->id, 'password' => 'Matkhau@123']);
+
+        $this->actingAs($admin)->put('/ca-nhan/ten-dang-nhap', ['username' => 'quanly.moi', 'confirm_password' => 'sai'])
+            ->assertSessionHasErrorsIn('username', 'confirm_password');
+        $this->actingAs($admin)->put('/ca-nhan/ten-dang-nhap', ['username' => 'quanly.moi', 'confirm_password' => 'Matkhau@123'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('quanly.moi', $admin->fresh()->username);
+
+        $teacher = User::factory()->teacher()->create(['school_id' => $school->id]);
+        $this->actingAs($teacher)->put('/ca-nhan/ten-dang-nhap', ['username' => 'tenkhac1'])->assertForbidden();
+    }
+
     public function test_admin_xoa_anh_truong(): void
     {
         Storage::fake('local');

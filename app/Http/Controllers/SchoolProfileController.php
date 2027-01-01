@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,14 +21,23 @@ final class SchoolProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        $data = $request->validateWithBag('school', ['school_name' => ['required', 'string', 'max:150']], [
+        $school = $request->user()->school;
+
+        $data = $request->validateWithBag('school', [
+            'school_name' => ['required', 'string', 'max:150'],
+            'school_code' => ['sometimes', 'required', 'string', 'max:30', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('schools', 'code')->ignore($school->id)],
+        ], [
             'school_name.required' => 'Hãy nhập tên trường.',
             'school_name.max' => 'Tên trường tối đa 150 ký tự.',
+            'school_code.required' => 'Hãy nhập mã trường.',
+            'school_code.max' => 'Mã trường tối đa 30 ký tự.',
+            'school_code.regex' => 'Mã trường chỉ gồm chữ không dấu, số và . _ -',
+            'school_code.unique' => 'Mã trường này đã được dùng.',
         ]);
 
-        $request->user()->school->update(['name' => $data['school_name']]);
+        $school->update(['name' => $data['school_name'], 'code' => $data['school_code'] ?? $school->code]);
 
-        return redirect()->route('admin.school.edit')->with('status', 'Đã đổi tên trường.');
+        return redirect()->route('admin.school.edit')->with('status', 'Đã lưu thông tin trường.');
     }
 
     public function storeLogo(Request $request): RedirectResponse

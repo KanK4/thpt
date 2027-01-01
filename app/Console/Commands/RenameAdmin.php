@@ -12,6 +12,9 @@ use Illuminate\Console\Command;
  */
 class RenameAdmin extends Command
 {
+    /** 6-50 ký tự, không bắt đầu bằng HS, PH, GV (trang đăng nhập tự nhận vai trò theo tiền tố). */
+    public const PATTERN = '/^(?!hs|ph|gv)[a-z0-9._-]{6,50}$/i';
+
     protected $signature = 'admin:rename {old : Tên đăng nhập hiện tại} {new : Tên đăng nhập mới}';
 
     protected $description = 'Đổi tên đăng nhập của quản trị';
@@ -28,7 +31,7 @@ class RenameAdmin extends Command
         }
 
         // Không bắt đầu bằng HS, PH, GV vì trang đăng nhập sẽ tự chuyển sang vai trò đó
-        if (! preg_match('/^(?!hs|ph|gv)[a-z0-9._-]{6,50}$/i', $new)) {
+        if (! preg_match(self::PATTERN, $new)) {
             $this->error('Tên mới cần 6-50 ký tự (chữ không dấu, số, . _ -) và không bắt đầu bằng HS, PH, GV.');
 
             return self::FAILURE;
