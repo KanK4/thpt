@@ -12,3 +12,7 @@
 
 ## Test
 - Sửa `NotificationPageTest.php`, `AvatarChipTest.php` theo thay đổi trên.
+
+## Vừa màn hình PC, iPad, điện thoại (4 phân quyền)
+- Sửa `resources/views/profile/show.blade.php`; thêm `public/css/profile-fit.css`, `public/js/profile-tabs.js`.
+- Đổi cấu trúc: điện thoại chia 2 tab "Thông tin" / "Đổi mật khẩu".

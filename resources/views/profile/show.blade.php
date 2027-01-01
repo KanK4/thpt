@@ -163,4 +163,6 @@
   @endpush
 @endif
 @endif
+<link rel="stylesheet" href="{{ asset('css/profile-fit.css') }}">
+<script src="{{ asset('js/profile-tabs.js') }}" defer></script>
 @endsection
